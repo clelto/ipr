@@ -1,67 +1,78 @@
-# IEE045 — Introdução à Programação em R
+# Introdução à Programação em R
 
-**Do raciocínio algorítmico à autonomia computacional**  
-Prof. José Clelto Barros Gomes · Universidade Federal do Amazonas · 2027
+> **Do raciocínio algorítmico à autonomia computacional**
 
-## Entrega 1 — estrutura definitiva e primeiro capítulo completo
+Universidade Federal do Amazonas — UFAM  
+Instituto de Ciências Exatas — ICE  
+Departamento de Estatística — DE  
 
-Esta entrega inaugura o projeto autoral do livro. Inclui os elementos pré-textuais completos, o percurso de 16 capítulos, o Capítulo 1 integral, referências e material reservado ao professor. Os capítulos futuros estão organizados como roteiros em planejamento/ e devem ser escritos gradualmente. Não há páginas vazias na versão publicada.
+**Disciplina:** IEE045 — Introdução à Programação em R  
+**Curso:** Bacharelado em Estatística  
+**Professor:** José Clelto Barros Gomes  
+**Carga horária:** 60 horas
 
-A pasta docs/ contém a versão HTML efetivamente renderizada. Os laboratórios usam R através de webR/Quarto Live. A aplicação Shinylive do piloto anterior foi preservada para o capítulo de repetição; não é necessária para compilar esta entrega.
+## Sobre a apostila
 
-## Abrir e compilar no RStudio
+Bem-vindo(a)!
 
-1. Extraia o ZIP inteiro. Abra IEE045_Livro_R.Rproj.
-2. Use R, RStudio Desktop e Quarto. Esta versão foi renderizada com **Quarto 1.8.27** e inclui as extensões em _extensions/. Não as reinstale sem necessidade. Para esta entrega, não é necessário instalar o pacote shinylive, pois a aplicação experimental não é publicada.
-3. No Terminal do RStudio, na raiz do projeto, execute:
+Este livro acadêmico digital foi desenvolvido para estudantes que estão iniciando sua formação em programação. Não é necessário possuir conhecimentos prévios da linguagem R.
 
-   ```bash
-   quarto --version
-   quarto render
-   quarto preview
-   ```
+O objetivo é desenvolver o raciocínio lógico e algorítmico, a capacidade de resolver problemas computacionais e a autonomia para programar, simular, manipular e visualizar dados, particularmente no contexto da Estatística e da Ciência de Dados.
 
-4. Abra a URL localhost impressa pelo Quarto, preferencialmente em navegador atual. Não abra o HTML pelo sistema de arquivos para testar os editores, pois webR precisa de uma origem web.
-5. Para verificar os corretores em R, execute no Console:
+Mais do que aprender comandos, queremos aprender a compreender problemas, construir soluções, investigar erros e interpretar resultados.
 
-   ```r
-   source("scripts/validar-capitulo-01.R")
-   ```
+## Conteúdo
 
-A leitura de oito páginas compiladas já está disponível em docs/. A versão interativa pode depender da conexão com a internet para carregar webR e componentes remotos. As fontes Source Serif 4 e JetBrains Mono são fornecidas localmente na pasta fonts/ (subconjunto latino, licenças incluídas); o CSS prevê Georgia e Consolas/monospace como alternativas. Nenhuma IA realiza os cálculos ou as correções.
+A apostila está organizada em seis partes:
 
-## Testar as atividades
+1. Introdução ao ambiente R;
+2. Fundamentos da linguagem R;
+3. Lógica e programação em R;
+4. Manipulação de dados;
+5. Visualização de dados;
+6. Integração com outras linguagens e autonomia computacional.
 
-Abra o capítulo 1. Execute o primeiro editor (12 + 5), que deve retornar 17. Repita após alteração. O segundo editor deve exibir 35; o terceiro, 35 e 45; o quarto contém deliberadamente um erro de nome. Nos três exercícios, tente uma solução incorreta, consulte as dicas e depois escreva sua solução. Nos exercícios 1 e 2, o retorno numérico esperado é 40 e 32; o exercício 3 requer o objeto media_temp com valor 31 e a apresentação do seu valor no final.
+O material será disponibilizado e atualizado progressivamente ao longo da disciplina.
 
-Os corretores verificam resultados e existência de objeto em um exercício. As regras pedagógicas (por exemplo, construir a expressão sem mean()) não são impostas automaticamente; o aluno deve demonstrar seu raciocínio.
+## Como utilizar a apostila
 
-## Publicar no GitHub Pages
+Acesse a versão digital do livro pelo endereço da página web divulgado pelo professor. Utilize o menu lateral para navegar entre os capítulos e acompanhar o conteúdo na sequência proposta.
 
-A configuração usa output-dir: docs. Após a renderização e a verificação, publique a pasta docs inteira, incluindo site_libs e .nojekyll. Em Settings > Pages, escolha Deploy from a branch, main (ou a branch utilizada) e /docs.
+Durante a leitura, você encontrará:
 
-Se quiser manter o gabarito reservado, publique somente os artefatos de docs/ em repositório separado; não publique o ZIP de fontes com a pasta professor/. No navegador, os próprios corretores podem ser inspecionados. Nenhuma avaliação oficial deve depender de segredo do código HTML.
+- fundamentação teórica e exemplos comentados;
+- atividades de raciocínio e resolução manual;
+- exercícios para prever a saída de programas;
+- editores interativos para escrever e executar código R no próprio navegador;
+- atividades de investigação e correção de erros;
+- exercícios com dicas progressivas e feedback automático;
+- aplicações estatísticas e desafios computacionais.
 
-A publicação ainda precisa ser validada no endereço HTTPS de destino. Documentação: https://quarto.org/docs/publishing/github-pages.html
+Os laboratórios interativos utilizam a linguagem R, por meio do webR, e não inteligência artificial para executar os programas. O carregamento inicial pode levar alguns instantes e requerer conexão com a internet.
 
-## Estrutura
+Também é importante instalar o [R](https://cran.r-project.org/) e o [RStudio Desktop](https://posit.co/download/rstudio-desktop/) para realizar as atividades locais, desenvolver scripts e organizar seus projetos computacionais.
 
-- _quarto.yml: configuração e ordem de capítulos publicados.
-- index.qmd, prefacio.qmd, disciplina.qmd, como-estudar.qmd, autonomia-ia.qmd e percurso.qmd: elementos iniciais.
-- 01-ambiente-r.qmd: capítulo 1 completo.
-- referencias.qmd e referencias.bib: bibliografia.
-- styles.css: identidade visual acadêmica e blocos pedagógicos.
-- planejamento/: roteiros para capítulos 2 a 16, excluídos da publicação.
-- rascunhos/: material do protótipo anterior, excluído da publicação.
-- professor/: proposta de aula, gabaritos e aplicativo experimental.
-- scripts/: script de exemplo e testes em R.
-- docs/: HTML integral renderizado; atualize com quarto render.
-- TESTES.md: resultados efetivamente verificados.
+## Aprender a programar com autonomia
 
-## Desenvolver o próximo capítulo
+A aprendizagem de programação exige prática, curiosidade e persistência. Antes de recorrer a uma solução pronta:
 
-Use como ponto de partida planejamento/02-primeiros-passos.qmd, movendo o arquivo para a raiz somente quando estiver pronto para publicar. Adicione sua referência em book.chapters na Parte I do _quarto.yml. Reutilize os blocos didáticos do capítulo 1. Não publique roteiros incompletos.
+1. Compreenda o problema.
+2. Organize seu raciocínio no papel.
+3. Escreva e teste sua própria solução.
+4. Investigue as mensagens de erro.
+5. Consulte livros, a documentação do R e as dicas da apostila.
+6. Explique o funcionamento do código e verifique os resultados.
 
-A versão HTML é o formato desta entrega. Futuramente, uma configuração PDF deverá substituir os laboratórios interativos por atividades com códigos e instruções de execução local.
+Durante as atividades iniciais, procure resolver os problemas sem solicitar códigos ou respostas a ferramentas de inteligência artificial. O uso de IA deverá respeitar as orientações do professor para cada atividade.
 
-Para retomar Shinylive no futuro, instale `install.packages(c("shiny", "shinylive"))` e valide o filtro e os assets antes de incorporar os rascunhos. O script professor/app-prototipo.R pode ser executado localmente com source("professor/app-prototipo.R") no Console R (ou executando a última chamada shinyApp). Para a incorporação web, será necessário validar o aplicativo no navegador e na publicação HTTPS.
+A correção automática é um recurso de aprendizagem: ela ajuda a verificar resultados, mas não substitui a compreensão do procedimento utilizado.
+
+## Sobre o material
+
+Esta apostila é um projeto didático em desenvolvimento contínuo. Sugestões, dúvidas e eventuais observações sobre o conteúdo são bem-vindas e podem ser apresentadas ao professor durante a disciplina.
+
+**Primeiro, aprenda a pensar. Depois, aprenda a programar. Por fim, aprenda a utilizar ferramentas de assistência sem depender delas.**
+
+---
+
+Manaus — Amazonas · 2027
