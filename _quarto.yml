@@ -19,6 +19,9 @@ book:
       chapters:
         - 01-ambiente-r.qmd
         - 02-primeiros-passos.qmd
+    - part: "Parte II — Fundamentos da linguagem R"
+      chapters:
+        - 03-vetores.qmd
     - referencias.qmd
   sidebar:
     style: docked

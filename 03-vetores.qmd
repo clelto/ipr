@@ -1,0 +1,1133 @@
+# Tipos de dados e vetores {#sec-vetores}
+
+## Seis estudantes, cinco respostas
+
+No fim do capítulo anterior, você guardou quatro tempos de deslocamento em quatro objetos. Agora chegaram mais duas fichas. Uma delas veio sem resposta. Você criaria mais dois objetos? Que número colocaria no lugar da informação que falta?
+
+| Ficha | A | B | C | D | E | F |
+|:---|---:|---:|---:|---:|---:|---:|
+| Tempo até a UFAM (min) | 25 | 40 | 55 | 80 | sem resposta | 40 |
+
+Os dados são hipotéticos. Cada ficha corresponde a uma pessoa. As fichas B e F registram o mesmo tempo. A ficha E existe, embora não saibamos quanto tempo a pessoa levou.
+
+::: {.callout-note}
+## Lápis e papel
+
+Antes de abrir o R, responda a três perguntas no caderno.
+
+1. Quantas pessoas entregaram uma ficha? Quantas informaram o tempo?
+2. Entre as que informaram o tempo, que fração levou **mais de** 40 minutos?
+3. Você pode afirmar que a pessoa da ficha E levou **no máximo** 40 minutos?
+
+Guarde sua primeira resposta, inclusive se ficar em dúvida. No fim do capítulo, você vai conferir tanto o resultado quanto o denominador escolhido.
+:::
+
+A novidade deste capítulo é representar a coluna inteira em um objeto. Com isso, podemos descrever uma operação uma única vez e aplicá-la a todas as observações. Continuamos responsáveis por decidir o que cada valor representa, quais observações entram na análise e como conferir o resultado.
+
+## Objetivos de aprendizagem
+
+Ao concluir as atividades, você deverá conseguir:
+
+- construir e inspecionar vetores, distinguindo tipo, comprimento, nomes e valores;
+- prever o efeito de combinar ou converter dados de tipos diferentes;
+- selecionar, reordenar e substituir elementos sem perder a correspondência entre observações;
+- explicar o que o R faz quando os vetores de uma operação têm comprimentos diferentes;
+- distinguir ausência, zero, vetor vazio e resultado numérico indefinido;
+- calcular e comunicar resumos estatísticos com um denominador justificável.
+
+Nos laboratórios, anote primeiro **o tipo, o comprimento e os valores** que espera obter. Execute o código, mude uma entrada e explique a primeira diferença entre sua previsão e a saída. Nos exercícios de fixação, escreva a solução antes de abrir as dicas.
+
+## De vários objetos a um vetor
+
+Voltemos às quatro fichas originais. Uma maneira de representar os tempos é usar um nome diferente para cada observação.
+
+```r
+t1 <- 25
+t2 <- 40
+t3 <- 55
+t4 <- 80
+(t1 + t2 + t3 + t4) / 4
+```
+
+Ao acrescentar uma quinta observação, precisamos rever a soma e o divisor. Experimente outra organização.
+
+```r
+tempo <- c(25, 40, 55, 80)
+tempo
+```
+
+```text
+[1] 25 40 55 80
+```
+
+A função `c()` combina os valores na ordem em que foram fornecidos. Temos um vetor de comprimento quatro. O número entre colchetes na impressão é a posição do primeiro elemento exibido naquela linha. Para pedir ao R o valor da primeira posição, escrevemos `tempo[1]`.
+
+Um **vetor atômico** é uma sequência ordenada de elementos de um mesmo tipo básico. “Ordenada” significa que as posições importam. Os números não precisam estar em ordem crescente e podem se repetir. Em `c(80, 25, 25)`, o primeiro elemento é 80 e os dois seguintes são 25.
+
+### Um número também tem comprimento
+
+O que nos capítulos anteriores chamamos de valor individual, como `25`, é representado no R por um vetor numérico de comprimento um. Isso ajuda a explicar por que funções que trabalham com vetores também aceitam uma única observação.
+
+```r
+length(25)
+length(c(25, 40, 55, 80))
+length(c(40, 40))
+```
+
+Os comprimentos são 1, 4 e 2. A última chamada conta as duas posições. Se você quiser saber quantos valores **distintos** aparecem, pode combinar `unique()` e `length()`. A expressão `length(unique(c(40, 40)))` devolve 1. Eliminar repetições sem conhecer a origem dos registros pode apagar observações legítimas.
+
+### Laboratório 1 — Acrescente uma ficha
+
+Preveja a saída das três últimas linhas. Depois, acrescente 40 ao fim do vetor e execute de novo, sem alterar as demais linhas.
+
+```{.webr}
+#| caption: "Editor R — quatro tempos e uma nova resposta"
+tempo <- c(25, 40, 55, 80)
+length(tempo)
+sum(tempo) / length(tempo)
+mean(tempo)
+```
+
+A função `sum()` soma os elementos e `mean()` calcula a média aritmética por padrão. Para estes dados completos, a divisão explícita e a função fornecem a mesma resposta. Quando acrescentamos 40, o total passa de 200 para 240 e o comprimento passa de 4 para 5. A média cai de 50 para 48 minutos. Era possível prever o sentido da mudança sem refazer a conta?
+
+::: {.callout-tip}
+## Uma forma de conferir
+
+O novo tempo está 10 minutos abaixo da média antiga. Distribua essa diferença pelas cinco pessoas. A média diminui 2 minutos. Esse argumento fornece uma segunda maneira de conferir o programa.
+:::
+
+## O que há dentro de um vetor?
+
+### Tipo de armazenamento e significado estatístico
+
+Compare `40`, `40L` e `"40"`. Os três podem aparecer como 40 em uma transcrição, mas o R recebe instruções diferentes ao lê-los. A função `typeof()` informa o tipo interno do objeto.
+
+| Expressão | `typeof()` | Uso possível |
+|---|---|---|
+| `TRUE` | `"logical"` | A ficha foi conferida? |
+| `40L` | `"integer"` | Contagem inteira |
+| `40` ou `40.5` | `"double"` | Medida numérica |
+| `"040"` | `"character"` | Código de identificação |
+| `2 + 3i` | `"complex"` | Número complexo |
+| `as.raw(65)` | `"raw"` | Um byte de dados |
+
+Os quatro primeiros tipos serão os mais frequentes nesta disciplina. O sufixo `L` indica um literal inteiro. Por padrão, `40` tem tipo `double`, mesmo sem parte fracionária visível. O ponto em `40.5` é o separador decimal na escrita do código.
+
+Uma variável estatística e seu armazenamento respondem a perguntas diferentes. Um código de linha de ônibus pode conter apenas algarismos e ainda identificar uma categoria. A média entre as linhas `"040"` e `"080"` não descreve o transporte utilizado. Converter os códigos para números também eliminaria os zeros à esquerda.
+
+### Tipo, classe e estrutura
+
+`typeof()` informa a representação interna. `class()` informa a classe usada por várias funções para decidir como tratar o objeto. `str()` oferece uma descrição compacta. Para `x <- c(25, 40)`, os resultados `"double"` e `"numeric"` de `typeof(x)` e `class(x)` são compatíveis. O primeiro descreve o armazenamento, o segundo identifica a classe numérica usual.
+
+### Laboratório 2 — Mesma aparência, tipos diferentes
+
+Antes de executar, diga quais dos três objetos você usaria para somar tempos e qual preserva um identificador com três caracteres.
+
+```{.webr}
+#| caption: "Editor R — investigação de tipos"
+a <- 40
+b <- 40L
+codigo <- "040"
+typeof(a)
+typeof(b)
+typeof(codigo)
+class(a)
+is.numeric(b)
+a == b
+identical(a, b)
+str(codigo)
+```
+
+A comparação `a == b` verifica a igualdade dos valores nesse exemplo. `identical(a, b)` também leva em conta a diferença de tipo e devolve `FALSE`. A função `is.numeric()` reconhece os vetores simples de inteiros e de números de dupla precisão. Para verificar se o tipo é especificamente inteiro, use `is.integer()`.
+
+Troque `b <- 40L` por `b <- 40.0`. Quais linhas mudam de resultado? Escreva uma frase distinguindo um número matematicamente inteiro de um objeto armazenado com tipo `integer`.
+
+## Coerção e conversão de dados
+
+### O que acontece ao combinar tipos?
+
+Quando combinamos valores básicos de tipos diferentes em um vetor atômico, o R procura um tipo comum. Essa mudança de representação chama-se **coerção**. Nos vetores simples que usaremos aqui, sem classes especiais, a sequência abaixo ajuda a prever o resultado de `c()`.
+
+```text
+logical → integer → double → complex → character
+```
+
+Entre os tipos presentes nessa sequência, prevalece o que aparece mais à direita. A ordem dos argumentos altera a ordem dos elementos, mas não muda essa regra.
+
+| Expressão | Valores resultantes | Tipo |
+|---|---|---|
+| `c(TRUE, 2L)` | `1L, 2L` | `integer` |
+| `c(2L, 2.5)` | `2, 2.5` | `double` |
+| `c(25, "40", 55)` | `"25", "40", "55"` | `character` |
+| `c(TRUE, "sim")` | `"TRUE", "sim"` | `character` |
+
+Observe o último caso. Ao combinar diretamente um lógico e um texto, o valor lógico é representado como texto. A sequência indica o tipo comum, sem exigir que se efetuem todas as conversões intermediárias.
+
+### Laboratório 3 — Uma ficha com unidade de medida
+
+Uma pessoa escreveu `"55 min"` onde as demais anotaram apenas o número. Preveja o tipo do vetor original e indique a posição em que espera encontrar uma dificuldade.
+
+```{.webr}
+#| caption: "Editor R — preserve os dados antes de converter"
+original <- c("25", "40", "55 min", "80")
+convertido <- as.numeric(original)
+original
+convertido
+is.na(convertido)
+which(is.na(convertido))
+```
+
+O aviso de conversão é intencional. A terceira cadeia de caracteres não pôde ser interpretada diretamente como um número. O R produziu `NA` nessa posição. `is.na()` identifica posições ausentes e `which()` informa as posições em que o teste foi verdadeiro.
+
+Imagine que você voltou à ficha e confirmou que a medida era de 55 minutos. Copie o vetor, corrija a terceira posição na cópia e repita a conversão.
+
+```r
+original <- c("25", "40", "55 min", "80")
+revisado <- original
+revisado[3] <- "55"
+convertido <- as.numeric(revisado)
+convertido
+```
+
+Se a unidade fosse hora, remover as letras sem converter a unidade produziria uma medida incorreta. Registre no diário qual foi a evidência para a correção e preserve o vetor original.
+
+::: {.callout-warning}
+## Caça ao erro
+
+No RStudio, investigue `as.integer(c(2.9, -2.9))`. Compare com `round()` e `floor()`. A conversão para inteiro trunca em direção a zero nesses exemplos. Se a coluna representa uma contagem, a presença de frações merece investigação antes de qualquer transformação.
+:::
+
+## Como criar sequências e repetições
+
+### Posições consecutivas
+
+O operador `:` cria sequências com passo de uma unidade, crescente ou decrescente. `2:5` produz 2, 3, 4 e 5. Já `5:2` produz 5, 4, 3 e 2. Os dois extremos aparecem nesses exemplos.
+
+```r
+1:4 + 1
+1:(4 + 1)
+```
+
+Na primeira linha, o R forma `1:4` e soma 1 a cada elemento. Na segunda, avalia primeiro o limite superior. Escreva as duas saídas e confira seus comprimentos.
+
+### Passo ou quantidade de pontos?
+
+Imagine uma grade de horários de observação, em minutos a partir do início de uma atividade. Se o intervalo entre registros é fixo, use `by`. Se a quantidade de registros é fixada de antemão, use `length.out`.
+
+```r
+seq(from = 0, to = 60, by = 15)
+seq(from = 0, to = 60, length.out = 5)
+```
+
+As duas chamadas geram 0, 15, 30, 45 e 60. Temos cinco instantes separados por quatro intervalos. Se o passo passar a 17, o último instante gerado será 51. A função não acrescenta 60 à força.
+
+### Laboratório 4 — Organize as etiquetas
+
+Duas equipes farão três medições cada. Em um plano, as equipes se alternam. No outro, uma termina suas três medições antes que a segunda comece. Qual linha representa cada plano?
+
+```{.webr}
+#| caption: "Editor R — sequências e repetições"
+equipes <- c("A", "B")
+rep(equipes, times = 3)
+rep(equipes, each = 3)
+seq(0, 60, by = 17)
+seq(0, 60, length.out = 4)
+```
+
+`times = 3` repete o conjunto inteiro três vezes. `each = 3` repete cada elemento três vezes consecutivas. Os dois resultados têm o mesmo comprimento e a mesma quantidade de letras A e B. Só a ordem permite distinguir os planos.
+
+### O caso de um vetor vazio
+
+`numeric(0)` cria um vetor numérico sem elementos. Pense em uma seleção na qual ninguém satisfez o critério. Que posições existem nesse resultado?
+
+```r
+x <- numeric(0)
+1:length(x)
+seq_along(x)
+seq_len(length(x))
+```
+
+Como `length(x)` vale zero, a primeira expressão de indexação gera `1:0`, isto é, 1 e 0. As duas chamadas seguintes devolvem `integer(0)`, o vetor inteiro vazio. Use `seq_along(x)` quando precisar das posições existentes de um vetor e `seq_len(n)` quando conhecer a quantidade inteira não negativa de posições.
+
+## Selecionar, reordenar e substituir
+
+### Índices positivos, negativos e nulos
+
+Para selecionar elementos, coloque um índice entre colchetes. A contagem das posições começa em 1. Acompanhe cada coluna da tabela antes de ler as expressões.
+
+| Posição | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|
+| `tempo` | 25 | 40 | 55 | 80 | 40 |
+
+```r
+tempo <- c(25, 40, 55, 80, 40)
+tempo[3]
+tempo[c(4, 1, 4)]
+tempo[-c(2, 5)]
+tempo[0]
+tempo[8]
+```
+
+| Índice | Resultado | Interpretação |
+|---|---|---|
+| `3` | 55 | Seleciona a terceira posição |
+| `c(4, 1, 4)` | 80, 25, 80 | Respeita a ordem e repete uma posição |
+| `-c(2, 5)` | 25, 55, 80 | Exclui duas posições |
+| `0` | `numeric(0)` | Nenhum elemento selecionado |
+| `8` | `NA` | Posição solicitada além do fim do vetor |
+
+Nesta extração de um vetor atômico com `[ ]`, um índice positivo fora do alcance pode introduzir um `NA` mesmo que os dados originais estejam completos. Evite misturar índices positivos e negativos na mesma seleção. O zero pode acompanhar qualquer um desses dois grupos.
+
+### Laboratório 5 — Os nomes acompanham os valores?
+
+Em vez de renumerar as fichas depois de retirar E, vamos conservar os identificadores originais. Preveja a diferença entre a quinta posição e o nome `"E"`.
+
+```{.webr}
+#| caption: "Editor R — posições e nomes"
+tempo <- c(A = 25, B = 40, C = 55, D = 80, F = 40)
+names(tempo)
+tempo[5]
+tempo["E"]
+tempo[c("F", "B")]
+tempo[c(4, 1, 4)]
+```
+
+A quinta posição agora corresponde a F. Como não há elemento chamado E, a consulta por esse nome devolve um valor ausente. O par de resultados de `tempo[c("F", "B")]` também é instrutivo. Apesar de ambos valerem 40, as etiquetas permitem recuperar a origem de cada um.
+
+### Alterar uma cópia
+
+```r
+tempo <- c(A = 25, B = 40, C = 55, D = 80, F = 40)
+corrigido <- tempo
+corrigido["C"] <- 50
+tempo["C"]
+corrigido["C"]
+```
+
+A primeira consulta devolve 55 e a segunda, 50. A alteração de cinco minutos em uma observação reduz a média das cinco respostas em um minuto. Confira no RStudio com `mean(corrigido) - mean(tempo)`.
+
+::: {.callout-note}
+## Preveja a saída
+
+Em uma cópia desse vetor, execute `corrigido[8] <- 60`. Qual será o comprimento? O que aparece nas posições 6 e 7? Compare a leitura de uma posição inexistente com a escrita nessa posição. Registre o risco de um erro de digitação em um índice.
+:::
+
+## Operações vetorizadas e reciclagem
+
+### Uma operação para cada posição
+
+Suponha que os tempos de ida sejam `c(25, 40, 55)` e os de volta, `c(30, 35, 60)`, na mesma ordem de estudantes. A operação `ida + volta` soma os tempos correspondentes.
+
+| Estudante | Ida | Volta | Total diário |
+|---|---:|---:|---:|
+| A | 25 | 30 | 55 |
+| B | 40 | 35 | 75 |
+| C | 55 | 60 | 115 |
+
+Se `x` e `y` têm comprimento $n$, o elemento de posição $i$ da soma é $x_i+y_i$, para $i=1,\ldots,n$. Essa descrição indica exatamente quais observações serão combinadas. A operação `sum(ida)` responde a outra pergunta. Ela agrega as três idas em um único total.
+
+### Laboratório 6 — A ordem das pessoas importa
+
+A equipe da volta anotou C antes de A e B. Antes de executar, calcule à mão o total diário de A e escreva o que espera ver na primeira posição de cada soma.
+
+```{.webr}
+#| caption: "Editor R — alinhe identificadores antes de somar"
+ida <- c(A = 25, B = 40, C = 55)
+volta <- c(C = 60, A = 30, B = 35)
+ida + volta
+volta[names(ida)]
+ida + volta[names(ida)]
+```
+
+A primeira soma combina 25 e 60. O R usa a posição, mesmo que os vetores tenham nomes. A expressão `volta[names(ida)]` solicita os elementos de volta na ordem A, B, C. A soma alinhada começa em 55.
+
+As duas somas têm o mesmo total geral, 245 minutos. Verificar somente o total não revela a troca de pessoas. Compare também os resultados individuais. Neste exemplo, cada nome aparece exatamente uma vez nos dois vetores. Se retirar a ficha B de `volta`, examine o que acontece antes de apresentar um resultado. Nomes repetidos também exigem investigação.
+
+### O que acontece com comprimentos diferentes?
+
+Em `tempo / 60`, há vários tempos e um único divisor. O R reutiliza o divisor para cada posição. Essa repetição é chamada de **reciclagem**. Quando os dois vetores têm comprimentos positivos diferentes, as operações aritméticas básicas repetem o vetor mais curto até alcançar o comprimento do maior.
+
+| Posição | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| Tempo | 10 | 20 | 30 | 40 | 50 | 60 |
+| Acréscimo reciclado | 1 | 5 | 1 | 5 | 1 | 5 |
+| Soma | 11 | 25 | 31 | 45 | 51 | 65 |
+
+### Laboratório 7 — Quando o aviso faz falta
+
+O primeiro cálculo usa seis tempos. O segundo usa cinco. Antes de executar, escreva o último valor de cada soma e indique em qual delas espera receber um aviso.
+
+```{.webr}
+#| caption: "Editor R — compare dois comprimentos"
+tempo <- c(10, 20, 30, 40, 50, 60)
+ajuste <- c(1, 5)
+tempo + ajuste
+tempo[1:5] + ajuste
+tempo + numeric(0)
+```
+
+Seis é múltiplo de dois. A primeira soma completa três ciclos e não gera aviso. A segunda termina no meio de um ciclo e gera um aviso de comprimentos incompatíveis com a repetição exata. A saída ainda é calculada. Quando um dos operandos numéricos tem comprimento zero, a soma é vazia.
+
+::: {.callout-warning}
+## Caça ao erro
+
+O pesquisador queria acrescentar um minuto aos três primeiros registros e cinco aos três últimos. O primeiro cálculo executou sem aviso. Compare a segunda e a quinta posições com o plano do pesquisador. Construa os seis ajustes usando `rep()` e escolha entre `each` e `times`. Só então refaça a soma.
+:::
+
+## Dados ausentes e resultados especiais
+
+### A quinta ficha
+
+Recoloque no vetor a ficha de quem não informou o tempo. Use `NA` para preservar a posição sem inventar uma medida.
+
+```r
+tempo <- c(25, 40, 55, 80, NA, 40)
+length(tempo)
+is.na(tempo)
+```
+
+```text
+[1] 6
+[1] FALSE FALSE FALSE FALSE TRUE FALSE
+```
+
+`NA` indica um valor ausente. A expressão `tempo == NA` compara cada tempo com um valor desconhecido. O resultado é indeterminado até na posição em que o tempo já era desconhecido. Para localizar ausências, use `is.na(tempo)`. Para identificar as demais posições, use `!is.na(tempo)`.
+
+### O zero também é uma observação
+
+Considere um levantamento de **tempo de espera** em um ponto de ônibus. Alguém que embarcou imediatamente pode registrar zero. Alguém que não se lembra do tempo pode deixar a ficha em branco. Atribuir zero aos dois casos faria duas afirmações diferentes parecerem iguais.
+
+| Registro | O que sabemos | Contribui para a contagem de tempos observados? |
+|---|---|---|
+| `0` | A espera registrada foi nula | Sim |
+| `NA_real_` | A espera não foi informada | Não |
+| `"NA"` | Há dois caracteres na entrada | Depende da convenção de coleta |
+
+O R reconhece `NA` sem aspas como um marcador de ausência. Sozinho, `NA` é lógico. Ao combiná-lo com números de dupla precisão, ele é convertido para uma ausência do mesmo tipo do vetor. Também podemos escrever `NA_integer_`, `NA_real_` ou `NA_character_` para indicar o tipo diretamente.
+
+### Laboratório 8 — O que cada teste identifica?
+
+Faça quatro colunas no caderno, uma para cada teste do laboratório. Marque com um X as posições em que espera obter `TRUE`.
+
+```{.webr}
+#| caption: "Editor R — valores ausentes, infinitos e indefinidos"
+x <- c(0, NA_real_, 0 / 0, 1 / 0, -1 / 0, 12)
+is.na(x)
+is.nan(x)
+is.infinite(x)
+is.finite(x)
+```
+
+::: {.callout-note collapse="true"}
+## Confira sua tabela
+
+| Valor | `is.na` | `is.nan` | `is.infinite` | `is.finite` |
+|---|:---:|:---:|:---:|:---:|
+| 0 | F | F | F | V |
+| `NA_real_` | V | F | F | F |
+| `NaN` | V | V | F | F |
+| `Inf` | F | F | V | F |
+| `-Inf` | F | F | V | F |
+| 12 | F | F | F | V |
+
+V indica verdadeiro e F indica falso nesta tabela. No código, escreva `TRUE` e `FALSE`. Observe que `is.na()` também identifica `NaN`. A função `is.nan()` permite distinguir esse resultado de uma ausência comum.
+:::
+
+`NaN` indica um resultado numérico indefinido, como `0 / 0`. `Inf` e `-Inf` representam infinitos com sinal. A instrução `mean(c(10, Inf, NA), na.rm = TRUE)` ainda devolve `Inf`. O argumento `na.rm` não remove infinitos. Um valor finito, por sua vez, pode ser impossível no contexto da pesquisa. Por exemplo, um tempo de deslocamento de −20 minutos é finito e exige revisão.
+
+### Um elemento ausente ou nenhum elemento?
+
+```r
+length(NA_real_)
+length(numeric(0))
+length(NULL)
+typeof(numeric(0))
+typeof(NULL)
+c(25, NULL, 55)
+c(25, NA, 55)
+```
+
+`NA_real_` ocupa uma posição. `numeric(0)` é um vetor de tipo `double` sem posições. `NULL` é um objeto especial que representa ausência de objeto em muitos contextos. Seu comprimento também é zero e seu tipo é `"NULL"`. Na combinação acima, `NULL` não reserva espaço entre 25 e 55. Se precisarmos conservar a ordem das fichas, essa diferença será decisiva.
+
+## Da pergunta ao filtro lógico
+
+### Um teste para cada pessoa
+
+Retomemos a pergunta “Quem levou mais de 40 minutos?”. Uma comparação vetorizada produz um vetor lógico. A posição de cada resposta corresponde à posição da observação examinada.
+
+```r
+tempo <- c(25, 40, 55, 80, NA, 40)
+acima <- tempo > 40
+acima
+```
+
+```text
+[1] FALSE FALSE TRUE TRUE NA FALSE
+```
+
+A quinta resposta é desconhecida. Ao usar `tempo[acima]`, o R inclui 55, 80 e um `NA` referente à decisão desconhecida. Se queremos apenas os tempos **conhecidos** acima do limite, precisamos definir o que fazer com esse caso.
+
+```r
+conhecido <- !is.na(tempo)
+manter <- conhecido & (tempo > 40)
+tempo[manter]
+```
+
+Na quinta posição, `conhecido` vale `FALSE`. Na conjunção `FALSE & NA`, qualquer que fosse o tempo, essa ficha não satisfaria o primeiro requisito. O resultado da conjunção é `FALSE`. A pessoa permanece no vetor original, mas fica fora desta seleção. Concluir que ela levou 40 minutos ou menos seria um erro.
+
+Para combinar testes elemento a elemento, use `&` e `|`. Os operadores `&&` e `||` do capítulo anterior são destinados a condições de comprimento um. Para verificar se pelo menos uma ou todas as respostas lógicas são verdadeiras, consulte `any()` e `all()`.
+
+### Teste de mesa interativo — Quem entra na seleção?
+
+No papel, desenhe as seis fichas. Circule as que satisfazem o critério e risque apenas as que você tem certeza de que não o satisfazem. Deixe a ficha sem informação assinalada com uma interrogação. Compare sua previsão com cada etapa da simulação.
+
+```{=html}
+<section id="filtro03" aria-label="Simulador de seleção de tempos">
+<style>
+#filtro03{margin:1.2rem 0 1.6rem;padding:clamp(12px,2vw,22px);border:1px solid #bdcdd7;background:#fffefa;color:#243748;border-radius:5px;font-size:18px}
+#filtro03 .tools3{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.7rem 0}
+#filtro03 button,#filtro03 select{font:inherit;border:1px solid #8da4b6;padding:.32em .72em;border-radius:4px;color:#183e57;background:#f1f5f7}
+#filtro03 button:not(:disabled){cursor:pointer}
+#filtro03 button[data-next]{background:#225877;color:white}
+#filtro03 button:disabled{opacity:.5}
+#filtro03 input{accent-color:#225877;max-width:100%}
+#filtro03 .fichas3{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:1em 0}
+#filtro03 .ficha3{background:#f0f1ed;border:1px solid #d4dbd8;padding:.5em .1em;text-align:center;border-radius:4px}
+#filtro03 .ficha3 strong,#filtro03 .ficha3 span{display:block}
+#filtro03 .ficha3 span{font:15px/1.55 'JetBrains Mono',monospace}
+#filtro03 .ficha3 small{display:block;font-size:14px}
+#filtro03 .sim3{background:#dfefe8;border-color:#6e9d8c;color:#184f41}
+#filtro03 .inc3{background:#fff1d9;border-color:#ccae74;color:#744513}
+#filtro03 p{text-align:left;margin:.55em 0}
+#filtro03 .formula3{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+@media(max-width:650px){#filtro03 .fichas3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<div class="tools3"><label for="regra3">Critério</label>
+<select id="regra3"><option value="gt">Mais de (&gt;)</option><option value="ge">Pelo menos (≥)</option></select>
+<label for="corte3">Limite em minutos</label><input type="range" min="0" max="90" step="5" value="40" id="corte3"><output for="corte3" id="min3">40</output></div>
+<p id="fase3"></p>
+<div class="fichas3"></div>
+<div aria-live="polite"><code class="formula3"></code><p id="explica3"></p></div>
+<div class="tools3"><button type="button" data-prev>Voltar</button><button type="button" data-next>Avançar</button><button type="button" data-reset>Reiniciar</button></div>
+<noscript>Ative o JavaScript para avançar pelas fichas ou reproduza as expressões do laboratório seguinte no RStudio.</noscript>
+<script>
+(function(){
+const root=document.getElementById('filtro03'),get=s=>root.querySelector(s);
+const x=[25,40,55,80,null,40],ids='ABCDEF';
+let stage=0;
+function show(){
+const cut=Number(get('#corte3').value),ge=get('#regra3').value==='ge',op=ge?'>=':'>';
+const z=x.map(v=>v===null?null:ge?v>=cut:v>cut);
+const chosen=x.filter((v,i)=>z[i]===true),pos=z.flatMap((v,i)=>v?[i+1]:[]);
+get('#min3').textContent=cut;
+get('#fase3').textContent=['1 de 4 · Preveja o resultado para cada ficha','2 de 4 · Compare os tempos','3 de 4 · Exija um tempo conhecido','4 de 4 · Leia as posições e os valores'][stage];
+get('.fichas3').replaceChildren();
+x.forEach((v,i)=>{
+const box=document.createElement('div'),title=document.createElement('strong'),val=document.createElement('span'),info=document.createElement('small');
+box.className='ficha3'+(stage&&z[i]===true?' sim3':stage&&v===null?' inc3':'');
+title.textContent=ids[i]+' · ['+(i+1)+']';val.textContent=v===null?'NA':v+' min';
+info.textContent=stage===0?'?':stage===1?(z[i]===null?'NA':z[i]?'TRUE':'FALSE'):stage===2?(z[i]?'TRUE':'FALSE'):(z[i]?'Selecionada':v===null?'Sem dado':'Fora');
+box.append(title,val,info);get('.fichas3').append(box);
+});
+get('.formula3').textContent=['tempo <- c(25, 40, 55, 80, NA, 40)','tempo '+op+' '+cut,'manter <- !is.na(tempo) & (tempo '+op+' '+cut+')','tempo[manter]  →  '+(chosen.length?chosen.join('  '):'numeric(0)')][stage];
+get('#explica3').textContent=['Preveja o que acontece com B, E e F. Depois avance.','A ficha E mantém o resultado desconhecido.','A ficha E fica de fora por ausência de informação.', 'Posições selecionadas: '+(pos.join(', ')||'nenhuma')+'. Total: '+chosen.length+' de 5 respostas conhecidas.'][stage];
+get('[data-prev]').disabled=stage===0;get('[data-next]').disabled=stage===3;
+}
+get('[data-next]').onclick=()=>{stage=Math.min(3,stage+1);show()};
+get('[data-prev]').onclick=()=>{stage=Math.max(0,stage-1);show()};
+get('[data-reset]').onclick=()=>{stage=0;get('#regra3').value='gt';get('#corte3').value=40;show()};
+get('#corte3').oninput=show;get('#regra3').onchange=show;show();
+})();
+</script>
+</section>
+```
+
+A simulação representa as seis fichas fixas. Mude **mais de** para **pelo menos** sem alterar 40. Quais decisões mudam? Agora passe o limite para 80 e compare novamente os dois critérios. O laboratório seguinte permite executar as expressões em R com outros dados.
+
+### Laboratório 9 — Posições, valores ou quantidade?
+
+```{.webr}
+#| caption: "Editor R — confirme a simulação com código"
+tempo <- c(25, 40, 55, 80, NA, 40)
+limite <- 40
+acima <- tempo > limite
+manter <- !is.na(tempo) & acima
+tempo[acima]
+which(manter)
+tempo[manter]
+sum(manter)
+length(manter)
+```
+
+`which(manter)` retorna as posições 3 e 4. `tempo[manter]` devolve 55 e 80. Ao somar um vetor lógico sem ausências, cada `TRUE` contribui com 1 e cada `FALSE` com 0. Por isso, `sum(manter)` vale 2. Já `length(manter)` conta todas as seis decisões.
+
+`which(acima)` também selecionaria as posições verdadeiras, omitindo os casos indeterminados. Ao escrever o requisito de tempo conhecido, deixamos documentado o critério da análise.
+
+::: {.callout-warning}
+## Antes de excluir posições
+
+Quando nenhuma pessoa satisfaz a condição, `which()` devolve `integer(0)`. Com `x <- c(10, 20)`, compare `x[-which(x > 30)]` e `x[!(x > 30)]`. A primeira expressão seleciona um vetor vazio porque o negativo de um índice vazio continua vazio. A segunda preserva os dois valores. Ao trabalhar com dados ausentes, decida separadamente como tratá-los.
+:::
+
+## Da seleção à interpretação estatística
+
+### Qual é o denominador?
+
+No levantamento inicial, o total dos tempos conhecidos é 240 minutos. Há seis fichas, mas apenas cinco tempos observados. A média dos tempos informados é
+
+$$
+\bar{x}_{\mathrm{obs}} = \frac{25+40+55+80+40}{5} = 48\text{ minutos}.
+$$
+
+Dividir 240 por 6 daria 40 minutos. Esse cálculo coincide com substituir o tempo desconhecido por zero. Não temos evidência para fazer essa substituição.
+
+### Laboratório 10 — Duas proporções com interpretações diferentes
+
+```{.webr}
+#| caption: "Editor R — confira o numerador e o denominador"
+tempo <- c(25, 40, 55, 80, NA, 40)
+conhecido <- !is.na(tempo)
+manter <- conhecido & (tempo > 40)
+length(tempo)
+sum(conhecido)
+mean(tempo)
+mean(tempo, na.rm = TRUE)
+sum(manter) / sum(conhecido)
+mean(manter)
+mean(tempo > 40, na.rm = TRUE)
+```
+
+Por padrão, `mean(tempo)` devolve `NA`. Com `na.rm = TRUE`, a média usa os valores observados. A expressão `sum(manter) / sum(conhecido)` fornece $2/5=0{,}40$. A última linha calcula a mesma proporção, pois retira a comparação desconhecida antes de tomar a média dos valores lógicos.
+
+Já `mean(manter)` vale $2/6$, aproximadamente 0,333. Ela mede a fração das fichas em que **foi possível confirmar** um tempo superior a 40 minutos, entre todas as fichas entregues. Não sabemos qual é a fração exata de tempos superiores a 40 entre as seis pessoas.
+
+::: {.callout-note collapse="true"}
+## Até onde os dados permitem concluir?
+
+Se E levou 40 minutos ou menos, a fração entre as seis pessoas é $2/6$. Se levou mais de 40, é $3/6$. Portanto, as possibilidades são 33,3% ou 50%. Entre os cinco respondentes, a proporção observada é 40%. Essa última estimativa descreve quem respondeu. Se as pessoas com trajetos mais longos deixaram de responder com maior frequência, extrapolá-la para toda a turma pode levar a uma conclusão equivocada.
+:::
+
+### Quando ninguém respondeu
+
+Substitua a primeira linha do laboratório por `tempo <- c(NA_real_, NA_real_)`. Antes de executar, anote o denominador da média. O R devolve `NaN` ao calcular a média de um vetor numérico que ficou vazio depois da remoção das ausências. A soma de um vetor numérico vazio é zero, mas uma média com denominador zero não está definida. Em um relatório, registre “sem respostas válidas” e informe a contagem. A construção de um programa que escolha automaticamente essa mensagem será retomada nas estruturas condicionais.
+
+### Uma verificação independente
+
+Na primeira versão do programa, conte os casos manualmente. Na segunda, use os vetores lógicos. Confira se o número de respostas conhecidas mais o número de respostas ausentes reproduz a quantidade de fichas. Em seguida, verifique se o número de pessoas acima do limite não excede o número de respostas conhecidas. Essas verificações são úteis mesmo em um levantamento com milhares de registros.
+
+```r
+tempo <- c(25, 40, 55, 80, NA, 40)
+n_obs <- sum(!is.na(tempo))
+n_aus <- sum(is.na(tempo))
+n_acima <- sum(tempo > 40, na.rm = TRUE)
+n_obs + n_aus == length(tempo)
+n_acima <= n_obs
+```
+
+Ambas as expressões resultam em `TRUE`. Ainda precisamos conferir o enunciado. Um programa que usasse `>=` por engano também poderia passar nesses dois testes. Qual ficha você escolheria para revelar essa troca de operador?
+
+## Exercícios interativos de fixação
+
+Em cada editor, mantenha as linhas de entrada no início, com os nomes e a ordem fornecidos. Escreva seu programa abaixo delas. A última expressão deve produzir a resposta solicitada. O corretor repete seu procedimento com outras entradas. As dificuldades de sintaxe podem ser sinalizadas pelo próprio R antes da correção.
+
+Depois de uma primeira tentativa, abra **Show Hint** para uma pista e **Next Hint** para a seguinte. Se precisar das duas, feche o exemplo, restaure o editor e tente reconstruir a solução sem consultar o texto. Registre um caso em que uma solução aparentemente correta falharia.
+
+### Exercício 1 — Combinar sem perder a ordem
+
+Crie um vetor numérico que reúna primeiro todas as medições de `manha` e depois todas as de `tarde`. Preserve repetições. Deixe o vetor como última expressão.
+
+```{.webr}
+#| exercise: cap3-ex1
+manha <- c(12, 18, 18)
+tarde <- c(20, 25)
+# Escreva sua solução a partir daqui.
+```
+
+::: {.hint exercise="cap3-ex1"}
+**Dica 1.** Quantas posições você espera se a manhã tiver três medições e a tarde tiver duas?
+:::
+
+::: {.hint exercise="cap3-ex1"}
+**Dica 2.** A função usada para combinar números também aceita vetores inteiros como argumentos.
+:::
+
+```{.webr}
+#| exercise: cap3-ex1
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("manha","tarde")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(4, 2),c(1, 8, 8)), list(numeric(0),c(7, 3)), list(c(9, 9),numeric(0)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote(c(manha, tarde)), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (length(obtido) != length(alvo)) return(paste("O comprimento da saída diverge do esperado.", "Confira a ordem, as repetições e o caso em que um turno não tem registros."))
+    if (!is.numeric(obtido) || !is.null(dim(obtido))  ||
+        !isTRUE(all.equal(obtido, alvo, check.attributes=FALSE))) return("Confira a ordem, as repetições e o caso em que um turno não tem registros.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(), error=function(e) "Confira os nomes das entradas e teste o código com outros valores e comprimentos.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A ordem original foi preservada. Explique por que uma observação repetida continua no vetor." else msg)
+```
+
+### Exercício 2 — Do texto à medida
+
+O vetor `registro` contém números escritos como texto, com ponto decimal quando necessário. Converta-o para um vetor de tipo `double`, mantendo a ordem e todas as casas disponíveis.
+
+```{.webr}
+#| exercise: cap3-ex2
+registro <- c("12", "7.5", "0")
+# Escreva sua solução a partir daqui.
+```
+
+::: {.hint exercise="cap3-ex2"}
+**Dica 1.** Verifique o tipo antes e depois da transformação.
+:::
+
+::: {.hint exercise="cap3-ex2"}
+**Dica 2.** A conversão para inteiro pode descartar uma parte válida da medida. Consulte `?as.numeric`.
+:::
+
+```{.webr}
+#| exercise: cap3-ex2
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("registro")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c("03","1.75","8","8")), list("2"), list(character(0)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote(as.numeric(registro)), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (length(obtido) != length(alvo)) return(paste("O comprimento da saída diverge do esperado.", "Verifique se a saída é de tipo double e se as partes fracionárias foram mantidas."))
+    if (!is.numeric(obtido) || !is.null(dim(obtido)) || typeof(obtido) != "double" ||
+        !isTRUE(all.equal(obtido, alvo, check.attributes=FALSE))) return("Verifique se a saída é de tipo double e se as partes fracionárias foram mantidas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(), error=function(e) "Confira os nomes das entradas e teste o código com outros valores e comprimentos.")
+list(correct=is.null(msg),message=if (is.null(msg)) "As medidas foram convertidas. Em que situação seria importante manter o zero à esquerda?" else msg)
+```
+
+### Exercício 3 — Uma grade de observação
+
+Crie uma sequência com `pontos` instantes igualmente espaçados, incluindo zero e `fim`. O número de pontos será sempre pelo menos dois.
+
+```{.webr}
+#| exercise: cap3-ex3
+fim <- 60
+pontos <- 5
+# Escreva sua solução a partir daqui.
+```
+
+::: {.hint exercise="cap3-ex3"}
+**Dica 1.** Faça um desenho com quatro marcas. Quantos intervalos existem?
+:::
+
+::: {.hint exercise="cap3-ex3"}
+**Dica 2.** Na ajuda de `seq()`, procure o argumento que define o comprimento da saída.
+:::
+
+```{.webr}
+#| exercise: cap3-ex3
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("fim","pontos")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(10,4), list(30,2), list(12,7))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote(seq(0, fim, length.out = pontos)), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (length(obtido) != length(alvo)) return(paste("O comprimento da saída diverge do esperado.", "Conte os instantes, confira os dois extremos e teste um intervalo que não seja inteiro."))
+    if (!is.numeric(obtido) || !is.null(dim(obtido))  ||
+        !isTRUE(all.equal(obtido, alvo, check.attributes=FALSE))) return("Conte os instantes, confira os dois extremos e teste um intervalo que não seja inteiro.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(), error=function(e) "Confira os nomes das entradas e teste o código com outros valores e comprimentos.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A grade inclui os dois extremos. Explique a relação entre pontos e intervalos." else msg)
+```
+
+### Exercício 4 — Reordenar observações
+
+Selecione as posições de `tempo` indicadas em `ordem`. Respeite a repetição de índices. Aceite também um vetor de índices vazio.
+
+```{.webr}
+#| exercise: cap3-ex4
+tempo <- c(25,40,55,80)
+ordem <- c(4,1,4)
+# Escreva sua solução a partir daqui.
+```
+
+::: {.hint exercise="cap3-ex4"}
+**Dica 1.** Leia os índices da esquerda para a direita. O primeiro valor pedido está em qual posição?
+:::
+
+::: {.hint exercise="cap3-ex4"}
+**Dica 2.** Coloque o vetor de posições dentro dos colchetes. Não classifique os valores.
+:::
+
+```{.webr}
+#| exercise: cap3-ex4
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("tempo","ordem")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(2,8,1,9,6),c(3,2)), list(c(4,8),integer(0)), list(c(10,20),c(1,1,2)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote(tempo[ordem]), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (length(obtido) != length(alvo)) return(paste("O comprimento da saída diverge do esperado.", "Verifique se devolveu medidas na ordem pedida, inclusive quando um índice se repete."))
+    if (!is.numeric(obtido) || !is.null(dim(obtido))  ||
+        !isTRUE(all.equal(obtido, alvo, check.attributes=FALSE))) return("Verifique se devolveu medidas na ordem pedida, inclusive quando um índice se repete.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(), error=function(e) "Confira os nomes das entradas e teste o código com outros valores e comprimentos.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A seleção preservou ordem e repetições. Diferencie o valor de um índice do valor selecionado." else msg)
+```
+
+### Exercício 5 — Ajustar por pessoa
+
+Os vetores `ida` e `volta` têm os mesmos nomes únicos e podem vir em ordens diferentes. Calcule o total diário por pessoa, mantendo os nomes e a ordem de `ida`.
+
+```{.webr}
+#| exercise: cap3-ex5
+ida <- c(A=25,B=40,C=55)
+volta <- c(C=60,A=30,B=35)
+# Escreva sua solução a partir daqui.
+```
+
+::: {.hint exercise="cap3-ex5"}
+**Dica 1.** Confira primeiro a pessoa da primeira posição. Ela aparece na mesma posição nos dois vetores?
+:::
+
+::: {.hint exercise="cap3-ex5"}
+**Dica 2.** Use os nomes de ida como índice de volta antes de somar.
+:::
+
+```{.webr}
+#| exercise: cap3-ex5
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("ida","volta")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(L=6,M=10),c(M=3,L=5)), list(c(C=1,A=5,B=4),c(C=20,A=15,B=3)), list(c(Z=8),c(Z=14)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote(ida + volta[names(ida)]), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (length(obtido) != length(alvo)) return(paste("O comprimento da saída diverge do esperado.", "Confira se cada par pertence à mesma pessoa e se os nomes foram preservados na ordem de ida."))
+    if (!is.numeric(obtido) || !is.null(dim(obtido))  ||
+        !isTRUE(all.equal(obtido, alvo, check.attributes=TRUE))) return("Confira se cada par pertence à mesma pessoa e se os nomes foram preservados na ordem de ida.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(), error=function(e) "Confira os nomes das entradas e teste o código com outros valores e comprimentos.")
+list(correct=is.null(msg),message=if (is.null(msg)) "Os totais estão alinhados por pessoa. Por que conferir apenas a soma geral seria insuficiente?" else msg)
+```
+
+### Exercício 6 — O limite faz parte do intervalo?
+
+Retorne os tempos conhecidos entre `minimo` e `maximo`, incluindo os dois extremos. Preserve a ordem e as repetições. A saída deve conter os tempos selecionados, sem valores ausentes.
+
+```{.webr}
+#| exercise: cap3-ex6
+tempo <- c(14,15,NA,40,41,15)
+minimo <- 15
+maximo <- 40
+# Escreva sua solução a partir daqui.
+```
+
+::: {.hint exercise="cap3-ex6"}
+**Dica 1.** Faça três perguntas para cada medida. É conhecida? Atingiu o mínimo? Não ultrapassou o máximo?
+:::
+
+::: {.hint exercise="cap3-ex6"}
+**Dica 2.** Combine as condições com `&` e use o resultado dentro de colchetes.
+:::
+
+```{.webr}
+#| exercise: cap3-ex6
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("tempo","minimo","maximo")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(3,NA,2,5,4,4),2,4), list(c(10,11,NA),1,3), list(c(NA_real_,NA_real_),1,5), list(c(5,5,6),5,5))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote(tempo[!is.na(tempo) & tempo >= minimo & tempo <= maximo]), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (length(obtido) != length(alvo)) return(paste("O comprimento da saída diverge do esperado.", "Confira as fronteiras, as ausências e a diferença entre posições e medidas."))
+    if (!is.numeric(obtido) || !is.null(dim(obtido))  ||
+        !isTRUE(all.equal(obtido, alvo, check.attributes=FALSE))) return("Confira as fronteiras, as ausências e a diferença entre posições e medidas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(), error=function(e) "Confira os nomes das entradas e teste o código com outros valores e comprimentos.")
+list(correct=is.null(msg),message=if (is.null(msg)) "O filtro preservou inclusive os valores de fronteira. Descreva o resultado de uma seleção vazia." else msg)
+```
+
+### Exercício 7 — Corrigir um ajuste por blocos
+
+Cada valor de `ajustes` deve ser aplicado a `bloco` observações consecutivas de `tempo`. O comprimento de `tempo` é o produto do número de ajustes pelo tamanho do bloco. Devolva os tempos corrigidos.
+
+```{.webr}
+#| exercise: cap3-ex7
+tempo <- c(10,20,30,40,50,60)
+ajustes <- c(1,5)
+bloco <- 3
+# Escreva sua solução a partir daqui.
+```
+
+::: {.hint exercise="cap3-ex7"}
+**Dica 1.** Escreva a sequência completa de ajustes antes de somar.
+:::
+
+::: {.hint exercise="cap3-ex7"}
+**Dica 2.** Compare o efeito dos argumentos each e times de rep().
+:::
+
+```{.webr}
+#| exercise: cap3-ex7
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("tempo","ajustes","bloco")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(1,3,6,2,8,10),c(0,4,-1),2), list(c(8,9,2),c(2,1,3),1), list(c(7,10),-1,2))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote(tempo + rep(ajustes, each = bloco)), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (length(obtido) != length(alvo)) return(paste("O comprimento da saída diverge do esperado.", "Examine a segunda posição. O ajuste deve se repetir por bloco antes de mudar para o próximo."))
+    if (!is.numeric(obtido) || !is.null(dim(obtido))  ||
+        !isTRUE(all.equal(obtido, alvo, check.attributes=FALSE))) return("Examine a segunda posição. O ajuste deve se repetir por bloco antes de mudar para o próximo.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(), error=function(e) "Confira os nomes das entradas e teste o código com outros valores e comprimentos.")
+list(correct=is.null(msg),message=if (is.null(msg)) "Os ajustes acompanharam os blocos. Dê um exemplo de reciclagem sem aviso que alteraria a análise." else msg)
+```
+
+### Exercício 8 — Qual é a proporção?
+
+Calcule a proporção dos tempos **estritamente superiores** a `limite` entre as respostas conhecidas. Os dados contêm apenas tempos finitos não negativos e possíveis ausências. Sempre haverá pelo menos uma resposta conhecida. Devolva um único número entre zero e um.
+
+```{.webr}
+#| exercise: cap3-ex8
+tempo <- c(25,40,55,80,NA,40)
+limite <- 40
+# Escreva sua solução a partir daqui.
+```
+
+::: {.hint exercise="cap3-ex8"}
+**Dica 1.** O numerador conta tempos acima do limite. Quais fichas pertencem ao denominador?
+:::
+
+::: {.hint exercise="cap3-ex8"}
+**Dica 2.** Você pode dividir duas contagens ou calcular a média de uma comparação lógica, retirando as ausências.
+:::
+
+```{.webr}
+#| exercise: cap3-ex8
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("tempo","limite")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(0,0,5,NA),0), list(c(NA,10,10,5),10), list(c(NA,42),41), list(c(31,21,15,45,60),25))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote(mean(tempo > limite, na.rm = TRUE)), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (length(obtido) != length(alvo)) return(paste("O comprimento da saída diverge do esperado.", "Confira se excluiu as ausências do denominador e usou uma desigualdade estrita."))
+    if (!is.numeric(obtido) || !is.null(dim(obtido))  ||
+        !isTRUE(all.equal(obtido, alvo, check.attributes=FALSE))) return("Confira se excluiu as ausências do denominador e usou uma desigualdade estrita.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(), error=function(e) "Confira os nomes das entradas e teste o código com outros valores e comprimentos.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A proporção foi calculada entre as respostas conhecidas. Escreva uma frase com o numerador e o denominador." else msg)
+```
+
+## Investigação e prática no RStudio
+
+Organize suas tentativas em `scripts/03-vetores.R`. Use comentários para registrar previsões. Nos exercícios de investigação, guarde o primeiro exemplo que contrariou sua hipótese e explique o que você precisou rever.
+
+### Ler e prever
+
+1. **Tipo e significado.** Considere `c("001", "002", "010")` e `c(1L, 2L, 10L)`. Qual vetor você usaria para guardar identificadores de fichas? Qual usaria para guardar o número de visitas de cada pessoa? Explique o que a conversão pode apagar.
+2. **Coerção em duas etapas.** Compare `c(TRUE, 2L, "x")` com `c(c(TRUE, 2L), "x")`. Preveja o primeiro elemento de cada resultado. Faça a operação interna separadamente e explique a diferença.
+3. **Sequências.** Sem executar, escreva os resultados de `3:1`, `1:3 * 2`, `1:(3 * 2)` e `seq(1, 6, by = 2)`. Quais têm o mesmo comprimento? Quais têm os mesmos elementos?
+4. **Índices.** Para `x <- c(8, 2, 8, 5)`, compare `x[c(3, 1)]`, `x[-2]`, `x[0]` e `x[5]`. Dê um exemplo de duas seleções com valores iguais e posições de origem diferentes.
+
+### Construir e investigar
+
+5. **Repetições desiguais.** Consulte `?rep`. Descubra como gerar o vetor `c("A", "A", "B", "C", "C", "C")` a partir de `c("A", "B", "C")` e das frequências 2, 1 e 3. O que acontece se a frequência de B passar a zero?
+6. **Correção documentada.** Copie `x <- c(18, 22, 220, 24)`. Após conferir a ficha, você descobriu que a terceira medida era 22. Faça a correção em uma cópia. Compare as duas médias e explique o efeito da mudança sem refazer toda a soma.
+7. **Quem foi selecionado?** Crie `id <- c("A", "B", "C", "D")` e `tempo <- c(20, NA, 45, 45)`. Devolva os identificadores das pessoas com tempo conhecido de pelo menos 45 minutos. Explique por que uma duplicação no tempo não autoriza retirar uma ficha.
+8. **Reciclagem silenciosa.** Uma equipe mediu as fichas na ordem A, A, B, B. Os acréscimos por equipe são 2 para A e 5 para B. Compare `c(10, 20, 30, 40) + c(2, 5)` com o resultado desejado. Localize todas as posições incorretas e corrija o procedimento.
+
+### Testar uma hipótese
+
+9. **Dados ausentes e lógica.** Preveja `FALSE & NA`, `TRUE & NA`, `TRUE | NA` e `FALSE | NA`. Para decidir se o resultado pode ser conhecido, troque mentalmente `NA` por cada um dos dois valores lógicos. Confira em `?Logic`.
+10. **Nenhum caso selecionado.** Crie um vetor com quatro tempos inferiores a 20. Selecione os tempos acima de 40. Registre o tipo, o comprimento, a soma e a média do resultado. Qual dessas saídas impede que você relate uma média observada?
+11. **Duas maneiras de contar.** Construa um vetor com repetições e uma ausência. Compare `sum(x > 10, na.rm = TRUE)` e `length(which(x > 10))`. Adicione uma observação igual a 10 e depois uma igual a 11. Explique cada mudança.
+12. **Um teste que encontra o erro.** Um colega usou `mean(x, na.rm = TRUE)` e outro usou `sum(x, na.rm = TRUE) / length(x)`. Construa um vetor sem ausências em que ambos acertem. Depois construa um vetor com uma ausência em que os resultados divirjam. Por fim, encontre um caso com ausência em que os resultados coincidam por acaso.
+
+## Desafio computacional — O relatório da turma
+
+Uma turma quer resumir os tempos de deslocamento informados em dez fichas. O valor `-9` é o código que a equipe de coleta reservou para “não respondeu”. O formulário também admite uma célula em branco, registrada como `NA`. Neste levantamento hipotético, uma pessoa pode informar zero minuto se já estiver no local de destino. Os demais valores são tempos válidos e finitos.
+
+```r
+id <- c("A", "B", "C", "D", "E", "F", "G", "H", "I", "J")
+bruto <- c(0, 25, 40, -9, 55, 80, NA, 40, 30, 50)
+limite <- 40
+```
+
+### Planeje antes de escrever
+
+Desenhe uma linha para cada ficha e reserve colunas para a medida original, a medida revisada, a indicação de resposta conhecida e a decisão sobre o limite. Descreva em pseudocódigo como passar de uma coluna à seguinte. Confira quantos tempos espera usar no cálculo da média e quais identificadores espera encontrar acima do limite.
+
+### Produza um script reproduzível
+
+1. Verifique se os vetores de identificação e tempo têm o mesmo comprimento. Verifique também se há identificadores repetidos. Você pode comparar `length(unique(id))` com `length(id)`.
+2. Preserve `bruto`. Em uma cópia, substitua o código de não resposta por um valor ausente. Mantenha o zero. Use `which()` para localizar as posições a alterar.
+3. Informe o número de fichas, o número de respostas conhecidas e o de ausências. Confira se as duas últimas contagens recompõem o total.
+4. Calcule a média dos tempos informados e apresente os identificadores das pessoas com tempo **superior** ao limite.
+5. Calcule a proporção acima do limite entre os respondentes por duas estratégias. Verifique a concordância com `isTRUE(all.equal(...))`, substituindo as reticências pelos dois resultados.
+6. Redija duas frases que indiquem a unidade, o total de respostas analisadas, a média e a proporção. Arredonde apenas para apresentar. Não atribua os tempos observados a quem deixou de responder.
+
+### Submeta a solução a três mudanças
+
+Em cada cenário, parta novamente dos dados originais. Altere apenas o que foi indicado. Anote a previsão **antes** de executar o arquivo inteiro.
+
+| Cenário | Alteração | Pergunta para orientar o teste |
+|---|---|---|
+| A | Trocar o limite de 40 para 50 | Uma observação exatamente igual ao novo limite entra na seleção? |
+| B | Substituir o código da ficha D por 60 | O numerador e o denominador mudam juntos? |
+| C | Acrescentar uma ficha K com tempo ausente | Qual contagem aumenta sem alterar a média nem a proporção entre respondentes? |
+
+Salve o arquivo, reinicie o R e execute-o desde a primeira linha. Em dupla, peça a um colega para trocar a ordem das fichas, mantendo cada identificação associada ao seu tempo. Verifique se a média e a proporção permanecem iguais e se a lista de identificadores respeita a nova ordem.
+
+::: {.callout-important}
+## Explique uma decisão
+
+Escolha uma tentativa que tenha produzido um resultado plausível, mas incorreto. Mostre o menor conjunto de dados que revelou o problema. Registre o que você esperava, o que observou e por que a alteração feita no código resolveu a dificuldade. Caso sua primeira solução tenha funcionado, provoque um erro trocando `>` por `>=` e descubra quais fichas revelam a mudança.
+:::
+
+## Síntese e autoavaliação
+
+| Pergunta | Ferramentas para investigar |
+|---|---|
+| Que objeto recebi? | `typeof()`, `class()`, `str()`, `length()` |
+| Em que posição está a observação? | `names()`, `seq_along()`, `which()` |
+| Quais valores atendem ao critério? | Comparações, `&`, &#124;, `!` e `[ ]` |
+| Quais registros estão ausentes? | `is.na()` e `sum()` |
+| As operações combinam as pessoas certas? | Comparação dos nomes, da ordem e dos comprimentos |
+| Quem entra no denominador? | Definição da população de interesse e contagem das respostas válidas |
+
+Feche os exemplos e tente resolver esta questão com papel e lápis. Considere `c(0, 20, 20, NA, 60)`. Indique as posições com tempo conhecido de pelo menos 20, os valores selecionados e a fração que representam entre as respostas conhecidas. Depois troque “pelo menos” por “mais de”. Escreva um único programa em que baste mudar o operador para verificar as duas previsões.
+
+Você terá avançado quando conseguir distinguir o comprimento do vetor, o número de observações conhecidas e a quantidade selecionada, explicar por que essas medidas podem diferir e adaptar o procedimento a novos dados sem fixar o tamanho da turma no código.
+
+No próximo capítulo, organizaremos medições em linhas e colunas. Se cada estudante informar o tempo de ida e o tempo de volta durante vários dias, como indicar, ao mesmo tempo, a pessoa e a ocasião da medida? Essa pergunta nos levará às matrizes e aos arrays.
+
+## Leituras recomendadas
+
+- [An Introduction to R — Simple manipulations, numbers and vectors](https://cran.r-project.org/doc/manuals/r-release/R-intro.html#Simple-manipulations-numbers-and-vectors). Retome as seções sobre aritmética vetorial, ausências e índices.
+- Documentação do R base sobre [seleção e substituição](https://stat.ethz.ch/R-manual/R-devel/library/base/html/Extract.html), [valores ausentes](https://stat.ethz.ch/R-manual/R-devel/library/base/html/NA.html) e [posições verdadeiras](https://stat.ethz.ch/R-manual/R-devel/library/base/html/which.html).
+- No RStudio, consulte `?c`, `?typeof`, `?seq`, `?rep`, `?Logic`, `?is.finite` e `?mean`. Escolha um exemplo da documentação e altere uma entrada antes de executá-lo.
+- @grolemund2014 e @matloff2011 para aprofundar a representação dos dados e as operações com vetores em R.
+

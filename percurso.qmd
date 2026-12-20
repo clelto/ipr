@@ -21,7 +21,7 @@ O capítulo 16 será complementar à integração computacional e poderá ser de
 
 ## Parte II — Fundamentos da linguagem R
 
-3. Tipos de dados e vetores.
+3. [Tipos de dados e vetores](03-vetores.qmd).
 4. Matrizes e arrays.
 5. Listas, fatores e data frames.
 
