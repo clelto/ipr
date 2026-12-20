@@ -1,0 +1,994 @@
+# Introdução à simulação computacional {#sec-simulacao}
+
+## Duas respostas para a mesma urna
+
+No capítulo anterior, a equipe abriu as fichas do lote Norte na ordem de chegada. Agora a coordenação quer verificar a qualidade dos registros por sorteio. Colocou em uma urna oito cartões idênticos por fora, um para cada ficha. Após misturá-los, vai retirar três cartões **sem devolver nenhum à urna durante a retirada**.
+
+| Ficha | F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Minutos | 30 | 0 | 20 | `NA` | 120 | 121 | 45 | 25 |
+
+Uma duração válida é finita, maior que zero e de até 120 minutos. Qual é a probabilidade de que as três fichas sorteadas tenham tempos válidos?
+
+Duas duplas escreveram programas. Uma encontrou aproximadamente 18% e a outra, 24%. Ambas aumentaram o número de repetições. A diferença permaneceu.
+
+::: {.callout-note}
+## Lápis e papel — assuma o papel do computador
+
+Recorte oito cartões e identifique-os de F1 a F8. Antes de sortear, registre quais são válidos. Retire três cartões sem reposição, anote os identificadores e escreva 1 se os três forem válidos ou 0 caso contrário.
+
+Devolva os oito cartões à configuração inicial e repita a experiência dez vezes. Em outra rodada, devolva cada cartão logo depois de observá-lo e misture a urna antes da próxima retirada. Em qual rodada pode surgir a sequência F3, F3, F7?
+
+Guarde os dois totais de sucessos. Com apenas dez tentativas de cada tipo, seria possível identificar com segurança qual programa seguiu o protocolo?
+:::
+
+Há duas escalas de repetição. **Dentro de uma tentativa**, o protocolo determina se a ficha volta à urna. **Entre tentativas**, sempre reconstituímos a urna com as oito fichas. Um programa pode executar milhões de sorteios e conservar uma diferença entre essas duas regras.
+
+## Objetivos de aprendizagem
+
+Ao concluir o capítulo, você deverá conseguir
+
+- transformar uma pergunta probabilística em um experimento que possa ser repetido,
+- distinguir amostragem com e sem reposição e controlar a reprodução de uma sequência pseudoaleatória,
+- gerar observações de distribuições simples e interpretar seus parâmetros,
+- estimar probabilidades por Monte Carlo e quantificar a flutuação da estimativa,
+- aproximar o valor de $\pi$ por meio de uma proporção de áreas,
+- construir uma distribuição bootstrap para uma média e explicar de onde vêm as reamostras,
+- verificar uma simulação usando um resultado exato, um caso extremo e uma segunda implementação.
+
+Crie o script `capitulo-10.R`. Antes de digitar cada programa, descreva em uma frase o que representa uma repetição. Em seguida, identifique o resultado que será guardado. Essa escolha determina o denominador da estimativa.
+
+## Antes de simular, faça uma previsão
+
+As fichas válidas são F1, F3, F5, F7 e F8. A primeira retirada tem cinco possibilidades favoráveis entre oito. Se retiramos uma válida e a mantemos fora da urna, restam quatro válidas entre sete. Para a terceira retirada, supondo dois sucessos, restam três válidas entre seis.
+
+$$
+P(\text{três válidas sem reposição})
+=\frac{5}{8}\cdot\frac{4}{7}\cdot\frac{3}{6}
+=\frac{5}{28}\approx 0{,}1786.
+$$
+
+Outra maneira de contar consiste em formar grupos de três fichas sem considerar a ordem. Existem $\binom{8}{3}=56$ grupos igualmente prováveis. Desses, $\binom{5}{3}=10$ contêm somente fichas válidas.
+
+Ao devolver o cartão a cada retirada e misturar a urna, a probabilidade de sucesso volta a ser 5/8. Para três retiradas independentes com reposição, obtemos
+
+$$
+P(\text{três válidas com reposição})
+=\left(\frac{5}{8}\right)^3
+=\frac{125}{512}\approx 0{,}2441.
+$$
+
+Os dois valores sugerem uma explicação para o desacordo entre as duplas. Para confirmá-la, precisamos examinar os programas. Uma estimativa isolada não identifica de maneira inequívoca o procedimento usado.
+
+### Laboratório 1 — Construa uma referência exata
+
+```{.webr}
+tempo <- c(30, 0, 20, NA, 120, 121, 45, 25)
+valida <- is.finite(tempo) & tempo > 0 & tempo <= 120
+which(valida)
+N <- length(tempo)
+K <- sum(valida)
+sem <- choose(K, 3) / choose(N, 3)
+com <- (K / N)^3
+c(sem = sem, com = com)
+```
+
+`choose(N, 3)` conta os grupos de três elementos distintos de um conjunto de tamanho `N`. A expressão só representa a regra sem reposição porque uma ficha não pode ocupar duas posições do mesmo grupo. Com reposição, é mais simples pensar nas três retiradas sucessivas.
+
+Se a resposta exata já existe, por que simular? Aqui, conhecemos o resultado e podemos avaliar o algoritmo. Mais adiante, uma situação com várias regras simultâneas pode tornar a contagem direta trabalhosa. Queremos reconhecer um simulador defeituoso antes de depender dele.
+
+## Como o R realiza um sorteio
+
+### Laboratório 2 — Sorteie posições e preserve a identidade
+
+```{.webr}
+tempo <- c(30, 0, 20, NA, 120, 121, 45, 25)
+set.seed(45)
+id <- sample.int(length(tempo), size = 3, replace = FALSE)
+id
+tempo[id]
+v <- is.finite(tempo[id]) & tempo[id] > 0 & tempo[id] <= 120
+data.frame(ficha = id, minutos = tempo[id], valida = v)
+all(v)
+```
+
+`sample.int(8, size = 3, replace = FALSE)` sorteia três posições distintas de 1 a 8 com chances iguais. `tempo[id]` recupera as medidas. A pergunta sobre o trio exige uma única resposta lógica. `all(v)` é verdadeira somente se as três posições forem válidas. Já `sum(v)` informa quantas são válidas.
+
+Troque `replace = FALSE` por `replace = TRUE`. Se nenhum identificador se repetir no primeiro teste, isso demonstra que o argumento foi ignorado? Uma repetição se tornou possível. Ela não é obrigatória.
+
+::: {.callout-warning}
+## A armadilha de uma única ficha
+
+Imagine que apenas o tempo de 45 minutos tenha passado por um filtro. Execute `x <- 45` e examine `sample(x, 5)`. Quando o primeiro argumento é um único número positivo inteiro como 45, `sample` considera a sequência de 1 a 45. Isso produz valores que nunca estiveram na ficha.
+
+Para sortear cinco vezes entre os elementos de um vetor numérico não vazio, use `x[sample.int(length(x), 5, replace = TRUE)]`. Se `x` tiver somente a medida 45, as cinco retiradas devolverão 45. Se não houver medidas, decida o que o programa deve informar antes de sortear.
+:::
+
+## Sementes e reprodutibilidade
+
+O R utiliza um gerador pseudoaleatório. O gerador mantém um estado interno e o atualiza à medida que produz números. `set.seed()` permite escolher um ponto de partida reproduzível. Pense em duas pessoas que começam na mesma página de uma tabela de números e seguem a mesma ordem de leitura. Se uma delas consultar uma linha a mais, as próximas leituras poderão divergir.
+
+### Laboratório 3 — Voltar ao início de uma sequência
+
+```{.webr}
+set.seed(45)
+a <- runif(4)
+b <- runif(4)
+set.seed(45)
+copia <- runif(8)
+a
+b
+identical(c(a, b), copia)
+```
+
+`runif(4)` gera quatro valores segundo uma distribuição uniforme no intervalo de 0 a 1, com os parâmetros padrão. A primeira chamada consome quatro valores, a segunda continua a sequência. Ao restaurar a semente e solicitar os oito valores juntos, reproduzimos a sequência anterior neste exemplo.
+
+Insira `runif(1)` entre a criação de `a` e a de `b`. Faça uma previsão antes de executar. Por que a semente inicial já não basta para garantir a mesma comparação?
+
+Registre no seu script a semente, a ordem das chamadas e a versão do R. Em um relatório que precise ser reproduzido, consulte `R.version.string`, `RNGkind()` e `sessionInfo()`. Versões e configurações do gerador, especialmente no sorteio discreto, podem afetar a sequência produzida.
+
+### Laboratório 4 — Um experimento repetido ou a mesma tentativa copiada?
+
+```{.webr}
+fixos <- numeric(6)
+for (i in seq_along(fixos)) {
+  set.seed(45)
+  fixos[i] <- runif(1)
+}
+
+set.seed(45)
+sequencia <- numeric(6)
+for (i in seq_along(sequencia)) {
+  sequencia[i] <- runif(1)
+}
+cbind(fixos, sequencia)
+c(length(unique(fixos)), length(unique(sequencia)))
+```
+
+No primeiro laço, cada passagem volta ao mesmo estado. No segundo, o estado avança entre as passagens. Para gerar uma sequência de tentativas neste capítulo, defina a semente **uma vez antes da repetição**.
+
+Seis números diferentes também não constituem prova de independência. Em uma sequência de lançamentos de moeda, repetições de cara ou coroa são esperadas. Aqui, a justificativa do erro está na linha que reinicia deliberadamente o gerador.
+
+## Do sorteio individual à probabilidade estimada
+
+Uma tentativa produz um resultado simples. Usaremos $I_b=1$ quando as três fichas da tentativa $b$ forem válidas e $I_b=0$ nos demais casos. Esse número recebe o nome de **indicador** do evento.
+
+Se observarmos os resultados 0, 1, 0, 0, 1 em cinco tentativas, a estimativa será $(0+1+0+0+1)/5=0{,}4$. O denominador é cinco tentativas. Usar 15, a quantidade de retiradas individuais, responderia incorretamente à pergunta sobre trios.
+
+### Laboratório 5 — Um simulador escrito com for
+
+```{.webr}
+valida <- c(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE)
+B <- 20L
+sucesso <- logical(B)
+set.seed(45)
+for (b in seq_len(B)) {
+  id <- sample.int(length(valida), 3, replace = FALSE)
+  sucesso[b] <- all(valida[id])
+}
+data.frame(tentativa = seq_len(B), sucesso,
+           acumulada = cumsum(sucesso) / seq_len(B))
+mean(sucesso)
+```
+
+O laço externo percorre tentativas. Dentro de uma tentativa, a chamada a `sample.int` retira o trio inteiro. Cada nova chamada tem novamente as oito posições disponíveis. `logical(B)` reserva uma posição por tentativa e `mean(sucesso)` calcula a proporção de valores verdadeiros.
+
+Antes de mudar `B`, copie os primeiros cinco indicadores e calcule suas frequências acumuladas. Depois compare com `cumsum(sucesso) / seq_len(B)`. Se o primeiro resultado for falso, qual é a primeira frequência? Se o segundo for verdadeiro, quanto ela passa a valer?
+
+### Laboratório 6 — Dê um nome ao experimento
+
+```{.webr}
+trio_valido <- function(valida, repor = FALSE) {
+  id <- sample.int(length(valida), 3, replace = repor)
+  all(valida[id])
+}
+v <- c(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE)
+B <- 5000L
+set.seed(45)
+sem <- replicate(B, trio_valido(v))
+com <- replicate(B, trio_valido(v, repor = TRUE))
+rbind(sem = c(estimada = mean(sem), exata = 5/28),
+      com = c(estimada = mean(com), exata = (5/8)^3))
+c(length(sem), length(com))
+```
+
+Aqui, `replicate(B, expressão)` avalia a expressão novamente em cada repetição. Como cada chamada devolve um lógico, obtemos um vetor com `B` posições. Compare com `rep(trio_valido(v), B)`. Nesse caso, um único resultado é calculado e depois repetido. A semelhança dos nomes esconde uma diferença fundamental.
+
+A função acima pressupõe uma classificação lógica sem ausências e pelo menos três fichas no caso sem reposição. Altere a entrada para `rep(TRUE, 8)`. Em seguida, experimente `c(TRUE, TRUE, rep(FALSE, 6))` sem reposição. Nesses dois casos é possível prever todos os indicadores antes de executar o programa.
+
+::: {.callout-tip collapse="true"}
+## Confira os extremos
+
+Com oito fichas válidas, toda tentativa é um sucesso. Quando só existem duas válidas, não há como formar um trio válido sem reposição. Com reposição, porém, o evento volta a ser possível e tem probabilidade $(2/8)^3=1/64$. Uma simulação curta desse último caso pode terminar sem sucesso algum.
+:::
+
+## Uma moeda e a Lei dos Grandes Números
+
+Uma moeda equilibrada fornece um modelo simples para estudar a frequência de um evento. Registre cara como 1 e coroa como 0. A média desses códigos é a proporção de caras. A cada novo lançamento, a estimativa é atualizada.
+
+### Laboratório 7 — Uma sequência, vários tamanhos de amostra
+
+```{.webr}
+set.seed(45)
+moeda <- rbinom(1000, size = 1, prob = 0.5)
+n <- seq_along(moeda)
+freq <- cumsum(moeda) / n
+k <- c(10, 50, 100, 500, 1000)
+data.frame(n = k, caras = cumsum(moeda)[k],
+           proporcao = freq[k], erro = abs(freq[k] - 0.5))
+freq[k]
+```
+
+`rbinom(1000, size = 1, prob = 0.5)` gera mil contagens de sucesso em experimentos com um lançamento cada. Com `size = 1`, os resultados possíveis são zero e um. Em `freq[100]`, usamos os cem primeiros lançamentos da mesma sequência que fornece `freq[500]`. Essas duas estimativas compartilham dados.
+
+### Simulação — a frequência precisa melhorar a cada lançamento?
+
+O gráfico usa sequências geradas previamente em R com o código do laboratório, variando a semente. Cada ponto da curva representa a proporção acumulada até aquela posição. A linha tracejada marca 0,5. Comece com a semente 45 e passe de 100 para 500 lançamentos. Depois experimente a semente 2027.
+
+```{=html}
+<style>
+.p10{margin:1.3em 0;background:#f4f7f1;border:1px solid #9bb8b0;padding:clamp(.6em,2vw,1.05em);border-radius:10px;color:#173e38;font-size:clamp(16px,2vw,19px);line-height:1.45;overflow-wrap:anywhere}
+.p10 label{display:inline-block;margin:0 .45em .35em 0}
+.p10 select,.p10 button{font:inherit;color:#184c45;padding:.28em .5em;margin:.12em .15em .12em 0;background:#fffefa;border:1px solid #53796f;border-radius:6px;max-width:100%}
+.p10 button{cursor:pointer}.p10 .go10{color:white;background:#165348}.p10 button:disabled{opacity:.5;cursor:default}
+.p10 input[type=range]{display:block;width:100%;accent-color:#165348;margin:.7em 0}
+.p10 canvas{display:block;width:100%;background:#fffefa;border:1px solid #cbdbd2;box-sizing:border-box;margin:.65em auto}
+.p10 .msg10{background:#fffdf7;border-left:4px solid #a97532;padding:.6em .75em;margin:.6em 0 0;font-variant-numeric:tabular-nums}
+.p10 .cards10{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
+.p10 .cards10 span{background:#fffefa;padding:.4em .2em;border:1px solid #99b8af;border-radius:5px;text-align:center;flex:1 1 48px}
+.p10 .cards10 .dup10{background:#ffe8bc;border-color:#a87830;color:#553915}
+.p10 small{display:block;font-size:.8em}
+</style>
+<div class="p10" id="moeda10" role="group" aria-label="Frequência acumulada de caras">
+<label>Semente <select><option>45</option><option>108</option><option>2027</option></select></label>
+<label>Até <select><option>10</option><option>50</option><option selected>100</option><option>500</option><option>1000</option></select> lançamentos</label>
+<canvas width="900" height="420" role="img" aria-label="Trajetória da frequência de caras com referência em 0,5"></canvas>
+<button type="button" data-ant>Anterior</button><button class="go10" type="button">Próximo</button><button type="button" data-zero>Reiniciar</button>
+<div class="msg10" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+const b=document.querySelector('#moeda10'),f=s=>b.querySelector(s),[seed,tam]=b.querySelectorAll('select'),ctx=f('canvas').getContext('2d');
+const series=['1000000100010000100000111011100001011000011101010001011010101100001101111101111000011010101111001111101010011111011011010101110101100000000111111011101011010000100001110010110111001000011110111001100000101010001001001100110110100010111101111110011100111100000011100011111000001101101001111001000100001011111100011001110011111011101001000101011110100100001010001001110110111001010010001010010101000110100000010011110010110110000100110100010101100001000001010000110110100010010100000100101010100100000010101001101100100101011000010010110111110110111100011001001111001100000010011101111011011100000001101101010011000101110101100000110111000000000100101110100000101001100100110010110110111000011100001001101010011100011000010100011110010110010100001110111100001111111100101011000100111010011111110110010001010110010000010001010000101111011110110100111110101100010110001110011010110111011000110101010010010010111110111101110011000010000110111011011110101101110101100001000001101011001010011010101000000011','0001001010101110101001100101001110001101001101100110111010111100000001010000001001100111011110010000010100110011100101001011000110110010110101011011010011110101011100001001111010000001110000111100110010000101110110111010111010001110001000111110010001010000101011001100011101101011010001011011011101000011100110011011010000011100011001110010010011101000010111000011000101100011101110000010110111010011001011100011110010101001010100110010011110101010000100110010000110011110010011100100101101011011011101001100001111010001010011011111111101111110011001111010011011111010001000010110010000010001000000110111000100100110111100000001010110110111100110111110001110001001111111111111110100101010101000110001000101010110000100100010001010110101110101001011011110101110000111100000100110001100110010001001011001001010111001001101100100001010100011000110100111111000101101001011000110000110001010010111111101001010011011111000001101100111010111110110010100011100001000110010110011000100111101100000011011000100','0001001011110100010101011111010110101110111110001111011011101110001111011010110010010011011110101110000110010001000101101101010101000111100100010010101100001100011011011111001000101000110100110000000110111011010001110010101010010111010111001000011000111001000111000000001110000010011000101001110111100001100010111011010000001010011111001110000000100101101000011000110100001100000110101000111100111110011100011111000101101011110101000000111010001111101111100100011100010110010001010010100100101011110100101101111001001100101101100000001110111111010100101001111000101010110000110011100001001110110000000001000010110110000101110100111001011010110110000101011001001111100011111011001111110101000010010101011010000011011010101100011111001011010011001111100000011000111100111011101000110110101111101111001011001001000100011110001011111011011101011110111100000011010110011111010000000101010001101101000001001001010011100111001111000100000001010011111010111110110101110011001000110100000010110000011111011011'];
+function draw(){
+const n=Number(tam.value),x=series[seed.selectedIndex],X=i=>72+790*i/n,Y=p=>355-310*p;
+ctx.clearRect(0,0,900,420);ctx.font='26px Georgia';ctx.fillStyle='#213c39';ctx.textAlign='right';
+for(const p of [0,.5,1]){ctx.fillText(String(p).replace('.',','),57,Y(p)+8);ctx.strokeStyle=p===.5?'#aa5f20':'#b8cbc6';ctx.setLineDash(p===.5?[10,7]:[]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,Y(p));ctx.lineTo(864,Y(p));ctx.stroke()}
+ctx.setLineDash([]);ctx.fillText(String(n),865,392);ctx.textAlign='left';ctx.fillText('0',70,392);ctx.textAlign='center';ctx.fillText('Lançamentos',460,396);
+ctx.strokeStyle='#135b54';ctx.lineWidth=3.5;ctx.beginPath();let h=0;
+for(let j=1;j<=n;j++){h+=Number(x[j-1]);ctx.lineTo(X(j),Y(h/j))}ctx.stroke();
+ctx.fillStyle='#163f3b';ctx.beginPath();ctx.arc(X(n),Y(h/n),7,0,2*Math.PI);ctx.fill();
+const fmt=y=>y.toFixed(3).replace('.',',');
+f('.msg10').textContent=h+' caras em '+n+' lançamentos. Proporção = '+fmt(h/n)+'. Erro absoluto = '+fmt(Math.abs(h/n-.5))+'.';
+f('[data-ant]').disabled=tam.selectedIndex===0;f('.go10').disabled=tam.selectedIndex===4;
+}
+seed.onchange=tam.onchange=draw;f('[data-ant]').onclick=()=>{tam.selectedIndex--;draw()};f('.go10').onclick=()=>{tam.selectedIndex++;draw()};f('[data-zero]').onclick=()=>{seed.selectedIndex=tam.selectedIndex=0;draw()};draw();
+})();
+</script>
+```
+
+Na sequência da semente 45, há 48 caras em 100 lançamentos e 237 em 500. A proporção passa de 0,480 para 0,474. A distância até 0,5 **aumentou** de 0,020 para 0,026. Esse resultado contradiz a Lei dos Grandes Números?
+
+Para lançamentos independentes com a mesma probabilidade $p$ de cara, a Lei Fraca dos Grandes Números afirma que, para qualquer tolerância fixa $\varepsilon>0$,
+
+$$
+P\left(\left|\widehat p_n-p\right|>\varepsilon\right)\longrightarrow 0
+\quad\text{quando }n\longrightarrow\infty.
+$$
+
+Em palavras, à medida que cresce o número de lançamentos, torna-se pequena a probabilidade de a frequência ficar além de uma tolerância escolhida. Uma trajetória individual ainda pode se afastar temporariamente de $p$. Uma sequência de coroas também não cria uma obrigação de sair cara na próxima jogada. Sob o modelo independente, a probabilidade do próximo lançamento continua em 0,5.
+
+### Laboratório 8 — Muitas sequências em vez de uma
+
+Agora mude a unidade da observação. Cada resultado de `rbinom` será o total de caras de uma sequência inteira de lançamentos. Vamos estimar a fração de sequências em que o erro absoluto supera cinco pontos percentuais.
+
+```{.webr}
+set.seed(45)
+B <- 3000L
+tamanhos <- c(20L, 100L, 500L, 1000L)
+fora <- function(n) {
+  caras <- rbinom(B, size = n, prob = 0.5)
+  mean(abs(caras - n * 0.5) > n * 0.05)
+}
+risco <- vapply(tamanhos, fora, numeric(1))
+data.frame(lancamentos = tamanhos, proporcao_fora = risco)
+risco
+```
+
+Em cada tamanho, `B` representa três mil sequências. O parâmetro `size` representa os lançamentos dentro de cada uma. A comparação foi feita em contagens para evitar que a subtração de proporções decimais transforme um caso de igualdade em ultrapassagem por arredondamento numérico. Para 20 lançamentos, 11 caras correspondem exatamente a 55%. Essa sequência fica na fronteira e não conta como erro maior que cinco pontos percentuais.
+
+A função `fora` consulta `B` no ambiente externo. Como revisão de escopo, reescreva-a recebendo `B` como argumento e repasse-o por meio de `vapply`. Se a estimativa final for zero, descreva o que ocorreu nas sequências observadas sem afirmar que o evento é impossível.
+
+## Escolher uma distribuição
+
+Uma tentativa de auditoria pode terminar em sucesso ou fracasso. Já o tempo de uma viagem pode assumir muitos valores intermediários. A escolha de uma distribuição começa com a pergunta **quais resultados são possíveis e como suas chances se distribuem?**
+
+Considere um instrumento que mede uma distância conhecida. Subtraímos a distância verdadeira da leitura e registramos o erro em centímetros. Um erro de −0,4 significa que o instrumento subestimou a distância em quatro milímetros. Para estudar um cenário hipotético, suponha erros independentes com distribuição normal de média zero e desvio padrão de um centímetro. O sinal negativo faz sentido para o erro. Faria sentido para a duração de uma viagem?
+
+No R, a parte final do nome identifica a distribuição. O início indica a operação. Para a normal padrão, os parâmetros padrão já representam o cenário escolhido.
+
+| Pergunta | Comando | O que obtemos |
+|:---|:---|:---|
+| Qual é a altura da curva em 1? | `dnorm(1)` | Densidade |
+| Qual é a chance de um erro de até 1? | `pnorm(1)` | Probabilidade acumulada |
+| Qual é o ponto que deixa 95% da área à esquerda? | `qnorm(0.95)` | Quantil |
+| Como gerar dez erros? | `rnorm(10)` | Dez realizações do modelo |
+
+Na normal, a probabilidade de observar exatamente 1 é zero. A probabilidade de um intervalo é a área sob a curva entre seus extremos. Já em uma distribuição discreta, `dbinom(2, size = 3, prob = 0.5)` fornece a probabilidade de exatamente duas caras em três lançamentos independentes de uma moeda equilibrada. Desenhe as oito sequências e circule as três favoráveis.
+
+### Laboratório 9 — Qual é a precisão da simulação?
+
+Qual fração das leituras deve ficar a até um centímetro do valor verdadeiro? Marque o intervalo em uma reta. Observe por que `pnorm(1)` sozinho inclui erros muito negativos.
+
+```{.webr}
+set.seed(45)
+B <- 10000L
+erros <- rnorm(B, mean = 0, sd = 1)
+acerto <- abs(erros) <= 1
+estimativa <- mean(acerto)
+referencia <- pnorm(1) - pnorm(-1)
+ep <- sqrt(estimativa * (1 - estimativa) / B)
+c(estimativa = estimativa, referencia = referencia,
+  diferenca = estimativa - referencia, ep = ep)
+```
+
+A referência é cerca de 68,27%. O terceiro número informa quanto erramos **nesta execução**, com sinal. Neste caso conhecemos o alvo. O que fazer quando a probabilidade é justamente o que queremos descobrir?
+
+Cada indicador independente de sucesso tem variância $p(1-p)$. Ao calcular a média de $B$ indicadores independentes com a mesma probabilidade de sucesso, dividimos essa variância por $B$. Como desconhecemos $p$, substituímos seu valor pela proporção observada $\hat p$. A raiz quadrada dá uma estimativa do **erro padrão de Monte Carlo**.
+
+$$
+\widehat{EP}_{MC} = \sqrt{\frac{\hat p(1-\hat p)}{B}}.
+$$
+
+Se $\hat p$ estiver perto de 0,68 e $B=10\,000$, o erro padrão será de aproximadamente 0,0047, ou 0,47 ponto percentual. Ele descreve a escala de variação entre execuções independentes. Uma execução pode se afastar da referência por mais que esse valor. Para reduzir o erro padrão pela metade, mantido o modelo, precisamos quadruplicar o número de tentativas.
+
+::: {.callout-warning}
+## E se todos os resultados coincidirem?
+
+Se nenhum evento raro aparecer em cem tentativas, a fórmula estimada produzirá zero. Ainda seria possível observar o evento na próxima tentativa. Registre “zero ocorrências em cem tentativas” e investigue o tamanho do experimento e a definição do evento antes de afirmar que ele é impossível.
+:::
+
+## Uma área que podemos estimar por sorteio
+
+Desenhe um quadrado de lado 1. A partir do vértice inferior esquerdo, trace um arco de raio 1 que liga os dois vértices vizinhos. A região entre os eixos e o arco ocupa um quarto de um círculo de raio 1. Sua área é $\pi/4$. A área do quadrado é 1.
+
+Escolha o ponto $(0{,}6;\ 0{,}8)$. Pelo teorema de Pitágoras, o quadrado da distância até a origem é $0{,}6^2+0{,}8^2=1$. Esse ponto está na fronteira e será contado. Onde ficam $(0{,}2;\ 0{,}3)$ e $(0{,}9;\ 0{,}9)$?
+
+Se cada par de coordenadas for gerado por dois sorteios uniformes independentes entre 0 e 1, regiões de mesma área terão a mesma chance de receber o ponto. Assim, a fração de pontos que satisfazem $x^2+y^2\leq 1$ estima $\pi/4$. Multiplicamos essa fração por quatro para estimar $\pi$.
+
+### Laboratório 10 — Transforme geometria em uma condição lógica
+
+```{.webr}
+set.seed(45)
+B <- 500L
+x <- runif(B)
+y <- runif(B)
+dentro <- x^2 + y^2 <= 1
+head(data.frame(x, y, dentro))
+sum(dentro)
+4 * mean(dentro)
+```
+
+### Simulação — quantos pontos caíram dentro do arco?
+
+O painel usa os primeiros pares dos dois vetores de 500 coordenadas do laboratório. Antes de avançar de 10 para 50 pontos, anote se o próximo ponto interno fará a estimativa subir, descer ou permanecer igual quando todos os anteriores forem internos.
+
+```{=html}
+<section class="p10" id="pi10" aria-label="Estimativa de pi por áreas">
+<label>Pontos exibidos <select><option>10</option><option>50</option><option>100</option><option>250</option><option>500</option></select></label>
+<canvas width="600" height="600" style="max-width:425px" role="img" aria-label="Quadrado unitário com origem no canto inferior esquerdo e quarto de círculo de raio um"></canvas>
+<small>● Círculos verdes dentro ou sobre o arco. Cruzes ocres fora.</small>
+<div class="msg10" role="status"></div>
+</section>
+<script>
+(()=>{
+const el=document.getElementById('pi10'),s=el.querySelector('select'),ctx=el.querySelector('canvas').getContext('2d'),v=[0.633372809970751,0.317536648130044,0.240921848919243,0.378414127277210,0.352144296746701,0.297758546425030,0.227819375926629,0.554841916775331,0.184564170427620,0.005284780403599,0.368890197481960,0.880464488407597,0.308052508160472,0.459553459892049,0.430722243851051,0.410575814545155,0.964777405606583,0.141848723404109,0.409005098510534,0.237891284981743,0.129150018328801,0.319872660562396,0.585501791210845,0.662145766895264,0.891069777077064,0.069204262457788,0.946231031557545,0.748501496855170,0.655992618761957,0.216442972188815,0.392432743916288,0.325644967146218,0.485580436885357,0.847684033447877,0.440259536029771,0.508011587196961,0.999917986802757,0.304097872227430,0.049216746119782,0.334140789229423,0.128157263388857,0.713364836992696,0.590048668440431,0.540955409640446,0.427274044137448,0.576247815508395,0.339613339863718,0.877994633745402,0.330839845119044,0.428425845690072,0.489555143518373,0.632298772921786,0.194940225454047,0.532804977614433,0.566135796485469,0.458628006279469,0.929959676926956,0.127118701580912,0.577469065552577,0.268779095960781,0.563331711338833,0.759280067635700,0.235703003592789,0.013669188134372,0.174764692317694,0.201111224247143,0.612343513406813,0.957434377633035,0.229882107581943,0.668583905324340,0.666092589963228,0.775534675922245,0.996871341019869,0.938205907819793,0.091199739836156,0.938145981170237,0.968563978793100,0.985482077812776,0.597147245425731,0.159776768879965,0.227836900157854,0.381576784187928,0.068886160617694,0.725917028728873,0.587861939799041,0.358188556507230,0.683613545959815,0.412493664771318,0.767671041423455,0.421478990465403,0.568322559352964,0.747815270209685,0.882325432961807,0.807170010404661,0.363015734823421,0.432493968168274,0.874432593584061,0.882986446609721,0.911505477270111,0.820918611250818,0.867820910410956,0.093949340749532,0.580176872899756,0.271742132492363,0.544386342167854,0.172204022994265,0.063257467001677,0.894239751389250,0.522929453058168,0.939944773912430,0.985645520268008,0.629544250434265,0.471716823987663,0.580479397438467,0.901993883075193,0.004897305509076,0.646866746945307,0.730073044775054,0.207104013999924,0.762943229870871,0.471422693692148,0.742210835684091,0.015444275457412,0.764278548303992,0.978266516001895,0.716932448558509,0.480009643826634,0.588067654520273,0.389656948391348,0.873149820603430,0.624695995822549,0.250705133425072,0.166296786628664,0.394418208161369,0.308417022693902,0.212830883683637,0.168295193696395,0.262460842262954,0.055912108859047,0.653269698144868,0.646442914614454,0.787916472880170,0.848306792788208,0.551062363432720,0.889944194583222,0.187078331829980,0.852771576261148,0.750405951403081,0.566477828426287,0.450042700860649,0.872439543483779,0.162515080068260,0.854681552154943,0.602667843457311,0.248201982816681,0.710289579583332,0.090547740692273,0.321587723214179,0.035686106421053,0.399098402354866,0.758341445820406,0.318486663978547,0.020472307223827,0.046925942180678,0.161562761059031,0.990283340448514,0.734795635798946,0.951945567503572,0.350584882544354,0.064008284360170,0.999843034194782,0.305141899967566,0.630134868901223,0.985688672633842,0.106555241858587,0.678857599385083,0.597687510307878,0.524470223579556,0.080155151896179,0.068863973254338,0.817844458622858,0.136446849908680,0.240730937803164,0.233274204889312,0.058234194526449,0.766641918569803,0.635070358403027,0.684651801362634,0.751728271832690,0.006789292208850,0.873422320699319,0.734557313378900,0.657597558805719,0.048329123295844,0.179141888860613,0.538636050885543,0.989171005785465,0.080354060279205,0.245192270260304,0.119261662010103,0.030170149402693,0.322351480601355,0.856413555098698,0.412202947540209,0.872508111409843,0.183500554878265,0.782188976183534,0.114891761681065,0.263679898111150,0.347740436438471,0.574729089858010,0.047822195338085,0.181493214797229,0.980534147238359,0.445903878193349,0.437321450794116,0.590703989844769,0.910989457974210,0.234185472363606,0.078989878529683,0.776710562175140,0.832217199262232,0.468326137866825,0.995469815330580,0.957960363943130,0.257214499404654,0.657335258787498,0.279813325731084,0.080215767025948,0.019582365173846,0.526499225758016,0.019031373551115,0.619980749208480,0.624147095717490,0.808716863859445,0.921178329270333,0.488453144207597,0.543124598916620,0.551965531893075,0.942955564241856,0.530159022891894,0.994323495076969,0.784114778274670,0.087478253757581,0.051783468108624,0.771549196215346,0.531143838074058,0.679105265764520,0.269256496103480,0.286039528204128,0.537157403072342,0.543943429365754,0.565372108248994,0.770234022056684,0.141595683293417,0.152958050370216,0.353650563396513,0.038934699259698,0.492122687632218,0.370418670587242,0.728543363511562,0.564537466270849,0.682324403198436,0.255013620015234,0.045425742864609,0.333226443268359,0.821512809721753,0.535741302184761,0.698558933567256,0.647613694192842,0.668436045991257,0.155759166460484,0.405721153598279,0.243443026207387,0.139289521379396,0.111884311540052,0.782802629517391,0.570532554294914,0.231600261293352,0.910857482114807,0.572616666089743,0.036230144789442,0.663513976149261,0.205253295833245,0.488956527318805,0.771356272976846,0.675567691214383,0.856378420954570,0.895506426692009,0.082235865993425,0.091584566980600,0.573599621420726,0.187387669226155,0.245159925892949,0.458168500801548,0.574030863586813,0.463946813018993,0.198579784948379,0.035845604259521,0.348600976401940,0.761224042391405,0.080466717015952,0.516037691850215,0.522710404824466,0.617284235777333,0.701258162967861,0.893122011329979,0.549039934296161,0.361785017652437,0.273252281127498,0.002180539770052,0.511852006660774,0.810226489091292,0.088902373565361,0.020367031684145,0.757151857949793,0.949976094532758,0.626453359145671,0.337753866566345,0.111943373456597,0.820268439128995,0.871001188876107,0.640892093302682,0.652368002338335,0.986262154066935,0.495184733765200,0.806582966586575,0.686738115502521,0.932791559025645,0.084745124680921,0.749041203875095,0.165930605726317,0.113501367392018,0.767473491374403,0.294543480034918,0.039890009211376,0.180821188725531,0.543702576309443,0.143636408727616,0.958782168105245,0.124424194218591,0.612999925389886,0.621601832099259,0.755549985915422,0.547678162343800,0.352846231078729,0.731072335969657,0.133050534641370,0.185305566294119,0.784785140305758,0.039132652804255,0.209707683417946,0.258308726130053,0.008154225535691,0.952121437527239,0.333495619939640,0.966680078767240,0.089682775316760,0.028472319711000,0.250670959707350,0.943951364606619,0.206609070999548,0.303914008662105,0.560901274438947,0.799885306041688,0.684787222649902,0.021442996803671,0.932014442514628,0.803911742288619,0.302879851311445,0.703262339113280,0.627076427917928,0.520636982051656,0.393417589599267,0.464900131104514,0.717423052061349,0.185992856509984,0.955571368569508,0.247095941333100,0.415032284334302,0.828836841974407,0.282982763135806,0.262286548502743,0.260423746192828,0.910879820585251,0.319513977970928,0.762161131482571,0.405097215203568,0.388883653329685,0.835881294216961,0.082901000510901,0.605210470035672,0.063027744181454,0.625769755570218,0.365399891044945,0.487929795635864,0.096546080429107,0.923803278245032,0.510749550536275,0.428718517301604,0.680826916359365,0.169762935955077,0.173998642945662,0.113895247457549,0.445517017273232,0.422664572251961,0.466288100229576,0.765929831424728,0.376738699851558,0.398784040007740,0.855766162974760,0.624820738332346,0.832937517901883,0.531933421967551,0.308314053807408,0.197789131198078,0.805155114736408,0.120554698165506,0.590071898652241,0.576176782837138,0.292911301832646,0.811206815065816,0.715632639825344,0.077864097896963,0.247037495486438,0.388592080911621,0.093885198002681,0.788497776957229,0.148269842611626,0.469253898365423,0.652921746252105,0.945381791098043,0.218650205060840,0.762936584884301,0.067638070089743,0.084841467440128,0.151580474572256,0.913469645893201,0.291280967649072,0.975321292178705,0.329123680246994,0.623095232062042,0.555617190897465,0.431964130140841,0.225232895696536,0.193974198773503,0.481900624698028,0.703898170730099,0.346727557713166,0.344905133824795,0.052837392082438,0.317737381439656,0.493039208231494,0.931390747893602,0.359719682950526,0.569993782788515,0.071977915707976,0.327807147754356,0.203341439599171,0.460088754771277,0.702499071368948,0.605083909584209,0.397360654780641,0.659583146218210,0.693769460543990,0.333404924953356,0.908746622037143,0.333423477131873,0.067510054679587,0.078163704602048,0.789298687595874,0.079853764735162,0.414658706868067,0.837791070807725,0.186125620501116,0.720978682162240,0.441700685769320,0.485548556316644,0.373171550920233,0.138229318661615,0.144518485292792,0.563126838998869,0.068650599801913,0.320101594086736,0.926046407083049,0.101360358297825,0.935663111507893,0.376926446799189,0.926353157032281,0.413863233523443,0.634092238266021,0.055931702256203,0.171940420055762,0.869604113511741,0.103977922117338,0.011936278082430,0.472840650938451,0.263603604631498,0.225544779794291,0.301680053817108,0.667102629551664,0.232097118860111,0.548852395266294,0.497124216752127,0.501555376918986,0.084004310192540,0.210621523205191,0.760128803551197,0.550187715562060,0.299163374351338,0.674664968857542,0.952231766888872,0.313352685654536,0.318808451294899,0.562381365336478,0.160158510087058,0.336082791211084,0.678183275507763,0.451114933704957,0.722002994269133,0.008007274474949,0.780384464655071,0.571030275197700,0.471971728838980,0.218026022892445,0.481674000155181,0.063103882363066,0.639118124730885,0.225250937044621,0.467635411536321,0.948626150609925,0.438892247155309,0.742570401635021,0.734686458716169,0.334329067729414,0.813904580427334,0.972633397905156,0.809387671528384,0.512028886005282,0.544047259958461,0.414598805364221,0.767711419379339,0.737613095669076,0.011091480497271,0.618561393115669,0.870366772869602,0.924560892395675,0.653447108576074,0.219055379973724,0.359179157065228,0.044734953437001,0.900193815818056,0.781887686578557,0.440593062201515,0.102108667138964,0.853263157419860,0.163712434703484,0.436076415237039,0.545630825217813,0.868947009788826,0.547241711989045,0.730325317941606,0.106171968858689,0.389178914250806,0.608528540935367,0.715052393265069,0.034471418708563,0.017695794347674,0.240269990870729,0.457763653248549,0.360337468795478,0.299538869876415,0.528605887899175,0.053043049061671,0.452828775160015,0.564594678580761,0.572092103539035,0.840301521122456,0.136352876201272,0.710259463870898,0.887775700539351,0.522613286972046,0.713021565927193,0.342024142853916,0.929605760145932,0.561543895862997,0.214619570178911,0.642793013947085,0.743174851406366,0.871261243242770,0.248321661725640,0.234313056105748,0.027372383046895,0.476039734203368,0.282092517474666,0.270364815602079,0.299685118487105,0.953497831244022,0.713870214298368,0.021470041712746,0.755173535551876,0.705833627609536,0.354991965694353,0.679510357789695,0.317400365136564,0.582899238914251,0.194432075833902,0.171641726512462,0.993818831862882,0.728119216859341,0.453811078332365,0.321231971727684,0.325497866841033,0.689166716067120,0.114415964111686,0.848197785206139,0.976998283294961,0.972432713024318,0.217295165406540,0.541652684099972,0.121468527242541,0.635763989062980,0.913913810392842,0.426490910584107,0.491846268530935,0.040036779129878,0.216733386740088,0.219108466291800,0.886164973955601,0.746690586209297,0.190403079614043,0.734270412940532,0.635578133864328,0.909609437687322,0.220184085192159,0.444480421720073,0.161924841348082,0.347320152912289,0.373544416157529,0.418566167354584,0.307210735045373,0.128767690388486,0.415091984439641,0.803938432130963,0.292980218306184,0.212677781004459,0.537632534280419,0.380541327875108,0.731831943616271,0.574699707096443,0.750872204313055,0.009867584332824,0.946412850171328,0.357765265274793,0.035950954770669,0.197658480610698,0.234833252849057,0.403380367439240,0.685426893876866,0.356529751559719,0.767083082115278,0.063126918626949,0.023091382347047,0.756049086805433,0.542104938998818,0.090103003196418,0.288448917679489,0.676407954422757,0.384898364078254,0.317579003982246,0.654364874353632,0.641431349329650,0.361669838661328,0.176530785625800,0.758908303920180,0.156283156480640,0.646676302654669,0.852995453635231,0.248251416953281,0.570291391806677,0.676593942800537,0.443550039315596,0.578556019114330,0.568144940771163,0.734720449894667,0.116055428748950,0.459406235720962,0.230986383976415,0.488098615780473,0.720567334443331,0.771656286669895,0.672938324045390,0.160398812033236,0.306663507362828,0.054791619768366,0.011503661982715,0.672241539694369,0.061786610633135,0.306870938278735,0.729752715909854,0.858520267996937,0.478324933443218,0.853192990878597,0.309973355382681,0.999122741632164,0.146914495388046,0.237415035488084,0.920985851204023,0.550489185145125,0.646223001414910,0.286926071392372,0.251922453520820,0.118011902086437,0.980611936887726,0.757161588873714,0.484767308225855,0.439595196396112,0.069513334659860,0.018542673671618,0.873223185539246,0.104419612791389,0.922706539975479,0.143108071060851,0.308508061571047,0.230270312633365,0.590105868177488,0.593001326546073,0.627621423453093,0.967191220028326,0.287910186452791,0.265731433872133,0.811403740430251,0.251932387938723,0.621914614457637,0.742529185954481,0.147378007415682,0.002217220142484,0.959611276397482,0.316411659820005,0.743983092252165,0.353634031023830,0.442154129268602,0.173864546930417,0.082472257781774,0.521001859102398,0.807969660032541,0.581524529261515,0.333157047862187,0.855219516437501,0.863640958908945,0.555796465603635,0.936571686994284,0.197653688490391,0.049037617631257,0.040207755286247,0.233650306938216,0.625707746250555,0.807923751184717,0.719467669725418,0.559012593002990,0.958126756595448,0.831828321330249,0.639253079891205,0.748088424559683,0.071237749187276,0.185061672236770,0.739469774765894,0.264010896207765,0.882756377803162,0.056465308414772,0.984460965497419,0.723017949843779,0.416750394506380,0.468770928215235,0.433869250351563,0.608577552018687,0.173245008103549,0.406738084508106,0.975723153445870,0.671282100258395,0.709436086472124,0.172514575999230,0.534616479650140,0.382454496342689,0.065798183670267,0.625241223722696,0.974771754350513,0.863916094647720,0.629071658942848,0.561962723033503,0.562063509365544,0.575968097895384,0.106095094233751,0.543207540875301,0.706855162279680,0.351134007098153,0.215531949186698,0.614892905112356,0.484668377321213,0.220876041101292,0.324101892765611,0.588826331775635,0.427638711407781,0.882096220040694,0.227964402642101,0.809512634063140,0.584795460570604,0.077770179836079,0.296376275829971,0.958944333251566,0.340122638037428,0.031947231618688,0.034679173491895,0.465078851208091,0.371286870678887,0.823188042966649,0.005688882665709,0.372702954337001,0.004922895692289,0.753448792733252,0.010182294528931,0.614140843274072,0.467151165939867,0.377280595712364,0.193685642676428,0.196556095499545,0.559788721147925,0.344461991684511,0.934841538779438,0.861530604539439,0.880122913978994,0.771158323157579,0.028655199101195,0.692929441109300,0.891351521946490,0.988348172511905,0.597940117819235,0.476027627242729,0.827868021791801,0.775153090246022,0.398325183661655,0.758738196222112,0.208196761086583,0.074346542824060,0.690545011777431,0.687743744114414,0.857333046384156,0.867279568687081,0.834361715707928,0.090523099061102,0.701540825190023,0.249590584076941,0.505254954332486,0.966041807550937,0.183516832534224,0.056143723428249,0.029365078313276,0.832801452605054,0.385962069500238,0.604777779197320,0.647768883733079,0.330939702456817,0.476789325708523,0.093428768916056,0.759726973250508,0.855561563046649,0.923377832863480,0.454754438251257,0.343990986933932,0.569116149563342,0.543839819962159,0.046897144755349,0.624814177863300,0.248209875309840,0.629485163372010,0.535890692844987,0.020443824119866,0.866377889178693,0.700939632952213,0.880693986080587,0.484116534702480,0.551247584167868,0.681581430835649,0.274850444169715,0.251609762432054,0.431143813533708,0.960828030947596,0.931875202571973,0.325367942452431,0.817939436761662,0.400973125826567,0.550645690644160,0.172221146058291,0.698011696338654,0.145764017710462,0.251222209073603,0.741419522091746,0.247687095776200,0.243146686581895,0.662743815220892,0.096516403369606,0.410671201534569,0.589276792714372,0.352103100391105,0.520018099341542,0.567248543258756,0.668998260749504,0.760259097907692,0.976467953296378,0.363022827776149,0.606725280173123,0.681031116284430,0.746356518473476,0.834288910496980,0.467046490870416,0.636816030368209,0.963291598251089,0.979141943389550,0.362595289945602,0.001502034487203,0.672779033426195,0.646698231110349,0.020209359936416,0.257381958421320,0.072411844972521,0.098475307226181,0.939135836903006,0.403590285452083,0.291049502789974,0.339359722100198,0.039071425329894,0.760519948555157,0.745035993633792,0.059449436608702,0.766395868035033,0.838031063554808,0.835781095083803,0.457348143914714,0.694025950040668,0.999844173667952,0.323115515056998,0.973355665570125,0.523771365405992,0.586317997192964,0.909751587780192,0.365384128876030,0.630632813787088,0.466793403029442,0.552574096946046,0.705487644067034,0.287466919049621,0.829946429003030,0.787765317596495,0.884125251090154,0.356790635269135,0.843529239762574,0.053551057586446,0.833560739876702,0.984638682333753,0.131819858215749,0.482921442249790,0.164821944199502,0.334334897575900,0.780096407979727,0.018243230879307,0.479486037511379,0.156891619786620,0.385037909960374,0.228141247527674,0.675241381628439,0.643467131303623,0.271689857821912,0.527932899538428,0.105020064860582,0.863653938518837,0.756831555394456,0.459606549935415,0.310543426079676,0.627358944388106,0.442461253609508,0.830353396013379,0.202692005783319,0.106602244777605,0.954731501173228,0.827883756952360,0.436459742486477,0.789287781575695,0.407502939691767,0.812296306248754,0.457634190563112,0.874428695999086,0.066168675199151,0.464761534938589,0.059985544998199,0.296524676494300,0.430914573837072,0.138980251504108,0.052587556187063,0.655444730538875,0.766034651547670];
+function draw(){
+ const n=Number(s.value);let k=0;
+ ctx.clearRect(0,0,600,600);ctx.strokeStyle='#455753';ctx.lineWidth=2;ctx.strokeRect(45,25,530,530);
+ ctx.beginPath();ctx.moveTo(45,555);ctx.arc(45,555,530,-Math.PI/2,0);ctx.closePath();ctx.fillStyle='#e3f1eb';ctx.fill();ctx.stroke();
+ ctx.font='24px Georgia';ctx.fillStyle='#18362d';ctx.fillText('0',24,582);ctx.fillText('1',566,582);ctx.fillText('1',19,35);ctx.fillText('x',303,582);ctx.fillText('y',15,291);
+ for(let i=0;i<n;i++){
+  const x=v[i],y=v[i+500],a=45+530*x,b=555-530*y;
+  ctx.beginPath();
+  if(x*x+y*y<=1){k++;ctx.arc(a,b,4.3,0,2*Math.PI);ctx.fillStyle='#116451';ctx.fill()}
+  else{ctx.strokeStyle='#9b4611';ctx.lineWidth=3;ctx.moveTo(a-4,b-4);ctx.lineTo(a+4,b+4);ctx.moveTo(a+4,b-4);ctx.lineTo(a-4,b+4);ctx.stroke()}
+ }
+ el.querySelector('.msg10').textContent=k+' dentro e '+(n-k)+' fora. Estimativa de π = 4 × '+k+' / '+n+' = '+(4*k/n).toFixed(4).replace('.',',')+'.';
+}
+s.onchange=draw;draw();
+})();
+</script>
+```
+
+Com 500 pontos, 402 estão dentro. A estimativa é $4 \times 402/500=3{,}216$. Compare-a com `pi` no R. O que aconteceria se você substituísse `y <- runif(B)` por `y <- x`? Os pontos se concentrariam na diagonal. Mesmo que cada coordenada isolada tenha distribuição uniforme, o par deixou de cobrir o quadrado uniformemente.
+
+Para reproduzir a tela de 50 pontos, use `4 * mean(dentro[1:50])` depois de gerar os 500 pares. Se você alterar `B` para 50 logo no início, a sequência de números usada para `y` começará no sorteio 51 em vez do 501. A semente é a mesma, mas os pares mudam.
+
+## Bootstrap — e se tivéssemos observado outra amostra?
+
+Volte às fichas. Se o objetivo for descrever as cinco durações válidas do lote, já podemos calcular sua média. A soma é 240 e a média é 48 minutos. Não existe incerteza sobre essa média das cinco fichas conhecidas.
+
+Agora imagine outro estudo. Vamos tratar as cinco durações como uma pequena amostra independente de viagens realizadas em condições semelhantes. Queremos saber quanto a média amostral poderia variar se repetíssemos a coleta de cinco viagens. Como dispomos de apenas uma amostra, vamos usá-la como uma representação provisória da distribuição de onde vieram os dados.
+
+O **bootstrap não paramétrico** atribui a cada observação a mesma chance de ser sorteada. Retiramos cinco fichas **com reposição**, calculamos a média e guardamos o resultado. Repetimos a operação muitas vezes. A distribuição dessas médias ajuda a avaliar a variabilidade da média amostral sob as hipóteses adotadas.
+
+### Laboratório 11 — Por que devolver a ficha?
+
+Escreva os cinco valores em cartões. Sem reposição, retire todos e some os minutos. Repita em outra ordem. Qual é a única média possível? Agora faça um sorteio com reposição.
+
+```{.webr}
+set.seed(45)
+v <- c(30, 20, 120, 45, 25)
+id <- c("F1", "F3", "F5", "F7", "F8")
+j <- sample.int(length(v), length(v), replace = TRUE)
+data.frame(posicao = j, ficha = id[j], minutos = v[j])
+mean(v[j])
+```
+
+A terceira posição do vetor reduzido corresponde à ficha F5. Ela aparece três vezes na primeira reamostra. Verifique à mão a média de 25, 120, 20, 120 e 120. Compare com a média de 48 minutos e explique a diferença sem usar a palavra “sorte”.
+
+### Simulação — acompanhe o peso de uma observação
+
+Avance uma reamostra de cada vez. Depois use a barra para ir à reamostra 500. Os cartões mostram somente a reamostra selecionada. O resumo acumula as médias desde a primeira até a que está na tela.
+
+```{=html}
+<section id="boot10" class="p10" aria-label="Reamostras de cinco viagens">
+<label for="passo10">Reamostra <strong>1</strong> de 500</label>
+<input id="passo10" type="range" min="1" max="500" value="1">
+<button type="button">Voltar</button><button type="button" class="go10">Avançar</button><button type="button">Ir a 500</button><button type="button">Reiniciar</button>
+<div class="cards10"></div>
+<small>O asterisco identifica todas as cópias de uma ficha repetida.</small>
+<div class="msg10" role="status"></div>
+</section>
+<script>
+(()=>{
+const el=document.getElementById('boot10'),bar=el.querySelector('input'),btn=el.querySelectorAll('button'),id=[1,3,5,7,8],v=[30,20,120,45,25],seq='5323335444154435125322352515241231533212313414332211334121525142332125125124153155115533453513513434314544331234211342514155335252212551415551224111343144525222451144251253315354534313342414414352122245542232313324551511245122114212244555133311134144245453515443132521122245113444412333441322345132432334255433242421125541324255554153111544423423412143355251421322133421114215211355434521212244252421413342215241225121555235552425422122433554222444333242513221235121424154335155123421225113235432542441224513155523341223453511551315113533513332224314315521451111223441231241324345424231123132541223325212543253311334321433313421543433513411335532131235133214254124524551324533111123541232425344243411334523455134413334534413111333113452442435435342153152535155245331532151535224432423525211242523132542455435455114314315213433435223343215225255551322324525545125553114515412533344443323512225114411232353311142243543311543412524254554313414455245132433351343133511521235135414252543325335113533454543235135442543144123355145452141444313122311532455121535445314315254454352514132243442252354445244131353213432324322425354134223355213122314225244425451113554142222324113254232124433542144153131343411124425223534414213541244324351313233135441311125313343533221144141112242544342424415342455452221253242215542125423521354433211253351354222534541533355413454541552522415552231335524232352515544331222232135544112224222543134312415121533245122521524241315555125345353224211313234514443111555413325141311351151535354222211431432412234414145255552125553213445515533554453121532125412152232334151155431455125421153545111344111122113435432523312325452554452433541232521321114231521341331513213312515215114133545311155145232341544514131422251113511333351133242253451355551551143211244142251132414442543244325531342115241441542535512213312221545533355154521441143311255313552435525133232351521235213331235221522531411455321324434543551351514551325122414423212135253253222241253223123453431134512423551353331211512542512413141514354355211143433511533235414352541352152452445141445254315515141452151235243412235521522554425113143144252323445554311352111334235443443215241143235433445544442554553413513544143252242524324515441433425412335551124241153524422554552222221121325233242432153241144215152534234214434254314425443413143142512331152531413445323512445531235354554424515543411113533555411351543114432114335231215122415113243311413123221453221124533254311451511431143431223341552433313342254433154312452532224';
+const a=Array.from({length:500},(_,i)=>Array.from(seq.slice(5*i,5*i+5),d=>Number(d)-1)),sum=x=>x.reduce((u,w)=>u+w,0),m=a.map(row=>sum(row.map(j=>v[j]))/5),fmt=x=>x.toFixed(3).replace('.',',');
+function show(k){
+ bar.value=k;el.querySelector('strong').textContent=k;
+ btn[0].disabled=k===1;btn[1].disabled=k===500;
+ const row=a[k-1],box=el.querySelector('.cards10');box.replaceChildren();
+ for(let j of row){
+  const rep=row.filter(x=>x===j).length>1,c=document.createElement('span'),l=document.createElement('small');
+  if(rep)c.className='dup10';
+  l.textContent='F'+id[j]+(rep?' *':'');c.append(l,v[j]+' min');box.append(c)
+ }
+ const means=m.slice(0,k),mu=sum(means)/k,sd=k>1?fmt(Math.sqrt(sum(means.map(x=>(x-mu)**2))/(k-1)))+' min':'indefinido com uma média';
+ el.querySelector('.msg10').textContent='Média desta reamostra = '+m[k-1]+' min. Média das '+k+' médias = '+fmt(mu)+' min. Desvio padrão das médias = '+sd+'.';
+}
+bar.oninput=()=>show(Number(bar.value));btn.forEach((b,i)=>b.onclick=()=>show([Number(bar.value)-1,Number(bar.value)+1,500,1][i]));show(1);
+})();
+</script>
+```
+
+### Laboratório 12 — Cada coluna é uma nova amostra
+
+Desenhe uma matriz com cinco linhas e três colunas. Copie os índices da primeira reamostra na primeira coluna. Em qual direção você deve percorrer a matriz para obter uma média por reamostra?
+
+```{.webr}
+set.seed(45)
+v <- c(30, 20, 120, 45, 25)
+n <- length(v)
+ind <- replicate(500, sample.int(n, n, replace = TRUE))
+amostras <- matrix(v[ind], nrow = n)
+amostras[, 1:3]
+m <- colMeans(amostras)
+c(original = mean(v), centro = mean(m), erro_padrao = sd(m))
+quantile(m, c(0.025, 0.975))
+```
+
+Como `v` é um vetor, `v[ind]` devolve os valores na ordem em que os índices são percorridos, coluna por coluna. `matrix` recompõe a grade. Confira se `amostras[, 1]` coincide com os cinco cartões do laboratório anterior. Com `rowMeans` teríamos cinco médias, uma para cada posição de retirada. A pergunta pede 500 médias.
+
+| Quantidade | Valor aproximado em minutos | Interpretação |
+|:---|---:|:---|
+| `mean(v)` | 48 | Média das viagens observadas |
+| `mean(m)` | 48,056 | Centro das médias simuladas |
+| `sd(m)` | 16,799 | Estimativa bootstrap do erro padrão da média |
+| `quantile(m, c(0.025, 0.975))` | 24 e 85 | Limites percentílicos da distribuição simulada |
+
+**Devo dividir `sd(m)` por $\sqrt{500}$?** Para estimar a variação entre médias de amostras de cinco viagens, use `sd(m)` diretamente. A divisão mediria outra coisa, a precisão com que as 500 reamostras independentes aproximam o centro da distribuição bootstrap, condicionada aos dados.
+
+Com apenas cinco observações, o valor 120 exerce forte influência. O bootstrap não cria informações sobre viagens ausentes nem corrige a seleção das fichas válidas. Se as viagens forem dependentes ou se os registros inválidos se concentrarem em trajetos longos, a interpretação fica comprometida. Os percentis ilustram o procedimento. Estes dados não sustentam uma garantia de cobertura de 95% para a média de todas as viagens.
+
+## O que muda de um problema para outro?
+
+| Experimento | Unidade simulada | Resultado guardado por repetição |
+|:---|:---|:---|
+| Auditoria | Três fichas sob uma regra de retirada | Indicador de três válidas |
+| Moeda | Uma sequência de tamanho fixado | Indicador de desvio superior a cinco pontos percentuais |
+| Área | Um par de coordenadas | Indicador de ponto interno ou na fronteira |
+| Bootstrap | Cinco observações com reposição | Média em minutos |
+
+A auditoria e a aproximação de π usam um modelo especificado para estimar uma quantidade por Monte Carlo. O bootstrap usa a distribuição empírica para estudar a variação de uma estatística. Neste capítulo também usamos Monte Carlo para executar o bootstrap. Em todos os casos, tente completar a frase “uma repetição começa quando ... e termina quando ...” antes de abrir o editor.
+
+## Exercícios interativos de fixação
+
+Substitua `NULL` pelo corpo da função de cada editor. Mantenha o nome, os argumentos e a chamada de exemplo. Faça primeiro a conta no caderno. Os exercícios recebem sorteios já realizados para que duas soluções possam ser comparadas sem depender de sementes. O corretor faz novas chamadas e verifica os resultados. Teste também seus próprios casos.
+
+Se precisar de ajuda, use **Show Hint** e, depois, **Next Hint**. Considere entradas sem nomes e sem ausências, salvo indicação em contrário. Os vetores têm pelo menos um elemento.
+
+### Exercício 1 — Uma tentativa completa
+
+Em `sucesso(valida, j)`, receba o vetor lógico da urna e as posições sorteadas. Devolva um único valor lógico que indique se todas as fichas sorteadas são válidas. Posições podem se repetir.
+
+```{.webr}
+#| exercise: cap10-ex1
+sucesso <- function(valida, j) {
+  NULL
+}
+sucesso(c(TRUE,FALSE,TRUE),c(3,1,3))
+```
+
+::: {.hint exercise="cap10-ex1"}
+**Dica 1.** Selecione primeiro as fichas sorteadas.
+:::
+
+::: {.hint exercise="cap10-ex1"}
+**Dica 2.** Qual função exige que todas as condições sejam verdadeiras?
+:::
+
+```{.webr}
+#| exercise: cap10-ex1
+#| check: true
+avaliar <- function() {
+  nome <- "sucesso"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(valida, j) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(TRUE,FALSE,TRUE),c(3,1,3))),
+    quote(f(c(TRUE,FALSE),1:2)),
+    quote(f(FALSE,1)),
+    quote(f(c(FALSE,TRUE),2)))
+  alvos <- list(TRUE, FALSE, FALSE, TRUE)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira se você examinou todas e somente as posições sorteadas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Você distinguiu a urna da tentativa." else msg)
+```
+
+### Exercício 2 — Um resultado por coluna
+
+Cada coluna da matriz lógica `a` é uma tentativa. Em `por_tentativa(a)`, devolva um vetor lógico com um resultado por coluna indicando se todas as retiradas foram válidas.
+
+```{.webr}
+#| exercise: cap10-ex2
+por_tentativa <- function(a) {
+  NULL
+}
+por_tentativa(matrix(c(TRUE,TRUE,FALSE,TRUE,TRUE,FALSE),2))
+```
+
+::: {.hint exercise="cap10-ex2"}
+**Dica 1.** Quantas linhas há em cada coluna?
+:::
+
+::: {.hint exercise="cap10-ex2"}
+**Dica 2.** Compare cada soma de coluna com o número de linhas.
+:::
+
+```{.webr}
+#| exercise: cap10-ex2
+#| check: true
+avaliar <- function() {
+  nome <- "por_tentativa"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(a) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(matrix(c(TRUE,TRUE,FALSE,TRUE,TRUE,FALSE),2))),
+    quote(f(matrix(TRUE,3,1))),
+    quote(f(matrix(c(FALSE,TRUE),1))))
+  alvos <- list(c(TRUE,FALSE,FALSE), TRUE, c(FALSE,TRUE))
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Percorra as colunas e devolva um indicador lógico por tentativa.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Cada coluna produziu uma decisão." else msg)
+```
+
+### Exercício 3 — O denominador da probabilidade
+
+Em `probabilidade(x)`, receba o vetor lógico de sucessos das tentativas e devolva a proporção de sucessos, entre zero e um.
+
+```{.webr}
+#| exercise: cap10-ex3
+probabilidade <- function(x) {
+  NULL
+}
+probabilidade(c(TRUE,FALSE,TRUE))
+```
+
+::: {.hint exercise="cap10-ex3"}
+**Dica 1.** Cada TRUE vale um na soma.
+:::
+
+::: {.hint exercise="cap10-ex3"}
+**Dica 2.** O denominador inclui os fracassos.
+:::
+
+```{.webr}
+#| exercise: cap10-ex3
+#| check: true
+avaliar <- function() {
+  nome <- "probabilidade"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(TRUE,FALSE,TRUE))),
+    quote(f(FALSE)),
+    quote(f(c(TRUE,TRUE))),
+    quote(f(c(FALSE,FALSE,TRUE,TRUE))))
+  alvos <- list(2/3, 0, 1, 0.5)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Divida o total de sucessos pelo número de tentativas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A proporção está na escala pedida." else msg)
+```
+
+### Exercício 4 — O caminho da moeda
+
+Em `trajetoria(x)`, transforme um vetor de zeros e uns nas proporções acumuladas de caras, desde o primeiro lançamento.
+
+```{.webr}
+#| exercise: cap10-ex4
+trajetoria <- function(x) {
+  NULL
+}
+trajetoria(c(1,0,0,1))
+```
+
+::: {.hint exercise="cap10-ex4"}
+**Dica 1.** Escreva os numeradores de cada etapa.
+:::
+
+::: {.hint exercise="cap10-ex4"}
+**Dica 2.** Divida `cumsum(x)` pelas posições correspondentes.
+:::
+
+```{.webr}
+#| exercise: cap10-ex4
+#| check: true
+avaliar <- function() {
+  nome <- "trajetoria"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(1,0,0,1))),
+    quote(f(0)),
+    quote(f(c(0,1,1))))
+  alvos <- list(c(1,1/2,1/3,1/2), 0, c(0,1/2,2/3))
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Cada posição precisa do seu próprio denominador.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A sequência preserva os resultados de cada etapa." else msg)
+```
+
+### Exercício 5 — Uma fronteira exata
+
+Em `fora_limite(k, n)`, receba as contagens de caras em sequências de `n` lançamentos cada. Devolva a fração de sequências cuja proporção se afasta de 0,5 por **mais de** 0,05. Use contagens inteiras.
+
+```{.webr}
+#| exercise: cap10-ex5
+fora_limite <- function(k, n) {
+  NULL
+}
+fora_limite(c(8,9,10,11,12),20)
+```
+
+::: {.hint exercise="cap10-ex5"}
+**Dica 1.** Para 20 lançamentos, 9 e 11 estão exatamente na fronteira.
+:::
+
+::: {.hint exercise="cap10-ex5"}
+**Dica 2.** Multiplique os dois lados de |k/n − 0,5| > 0,05 por 20n.
+:::
+
+```{.webr}
+#| exercise: cap10-ex5
+#| check: true
+avaliar <- function() {
+  nome <- "fora_limite"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(k, n) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(8,9,10,11,12),20)),
+    quote(f(c(45,55),100)),
+    quote(f(c(0,1),1)),
+    quote(f(c(4,5,6),10)))
+  alvos <- list(2/5, 0, 1, 2/3)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira os dois lados e exclua a igualdade na fronteira.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Você respeitou a desigualdade estrita." else msg)
+```
+
+### Exercício 6 — Precisão de Monte Carlo
+
+Em `erro_mc(p, B)`, calcule o erro padrão estimado de uma proporção `p` em `B` tentativas independentes. Os dois argumentos são escalares.
+
+```{.webr}
+#| exercise: cap10-ex6
+erro_mc <- function(p, B) {
+  NULL
+}
+erro_mc(0.5,100)
+```
+
+::: {.hint exercise="cap10-ex6"}
+**Dica 1.** A variância de um indicador é p vezes seu complemento.
+:::
+
+::: {.hint exercise="cap10-ex6"}
+**Dica 2.** Divida a variância por B antes de extrair a raiz.
+:::
+
+```{.webr}
+#| exercise: cap10-ex6
+#| check: true
+avaliar <- function() {
+  nome <- "erro_mc"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(p, B) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(0.5,100)),
+    quote(f(0.2,400)),
+    quote(f(0,30)),
+    quote(f(1,10)))
+  alvos <- list(0.05, 0.02, 0, 0)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Revise a posição de B em relação à raiz quadrada.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O erro padrão diminui com a raiz do esforço de simulação." else msg)
+```
+
+### Exercício 7 — Um quarto de círculo
+
+Em `estimar_pi(x, y)`, receba coordenadas pareadas no quadrado unitário. Inclua a fronteira e devolva a estimativa de π.
+
+```{.webr}
+#| exercise: cap10-ex7
+estimar_pi <- function(x, y) {
+  NULL
+}
+estimar_pi(c(0,1,1),c(0,0,1))
+```
+
+::: {.hint exercise="cap10-ex7"}
+**Dica 1.** Compare o quadrado da distância com um.
+:::
+
+::: {.hint exercise="cap10-ex7"}
+**Dica 2.** A proporção de pontos internos estima apenas um quarto de π.
+:::
+
+```{.webr}
+#| exercise: cap10-ex7
+#| check: true
+avaliar <- function() {
+  nome <- "estimar_pi"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, y) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(0,1,1),c(0,0,1))),
+    quote(f(1,1)),
+    quote(f(c(0.7,0),c(0.7,1))),
+    quote(f(c(0.8,0.8),c(0.8,0.5))))
+  alvos <- list(8/3, 0, 4, 2)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira a escala, os quadrados e os pontos sobre o arco.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A área foi convertida para a escala de π." else msg)
+```
+
+### Exercício 8 — Reamostras por índice
+
+Em `medias_boot(v, ind)`, cada coluna de `ind` contém as posições de uma reamostra do vetor numérico `v`. Devolva um vetor de médias, na ordem das colunas e sem eliminar repetições.
+
+```{.webr}
+#| exercise: cap10-ex8
+medias_boot <- function(v, ind) {
+  NULL
+}
+medias_boot(c(10,20,60),matrix(c(1,1,2,3,3,3),3))
+```
+
+::: {.hint exercise="cap10-ex8"}
+**Dica 1.** Desenhe a matriz dos valores que correspondem às posições.
+:::
+
+::: {.hint exercise="cap10-ex8"}
+**Dica 2.** Reconstrua as dimensões depois de usar `v[ind]` ou aplique uma função a cada coluna.
+:::
+
+```{.webr}
+#| exercise: cap10-ex8
+#| check: true
+avaliar <- function() {
+  nome <- "medias_boot"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(v, ind) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(10,20,60),matrix(c(1,1,2,3,3,3),3))),
+    quote(f(c(5,9),matrix(c(2,1),2))),
+    quote(f(42,matrix(1,1,3))))
+  alvos <- list(c(40/3,60), 7, rep(42,3))
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Use os valores nas posições sorteadas e conserve a multiplicidade de cada ficha.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Cada média usa os valores de uma reamostra completa." else msg)
+```
+
+## Oficina no RStudio
+
+Escreva as previsões como comentários no script. Em cada bloco, escolha uma saída que possa conferir sem executar o programa. Guarde também uma tentativa que deu errado e registre como descobriu o problema.
+
+### Reconstruir e conferir
+
+1. **As oito fichas.** Liste as combinações de três fichas válidas à mão. Depois consulte `?combn` e enumere todos os trios da urna. Quantos trios são favoráveis? Por que a ordem não altera a resposta?
+2. **Identidades repetidas.** Com reposição, calcule a chance de aparecer pelo menos uma ficha repetida em três retiradas. Comece pela chance de três fichas distintas. Simule dez mil trios para conferir.
+3. **A ficha solitária.** A ficha de posição 7 é a única elegível. Compare `sample(7, 1)` com o sorteio de uma posição no vetor `elegiveis <- 7`. Explique o risco mesmo que o primeiro comando devolva 7.
+4. **Depuração.** Um colega repetiu `rep(sample.int(8, 3), 100)` e organizou o resultado em três linhas. Preveja quantas colunas distintas encontrará. Corrija o comando e explique por que ainda podem ocorrer colunas iguais.
+
+### Medir a variação
+
+5. **Dois caminhos.** Para a semente 108, obtenha as proporções acumuladas de caras nas posições 10, 50, 100, 500 e 1.000. Repita para 2027. Em qual trajetória a distância até 0,5 aumenta entre 50 e 100?
+6. **Efeito do orçamento.** Para uma probabilidade de 0,5, compare os erros padrão teóricos de 100, 400 e 1.600 tentativas. Quantas tentativas seriam necessárias para um erro padrão de 0,005?
+7. **Fronteira.** Em vinte lançamentos, quais contagens ficam a mais de cinco pontos percentuais de 0,5? Some as probabilidades correspondentes com `dbinom` e compare com o laboratório 8.
+8. **Mudança de unidade.** Refaça o laboratório 9 em milímetros. Quais valores precisam mudar no modelo e no evento? Confira se os indicadores coincidem usando os mesmos erros convertidos.
+
+### Investigar uma hipótese
+
+9. **Diagonal.** Se `y <- x`, resolva $2x^2\leq 1$ para $0\leq x\leq1$. Para qual valor a estimativa de π tende agora? Confira com cem mil pares.
+10. **Reamostragem sem reposição.** Repita o laboratório 12 sorteando as cinco posições sem reposição. Preveja `sd(m)` e explique por que o resultado é inadequado para estudar a variabilidade da média.
+11. **Uma observação influente.** Qual é a probabilidade de 120 não aparecer em uma reamostra de cinco? Compare sua resposta à fração de colunas de `amostras` sem esse valor. A qual ficha corresponde o índice 3?
+12. **Nova estatística.** Calcule uma mediana por coluna da mesma matriz. Compare o desvio padrão das medianas com o das médias. Explique por que essa comparação, sozinha, não determina qual medida usar.
+
+## Desafio integrador da Parte III — a auditoria das quatro fichas
+
+A equipe mudou o protocolo. Agora sorteia **quatro fichas** e libera o lote se **pelo menos três** forem válidas. A regra oficial exige retirada sem reposição. Um programa antigo devolve a ficha à urna após cada retirada. A mudança afeta a chance de liberação?
+
+Antes de programar, desenhe quatro espaços e preencha-os com V ou F. Marque todos os padrões que liberam o lote. Descreva um resultado que o programa antigo permite e que o protocolo oficial impede. Explique por que `all` já não representa a regra de aprovação.
+
+### Contrato da função
+
+Implemente `auditar(tempos, B, repor = FALSE)` sem consultar objetos externos. Considere um vetor numérico de pelo menos quatro registros, um inteiro positivo `B` e um único valor lógico para `repor`. Rejeite argumentos incompatíveis com uma mensagem clara. Um tempo inválido continua na urna como ficha inválida.
+
+- Classifique cada duração uma única vez, antes de iniciar os sorteios.
+- Em cada repetição, sorteie quatro posições e guarde uma decisão lógica. Para a primeira versão, use `for` e um vetor previamente alocado.
+- Devolva um vetor numérico nomeado com `aprovacoes`, `proporcao` e `erro_mc`. Defina a semente fora da função.
+- Escreva uma segunda versão usando `replicate`. Para comparar as implementações, restaure a mesma semente antes de cada versão e mantenha a mesma ordem das chamadas aleatórias.
+
+### Como saber se o programa está correto?
+
+Verifique primeiro um lote inteiramente válido, outro inteiramente inválido e um lote de quatro fichas com exatamente três válidas sem reposição. Para o lote Norte, complete a tabela com dez mil tentativas de cada tipo. Execute novamente com outra semente.
+
+| Protocolo | Semente | Aprovações | Proporção | Erro padrão MC | Probabilidade exata |
+|:---|---:|---:|---:|---:|---:|
+| Sem reposição | 45 | | | | |
+| Com reposição | 45 | | | | |
+| Sem reposição | 108 | | | | |
+| Com reposição | 108 | | | | |
+
+::: {.callout-tip collapse="true"}
+## Pista para conferir a conta
+
+Sem reposição, conte separadamente as combinações com três válidas e uma inválida e as combinações com quatro válidas. Divida pelo total de grupos de quatro. Com reposição, cada retirada tem probabilidade $5/8$ de sucesso, independentemente das anteriores. Consulte `?phyper` e `?pbinom`. Se $X$ é a contagem de válidas, “pelo menos três” equivale a $X>2$.
+:::
+
+Entregue o script reproduzível, a tabela e um parecer de até oito linhas. Informe qual algoritmo respeita a regra, quantifique a diferença em pontos percentuais e explique se aumentar `B` resolveria o problema do programa antigo. Em dupla, troquem apenas os casos de teste. Cada pessoa deve explicar como identificaria uma solução que exclui as fichas inválidas antes de sortear.
+
+## Antes de encerrar a Parte III
+
+Feche o editor e responda em voz alta.
+
+- O que é uma repetição na auditoria? Qual é a diferença entre quatro retiradas e quatro tentativas?
+- Como uma sequência perfeitamente reproduzível pode responder à pergunta errada?
+- Quando uma coluna representa uma reamostra, o que significa calcular a média de uma linha?
+- Por que obter mais reamostras difere de coletar mais viagens?
+
+Volte às duas duplas do início. A primeira estimou a chance de retirar três fichas válidas sem reposição, aproximadamente 17,86%. A segunda estimou essa chance com reposição, aproximadamente 24,41%. Ambas podem ter programado corretamente a regra que escolheram. Apenas a primeira seguiu a instrução da equipe. O passo decisivo foi descobrir **quando a ficha voltava à urna**.
+
+Nos capítulos 6 a 10, uma condição passou a representar uma decisão, um laço passou a repetir um experimento, uma função passou a expressar uma regra e as operações vetorizadas organizaram resultados de milhares de tentativas. Para verificar se você domina esse percurso, altere a regra de liberação para “exatamente três” e indique quais linhas do script e quais contas de referência precisam mudar.
+
+Na Parte IV, as fichas chegarão em arquivos. Como descobrir se uma coluna de minutos foi lida como texto? O que acontece se uma ausência vier indicada por um traço? Antes de aplicar a função de auditoria, precisaremos verificar o que entrou no R.
+
+## Para consultar e aprofundar
+
+No Console do RStudio, abra `?sample` e procure a observação sobre vetores numéricos de comprimento um. Em `?Random`, localize a função que define a semente. Em `?Normal`, compare os argumentos de `pnorm` e `rnorm`. Reescreva um exemplo da ajuda com valores escolhidos por você e explique a saída a um colega.
+
+Para aprofundar a relação entre algoritmos e simulação, consulte @jones2009. Para retomar funções e operações com vetores, consulte @matloff2011.

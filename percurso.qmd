@@ -31,7 +31,7 @@ O capítulo 16 será complementar à integração computacional e poderá ser de
 7. [Estruturas de repetição](07-repeticoes.qmd).
 8. [Desenvolvimento de funções](08-funcoes.qmd).
 9. [Programação vetorizada e programação funcional](09-vetorizacao.qmd).
-10. Introdução à simulação computacional.
+10. [Introdução à simulação computacional](10-simulacao.qmd).
 
 ## Parte IV — Manipulação de dados
 
