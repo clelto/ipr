@@ -27,7 +27,7 @@ O capítulo 16 será complementar à integração computacional e poderá ser de
 
 ## Parte III — Lógica e programação em R
 
-6. Pensamento computacional, algoritmos e estruturas condicionais.
+6. [Pensamento computacional, algoritmos e estruturas condicionais](06-condicionais.qmd).
 7. Estruturas de repetição.
 8. Desenvolvimento de funções.
 9. Programação vetorizada e programação funcional.

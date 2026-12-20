@@ -1,8 +1,8 @@
-# Validação da Entrega 05 · IEE045
+# Validação da Entrega 06 · IEE045
 
-- Quarto 1.8.27 compilou 12 páginas. Os links locais e as âncoras dessas páginas e do HTML separado foram verificados.
-- Em R 4.6.2, os cinco scripts de validação concluíram 19, 51, 64, 64 e 64 testes dos corretores, totalizando 262. O quinto também conferiu as saídas finais de 12 laboratórios e o desafio com ordem invertida, ID sem correspondência, duplicidade e turno imprevisto.
-- No Chromium servido por HTTP local, foram executados os 12 laboratórios e uma tentativa correta e uma incorreta em cada um dos oito exercícios novos. Foram abertas as duas dicas do primeiro exercício.
-- A simulação da ficha foi verificada nas nove combinações. A contagem foi conferida nas três unidades, nas quatro combinações de fichas completas e no reinício, tanto no livro quanto no HTML de leitura.
-- A página do livro apresentou Source Serif 4 a 21 px com entrelinha de 31,5 px. A largura simulada de 390 px não gerou rolagem horizontal da página nas duas versões.
-- Não foram testados a atividade opcional com o pacote tibble, RStudio no Windows, aparelho móvel físico ou publicação no GitHub Pages. A verificação de links não abrangeu todos os destinos externos. Os testes do capítulo 5 não substituem a avaliação pedagógica em turma.
+- O Quarto 1.8.27 compilou 13 páginas do livro. A verificação dos arquivos locais e das âncoras nas 13 páginas e no HTML separado não encontrou referências ausentes.
+- Em R, os seis scripts de validação concluíram 19, 51, 64, 64, 64 e 64 casos de teste dos corretores, totalizando 326. No capítulo 6, cada corretor foi testado com duas soluções em dois conjuntos de entrada e quatro respostas incorretas. O script também conferiu a saída final dos 12 laboratórios, o lote original, os casos A a E do desafio e uma proporção pública igual a zero.
+- Em Chromium, o fluxograma foi percorrido com dez cartões, incluindo ida, volta e reinício. As três versões de depuração foram confrontadas com dez entradas cada. A verificação contemplou o livro e a leitura separada. Na página do livro havia 20 editores, texto em Source Serif 4 de 21 px e entrelinha de 31,5 px. As duas versões, à largura simulada de 390 px, não apresentaram rolagem horizontal da página.
+- O HTML separado permite estudar os exemplos, explorar as simulações e abrir dicas. A execução interativa de R utiliza o livro servido por HTTP e depende do carregamento dos recursos do webR.
+- Não foram verificados RStudio no Windows, telefone físico, publicação no GitHub Pages ou todos os links externos. Os testes não avaliam a aprendizagem dos estudantes.
+- Em Chromium com webR por HTTP local, foram executados os 12 laboratórios e duas tentativas por exercício (uma correta e uma incorreta). As duas dicas do primeiro exercício foram abertas.

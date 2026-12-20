@@ -24,6 +24,9 @@ book:
         - 03-vetores.qmd
         - 04-matrizes-arrays.qmd
         - 05-estruturas-dados.qmd
+    - part: "Parte III — Lógica e programação em R"
+      chapters:
+        - 06-condicionais.qmd
     - referencias.qmd
   sidebar:
     style: docked

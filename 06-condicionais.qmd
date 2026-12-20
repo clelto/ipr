@@ -1,0 +1,986 @@
+# Pensamento computacional, algoritmos e estruturas condicionais {#sec-condicionais}
+
+## A ficha dos 30 minutos
+
+Na oficina do capítulo anterior, seis atividades tinham duração conhecida. Uma dupla recebeu a tarefa de contar quantas foram concluídas **em até 30 minutos**. Ana encontrou três. Bruno encontrou uma. Ambos usaram os mesmos registros e sabiam calcular uma proporção.
+
+| Inscrito | Encontro 1 | Encontro 2 |
+|:--:|--:|--:|
+| 01 | 20 | `NA` |
+| 02 | 30 | 40 |
+| 03 | 40 | 50 |
+| 04 | `NA` | 30 |
+
+Ana circulou as duas atividades de 30 minutos. Bruno deixou as duas de fora. O desacordo cabe em um único sinal do teclado. No relatório, porém, a diferença é de duas atividades em seis.
+
+::: {.callout-note}
+## Lápis e papel — escreva para outra pessoa executar
+
+Sem usar R, escreva uma instrução que um colega consiga aplicar a uma ficha de cada vez. Entregue a instrução, em silêncio, junto com os cartões 29, 30, 31 e “sem registro”. Peça que ele devolva uma resposta para cada cartão.
+
+Agora entregue os cartões 0 e 150. Sua instrução ainda basta? Registre a primeira pergunta que o colega precisou fazer. Ela pode revelar uma regra que ninguém havia especificado.
+:::
+
+A frase “em até 30 minutos” inclui a igualdade. Ela resolve a divergência inicial, mas não diz se zero é um tempo admissível ou como lidar com a ausência de uma medida. Nenhuma função do R conhece o protocolo dessa oficina.
+
+Vamos adotar uma **regra fictícia para esta atividade**. A oficina dura 120 minutos. O cronômetro registra minutos positivos, inclusive fracionários. Cada ficha contém um número real finito ou `NA`. A equipe precisa separar as fichas em quatro grupos.
+
+| Situação | Rótulo que o programa deve devolver |
+|:---|:---|
+| Tempo desconhecido | `"ausente"` |
+| Tempo menor ou igual a zero ou superior a 120 | `"revisar"` |
+| Tempo positivo de até 30, inclusive | `"até 30"` |
+| Tempo superior a 30 e de até 120, inclusive | `"acima de 30"` |
+
+Os rótulos descrevem o registro. Nenhum deles mede a habilidade de um estudante. Uma duração de 150 minutos pode indicar que alguém incluiu um intervalo ou registrou o tempo em outra unidade. Marcar a ficha para revisão permite investigar essa possibilidade sem apagar o dado original.
+
+## Objetivos de aprendizagem
+
+Ao final do capítulo, você deverá conseguir
+
+- transformar uma pergunta em entradas, regras de decisão e saídas verificáveis,
+- representar o mesmo algoritmo em linguagem comum, pseudocódigo, fluxograma e R,
+- executar um teste de mesa e identificar a primeira divergência entre previsão e resultado,
+- escolher entre `if`, `else`, `ifelse()` e `switch()` conforme a pergunta,
+- tratar valores ausentes, entradas inválidas e situações em que o denominador é zero,
+- elaborar um contraexemplo para um programa que parece correto.
+
+Crie um script chamado `capitulo-06.R`. Divida cada tentativa em três comentários curtos. “Espero obter…”, “Observei…” e “Agora consigo explicar…”. Os blocos do livro têm entradas próprias. Altere uma entrada por vez para saber qual mudança provocou a diferença.
+
+## Do problema ao algoritmo
+
+Um **algoritmo** é uma sequência finita de instruções precisas que leva das entradas a uma saída para cada caso previsto. A classificação de uma ficha é um problema menor que a elaboração do relatório. Resolver esse problema primeiro permite discutir a regra antes de decidir como contar as fichas.
+
+### Quatro movimentos do pensamento computacional
+
+**Decompor.** Divida a tarefa em identificar o estado da ficha, contar resultados e calcular a proporção. Se o relatório estiver errado, será possível investigar cada etapa separadamente.
+
+**Reconhecer padrões.** A ficha de 30 minutos do primeiro encontro e a do segundo recebem o mesmo tratamento. O estudante e o dia mudam, mas a regra do tempo permanece.
+
+**Abstrair.** Para classificar uma atividade isolada, precisamos do tempo e dos limites. A identificação volta a ser necessária se a pergunta mudar para “quantos inscritos tiveram pelo menos uma atividade de até 30 minutos?”. Esse detalhe determina quais colunas podemos deixar de lado em cada etapa.
+
+**Descrever o procedimento.** Dois colegas devem conseguir executar as instruções sem combinar decisões durante a execução. Uma boa maneira de descobrir uma ambiguidade é pedir que cada um resolva o mesmo caso sem conversar.
+
+### Um contrato para a classificação
+
+Antes de programar, descreva o que o procedimento recebe e o que promete entregar. Chamaremos essa descrição de **contrato**. Para uma ficha, a entrada é uma única duração em minutos ou um valor ausente. A saída é exatamente um dos quatro rótulos. O valor original deve permanecer disponível.
+
+Um vetor inteiro de durações está fora desse contrato. Ao recebê-lo, precisaremos decidir se queremos um rótulo por elemento ou uma única decisão sobre o conjunto. Essa distinção voltará várias vezes.
+
+### Pseudocódigo
+
+O pseudocódigo permite ensaiar a lógica antes de escolher detalhes da linguagem. Leia cada pergunta apenas se tiver chegado a ela.
+
+```text
+Receba o tempo t de uma ficha
+Se o tempo estiver ausente
+    devolva "ausente"
+Senão, se t for menor ou igual a 0 ou maior que 120
+    devolva "revisar"
+Senão, se t for menor ou igual a 30
+    devolva "até 30"
+Senão
+    devolva "acima de 30"
+Fim da decisão
+```
+
+Há uma informação implícita na terceira pergunta. Para chegar a ela, a ficha precisou ter um tempo conhecido, positivo e de no máximo 120 minutos. Assim, perguntar apenas se `t <= 30` já é suficiente **nesse ponto do algoritmo**. A mesma pergunta, feita no início, aceitaria um tempo negativo.
+
+### Fluxograma interativo — siga uma ficha
+
+O losango representa uma pergunta. Uma seta indica a continuação correspondente à resposta. Cada retângulo de saída encerra a classificação daquela ficha. Escolha um valor e antecipe a próxima seta antes de avançar. Abaixo do desenho, o registro escrito permite reconstruir o caminho sem depender das cores.
+
+```{=html}
+<style>
+.sim6{background:#f4f7f1;color:#173c37;border:1px solid #a6bdb4;border-radius:12px;padding:clamp(.55em,2vw,1.1em);margin:1.2em 0;line-height:1.4;overflow-wrap:anywhere}
+.sim6 button,.sim6 select{font:inherit;font-size:.88em;max-width:100%;border:1px solid #426963;border-radius:6px;background:#fff;color:#164d45;padding:.32em .6em;margin:.2em .18em .2em 0}
+.sim6 button{cursor:pointer}.sim6 button.go6{background:#165347;color:white}.sim6 button:disabled{opacity:.55;cursor:default}
+.sim6 svg{display:block;width:100%;max-width:555px;margin:.5em auto;font-family:inherit}
+.sim6 svg text{font-size:18px;text-anchor:middle;fill:#143e39}
+.sim6 .node6>*:first-child{fill:#fffdf6;stroke:#426963;stroke-width:1.6}
+.sim6 .pass6>*:first-child{fill:#d5e9df;stroke-width:3}
+.sim6 .now6>*:first-child{fill:#ffebbd;stroke:#985116;stroke-width:3.3}
+.sim6 .edge6{stroke:#607e78;stroke-width:1.7;fill:none;marker-end:url(#arr6)}
+.sim6 .used6{stroke:#985116;stroke-width:4}
+.sim6 .out6{background:#fffdf6;padding:.6em .75em;border-left:4px solid #ac6529;margin:.55em 0 0}
+.sim6 .out6 ol{margin:0;padding-left:1.35em}
+.sim6 .chips6{display:flex;flex-wrap:wrap;gap:.3em;margin:.5em 0}
+.sim6 .chips6 button{min-width:2.7em;margin:0}
+.sim6 .chips6 button[aria-pressed=true]{background:#21584e;color:#fff}
+</style>
+<div class="sim6" id="fluxo6" role="group" aria-label="Caminho de uma ficha no fluxograma">
+<label>Tempo em minutos <select><option>30</option><option>NA</option><option>-1</option><option>0</option><option>0,5</option><option>29</option><option>30,1</option><option>31</option><option>120</option><option>121</option></select></label>
+<svg viewBox="0 0 490 448" role="img" aria-label="Teste primeiro a ausência, depois os limites da oficina e por último o limite de 30 minutos. Cada sim leva à saída da direita e cada não segue para baixo.">
+<defs><marker id="arr6" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#426963" d="M0 0L6 3L0 6Z"/></marker></defs>
+<g class="node6"><path d="M136 8L253 53L136 98L19 53Z"/><text x="136" y="59">Ausente?</text></g>
+<g class="node6"><path d="M136 132L263 177L136 222L9 177Z"/><text x="136" y="183">t ≤ 0 ou t &gt; 120?</text></g>
+<g class="node6"><path d="M136 256L253 301L136 346L19 301Z"/><text x="136" y="307">t ≤ 30?</text></g>
+<g class="node6"><rect x="331" y="29" width="151" height="48" rx="7"/><text x="406" y="59">ausente</text></g>
+<g class="node6"><rect x="331" y="153" width="151" height="48" rx="7"/><text x="406" y="183">revisar</text></g>
+<g class="node6"><rect x="331" y="277" width="151" height="48" rx="7"/><text x="406" y="307">até 30</text></g>
+<g class="node6"><rect x="46" y="390" width="180" height="48" rx="7"/><text x="136" y="420">acima de 30</text></g>
+<path class="edge6" d="M253 53H327"/><path class="edge6" d="M136 98V129"/>
+<path class="edge6" d="M263 177H327"/><path class="edge6" d="M136 222V253"/>
+<path class="edge6" d="M253 301H327"/><path class="edge6" d="M136 346V386"/>
+<text x="292" y="44">Sim</text><text x="295" y="168">Sim</text><text x="292" y="292">Sim</text>
+<text x="166" y="121">Não</text><text x="166" y="245">Não</text><text x="166" y="374">Não</text>
+</svg>
+<button class="go6" type="button">Avançar</button><button type="button">Voltar</button><button type="button">Reiniciar</button>
+<div class="out6" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+const b=document.querySelector('#fluxo6'),sel=b.querySelector('select'),ns=b.querySelectorAll('.node6'),es=b.querySelectorAll('.edge6'),[av,vol,ini]=b.querySelectorAll('button'),out=b.querySelector('.out6');
+let k=0;
+function desenhar(){
+ const x=Number(sel.value.replace(',','.')),tests=[sel.value==='NA',x<=0||x>120,x<=30],rota=[0],arestas=[],linhas=[];
+ for(let i=0;i<3;i++){
+ let sim=tests[i];arestas.push(2*i+(sim?0:1));linhas.push(ns[i].textContent+' '+(sim?'Sim.':'Não.'));rota.push(sim?3+i:i===2?6:i+1);if(sim)break;
+ }
+ ns.forEach((el,i)=>{el.classList.toggle('pass6',rota.slice(0,k).includes(i));el.classList.toggle('now6',rota[k]===i)});
+ es.forEach((el,i)=>el.classList.toggle('used6',arestas.slice(0,k).includes(i)));
+ const fim=k===arestas.length;av.disabled=fim;vol.disabled=k===0;
+ out.replaceChildren();let ol=document.createElement('ol');
+ linhas.slice(0,k).forEach(t=>{let li=document.createElement('li');li.textContent=t;ol.append(li)});if(k)out.append(ol);
+ out.append((fim?'Resultado para '+sel.value+' — ':'Próxima pergunta — ')+ns[rota[k]].textContent);
+}
+sel.onchange=ini.onclick=()=>{k=0;desenhar()};av.onclick=()=>{k++;desenhar()};vol.onclick=()=>{k--;desenhar()};desenhar();
+})();
+</script>
+```
+
+### Teste de mesa
+
+Um **teste de mesa** é a execução manual de um algoritmo. Registre as condições que foram efetivamente avaliadas. Use um traço para as perguntas que o programa nem chegou a fazer. “Não avaliada” e “falsa” têm significados distintos.
+
+| Entrada | Ausente? | Fora da faixa? | Até 30? | Saída |
+|---:|:---:|:---:|:---:|:---|
+| `NA` | Sim | — | — | ausente |
+| 0 | Não | Sim | — | revisar |
+| 30 | Não | Não | Sim | até 30 |
+| 31 | Não | Não | Não | acima de 30 |
+| 120 | ? | ? | ? | ? |
+| 121 | ? | ? | ? | ? |
+
+Complete as duas últimas linhas. Depois explique por que a linha de zero termina antes da terceira pergunta, embora `0 <= 30` seja uma comparação verdadeira.
+
+::: {.callout-tip collapse="true"}
+## Confira o percurso
+
+Para 120, as três respostas são negativas e a saída é “acima de 30”. Para 121, a primeira é negativa e a segunda é positiva. A ficha vai para revisão. Um programa que usa `>= 120` na segunda pergunta falha exatamente em 120, mesmo que acerte em 119 e 121.
+:::
+
+## Uma decisão em R
+
+O `if` recebe uma condição entre parênteses. Para os nossos programas, construa uma condição com **um único valor lógico conhecido**, `TRUE` ou `FALSE`. As chaves delimitam o conjunto de instruções executadas quando a condição é verdadeira.
+
+### Laboratório 1 — O que acontece se a condição for falsa?
+
+Por enquanto, admita que o tempo já foi validado. Preveja os dois valores impressos. Depois troque 30 por 31.
+
+```{.webr}
+tempo <- 30
+rotulo <- "acima de 30"
+tempo <= 30
+if (tempo <= 30) {
+  rotulo <- "até 30"
+}
+rotulo
+```
+
+Com 31, a atribuição dentro das chaves é pulada. O objeto mantém o valor que recebeu antes do teste. Retire a inicialização e execute o trecho com 31 em uma sessão limpa. O que ocorreria se um objeto `rotulo` de uma tentativa antiga ainda estivesse no ambiente?
+
+Um programa pode parecer funcionar porque o Console guarda objetos criados minutos atrás. Ao investigar esse tipo de erro, execute o script completo em uma sessão nova.
+
+### Laboratório 2 — Dois caminhos para uma saída
+
+```{.webr}
+tempo <- 31
+rotulo <- if (tempo <= 30) {
+  "até 30"
+} else {
+  "acima de 30"
+}
+rotulo
+```
+
+Em R, `if` é uma expressão. O ramo escolhido fornece o valor de sua última expressão avaliada. Aqui, o resultado é atribuído uma única vez a `rotulo`. Coloque `else` na mesma linha da chave que fecha o ramo anterior, como em `} else {`. Isso evita que o Console interprete o primeiro bloco como uma instrução já concluída.
+
+Teste `tempo <- -2`. O código roda e fornece um rótulo. Qual hipótese do laboratório foi violada? Essa é a diferença entre executar uma instrução válida e resolver o problema completo.
+
+### Laboratório 3 — Quando um segundo teste desfaz o primeiro
+
+```{.webr}
+tempo <- 0
+rotulo <- "acima de 30"
+if (tempo <= 0 || tempo > 120) {
+  rotulo <- "revisar"
+}
+primeiro <- rotulo
+if (tempo <= 30) {
+  rotulo <- "até 30"
+}
+c(primeiro, rotulo)
+```
+
+O símbolo `||` representa “ou” entre duas condições individuais. Um tempo fora do intervalo satisfaz pelo menos uma delas. A segunda decisão do programa é independente da primeira. Para zero, ambas são verdadeiras. A primeira grava “revisar” e a segunda sobrescreve o resultado.
+
+Duas decisões independentes são úteis quando queremos executar duas ações compatíveis, por exemplo, registrar uma ocorrência e avisar a equipe. Quando cada ficha deve receber **um único rótulo**, é mais simples encadear as alternativas.
+
+### Laboratório 4 — A classificação completa
+
+```{.webr}
+tempo <- NA_real_
+rotulo <- if (is.na(tempo)) {
+  "ausente"
+} else if (tempo <= 0 || tempo > 120) {
+  "revisar"
+} else if (tempo <= 30) {
+  "até 30"
+} else {
+  "acima de 30"
+}
+rotulo
+```
+
+`NA_real_` representa uma ausência de tipo numérico. A função `is.na()` responde se o valor está ausente. A comparação `tempo == NA` não resolve o problema, pois comparar um número com um valor desconhecido produz uma resposta desconhecida.
+
+Troque a entrada sucessivamente por 0, 0.5, 30, 30.1, 120 e 121. Em R, use ponto para separar a parte decimal. A cada troca, confronte a saída com o fluxograma. O último `else` recebe apenas os tempos para os quais todas as condições anteriores falharam.
+
+## Lógica de uma condição
+
+### Uma pergunta ou várias?
+
+O operador `&` compara condições posição a posição. O operador `&&` combina duas condições individuais e interrompe a avaliação assim que já conhece o resultado. A mesma diferença vale para `|` e `||` no caso do “ou”.
+
+| Pergunta | Sobre uma entrada | Posição a posição |
+|:---|:---|:---|
+| As duas condições são verdadeiras? | `a && b` | `a & b` |
+| Pelo menos uma é verdadeira? | `a || b` | `a | b` |
+| A condição é falsa? | `!a` | `!a` |
+
+Um intervalo como $0 < t \leq 120$ exige duas comparações em R. Para um valor, escreva `t > 0 && t <= 120`. Para um vetor, escreva `t > 0 & t <= 120`. A expressão matemática encadeada `0 < t <= 120` produz erro de sintaxe.
+
+### Laboratório 5 — Uma pergunta que não precisa ser feita
+
+```{.webr}
+x <- numeric(0)
+length(x)
+seguro <- length(x) == 1L && !is.na(x) && x > 0
+seguro
+```
+
+`numeric(0)` é um vetor numérico vazio. A primeira comparação é falsa. Como nenhuma das perguntas seguintes pode tornar toda a conjunção verdadeira, o R encerra a avaliação ali. Esse comportamento chama-se **avaliação de curto-circuito**.
+
+Repita com `NA_real_`, `c(10, 15)` e `10`. Quando o vetor tem duas posições, a pergunta sobre o comprimento impede que `&&` receba uma comparação com duas respostas. A ordem dos testes faz parte da solução.
+
+### Laboratório 6 — O que já sabemos quando falta uma resposta?
+
+```{.webr}
+c(FALSE & NA, TRUE & NA, TRUE | NA, FALSE | NA)
+tempo <- c(20, NA, 45, 0)
+valido <- !is.na(tempo) & tempo > 0 & tempo <= 120
+valido
+```
+
+Na primeira expressão, `FALSE & NA` é falso. Mesmo que a informação desconhecida fosse verdadeira, faltaria uma das condições. De maneira semelhante, `TRUE | NA` já é verdadeiro. Nos outros dois casos, a resposta depende do que desconhecemos.
+
+Na segunda posição de `valido`, a primeira condição é falsa. Isso permite excluir a posição do cálculo dos tempos válidos. A coluna original continua necessária para diferenciar um tempo ausente de um tempo registrado como zero.
+
+### Laboratório 7 — Uma decisão sobre o conjunto
+
+A equipe precisa saber se há alguma pendência no lote e se todas as fichas foram validadas. Qual é o comprimento da resposta a cada pergunta?
+
+```{.webr}
+tempo <- c(20, 30, NA, 150)
+valido <- !is.na(tempo) & tempo > 0 & tempo <= 120
+any(!valido)
+all(valido)
+if (length(tempo) == 0L) {
+  "lote vazio"
+} else if (all(valido)) {
+  "liberar"
+} else {
+  "conferir"
+}
+```
+
+`any()` pergunta se existe pelo menos uma posição verdadeira. `all()` pergunta se todas são verdadeiras. Sem um teste explícito para ausências, `any(c(FALSE, NA))` e `all(c(TRUE, NA))` devolvem `NA`. Uma condição desconhecida não permite ao `if` escolher um caminho.
+
+Experimente `tempo <- numeric(0)`. Nesse caso, `any(logical(0))` é falso e `all(logical(0))` é verdadeiro. Não há contraexemplo à afirmação de que todos os elementos do vetor vazio satisfazem a regra. Para a oficina, liberar um lote exige que ele tenha registros. Por isso testamos o comprimento antes de `all()`.
+
+::: {.callout-warning}
+## Um erro útil para investigar
+
+Digite `if (c(TRUE, FALSE)) 1 else 0` no Console. A condição tem comprimento dois. Em seguida, experimente `if (NA) 1 else 0`. Aqui há uma única posição, mas falta a resposta. Por fim, tente `if (logical(0)) 1 else 0`. Qual seria a consequência de substituir todos esses casos por uma escolha automática do primeiro elemento?
+:::
+
+## Uma decisão por elemento
+
+Queremos conservar as oito linhas da oficina e acrescentar a cada uma um rótulo. Passar o vetor inteiro como condição de `if` deixaria uma pergunta em aberto. Se as posições discordam, qual delas deveria comandar a execução do bloco?
+
+A função `ifelse(teste, sim, nao)` associa uma saída a cada posição do teste. Os três nomes em português descrevem os papéis dos argumentos. Na documentação do R, os nomes formais são `test`, `yes` e `no`. Vamos fornecê-los pela posição.
+
+### Laboratório 8 — Uma primeira tentativa com ifelse
+
+```{.webr}
+tempo <- c(20, 30, 40, NA, 50, NA, 30, 40)
+teste <- tempo <= 30
+teste
+ifelse(teste, "até 30", "acima de 30")
+```
+
+Para `TRUE`, o resultado recebe o primeiro rótulo. Para `FALSE`, recebe o segundo. Para uma posição desconhecida no teste, o resultado continua ausente. Isso é diferente de imprimir o texto `"ausente"`. Compare `is.na(NA_character_)` e `is.na("ausente")`.
+
+Troque o primeiro valor por 150. O programa ainda responde à comparação, mas classifica como “acima de 30” uma ficha que deveria ser revisada. Precisamos incorporar a faixa válida.
+
+### Laboratório 9 — Classificar em etapas
+
+```{.webr}
+tempo <- c(20, 30, 40, NA, 0, 121, 120, 30.5)
+ausente <- is.na(tempo)
+valido <- !ausente & tempo > 0 & tempo <= 120
+classe <- ifelse(ausente, "ausente", "revisar")
+classe[valido] <- ifelse(tempo[valido] <= 30,
+                         "até 30", "acima de 30")
+data.frame(tempo, ausente, valido, classe)
+table(classe)
+```
+
+A primeira atribuição dá um rótulo provisório a todas as posições. A segunda altera apenas as posições válidas. Compare as duas ocorrências de `valido` na atribuição. À esquerda ela define **onde escrever**. À direita define **quais tempos comparar**, preservando o alinhamento.
+
+Uma solução com vários `ifelse()` aninhados pode produzir o mesmo vetor. Neste caso, nomes intermediários permitem inspecionar uma decisão de cada vez. Refaça o laboratório com todas as medidas ausentes e confira se alguma ficha recebe o rótulo “revisar”.
+
+### Laboratório 10 — Uma conta com denominador incerto
+
+```{.webr}
+tempo <- c(20, 30, 40, NA, 50, NA, 30, 40)
+ok <- !is.na(tempo) & tempo > 0 & tempo <= 120
+n <- sum(ok)
+k <- sum(tempo[ok] <= 30)
+proporcao <- if (n > 0) k / n else NA_real_
+c(favoraveis = k, validas = n, proporcao = proporcao)
+```
+
+A soma de um vetor lógico sem ausências conta as posições verdadeiras. Das seis atividades válidas, três duraram até 30 minutos. A proporção observada é $3/6 = 0{,}5$. Dividir por oito informaria a fração de todos os registros que confirmadamente atenderam ao critério.
+
+Agora compare dois lotes. No primeiro, `tempo <- c(45, 60)`. No segundo, `tempo <- c(NA_real_, 0)`. Ambos têm zero atividades válidas de até 30 minutos. Só o primeiro permite estimar a proporção entre as atividades válidas. No segundo, o valor `NA_real_` sinaliza que faltou uma base de cálculo.
+
+**Atenção ao denominador.** Três atividades de até 30 minutos não implicam necessariamente três estudantes distintos. Para contar pessoas, precisaríamos voltar às identificações. Uma solução que retém apenas os tempos eliminou a informação necessária para mudar a unidade de análise.
+
+### Um cuidado com cálculos vetorizados
+
+Considere `x <- c(-4, 9)`. Parece razoável pedir `ifelse(x >= 0, sqrt(x), NA_real_)`. Como existe ao menos uma posição verdadeira, a expressão `sqrt(x)` pode ser calculada para o vetor inteiro, inclusive para −4, gerando um aviso. A seleção final esconde essa posição do resultado, mas o cálculo já ocorreu.
+
+Quando a operação só faz sentido em parte do vetor, selecione primeiro as entradas permitidas.
+
+```r
+x <- c(-4, 9, NA)
+raiz <- rep(NA_real_, length(x))
+ok <- !is.na(x) & x >= 0
+raiz[ok] <- sqrt(x[ok])
+raiz
+```
+
+Há outro cuidado ao trabalhar com fatores e datas. `ifelse()` pode descartar atributos importantes das alternativas. Compare `str(f)` com `str(ifelse(c(TRUE, FALSE), f, f))` para `f <- factor(c("A", "B"))`. Se a classe precisa ser preservada, faça uma cópia do objeto e substitua apenas as posições necessárias.
+
+## Escolher uma operação com switch
+
+A pergunta agora é outra. A equipe já separou os tempos válidos e deseja escolher **um resumo** para o relatório. A entrada de controle é o nome da operação. Cada alternativa pode envolver um cálculo distinto.
+
+### Laboratório 11 — Um pequeno menu de resumos
+
+```{.webr}
+validos <- c(20, 30, 40, 50, 30, 40)
+pedido <- "media"
+resultado <- switch(pedido,
+  media = mean(validos),
+  maximo = max(validos),
+  quantidade = length(validos),
+  "pedido desconhecido"
+)
+resultado
+```
+
+O texto `"media"` seleciona a alternativa com esse nome. O último argumento, sem nome, fornece a resposta padrão quando nenhum nome corresponde ao pedido. Troque o pedido por `"quantidade"`, `"máximo"` e `"maximo"`. A grafia precisa coincidir exatamente.
+
+Aqui assumimos que a entrada é uma única cadeia de caracteres. Para um seletor numérico, `switch()` usa posições. Com um fator, os códigos internos podem levar a uma escolha indesejada. Se a intenção for usar os rótulos, extraia um elemento e converta-o explicitamente com `as.character()`.
+
+### Laboratório 12 — Uma decisão antes do menu
+
+```{.webr}
+tempo <- c(NA_real_, 0, 130)
+pedido <- "media"
+ok <- !is.na(tempo) & tempo > 0 & tempo <= 120
+x <- tempo[ok]
+resposta <- if (!(pedido %in% c("media", "maximo", "quantidade"))) {
+  "pedido desconhecido"
+} else if (pedido == "quantidade") {
+  length(x)
+} else if (length(x) == 0L) {
+  NA_real_
+} else {
+  switch(pedido, media = mean(x), maximo = max(x))
+}
+resposta
+```
+
+Com os dados apresentados, qual é a quantidade de tempos válidos? E qual é o maior tempo válido? A primeira pergunta tem resposta numérica, zero. A segunda não tem um valor observado que possamos devolver.
+
+Substitua o pedido por `"total"` sem modificar os tempos. A primeira decisão dá prioridade ao erro de digitação. Se testássemos o conjunto vazio antes de validar o pedido, poderíamos ocultar esse erro. Essa prioridade foi escolhida no desenho do menu. Outro sistema poderia fornecer duas mensagens, desde que essa decisão estivesse especificada.
+
+## Oficina de depuração — encontre um contraexemplo
+
+Um **contraexemplo** é uma entrada para a qual a saída do programa contradiz a regra esperada. Um único contraexemplo basta para demonstrar uma falha. Acertar muitos casos não demonstra, por si só, que todos os casos possíveis foram cobertos.
+
+A equipe recebeu três versões da classificação. Todas verificam a ausência primeiro. Cada uma contém uma alteração em relação ao contrato. Leia o trecho alterado, escolha um cartão e tente revelar o defeito com o menor número de tentativas. Anote no caderno o rótulo esperado antes de conferir.
+
+```{=html}
+<div class="sim6" id="bug6" role="group" aria-label="Investigação de três erros lógicos">
+<label>Programa <select><option>Versão A</option><option>Versão B</option><option>Versão C</option></select></label>
+<div class="out6"><code style="white-space:pre-wrap;overflow-wrap:anywhere;color:#143e39"></code></div>
+<div class="chips6" role="group" aria-label="Escolha o tempo"></div>
+<button type="button" class="go6">Testar cartão</button><button type="button">Recomeçar</button>
+<div class="out6" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+const b=document.querySelector('#bug6'),s=b.querySelector('select'),cards=b.querySelector('.chips6'),out=b.querySelector('[aria-live]'),run=b.querySelector('.go6');
+let escolha=null,feitos=new Set();
+const trecho=['if (t < 30) "até 30" else "acima de 30"','if (t <= 0 || t >= 120) "revisar"','if (t <= 0 && t > 120) "revisar"'];
+const valores=['NA','-1','0','1','29','30','31','119','120','121'];
+function novo(){
+ escolha=null;feitos.clear();cards.replaceChildren();run.disabled=true;
+ b.querySelector('code').textContent=trecho[s.selectedIndex];
+ out.textContent='Escolha um tempo. Os demais testes seguem o fluxograma.';
+ valores.forEach(v=>{const bt=document.createElement('button');bt.type='button';bt.textContent=v;bt.setAttribute('aria-pressed','false');bt.onclick=()=>{escolha=v;run.disabled=false;for(const c of cards.children)c.setAttribute('aria-pressed',String(c===bt));out.textContent='Cartão '+v+'. Qual saída você espera?'};cards.append(bt)});
+}
+function rotulo(v,modo){
+ if(v==='NA')return 'ausente';const x=Number(v);
+ const erro=modo===2?(x<=0&&x>120):(x<=0||(modo===1?x>=120:x>120));
+ if(erro)return 'revisar';return (modo===0?x<30:x<=30)?'até 30':'acima de 30';
+}
+run.onclick=()=>{feitos.add(escolha);const a=rotulo(escolha,-1),z=rotulo(escolha,s.selectedIndex);
+out.textContent=(a===z?'Coincidem neste caso. Tente outra entrada.':'Contraexemplo encontrado. Qual operador precisa mudar?')+' Regra → '+a+'. Programa → '+z+'. Cartões distintos testados nesta versão — '+feitos.size+'.'};
+s.onchange=novo;
+run.nextElementSibling.onclick=novo;novo();
+})();
+</script>
+```
+
+::: {.callout-tip collapse="true"}
+## Como escolher os próximos testes
+
+Na versão A, experimente a própria fronteira entre as duas classes válidas. Na B, experimente o maior tempo permitido. Na C, pergunte se algum número poderia ser ao mesmo tempo menor ou igual a zero e maior que 120. Encontre dois cartões que denunciem C por motivos diferentes.
+:::
+
+### Planeje uma bateria de testes
+
+Para cada fronteira, procure um valor imediatamente abaixo, um igual e um acima, respeitando a precisão de medição. Se a resolução for de um décimo de minuto, investigue 29,9, 30 e 30,1. Acrescente uma ausência e ao menos um exemplo de cada caminho. Quando a entrada for um conjunto, teste também o lote vazio e um lote sem valores válidos.
+
+| Sintoma | Primeira investigação |
+|:---|:---|
+| O R não consegue escolher um ramo | Examine `length(condicao)`, `is.na(condicao)` e `str(condicao)`. |
+| Um rótulo correto desaparece | Registre seu valor após cada atribuição. |
+| Apenas um limite falha | Compare o operador usado com a redação da regra. |
+| A proporção parece baixa | Imprima numerador e denominador antes da divisão. |
+| Um menu devolve `NULL` | Confira o nome pedido e a presença da alternativa padrão. |
+
+Se precisar consultar alguém, leve o menor exemplo que reproduz o problema. Uma pergunta útil seria “Para 0, minha primeira condição devolve revisar, mas o resultado final muda. Qual linha volta a escrever nesse objeto?”. Esse tipo de pergunta já contém uma investigação que você consegue defender.
+
+## Exercícios interativos de fixação
+
+Mantenha as atribuições iniciais no começo do editor e na ordem indicada. Escreva sua solução abaixo delas em R base. A última expressão deve devolver o valor pedido. O corretor também testa outros dados. Respeite a grafia dos rótulos e devolva proporções entre zero e um.
+
+Faça uma previsão e tente escrever uma solução sem consulta. Se precisar, use **Show Hint** e, depois, **Next Hint**. Ao acertar, mostre como uma mudança de operador faria a solução falhar. O corretor confere resultados. A justificativa do caminho escolhido cabe a você.
+
+
+### Exercício 1 — O limite pertence a qual lado?
+
+Para um único tempo válido `t`, devolva `"sim"` se ele estiver dentro do prazo `limite`, incluindo a igualdade. Caso contrário, devolva `"não"`.
+
+```{.webr}
+#| exercise: cap6-ex1
+t <- 30
+limite <- 30
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap6-ex1"}
+**Dica 1.** Desenhe o ponto que separa os dois intervalos.
+:::
+
+::: {.hint exercise="cap6-ex1"}
+**Dica 2.** Um ramo pode tratar os tempos estritamente maiores e o outro receber todos os restantes.
+:::
+
+```{.webr}
+#| exercise: cap6-ex1
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("t","limite")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(31,30), list(12,20), list(25,20), list(10,10))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({if (t <= limite) "sim" else "não"}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo)) || (is.numeric(alvo) && !identical(is.nan(obtido), is.nan(alvo)))) return("Confira a igualdade e use o limite fornecido, que pode mudar.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O prazo inclui a fronteira. Indique um teste que distingue < de <=." else msg)
+```
+
+### Exercício 2 — Primeiro a ausência
+
+Para um único `t` numérico, devolva `"ausente"` se faltar a medida, `"revisar"` se estiver fora de (0, 120] e `"válido"` nos demais casos.
+
+```{.webr}
+#| exercise: cap6-ex2
+t <- 0
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap6-ex2"}
+**Dica 1.** O que acontece quando comparamos NA com zero?
+:::
+
+::: {.hint exercise="cap6-ex2"}
+**Dica 2.** Depois de is.na(), teste os dois extremos usando ou.
+:::
+
+```{.webr}
+#| exercise: cap6-ex2
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("t")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(120), list(NA_real_), list(121), list(0.1), list(-3))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({if (is.na(t)) "ausente" else if (t <= 0 || t > 120) "revisar" else "válido"}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo)) || (is.numeric(alvo) && !identical(is.nan(obtido), is.nan(alvo)))) return("Diferencie o zero, o máximo permitido e a ausência.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "As três situações foram distinguidas. Por que testar a ausência primeiro?" else msg)
+```
+
+### Exercício 3 — Proteger a comparação
+
+Devolva um único valor lógico. Ele será verdadeiro somente se o vetor numérico `x` tiver exatamente um elemento, conhecido e positivo.
+
+```{.webr}
+#| exercise: cap6-ex3
+x <- c(3,5)
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap6-ex3"}
+**Dica 1.** Antes de olhar o conteúdo, examine o comprimento.
+:::
+
+::: {.hint exercise="cap6-ex3"}
+**Dica 2.** Use a avaliação de curto-circuito para impedir comparações inadequadas.
+:::
+
+```{.webr}
+#| exercise: cap6-ex3
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(7), list(numeric(0)), list(NA_real_), list(0), list(-1))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({length(x) == 1L && !is.na(x) && x > 0}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo)) || (is.numeric(alvo) && !identical(is.nan(obtido), is.nan(alvo)))) return("Verifique zero, ausência, vetor vazio e mais de uma posição.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Sua decisão é única mesmo quando a entrada tem vários elementos." else msg)
+```
+
+### Exercício 4 — Uma decisão por lote
+
+Para um vetor numérico `x`, devolva `"vazio"` quando não houver elementos, `"liberar"` quando todos os tempos forem conhecidos e estiverem em (0, 120] e `"conferir"` nos outros casos.
+
+```{.webr}
+#| exercise: cap6-ex4
+x <- c(20,NA,40)
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap6-ex4"}
+**Dica 1.** Teste um lote vazio antes de chamar all().
+:::
+
+::: {.hint exercise="cap6-ex4"}
+**Dica 2.** Combine a ausência e os limites numa máscara lógica.
+:::
+
+```{.webr}
+#| exercise: cap6-ex4
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(numeric(0)), list(c(30,120)), list(c(0,1)), list(121), list(NA_real_))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({if (!length(x)) "vazio" else if (all(!is.na(x) & x > 0 & x <= 120)) "liberar" else "conferir"}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo)) || (is.numeric(alvo) && !identical(is.nan(obtido), is.nan(alvo)))) return("Examine o lote vazio, as ausências e os dois extremos permitidos.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Você distinguiu um lote vazio de um lote aprovado." else msg)
+```
+
+### Exercício 5 — Rótulos por atividade
+
+O vetor não vazio `x` contém tempos válidos ou ausentes. Produza um vetor de texto com `"curta"` para tempos até 30, `"longa"` para os maiores e `"pendente"` para ausências. Preserve a ordem.
+
+```{.webr}
+#| exercise: cap6-ex5
+x <- c(20,30,NA,40)
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap6-ex5"}
+**Dica 1.** Desta vez queremos tantas respostas quanto registros.
+:::
+
+::: {.hint exercise="cap6-ex5"}
+**Dica 2.** Uma primeira seleção pode separar as ausências. Outra classifica as posições conhecidas.
+:::
+
+```{.webr}
+#| exercise: cap6-ex5
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(NA_real_,31)), list(30), list(c(NA_real_,NA_real_)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({ifelse(is.na(x), "pendente", ifelse(x <= 30, "curta", "longa"))}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo)) || (is.numeric(alvo) && !identical(is.nan(obtido), is.nan(alvo)))) return("Veja se 30 entra em curta e se cada ausência ganha o texto pedido.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Os rótulos estão alinhados às atividades. Como preservar os tempos originais?" else msg)
+```
+
+### Exercício 6 — Uma proporção definida?
+
+Para `x`, calcule a fração dos tempos válidos em (0, 120] que duraram até 30 minutos. Devolva `NA_real_` se não houver tempos válidos.
+
+```{.webr}
+#| exercise: cap6-ex6
+x <- c(0,20,30,NA,60,121)
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap6-ex6"}
+**Dica 1.** Primeiro obtenha apenas os tempos que podem entrar no denominador.
+:::
+
+::: {.hint exercise="cap6-ex6"}
+**Dica 2.** Um vetor lógico sem ausências permite obter a fração por mean(). Proteja o caso vazio.
+:::
+
+```{.webr}
+#| exercise: cap6-ex6
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(NA_real_,0)), list(c(120,45)), list(numeric(0)), list(c(5,30)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({v <- x[!is.na(x) & x > 0 & x <= 120]
+if (length(v) > 0) mean(v <= 30) else NA_real_}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo)) || (is.numeric(alvo) && !identical(is.nan(obtido), is.nan(alvo)))) return("Confira o denominador, a igualdade e o caso sem observações válidas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A fração foi calculada entre os tempos válidos. Diferencie zero de ausência." else msg)
+```
+
+### Exercício 7 — Escolher o resumo
+
+Receba um vetor não vazio `x` de tempos válidos e um texto `op`. Para `"media"` devolva a média, para `"amplitude"` a diferença entre máximo e mínimo e para `"n"` a quantidade. Para outro pedido devolva `"desconhecido"`. Experimente switch().
+
+```{.webr}
+#| exercise: cap6-ex7
+x <- c(10,30,35)
+op <- "amplitude"
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap6-ex7"}
+**Dica 1.** Liste os nomes exatos das alternativas.
+:::
+
+::: {.hint exercise="cap6-ex7"}
+**Dica 2.** Em switch() com seletor de texto, deixe o valor padrão sem nome.
+:::
+
+```{.webr}
+#| exercise: cap6-ex7
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x","op")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(4,7),"media"), list(12,"n"), list(c(1,2),"total"), list(40,"amplitude"))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({switch(op, media=mean(x), amplitude=max(x)-min(x), n=length(x), "desconhecido")}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo)) || (is.numeric(alvo) && !identical(is.nan(obtido), is.nan(alvo)))) return("Confira os três nomes, a amplitude de uma medida e a opção desconhecida.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Cada pedido encontrou uma resposta. Qual alternativa funciona como padrão?" else msg)
+```
+
+### Exercício 8 — Prioridade no cadastro
+
+Para o vetor de identificadores `id`, devolva um único texto. Em ordem de prioridade, use `"vazio"` para comprimento zero, `"incompleto"` se houver NA ou texto vazio, `"duplicado"` se houver repetição e `"ok"` nos demais casos. Os textos já estão sem espaços externos.
+
+```{.webr}
+#| exercise: cap6-ex8
+id <- c("A","A",NA)
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap6-ex8"}
+**Dica 1.** Monte um exemplo que tenha uma ausência e duas letras iguais.
+:::
+
+::: {.hint exercise="cap6-ex8"}
+**Dica 2.** Verifique o comprimento, depois anyNA() e a cadeia vazia, depois anyDuplicated().
+:::
+
+```{.webr}
+#| exercise: cap6-ex8
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("id")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c("X","X")), list(character(0)), list(c("A","B")), list(c("A","")), list(c(NA,NA)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({if (length(id)==0) "vazio" else if (anyNA(id) || any(id=="")) "incompleto" else if (anyDuplicated(id)>0) "duplicado" else "ok"}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo)) || (is.numeric(alvo) && !identical(is.nan(obtido), is.nan(alvo)))) return("Confira qual problema tem prioridade quando há ausência e repetição juntas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A prioridade foi respeitada. Que informação uma segunda mensagem poderia acrescentar?" else msg)
+```
+
+## Investigação e prática no RStudio
+
+Entregue um script que possa ser executado desde a primeira linha e uma folha com os testes de mesa. Ao consultar a documentação ou um fórum, anote a pergunta que motivou a consulta. Depois feche a fonte e resolva uma variação com outra entrada.
+
+### Raciocínio e representação
+
+1. Escreva duas regras diferentes para uma atividade de 30 minutos, uma usando “menos de 30” e outra “até 30”. Calcule as duas proporções entre as atividades conhecidas da tabela inicial.
+2. Desenhe o fluxograma de uma verificação de inscrição. Sem identificação, peça o preenchimento. Com identificação já cadastrada, indique repetição. Caso contrário, permita cadastrar. Que informação, além da ficha nova, precisa estar disponível?
+3. Para `t <- 0`, reproduza o laboratório 3 com uma coluna para o valor de `rotulo` antes e depois de cada atribuição. Troque a ordem dos dois testes. O novo programa resolve o caso ausente?
+4. Considere as faixas “até 10”, “de 10 a 20” e “acima de 20”. Encontre a ambiguidade e proponha duas versões sem sobreposição. Cite uma entrada que as diferencie.
+
+### Depuração e testes
+
+5. Investigue `x <- 1:3` seguido de `if (x > 2) "sim" else "não"`. Reescreva o problema de três formas. Pergunte se existe algum valor acima de 2, se todos estão acima de 2 e quais estão acima de 2.
+6. Compare `FALSE && stop("pare")` e `FALSE & stop("pare")`, uma linha por vez. Explique por que uma delas interrompe a execução. Faça uma experiência análoga com `TRUE` e os operadores de “ou”.
+7. Execute `if (FALSE) 12` e depois `is.null(if (FALSE) 12)`. Consulte a ajuda de `if` com `help("if")` e explique o que a primeira expressão devolve.
+8. Escreva um teste que detecte a troca de `> 120` por `>= 120`. Dê outro exemplo em que as duas versões concordem. Explique por que testar apenas 121 seria insuficiente.
+
+### Decisões estatísticas
+
+9. Para `x <- c(15, 35, NA, 0, 121)`, obtenha a proporção de atividades de até 30 minutos entre as válidas e a proporção de registros que confirmam uma atividade válida de até 30 minutos entre todos os registros.
+10. Em `x <- c(NA_real_, NA_real_)`, investigue `mean(x, na.rm = TRUE)`. Compare `is.na()` e `is.nan()` aplicadas ao resultado e a `NA_real_`. Documente a convenção que usará quando faltar denominador.
+11. Acrescente ao menu do laboratório 12 a opção `"amplitude"`. Teste um vetor vazio, uma única observação válida e dois tempos iguais.
+12. Escolha uma das três versões defeituosas da simulação. Crie uma pequena tabela com entrada, resultado esperado, resultado observado e decisão sobre o teste. Corrija a versão e execute novamente os mesmos casos.
+
+## Desafio integrador — Podemos divulgar o indicador?
+
+A equipe da oficina recebeu um novo lote fictício. Desta vez, o relatório precisa informar a qualidade dos registros antes de divulgar o percentual de atividades concluídas em até 30 minutos.
+
+```r
+lote <- data.frame(
+  ficha = c("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"),
+  minutos = c(30, 0, 20, NA, 120, 121, 45, 25)
+)
+minimo <- 4L
+```
+
+Cada linha representa uma atividade e as fichas já têm identificadores únicos. Use os quatro rótulos do início do capítulo. O parâmetro `minimo` é um inteiro positivo. Para esta oficina, a equipe escolheu o seguinte protocolo didático para a divulgação. Ele não estabelece um critério geral de suficiência amostral.
+
+| Prioridade | Situação | Decisão |
+|:--:|:---|:---|
+| 1 | Nenhuma linha | `"lote vazio"` |
+| 2 | Existe algum tempo marcado para revisão | `"revisar lote"` |
+| 3 | Há menos tempos válidos que o mínimo | `"aguardar"` |
+| 4 | Nenhum impedimento anterior | `"divulgar"` |
+
+Uma medida ausente, por si só, não bloqueia a divulgação. Ela reduz a quantidade de medidas válidas. A equipe pode calcular uma **proporção interna** sempre que existir pelo menos uma medida válida. A **proporção pública** deve ser `NA_real_` enquanto a decisão for diferente de `"divulgar"`.
+
+### Etapa 1 — Projete no papel
+
+Classifique cada ficha e escreva o numerador e o denominador. Desenhe um segundo fluxograma para a decisão sobre o lote. Explique por que o fluxograma da ficha individual não é suficiente. Identifique um lote que satisfaça ao mesmo tempo as condições das prioridades 2 e 3.
+
+### Etapa 2 — Programe
+
+Preserve `lote` e crie uma cópia com a nova coluna `classe`. Use uma expressão lógica por posição para identificar os tempos válidos. Conte os registros ausentes, os que exigem revisão, os válidos e os que atendem ao prazo. Tome uma única decisão sobre o lote. Devolva uma lista chamada `relatorio` com os componentes `fichas`, `contagens`, `decisao`, `interna` e `publica`.
+
+Escreva uma verificação com `stopifnot()` para confirmar que as quantidades de fichas ausentes, em revisão e válidas somam o número de linhas. Explique por que incluir na soma as atividades de até 30 minutos contaria algumas fichas duas vezes.
+
+### Etapa 3 — Tente refutar sua solução
+
+Faça cada teste a partir do lote original. Preencha a decisão e as duas proporções antes de executar o script.
+
+| Caso | Modificação independente |
+|:---:|:---|
+| A | Mantenha apenas as linhas 1, 3, 4 e 5. |
+| B | Mantenha apenas as linhas 1, 3, 4, 5 e 7. |
+| C | Mantenha apenas as linhas 2 e 4. |
+| D | Use `lote[0, , drop = FALSE]`. |
+| E | Use o mesmo subconjunto de B, mas aumente `minimo` para 5. |
+
+::: {.callout-tip collapse="true"}
+## Uma pista para o caso B
+
+Marque a ausência e retire-a apenas do denominador. Entre os tempos conhecidos, confirme que 30 atende ao prazo e 120 é uma duração válida. Para decidir sobre a divulgação, a igualdade com o mínimo precisa ser aceita.
+:::
+
+### Etapa 4 — Defenda sua decisão
+
+Entregue o pseudocódigo, o script, os testes e um parágrafo dirigido à equipe da oficina. Justifique a diferença entre conseguir calcular um indicador e poder divulgá-lo segundo o protocolo. Troque o script com um colega. Peça que ele proponha um sexto caso sem revelar antecipadamente a saída esperada.
+
+## Síntese e autoavaliação
+
+| Pergunta | Recurso |
+|:---|:---|
+| O que recebo e o que preciso devolver? | Contrato de entrada e saída |
+| Que testes são realmente executados? | Fluxograma e teste de mesa |
+| Uma decisão controla o próximo bloco? | `if` e `else` |
+| Há uma pergunta por posição? | Operadores vetorizados, `ifelse()` ou indexação |
+| Basta um caso ou todos precisam atender? | `any()` ou `all()` |
+| Uma opção nomeada escolhe o cálculo? | `switch()` |
+| Qual entrada revela o erro? | Contraexemplo e teste de fronteira |
+
+Feche o capítulo. Reescreva de memória a regra da oficina para um limite de 45 minutos e duração máxima de 90. Antes de executar, procure no seu programa algum 30 ou 120 esquecido. Como você poderia guardar esses limites em objetos e esclarecer o papel de cada um?
+
+No próximo capítulo, a equipe receberá vários lotes. Fazer uma cópia do programa para cada lote criaria várias oportunidades de esquecer uma alteração. Vamos investigar como repetir uma sequência de instruções, acompanhar o que muda a cada passagem e reconhecer o momento de parar.
+
+## Leituras recomendadas
+
+- No RStudio, consulte `help("if")`, `help("Logic")`, `?ifelse` e `help("switch")`. Escolha um exemplo cuja saída o tenha surpreendido e explique-a com um teste de mesa.
+- Documentação do R sobre [controle de execução](https://stat.ethz.ch/R-manual/R-devel/library/base/html/Control.html), [operadores lógicos](https://stat.ethz.ch/R-manual/R-devel/library/base/html/Logic.html), [seleção condicional por elemento](https://stat.ethz.ch/R-manual/R-devel/library/base/html/ifelse.html) e [seleção de alternativas](https://stat.ethz.ch/R-manual/R-devel/library/base/html/switch.html).
+- Para aprofundar o estudo de algoritmos e controle de execução, consulte @matloff2011 e @jones2009.
+
