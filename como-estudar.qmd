@@ -1,0 +1,97 @@
+# Como estudar por este livro {.unnumbered}
+
+Programar exige leitura, prática e reflexão. É possível acompanhar um exemplo sem compreender as decisões envolvidas em sua construção. Por isso, não se limite a reproduzir os comandos apresentados.
+
+## Um ciclo de aprendizagem
+
+| Etapa | Pergunta que deve orientar seu trabalho |
+|---|---|
+| Compreender | Qual é o problema? O que sabemos? |
+| Planejar | Que operações são necessárias? |
+| Prever | Que resultado espero obter? |
+| Implementar | Como traduzir o raciocínio para R? |
+| Testar | O resultado está correto em diferentes casos? |
+| Investigar | O que explica o erro ou a diferença observada? |
+| Explicar | Consigo justificar cada parte da solução? |
+
+Nas primeiras atividades, faça uma previsão no caderno antes de executar os comandos. Aos poucos, você passará da leitura de códigos para a criação de programas próprios.
+
+## Elementos didáticos
+
+::: {.callout-note}
+## Pense antes de programar
+
+Questões para antecipar uma solução ou estabelecer uma estratégia, antes de consultar o computador.
+:::
+
+::: {.callout-note}
+## Lápis e papel
+
+Atividades de cálculo manual, pseudocódigo e rastreamento de instruções.
+:::
+
+::: {.callout-tip}
+## Mão na massa
+
+Experiências e exemplos em R, que devem ser modificados e testados pelo estudante.
+:::
+
+::: {.callout-note}
+## Preveja a saída
+
+Exercícios para interpretar um código antes de executá-lo.
+:::
+
+::: {.callout-warning}
+## Caça ao erro
+
+Investigações de falhas de sintaxe, execução ou lógica; a mensagem de erro é parte da aprendizagem.
+:::
+
+::: {.callout-tip}
+## Pesquise por conta própria
+
+Consultas a livros, manuais e documentação de funções. Registre o caminho percorrido.
+:::
+
+::: {.callout-tip collapse="true"}
+## Precisa de uma dica?
+
+Abra a orientação apenas depois de tentar resolver o problema por conta própria. Em exercícios interativos, o botão de dicas pode permitir avançar de uma orientação geral para uma mais específica.
+:::
+
+::: {.callout-note}
+## Conexão com a Estatística
+
+Atividades que relacionam o raciocínio computacional aos conceitos matemáticos e estatísticos.
+:::
+
+::: {.callout-important}
+## Desafio computacional
+
+Questões que exigem adaptar conhecimentos, formular hipóteses e implementar estratégias.
+:::
+
+## Laboratórios digitais
+
+Em algumas seções, o livro apresenta um editor com código R. Você poderá alterar o programa e usar o botão **Run Code** (executar código). A opção **Start Over** restaura o texto original do editor, mas não deve ser confundida com a reinicialização completa do ambiente.
+
+O R é executado no navegador por meio de webR, associado ao Quarto Live. O carregamento inicial pode depender da conexão com a internet. Os editores não substituem a prática no RStudio: você também deverá aprender a salvar scripts, criar projetos e organizar suas análises.
+
+Se um laboratório não funcionar, copie o trecho para um script R local e execute-o no RStudio. Nas atividades com avaliação automática, o retorno informa se determinados testes foram satisfeitos; ele não garante que o estudante compreendeu o algoritmo e não atribui uma nota oficial.
+
+## Diário de programação
+
+Mantenha um arquivo de anotações com os seguintes campos para as atividades selecionadas:
+
+| Campo | O que registrar |
+|---|---|
+| Problema | Enunciado resumido e objetivo |
+| Previsão | Resultado ou comportamento esperado |
+| Tentativa | Código escrito por você |
+| Dificuldade | Mensagem ou comportamento inesperado |
+| Consulta | Fonte e informação encontrada |
+| Revisão | Alteração realizada e motivo |
+| Aprendizado | O que faria diferente na próxima vez |
+
+Registre também as tentativas que não funcionaram. O diário é uma ferramenta de reflexão, não uma exigência de que todos os exercícios sejam resolvidos sem dificuldades.

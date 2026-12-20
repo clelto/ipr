@@ -1,0 +1,663 @@
+# Conhecendo a linguagem R e o RStudio {#sec-ambiente-r}
+
+## Introdução
+
+Imagine que o Departamento de Estatística queira investigar o tempo de deslocamento dos estudantes até a UFAM. Com um pequeno grupo, podemos organizar os valores em uma folha de papel e calcular algumas medidas manualmente. Mas, se os dados envolverem centenas de estudantes, e se for necessário repetir o cálculo para períodos, turmas ou bairros diferentes, o trabalho manual se torna demorado e propenso a erros.
+
+Um programa pode descrever o procedimento que utilizaremos para responder a essas perguntas. Ao receber novos dados, o mesmo procedimento poderá ser executado novamente. A automatização, contudo, exige que saibamos identificar as operações necessárias e avaliar os resultados.
+
+Este primeiro capítulo apresenta o ambiente em que aprenderemos a programar. Seu objetivo não é ensinar muitas funções, mas permitir que você comece a utilizar R com segurança, compreenda o funcionamento de uma sessão de trabalho e saiba buscar ajuda quando necessário.
+
+## Objetivos de aprendizagem
+
+Ao final do capítulo, você deverá ser capaz de:
+
+- distinguir linguagem R, interpretador R, RStudio, pacotes e Quarto;
+- instalar e verificar o ambiente de trabalho;
+- identificar as principais áreas do RStudio;
+- executar instruções no console e em um script;
+- interpretar uma saída simples e reconhecer mensagens de erro;
+- criar um projeto, salvar um script e reproduzir sua execução;
+- consultar a documentação de funções e pacotes sem depender de respostas prontas.
+
+## O que significa programar?
+
+Programar significa expressar um procedimento por meio de instruções em uma linguagem compreendida pelo computador. A linguagem determina como podemos escrever as instruções; o procedimento ou algoritmo determina quais operações realizaremos para obter um resultado.
+
+Considere três tempos de deslocamento, em minutos: 20, 35 e 50. Para determinar a média aritmética, podemos proceder da seguinte forma:
+
+1. obter os três valores;
+2. somá-los;
+3. dividir a soma pela quantidade de valores;
+4. apresentar o resultado.
+
+Matematicamente,
+
+$$
+\bar{x} = \frac{20+35+50}{3} = \frac{105}{3} = 35.
+$$
+
+Em R, uma forma de expressar a operação é:
+
+```r
+(20 + 35 + 50) / 3
+```
+
+Saída esperada:
+
+```text
+[1] 35
+```
+
+O R avaliou a expressão e apresentou o resultado. O texto `[1]` sinaliza a posição do primeiro elemento exibido; não faz parte do valor numérico. Voltaremos a essa notação quando estudarmos vetores.
+
+::: {.callout-note}
+## Pense antes de programar
+
+Se o quarto estudante demorou 55 minutos para chegar à universidade, quais operações devem ser modificadas? Qual será a nova média? Registre sua previsão antes de recorrer ao R.
+:::
+
+### Instruções e resultados
+
+Um programa precisa receber informações adequadas, aplicar as operações previstas e apresentar uma saída coerente. Uma maneira de pensar nesse processo é distinguir entradas, processamento e saídas.
+
+| Entrada | Processamento | Saída |
+|---|---|---|
+| Tempos em minutos | Somar e dividir pela quantidade de tempos | Média em minutos |
+| Temperaturas registradas | Identificar o maior valor | Temperatura máxima |
+| Respostas de um questionário | Contar cada categoria | Frequências |
+
+O computador não decide por conta própria se essas operações respondem adequadamente à questão estatística. Essa responsabilidade pertence a quem formula o problema e constrói a solução.
+
+## A linguagem R
+
+R é uma linguagem e um ambiente voltados à computação estatística e à produção de gráficos. Originou-se do trabalho de Ross Ihaka e Robert Gentleman, na Universidade de Auckland, na Nova Zelândia, e possui forte relação com a linguagem S. Seu desenvolvimento conta com uma comunidade científica e de software livre.
+
+R pode ser empregado no tratamento de bases de dados, na análise exploratória, na inferência estatística, na modelagem, na simulação e em muitas outras aplicações. É extensível por meio de pacotes, que disponibilizam funções e dados para diferentes áreas de conhecimento. Uma descrição mais ampla encontra-se na [página oficial do projeto R](https://www.r-project.org/about.html) e no [manual introdutório do R](https://cran.r-project.org/doc/manuals/r-release/R-intro.html).
+
+Na formação de um estatístico, há dois papéis complementares para o R:
+
+- utilizar métodos estatísticos implementados e documentados;
+- implementar procedimentos próprios, incluindo algoritmos e simulações, para compreender e investigar métodos.
+
+Os capítulos iniciais darão ênfase ao segundo papel, sem deixar de apresentar as funções já disponíveis na linguagem.
+
+## R, RStudio, pacotes e Quarto
+
+É comum confundir a linguagem R com o RStudio. Embora trabalhem juntos, são recursos distintos.
+
+| Recurso | Finalidade |
+|---|---|
+| R | Interpretar instruções, realizar cálculos, produzir gráficos e executar programas. |
+| RStudio | Ambiente integrado de desenvolvimento que facilita escrever, organizar, executar e investigar códigos. |
+| Pacote R | Conjunto organizado de funções, documentação e, em alguns casos, dados. |
+| CRAN | Rede de repositórios que distribui R e numerosos pacotes. |
+| Quarto | Sistema de publicação de documentos e livros computacionais, como este material. |
+| webR | Implementação que permite executar R via WebAssembly no navegador. |
+
+O RStudio necessita de uma instalação de R para executar programas R localmente. É possível utilizar R sem RStudio, por exemplo, em seu console ou em outros ambientes de desenvolvimento. Também é possível usar o RStudio para outras linguagens.
+
+::: {.callout-note}
+## Verifique sua compreensão
+
+Se você instalou apenas o RStudio Desktop e ele não encontra R, qual componente ainda será necessário instalar? Se o RStudio estiver fechado, a linguagem R deixa de existir?
+:::
+
+## Instalação do ambiente local
+
+O estudante poderá executar os exemplos interativos no navegador, mas o ambiente local é necessário para adquirir experiência com scripts, arquivos, pacotes e projetos.
+
+### Instalação do R
+
+1. Acesse o [CRAN](https://cran.r-project.org/).
+2. Escolha o instalador correspondente ao seu sistema operacional.
+3. No Windows, escolha o instalador da distribuição base da versão estável. Em macOS, observe a arquitetura do processador (Apple Silicon ou Intel). No Linux, siga as orientações da distribuição.
+4. Execute o instalador e siga as instruções apresentadas.
+
+Evite escolher versões de desenvolvimento para as atividades iniciais. Não é necessário instalar todos os pacotes da comunidade R.
+
+### Instalação do RStudio
+
+Após instalar o R, acesse a [página de download do RStudio Desktop](https://posit.co/download/rstudio-desktop/) ou o [guia de instalação](https://docs.posit.co/ide/user/download.html). Escolha a versão gratuita compatível com seu sistema operacional e instale-a.
+
+Abra o RStudio. Se o programa informar que não localizou R, verifique se R foi instalado e consulte as opções de seleção de versão ou o guia oficial. A aparência exata dos menus pode variar conforme a versão e o sistema operacional.
+
+### Verifique sua instalação
+
+Na aba **Console** do RStudio, execute:
+
+```r
+R.version.string
+```
+
+O comando apresenta uma descrição da versão do R utilizada naquela sessão. O resultado depende da instalação.
+
+Execute também:
+
+```r
+sessionInfo()
+```
+
+A saída contém informações sobre a versão de R, a plataforma e os pacotes associados à sessão. Guarde essas informações quando for necessário relatar uma dificuldade técnica.
+
+::: {.callout-tip}
+## Mão na massa
+
+Crie um pequeno registro em seu diário de programação: sistema operacional, versão de R e versão do RStudio (consulte Help > About RStudio ou opção equivalente). Dessa forma, você saberá em qual ambiente realizou as atividades.
+:::
+
+## Conhecendo o RStudio
+
+O RStudio normalmente organiza sua interface em quatro áreas principais. A disposição a seguir é um esquema didático, não uma captura de tela; você poderá encontrar uma posição diferente se o layout estiver personalizado.
+
+:::: {.book-figure}
+::: {.book-pane}
+**Source — Editor**
+
+Escreva, modifique e salve scripts e documentos. Envie instruções ao console.
+:::
+::: {.book-pane}
+**Environment — Ambiente**
+
+Inspecione objetos criados durante a sessão e consulte o histórico em sua aba correspondente.
+:::
+::: {.book-pane}
+**Console**
+
+Digite instruções, execute-as e observe valores, avisos ou mensagens de erro.
+:::
+::: {.book-pane}
+**Output — Saídas e recursos**
+
+Acesse arquivos, gráficos, pacotes, documentação e visualizações por meio de abas.
+:::
+::::
+
+A documentação oficial descreve as áreas e suas funções com imagens da interface: [RStudio — Pane Layout](https://docs.posit.co/ide/user/ide/guide/ui/ui-panes.html).
+
+| Aba ou área | O que procurar |
+|---|---|
+| Source | Arquivo de código que você está editando |
+| Console | Instruções executadas e resultados |
+| Environment | Objetos disponíveis na sessão |
+| History | Histórico das instruções executadas |
+| Files | Arquivos e diretórios |
+| Plots | Gráficos produzidos |
+| Packages | Pacotes disponíveis e carregados |
+| Help | Documentação |
+| Viewer | Visualização de conteúdo web e aplicações |
+
+::: {.callout-note}
+## Pesquise por conta própria
+
+Localize as abas **Console**, **Help**, **Environment** e **Plots** em seu RStudio. Explique em seu caderno quando utilizaria cada uma. Consulte o guia da interface se necessário.
+:::
+
+## O console: seu primeiro laboratório
+
+Quando R está pronto para receber uma instrução, o console normalmente apresenta o símbolo `>`, chamado de prompt. Digite apenas a expressão, sem copiar esse símbolo.
+
+Experimente:
+
+```r
+12 + 5
+```
+
+Saída esperada:
+
+```text
+[1] 17
+```
+
+O console também realiza multiplicações e divisões. Quando uma expressão é concluída, normalmente sua avaliação ocorre ao pressionar Enter.
+
+### Laboratório 1 — Experimente no navegador
+
+Antes de executar a expressão, determine sua resposta no papel. Depois use **Run Code** e compare.
+
+```{.webr}
+#| caption: "Editor R — expressões elementares"
+12 + 5
+```
+
+Modifique a expressão para calcular 12 multiplicado por 5 e depois 12 dividido por 5. O operador de multiplicação é `*`, e o de divisão é `/`.
+
+Procure uma expressão que produza o número 17 de outra maneira. Não é necessário utilizar uma função pronta.
+
+### Laboratório 2 — A média de três observações
+
+A expressão a seguir recupera o exemplo anterior do tempo de deslocamento. Os parênteses indicam que desejamos calcular a soma antes de dividir.
+
+```{.webr}
+#| caption: "Editor R — investigando uma expressão"
+(20 + 35 + 50) / 3
+```
+
+::: {.callout-note}
+## Preveja a saída
+
+Sem executar, calcule mentalmente o resultado se removermos os parênteses:
+
+```r
+20 + 35 + 50 / 3
+```
+
+Agora modifique a expressão no editor e verifique sua previsão. Explique por que os cálculos não são equivalentes.
+:::
+
+Essa diferença evidencia a necessidade de exprimir o procedimento correto, e não simplesmente digitar números e operações.
+
+## Primeiro contato com objetos e funções
+
+Não precisamos conhecer toda a sintaxe de R para escrever nossas primeiras instruções. Começaremos com dois conceitos que serão aprofundados no próximo capítulo.
+
+### Objetos
+
+Podemos dar um nome a um valor por meio do operador de atribuição `<-`.
+
+```r
+tempo <- 35
+tempo
+```
+
+A primeira linha associa o nome `tempo` ao valor 35; a segunda solicita a avaliação desse nome. Na saída, veremos:
+
+```text
+[1] 35
+```
+
+Em uma sessão local, o objeto aparece normalmente no painel Environment. Atribuições posteriores podem modificar o valor associado a esse nome.
+
+### Funções
+
+Funções representam operações que recebem informações — os argumentos — e realizam um procedimento. Por exemplo, `sqrt()` calcula uma raiz quadrada.
+
+```r
+sqrt(81)
+```
+
+Saída esperada:
+
+```text
+[1] 9
+```
+
+Neste capítulo não é necessário memorizar nomes de funções. O importante é reconhecer a estrutura do comando e aprender a consultar sua documentação.
+
+### Laboratório 3 — Atribuir, consultar e modificar
+
+```{.webr}
+#| caption: "Editor R — o estado de um objeto"
+tempo <- 35
+tempo
+tempo <- tempo + 10
+tempo
+```
+
+::: {.callout-note}
+## Lápis e papel
+
+Antes de executar, faça a seguinte tabela em seu caderno:
+
+| Instrução | Valor de tempo após a instrução | Resultado exibido, se houver |
+|---|---|---|
+| `tempo <- 35` | ? | ? |
+| `tempo` | ? | ? |
+| `tempo <- tempo + 10` | ? | ? |
+| `tempo` | ? | ? |
+
+Depois, mude o incremento de 10 para 5. Explique a diferença entre modificar o objeto e apenas calcular `tempo + 5`.
+:::
+
+## Scripts e reprodutibilidade
+
+O console é útil para explorar comandos. Entretanto, uma sequência digitada apenas no console não constitui necessariamente um programa bem documentado e facilmente reproduzível.
+
+Um **script R** é um arquivo de texto com extensão `.R` que contém instruções. Ele pode ser salvo, editado e executado novamente.
+
+### Construindo o primeiro script
+
+No RStudio:
+
+1. Escolha **File > New File > R Script**.
+2. Digite o programa abaixo no editor.
+3. Salve-o com o nome `primeiro_script.R`.
+4. Posicione o cursor na primeira linha e use **Run**, ou Ctrl+Enter no Windows/Linux (Cmd+Enter no macOS), para enviar a instrução. Repita para as próximas linhas.
+5. Compare os resultados no Console e os objetos no Environment.
+
+```r
+# IEE045 - Meu primeiro script
+# Tempos de deslocamento em minutos
+
+tempo1 <- 20
+tempo2 <- 35
+tempo3 <- 50
+
+media_tempo <- (tempo1 + tempo2 + tempo3) / 3
+print(media_tempo)
+```
+
+O símbolo `#` inicia um comentário até o fim da linha. O R ignora os comentários ao executar o programa. Eles ajudam a registrar o propósito da atividade e as unidades de medida. A função `print()` solicita explicitamente a exibição do valor, inclusive quando executamos o script completo usando `source()` ou o botão **Source**.
+
+Saída esperada:
+
+```text
+[1] 35
+```
+
+::: {.callout-tip}
+## Mão na massa
+
+Altere o segundo tempo de 35 para 44 minutos. Primeiro, calcule a nova média manualmente. Em seguida, altere apenas a linha correspondente no script e execute todo o arquivo. Você consegue obter o mesmo resultado se abrir uma nova sessão?
+:::
+
+### O que permanece após encerrar R?
+
+O arquivo de script salvo permanece no armazenamento do computador. Os objetos criados durante a sessão existem em memória e não devem ser tratados como se fossem parte do script. RStudio pode oferecer opções para salvar ou restaurar o workspace, mas recomendamos não depender de restauração automática durante a disciplina: a análise deve ser reconstruída pelas instruções salvas.
+
+Para testar a reprodutibilidade do primeiro script, escolha **Session > Restart R** (ou opção equivalente) e execute o script inteiro novamente. O objeto `media_tempo` deverá ser recriado. Confirme antes de reiniciar que salvou seu trabalho.
+
+## Diretórios e projetos
+
+R possui um diretório de trabalho: a pasta de referência usada para localizar arquivos com caminhos relativos.
+
+No console local, consulte:
+
+```r
+getwd()
+```
+
+Você verá um caminho que depende do computador e da sessão. Para os primeiros scripts, recomenda-se utilizar projetos do RStudio, em vez de alterar o diretório de trabalho frequentemente usando caminhos específicos de uma máquina.
+
+### Seu projeto para a disciplina
+
+No RStudio, escolha **File > New Project > New Directory > New Project**. Crie uma pasta chamada `IEE045-programacao-r`. Se a pasta já existir, use a opção correspondente a um diretório existente. Consulte o [guia de projetos](https://docs.posit.co/ide/user/ide/guide/code/projects.html) se necessário.
+
+Uma organização inicial possível é:
+
+```text
+IEE045-programacao-r/
+├── IEE045-programacao-r.Rproj
+├── scripts/
+│   └── primeiro_script.R
+├── dados/
+├── resultados/
+└── diario-programacao.md
+```
+
+Crie as pastas usando o explorador de arquivos ou a aba Files do RStudio. Salve o primeiro script na pasta scripts. Evite misturar dados originais, programas e resultados sem identificação.
+
+Quando abrir o arquivo `.Rproj`, o projeto passa a fornecer o contexto do trabalho. Confira novamente com `getwd()`.
+
+### Executando um script salvo
+
+Estando na raiz do projeto, podemos solicitar ao R que execute as instruções do arquivo:
+
+```r
+source("scripts/primeiro_script.R")
+```
+
+A função utiliza um caminho relativo à pasta atual. Se o arquivo estiver em outro local, se você tiver criado a pasta com outro nome ou se não estiver no projeto correto, o comando não encontrará o arquivo.
+
+::: {.callout-warning}
+## Caça ao erro
+
+A função `source()` informa que não consegue abrir o arquivo. Antes de tentar reinstalar R, verifique:
+
+- a pasta retornada por `getwd()`;
+- se a pasta scripts existe;
+- se o arquivo foi salvo com extensão `.R`;
+- se os nomes correspondem exatamente ao caminho informado.
+
+Use `file.exists("scripts/primeiro_script.R")` para testar se R consegue localizar o arquivo.
+:::
+
+## Pacotes: instalação e carregamento
+
+Uma instalação de R já contém funções para inúmeras operações matemáticas, estatísticas e gráficas. Pacotes adicionais estendem a linguagem. Eles também podem reunir exemplos de dados e documentação.
+
+A instalação normalmente é realizada uma vez por ambiente de R; o carregamento é realizado nas sessões em que o pacote será utilizado.
+
+| Operação | Exemplo | Finalidade |
+|---|---|---|
+| Instalar | `install.packages("ggplot2")` | Obter e instalar o pacote e suas dependências |
+| Carregar | `library(ggplot2)` | Tornar as funções exportadas do pacote disponíveis na sessão |
+| Utilizar explicitamente | `ggplot2::ggplot` | Referenciar a função pelo nome do pacote |
+
+O exemplo utiliza ggplot2, que será estudado em um capítulo posterior. Não é preciso instalá-lo para executar as atividades deste capítulo. Quando uma atividade pedir sua instalação, execute o comando no Console do RStudio, aguarde a conclusão e então carregue o pacote.
+
+Uma mensagem informando que determinado pacote não existe na biblioteca local pode indicar que ele ainda não foi instalado naquele ambiente. Leia toda a mensagem antes de decidir o próximo passo.
+
+::: {.callout-note}
+## Pense antes de programar
+
+Se você instalou um pacote ontem, mas iniciou uma nova sessão hoje, por que talvez precise usar `library()` novamente, sem instalar o pacote outra vez?
+:::
+
+## Aprendendo a procurar ajuda
+
+Não se espera que um iniciante saiba todos os comandos. A documentação é uma ferramenta de trabalho.
+
+No RStudio local, consulte a ajuda da função `sqrt()` usando:
+
+```r
+?sqrt
+```
+
+ou:
+
+```r
+help("sqrt")
+```
+
+A documentação costuma apresentar a finalidade da função, sua forma de uso, os argumentos, detalhes, valores retornados e exemplos. Alguns tópicos agrupam funções relacionadas.
+
+| Comando | Finalidade |
+|---|---|
+| `?sqrt` | Abrir a documentação relacionada a sqrt |
+| `help("sqrt")` | Consultar o mesmo tópico |
+| `help.search("standard deviation")` | Procurar um assunto na documentação instalada |
+| `args(mean)` | Observar os argumentos formais da função mean |
+| `example(sqrt)` | Executar exemplos do tópico de ajuda |
+| `help.start()` | Abrir a interface de documentação, quando disponível |
+
+A interface Help do RStudio pode mostrar essas informações. A documentação online também está disponível nos [manuais do projeto R](https://cran.r-project.org/manuals.html).
+
+Ao consultar uma função, não é suficiente copiar o primeiro exemplo encontrado. Procure identificar o que ela recebe e o que retorna; depois experimente com dados simples cujo resultado seja conhecido.
+
+::: {.callout-tip}
+## Pesquise por conta própria
+
+Descubra, sem solicitar código a IA, uma função de R para calcular o valor absoluto de um número.
+
+1. Utilize `help.search("absolute value")` e abra um tópico relevante.
+2. Registre o nome da função e sua finalidade.
+3. Teste-a com um número positivo, um negativo e zero.
+4. Explique por que considerou os resultados corretos.
+
+Não procure ainda uma resposta no gabarito. O objetivo do exercício é aprender a localizar a informação.
+:::
+
+## Erros fazem parte da aprendizagem
+
+Quando o R não consegue avaliar uma instrução, pode apresentar uma mensagem de erro. Há também avisos, que sinalizam situações relevantes mesmo quando a execução produz um resultado. Um terceiro tipo de dificuldade é o erro lógico: o programa executa, mas a expressão não corresponde ao procedimento desejado.
+
+### Um nome não encontrado
+
+Considere uma sessão em que executamos:
+
+```r
+distancia <- 12
+Distancia
+```
+
+R distingue maiúsculas de minúsculas. Assim, `Distancia` e `distancia` são nomes diferentes. Se o objeto com a primeira letra maiúscula não existir, a segunda linha produz uma mensagem informando que o objeto não foi encontrado.
+
+### Uma instrução incompleta
+
+No console local, se você digitar:
+
+```r
+(4 + 6
+```
+
+R pode apresentar o prompt de continuação `+`, aguardando a conclusão da expressão. Você pode terminar digitando o parêntese restante, ou cancelar a entrada incompleta com Esc no RStudio. O símbolo de continuação não deve ser digitado como parte do código.
+
+### Uma expressão mal planejada
+
+A expressão `20 + 35 + 50 / 3` não calcula a média das três observações. O R executa a divisão antes das adições. Não existe necessariamente uma mensagem de erro, porque a instrução é válida; a dificuldade está na maneira como formulamos a operação.
+
+### Laboratório 4 — Investigue uma mensagem
+
+O código abaixo contém propositalmente uma referência a um nome diferente do objeto que foi criado. Execute, leia a mensagem e tente corrigir somente a segunda linha.
+
+```{.webr}
+#| caption: "Editor R — investigando nomes de objetos"
+tempo <- 40
+Tempo
+```
+
+A mensagem pode aparecer em português ou inglês, conforme a configuração da sessão.
+
+::: {.callout-warning}
+## Caça ao erro: um roteiro
+
+1. Leia a primeira mensagem relevante.
+2. Identifique a instrução a que ela se refere.
+3. Reduza o problema a um exemplo pequeno.
+4. Modifique um elemento de cada vez.
+5. Execute novamente e compare a saída.
+6. Registre o que aprendeu.
+
+Não trate toda mensagem como sinal de que R está mal instalado. Na maioria das atividades iniciais, tente entender a instrução antes de modificar o software.
+:::
+
+## Exercícios interativos de fixação
+
+Resolva antes no papel. Apenas depois escreva o código no editor. Use as dicas quando não conseguir avançar. A correção é formativa: ela verifica resultados ou objetos esperados, mas não substitui a explicação de como você chegou à solução.
+
+### Exercício 1 — Expressar uma operação
+
+Quatro estudantes demoram 20, 35, 50 e 55 minutos para chegar à universidade. Escreva uma expressão R que calcule a média aritmética, sem utilizar a função `mean()`. Deixe o resultado numérico como última expressão.
+
+```{.webr}
+#| exercise: cap1-media
+# Escreva sua expressão aqui.
+```
+
+::: {.hint exercise="cap1-media"}
+**Dica 1.** Calcule primeiro a soma dos quatro tempos. Quantas observações há?
+:::
+
+::: {.hint exercise="cap1-media"}
+**Dica 2.** Use parênteses para agrupar os quatro termos antes da divisão.
+:::
+
+```{.webr}
+#| exercise: cap1-media
+#| check: true
+ok <- is.numeric(.result) && length(.result) == 1L &&
+  isTRUE(all.equal(as.numeric(.result), 40))
+list(correct = ok, message = if (ok)
+  "Resultado correto. Agora explique por que os parênteses são importantes."
+else "Revise a soma dos quatro valores, a quantidade e a ordem das operações.")
+```
+
+### Exercício 2 — Encontre o erro
+
+A primeira linha associa um nome a um valor. Corrija apenas a última linha para apresentar o valor do objeto criado.
+
+```{.webr}
+#| exercise: cap1-nomes
+temperatura <- 32
+Temperatura
+```
+
+::: {.hint exercise="cap1-nomes"}
+**Dica 1.** Os dois nomes têm exatamente a mesma grafia?
+:::
+
+::: {.hint exercise="cap1-nomes"}
+**Dica 2.** R distingue letras maiúsculas de minúsculas. Compare a primeira letra de cada nome.
+:::
+
+```{.webr}
+#| exercise: cap1-nomes
+#| check: true
+ok <- is.numeric(.result) && length(.result) == 1L &&
+  isTRUE(all.equal(as.numeric(.result), 32))
+list(correct = ok, message = if (ok)
+  "Resultado correto! Explique qual característica da linguagem produzia o erro."
+else "Confira o nome que foi criado na primeira linha e o valor que você exibiu.")
+```
+
+### Exercício 3 — Crie e apresente um objeto
+
+Três valores de temperatura hipotéticos, em graus Celsius, são 29, 31 e 33. Crie um objeto chamado `media_temp` com a média calculada a partir desses três valores. Apresente-o na última linha.
+
+```{.webr}
+#| exercise: cap1-objeto
+# Calcule a média e associe o resultado ao nome solicitado.
+```
+
+::: {.hint exercise="cap1-objeto"}
+**Dica 1.** Você precisa calcular uma expressão e dar um nome ao resultado.
+:::
+
+::: {.hint exercise="cap1-objeto"}
+**Dica 2.** Use o operador de atribuição `<-` com o nome solicitado à esquerda e a expressão à direita. Avalie o objeto na última linha.
+:::
+
+```{.webr}
+#| exercise: cap1-objeto
+#| check: true
+v <- get0("media_temp", envir = .envir_result, inherits = FALSE,
+          ifnotfound = NULL)
+igual <- function(x) is.numeric(x) && length(x) == 1L &&
+  isTRUE(all.equal(as.numeric(x), 31))
+ok <- igual(v) && igual(.result)
+list(correct = ok, message = if (ok)
+  "O objeto e o resultado estão corretos. Mostre como você calculou a média."
+else "Crie o objeto media_temp com a média e apresente seu valor na última linha.")
+```
+
+## Exercícios de investigação e prática local
+
+1. **Reconhecer.** Explique a diferença entre R e RStudio. O que ocorre se apenas RStudio for instalado?
+2. **Compreender.** Diferencie instalar e carregar um pacote. Por que essas operações não precisam ocorrer com a mesma frequência?
+3. **Interpretar.** Qual é o resultado da expressão `(8 + 4) / 3`? Qual seria o resultado de `8 + 4 / 3`? Confira no R.
+4. **Investigar.** Em uma sessão nova, execute `resultado <- 10` e depois `Resultado`. Descreva o problema e a correção.
+5. **Aplicar.** Crie seu projeto local, salve o primeiro script, reinicie a sessão e reproduza seus resultados sem depender de objetos previamente existentes.
+6. **Pesquisar.** Localize na documentação a função que calcula o valor absoluto de um número. Teste e registre a fonte.
+7. **Adaptar.** No primeiro script, substitua os valores pelos tempos hipotéticos de cinco estudantes (15, 25, 40, 45, 50). Faça as alterações necessárias e compare a média com um cálculo manual.
+8. **Explicar.** Em duplas, apresente ao colega o script do exercício anterior. Ele deverá solicitar uma pequena alteração (por exemplo, acrescentar um novo estudante); implemente-a e explique o efeito no resultado.
+
+::: {.callout-important}
+## Desafio computacional
+
+Um pesquisador anotou quatro temperaturas em um dia em Manaus: 27, 30, 33 e 30 graus Celsius. Elabore um script que calcule a média dessas temperaturas e mostre o resultado. Em seguida, prepare uma segunda versão para o caso em que o último valor foi revisado para 34.
+
+No diário de programação, registre o resultado previsto para os dois cenários, o código, o resultado obtido e o motivo da diferença. Não use funções prontas para calcular a média nesta atividade. Os valores são hipotéticos, utilizados exclusivamente para o exercício.
+:::
+
+## Síntese do capítulo
+
+Neste capítulo conhecemos R como linguagem de programação e RStudio como ambiente de desenvolvimento; aprendemos a executar expressões, reconhecer objetos e funções, salvar scripts, organizar projetos, consultar documentação e investigar dificuldades.
+
+Retome estas perguntas antes de avançar:
+
+- Sei identificar em qual área do RStudio devo escrever, executar e consultar informações?
+- Consigo salvar um script e reproduzir o resultado em uma nova sessão?
+- Consigo explicar o resultado de uma expressão simples?
+- Sei onde consultar ajuda sem solicitar a solução de uma tarefa à IA?
+- Sei diferenciar erro de sintaxe, dificuldade de execução e erro lógico em exemplos simples?
+
+No próximo capítulo estudaremos de maneira sistemática operadores, atribuições, nomes de objetos, funções elementares e organização de expressões.
+
+## Leituras recomendadas
+
+- [R Project — What is R?](https://www.r-project.org/about.html): visão geral da linguagem.
+- [An Introduction to R](https://cran.r-project.org/doc/manuals/r-release/R-intro.html): ambiente e introdução à linguagem.
+- [RStudio User Guide](https://docs.posit.co/ide/user/): interface, scripts, projetos e utilização do ambiente.
+- @grolemund2014: aprendizagem de programação em R por meio de exemplos.
+- @jones2009: programação científica e simulação com R.

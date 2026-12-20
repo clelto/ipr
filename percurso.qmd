@@ -1,0 +1,58 @@
+# Percurso de aprendizagem {.unnumbered}
+
+O livro será organizado em seis partes. A distribuição é uma proposta didática de 60 horas, a ser ajustada ao calendário, às avaliações e ao ritmo da turma.
+
+| Parte | Capítulos | Horas indicativas |
+|---|---|---:|
+| I — Introdução ao ambiente R | 1–2 | 4 |
+| II — Fundamentos da linguagem R | 3–5 | 12 |
+| III — Lógica e programação | 6–10 | 22 |
+| IV — Manipulação de dados | 11–12 | 10 |
+| V — Visualização de dados | 13–14 | 8 |
+| VI — Integração e autonomia | 15–16 | 4 |
+| **Total** | | **60** |
+
+O capítulo 16 será complementar à integração computacional e poderá ser desenvolvido como leitura orientada, conforme o tempo disponível.
+
+## Parte I — Introdução ao ambiente R
+
+1. [Conhecendo a linguagem R e o RStudio](01-ambiente-r.qmd).
+2. Primeiros passos em R.
+
+## Parte II — Fundamentos da linguagem R
+
+3. Tipos de dados e vetores.
+4. Matrizes e arrays.
+5. Listas, fatores e data frames.
+
+## Parte III — Lógica e programação em R
+
+6. Pensamento computacional, algoritmos e estruturas condicionais.
+7. Estruturas de repetição.
+8. Desenvolvimento de funções.
+9. Programação vetorizada e programação funcional.
+10. Introdução à simulação computacional.
+
+## Parte IV — Manipulação de dados
+
+11. Importação, exportação e preparação de dados.
+12. Manipulação e transformação de dados.
+
+## Parte V — Visualização de dados
+
+13. Visualização de dados com R base.
+14. Visualização de dados com ggplot2.
+
+## Parte VI — Integração e autonomia computacional
+
+15. Interação com outras linguagens de programação.
+16. Programação assistida por inteligência artificial.
+
+## Apêndices planejados
+
+- A — Principais funções do R.
+- B — Mensagens de erro e estratégias de depuração.
+- C — Boas práticas de programação.
+- D — Projetos computacionais.
+
+Apenas os capítulos já concluídos aparecem no menu de navegação. Os demais serão incorporados a cada entrega, sem páginas vazias.

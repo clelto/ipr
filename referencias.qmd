@@ -1,0 +1,37 @@
+# Referências {.unnumbered}
+
+## Bibliografia básica da disciplina
+
+As seguintes referências reproduzem as obras informadas na ementa. Os dados editoriais poderão ser conferidos e normalizados na revisão bibliográfica definitiva.
+
+- PETERNELLI, L. A.; MELLO, A. P. *Conhecendo o R: uma visão estatística*. UFV, Série Didática, 2011.
+- JONES, O.; MAILLARDET, R.; ROBINSON, A. *Introduction to Scientific Programming and Simulation Using R*. Chapman & Hall/CRC, 2009.
+- R DEVELOPMENT CORE TEAM. *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, 2006.
+
+## Bibliografia complementar da disciplina
+
+- DALGAARD, P. *Introductory Statistics with R*. 2. ed. Springer, 2008.
+- RIZZO, M. L. *Statistical Computing with R*. Chapman & Hall/CRC, 2007.
+- MURRELL, P. *R Graphics*. Chapman & Hall/CRC, 2006.
+- CRAWLEY, M. J. *The R Book*. 2. ed. Wiley, 2012.
+- MATLOFF, N. *The Art of R Programming: A Tour of Statistical Software Design*. No Starch Press, 2011.
+
+## Leituras adicionais
+
+- GROLEMUND, G. [*Hands-On Programming with R*](https://rstudio-education.github.io/hopr/). O'Reilly Media, 2014.
+- WICKHAM, H.; ÇETINKAYA-RUNDEL, M.; GROLEMUND, G. [*R for Data Science*](https://r4ds.hadley.nz/). 2. ed. O'Reilly Media, 2023.
+- WICKHAM, H. [*Advanced R*](https://adv-r.hadley.nz/). 2. ed. Chapman & Hall/CRC, 2019.
+
+## Documentação técnica
+
+- R PROJECT. [What is R?](https://www.r-project.org/about.html)
+- R CORE TEAM. [An Introduction to R](https://cran.r-project.org/doc/manuals/r-release/R-intro.html)
+- POSIT. [RStudio User Guide](https://docs.posit.co/ide/user/)
+- QUARTO. [Creating a Book](https://quarto.org/docs/books/)
+- QUARTO LIVE. [Documentação](https://r-wasm.github.io/quarto-live/)
+- SHINYLIVE. [Extensão para Quarto](https://quarto-ext.github.io/shinylive/)
+
+## Obras citadas nesta edição
+
+::: {#refs}
+:::

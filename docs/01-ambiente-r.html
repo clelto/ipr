@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.43">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Introdução à Programação em R – 1&nbsp; Conhecendo a linguagem R e o RStudio</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./referencias.html" rel="next">
+<link href="./percurso.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-ambiente-r.html">Parte I — Introdução ao ambiente R</a></li><li class="breadcrumb-item"><a href="./01-ambiente-r.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Conhecendo a linguagem R e o RStudio</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introdução à Programação em R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Apresentação</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prefacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./disciplina.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sobre a disciplina</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./como-estudar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Como estudar por este livro</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./autonomia-ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aprender a programar na era da inteligência artificial</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./percurso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Percurso de aprendizagem</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte I — Introdução ao ambiente R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-ambiente-r.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Conhecendo a linguagem R e o RStudio</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referências</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Índice</h2>
+   
+  <ul>
+  <li><a href="#introdução" id="toc-introdução" class="nav-link active" data-scroll-target="#introdução"><span class="header-section-number">1.1</span> Introdução</a></li>
+  <li><a href="#objetivos-de-aprendizagem" id="toc-objetivos-de-aprendizagem" class="nav-link" data-scroll-target="#objetivos-de-aprendizagem"><span class="header-section-number">1.2</span> Objetivos de aprendizagem</a></li>
+  <li><a href="#o-que-significa-programar" id="toc-o-que-significa-programar" class="nav-link" data-scroll-target="#o-que-significa-programar"><span class="header-section-number">1.3</span> O que significa programar?</a>
+  <ul class="collapse">
+  <li><a href="#instruções-e-resultados" id="toc-instruções-e-resultados" class="nav-link" data-scroll-target="#instruções-e-resultados"><span class="header-section-number">1.3.1</span> Instruções e resultados</a></li>
+  </ul></li>
+  <li><a href="#a-linguagem-r" id="toc-a-linguagem-r" class="nav-link" data-scroll-target="#a-linguagem-r"><span class="header-section-number">1.4</span> A linguagem R</a></li>
+  <li><a href="#r-rstudio-pacotes-e-quarto" id="toc-r-rstudio-pacotes-e-quarto" class="nav-link" data-scroll-target="#r-rstudio-pacotes-e-quarto"><span class="header-section-number">1.5</span> R, RStudio, pacotes e Quarto</a></li>
+  <li><a href="#instalação-do-ambiente-local" id="toc-instalação-do-ambiente-local" class="nav-link" data-scroll-target="#instalação-do-ambiente-local"><span class="header-section-number">1.6</span> Instalação do ambiente local</a>
+  <ul class="collapse">
+  <li><a href="#instalação-do-r" id="toc-instalação-do-r" class="nav-link" data-scroll-target="#instalação-do-r"><span class="header-section-number">1.6.1</span> Instalação do R</a></li>
+  <li><a href="#instalação-do-rstudio" id="toc-instalação-do-rstudio" class="nav-link" data-scroll-target="#instalação-do-rstudio"><span class="header-section-number">1.6.2</span> Instalação do RStudio</a></li>
+  <li><a href="#verifique-sua-instalação" id="toc-verifique-sua-instalação" class="nav-link" data-scroll-target="#verifique-sua-instalação"><span class="header-section-number">1.6.3</span> Verifique sua instalação</a></li>
+  </ul></li>
+  <li><a href="#conhecendo-o-rstudio" id="toc-conhecendo-o-rstudio" class="nav-link" data-scroll-target="#conhecendo-o-rstudio"><span class="header-section-number">1.7</span> Conhecendo o RStudio</a></li>
+  <li><a href="#o-console-seu-primeiro-laboratório" id="toc-o-console-seu-primeiro-laboratório" class="nav-link" data-scroll-target="#o-console-seu-primeiro-laboratório"><span class="header-section-number">1.8</span> O console: seu primeiro laboratório</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-1-experimente-no-navegador" id="toc-laboratório-1-experimente-no-navegador" class="nav-link" data-scroll-target="#laboratório-1-experimente-no-navegador"><span class="header-section-number">1.8.1</span> Laboratório 1 — Experimente no navegador</a></li>
+  <li><a href="#laboratório-2-a-média-de-três-observações" id="toc-laboratório-2-a-média-de-três-observações" class="nav-link" data-scroll-target="#laboratório-2-a-média-de-três-observações"><span class="header-section-number">1.8.2</span> Laboratório 2 — A média de três observações</a></li>
+  </ul></li>
+  <li><a href="#primeiro-contato-com-objetos-e-funções" id="toc-primeiro-contato-com-objetos-e-funções" class="nav-link" data-scroll-target="#primeiro-contato-com-objetos-e-funções"><span class="header-section-number">1.9</span> Primeiro contato com objetos e funções</a>
+  <ul class="collapse">
+  <li><a href="#objetos" id="toc-objetos" class="nav-link" data-scroll-target="#objetos"><span class="header-section-number">1.9.1</span> Objetos</a></li>
+  <li><a href="#funções" id="toc-funções" class="nav-link" data-scroll-target="#funções"><span class="header-section-number">1.9.2</span> Funções</a></li>
+  <li><a href="#laboratório-3-atribuir-consultar-e-modificar" id="toc-laboratório-3-atribuir-consultar-e-modificar" class="nav-link" data-scroll-target="#laboratório-3-atribuir-consultar-e-modificar"><span class="header-section-number">1.9.3</span> Laboratório 3 — Atribuir, consultar e modificar</a></li>
+  </ul></li>
+  <li><a href="#scripts-e-reprodutibilidade" id="toc-scripts-e-reprodutibilidade" class="nav-link" data-scroll-target="#scripts-e-reprodutibilidade"><span class="header-section-number">1.10</span> Scripts e reprodutibilidade</a>
+  <ul class="collapse">
+  <li><a href="#construindo-o-primeiro-script" id="toc-construindo-o-primeiro-script" class="nav-link" data-scroll-target="#construindo-o-primeiro-script"><span class="header-section-number">1.10.1</span> Construindo o primeiro script</a></li>
+  <li><a href="#o-que-permanece-após-encerrar-r" id="toc-o-que-permanece-após-encerrar-r" class="nav-link" data-scroll-target="#o-que-permanece-após-encerrar-r"><span class="header-section-number">1.10.2</span> O que permanece após encerrar R?</a></li>
+  </ul></li>
+  <li><a href="#diretórios-e-projetos" id="toc-diretórios-e-projetos" class="nav-link" data-scroll-target="#diretórios-e-projetos"><span class="header-section-number">1.11</span> Diretórios e projetos</a>
+  <ul class="collapse">
+  <li><a href="#seu-projeto-para-a-disciplina" id="toc-seu-projeto-para-a-disciplina" class="nav-link" data-scroll-target="#seu-projeto-para-a-disciplina"><span class="header-section-number">1.11.1</span> Seu projeto para a disciplina</a></li>
+  <li><a href="#executando-um-script-salvo" id="toc-executando-um-script-salvo" class="nav-link" data-scroll-target="#executando-um-script-salvo"><span class="header-section-number">1.11.2</span> Executando um script salvo</a></li>
+  </ul></li>
+  <li><a href="#pacotes-instalação-e-carregamento" id="toc-pacotes-instalação-e-carregamento" class="nav-link" data-scroll-target="#pacotes-instalação-e-carregamento"><span class="header-section-number">1.12</span> Pacotes: instalação e carregamento</a></li>
+  <li><a href="#aprendendo-a-procurar-ajuda" id="toc-aprendendo-a-procurar-ajuda" class="nav-link" data-scroll-target="#aprendendo-a-procurar-ajuda"><span class="header-section-number">1.13</span> Aprendendo a procurar ajuda</a></li>
+  <li><a href="#erros-fazem-parte-da-aprendizagem" id="toc-erros-fazem-parte-da-aprendizagem" class="nav-link" data-scroll-target="#erros-fazem-parte-da-aprendizagem"><span class="header-section-number">1.14</span> Erros fazem parte da aprendizagem</a>
+  <ul class="collapse">
+  <li><a href="#um-nome-não-encontrado" id="toc-um-nome-não-encontrado" class="nav-link" data-scroll-target="#um-nome-não-encontrado"><span class="header-section-number">1.14.1</span> Um nome não encontrado</a></li>
+  <li><a href="#uma-instrução-incompleta" id="toc-uma-instrução-incompleta" class="nav-link" data-scroll-target="#uma-instrução-incompleta"><span class="header-section-number">1.14.2</span> Uma instrução incompleta</a></li>
+  <li><a href="#uma-expressão-mal-planejada" id="toc-uma-expressão-mal-planejada" class="nav-link" data-scroll-target="#uma-expressão-mal-planejada"><span class="header-section-number">1.14.3</span> Uma expressão mal planejada</a></li>
+  <li><a href="#laboratório-4-investigue-uma-mensagem" id="toc-laboratório-4-investigue-uma-mensagem" class="nav-link" data-scroll-target="#laboratório-4-investigue-uma-mensagem"><span class="header-section-number">1.14.4</span> Laboratório 4 — Investigue uma mensagem</a></li>
+  </ul></li>
+  <li><a href="#exercícios-interativos-de-fixação" id="toc-exercícios-interativos-de-fixação" class="nav-link" data-scroll-target="#exercícios-interativos-de-fixação"><span class="header-section-number">1.15</span> Exercícios interativos de fixação</a>
+  <ul class="collapse">
+  <li><a href="#exercício-1-expressar-uma-operação" id="toc-exercício-1-expressar-uma-operação" class="nav-link" data-scroll-target="#exercício-1-expressar-uma-operação"><span class="header-section-number">1.15.1</span> Exercício 1 — Expressar uma operação</a></li>
+  <li><a href="#exercício-2-encontre-o-erro" id="toc-exercício-2-encontre-o-erro" class="nav-link" data-scroll-target="#exercício-2-encontre-o-erro"><span class="header-section-number">1.15.2</span> Exercício 2 — Encontre o erro</a></li>
+  <li><a href="#exercício-3-crie-e-apresente-um-objeto" id="toc-exercício-3-crie-e-apresente-um-objeto" class="nav-link" data-scroll-target="#exercício-3-crie-e-apresente-um-objeto"><span class="header-section-number">1.15.3</span> Exercício 3 — Crie e apresente um objeto</a></li>
+  </ul></li>
+  <li><a href="#exercícios-de-investigação-e-prática-local" id="toc-exercícios-de-investigação-e-prática-local" class="nav-link" data-scroll-target="#exercícios-de-investigação-e-prática-local"><span class="header-section-number">1.16</span> Exercícios de investigação e prática local</a></li>
+  <li><a href="#síntese-do-capítulo" id="toc-síntese-do-capítulo" class="nav-link" data-scroll-target="#síntese-do-capítulo"><span class="header-section-number">1.17</span> Síntese do capítulo</a></li>
+  <li><a href="#leituras-recomendadas" id="toc-leituras-recomendadas" class="nav-link" data-scroll-target="#leituras-recomendadas"><span class="header-section-number">1.18</span> Leituras recomendadas</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-ambiente-r.html">Parte I — Introdução ao ambiente R</a></li><li class="breadcrumb-item"><a href="./01-ambiente-r.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Conhecendo a linguagem R e o RStudio</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ambiente-r" class="quarto-section-identifier"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Conhecendo a linguagem R e o RStudio</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introdução" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="introdução"><span class="header-section-number">1.1</span> Introdução</h2>
+<p>Imagine que o Departamento de Estatística queira investigar o tempo de deslocamento dos estudantes até a UFAM. Com um pequeno grupo, podemos organizar os valores em uma folha de papel e calcular algumas medidas manualmente. Mas, se os dados envolverem centenas de estudantes, e se for necessário repetir o cálculo para períodos, turmas ou bairros diferentes, o trabalho manual se torna demorado e propenso a erros.</p>
+<p>Um programa pode descrever o procedimento que utilizaremos para responder a essas perguntas. Ao receber novos dados, o mesmo procedimento poderá ser executado novamente. A automatização, contudo, exige que saibamos identificar as operações necessárias e avaliar os resultados.</p>
+<p>Este primeiro capítulo apresenta o ambiente em que aprenderemos a programar. Seu objetivo não é ensinar muitas funções, mas permitir que você comece a utilizar R com segurança, compreenda o funcionamento de uma sessão de trabalho e saiba buscar ajuda quando necessário.</p>
+</section>
+<section id="objetivos-de-aprendizagem" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="objetivos-de-aprendizagem"><span class="header-section-number">1.2</span> Objetivos de aprendizagem</h2>
+<p>Ao final do capítulo, você deverá ser capaz de:</p>
+<ul>
+<li>distinguir linguagem R, interpretador R, RStudio, pacotes e Quarto;</li>
+<li>instalar e verificar o ambiente de trabalho;</li>
+<li>identificar as principais áreas do RStudio;</li>
+<li>executar instruções no console e em um script;</li>
+<li>interpretar uma saída simples e reconhecer mensagens de erro;</li>
+<li>criar um projeto, salvar um script e reproduzir sua execução;</li>
+<li>consultar a documentação de funções e pacotes sem depender de respostas prontas.</li>
+</ul>
+</section>
+<section id="o-que-significa-programar" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="o-que-significa-programar"><span class="header-section-number">1.3</span> O que significa programar?</h2>
+<p>Programar significa expressar um procedimento por meio de instruções em uma linguagem compreendida pelo computador. A linguagem determina como podemos escrever as instruções; o procedimento ou algoritmo determina quais operações realizaremos para obter um resultado.</p>
+<p>Considere três tempos de deslocamento, em minutos: 20, 35 e 50. Para determinar a média aritmética, podemos proceder da seguinte forma:</p>
+<ol type="1">
+<li>obter os três valores;</li>
+<li>somá-los;</li>
+<li>dividir a soma pela quantidade de valores;</li>
+<li>apresentar o resultado.</li>
+</ol>
+<p>Matematicamente,</p>
+<p><span class="math display">\[
+\bar{x} = \frac{20+35+50}{3} = \frac{105}{3} = 35.
+\]</span></p>
+<p>Em R, uma forma de expressar a operação é:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>(<span class="dv">20</span> <span class="sc">+</span> <span class="dv">35</span> <span class="sc">+</span> <span class="dv">50</span>) <span class="sc">/</span> <span class="dv">3</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Saída esperada:</p>
+<pre class="text"><code>[1] 35</code></pre>
+<p>O R avaliou a expressão e apresentou o resultado. O texto <code>[1]</code> sinaliza a posição do primeiro elemento exibido; não faz parte do valor numérico. Voltaremos a essa notação quando estudarmos vetores.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Pense antes de programar
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Se o quarto estudante demorou 55 minutos para chegar à universidade, quais operações devem ser modificadas? Qual será a nova média? Registre sua previsão antes de recorrer ao R.</p>
+</div>
+</div>
+<section id="instruções-e-resultados" class="level3" data-number="1.3.1">
+<h3 data-number="1.3.1" class="anchored" data-anchor-id="instruções-e-resultados"><span class="header-section-number">1.3.1</span> Instruções e resultados</h3>
+<p>Um programa precisa receber informações adequadas, aplicar as operações previstas e apresentar uma saída coerente. Uma maneira de pensar nesse processo é distinguir entradas, processamento e saídas.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Entrada</th>
+<th>Processamento</th>
+<th>Saída</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tempos em minutos</td>
+<td>Somar e dividir pela quantidade de tempos</td>
+<td>Média em minutos</td>
+</tr>
+<tr class="even">
+<td>Temperaturas registradas</td>
+<td>Identificar o maior valor</td>
+<td>Temperatura máxima</td>
+</tr>
+<tr class="odd">
+<td>Respostas de um questionário</td>
+<td>Contar cada categoria</td>
+<td>Frequências</td>
+</tr>
+</tbody>
+</table>
+<p>O computador não decide por conta própria se essas operações respondem adequadamente à questão estatística. Essa responsabilidade pertence a quem formula o problema e constrói a solução.</p>
+</section>
+</section>
+<section id="a-linguagem-r" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="a-linguagem-r"><span class="header-section-number">1.4</span> A linguagem R</h2>
+<p>R é uma linguagem e um ambiente voltados à computação estatística e à produção de gráficos. Originou-se do trabalho de Ross Ihaka e Robert Gentleman, na Universidade de Auckland, na Nova Zelândia, e possui forte relação com a linguagem S. Seu desenvolvimento conta com uma comunidade científica e de software livre.</p>
+<p>R pode ser empregado no tratamento de bases de dados, na análise exploratória, na inferência estatística, na modelagem, na simulação e em muitas outras aplicações. É extensível por meio de pacotes, que disponibilizam funções e dados para diferentes áreas de conhecimento. Uma descrição mais ampla encontra-se na <a href="https://www.r-project.org/about.html">página oficial do projeto R</a> e no <a href="https://cran.r-project.org/doc/manuals/r-release/R-intro.html">manual introdutório do R</a>.</p>
+<p>Na formação de um estatístico, há dois papéis complementares para o R:</p>
+<ul>
+<li>utilizar métodos estatísticos implementados e documentados;</li>
+<li>implementar procedimentos próprios, incluindo algoritmos e simulações, para compreender e investigar métodos.</li>
+</ul>
+<p>Os capítulos iniciais darão ênfase ao segundo papel, sem deixar de apresentar as funções já disponíveis na linguagem.</p>
+</section>
+<section id="r-rstudio-pacotes-e-quarto" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="r-rstudio-pacotes-e-quarto"><span class="header-section-number">1.5</span> R, RStudio, pacotes e Quarto</h2>
+<p>É comum confundir a linguagem R com o RStudio. Embora trabalhem juntos, são recursos distintos.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Recurso</th>
+<th>Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R</td>
+<td>Interpretar instruções, realizar cálculos, produzir gráficos e executar programas.</td>
+</tr>
+<tr class="even">
+<td>RStudio</td>
+<td>Ambiente integrado de desenvolvimento que facilita escrever, organizar, executar e investigar códigos.</td>
+</tr>
+<tr class="odd">
+<td>Pacote R</td>
+<td>Conjunto organizado de funções, documentação e, em alguns casos, dados.</td>
+</tr>
+<tr class="even">
+<td>CRAN</td>
+<td>Rede de repositórios que distribui R e numerosos pacotes.</td>
+</tr>
+<tr class="odd">
+<td>Quarto</td>
+<td>Sistema de publicação de documentos e livros computacionais, como este material.</td>
+</tr>
+<tr class="even">
+<td>webR</td>
+<td>Implementação que permite executar R via WebAssembly no navegador.</td>
+</tr>
+</tbody>
+</table>
+<p>O RStudio necessita de uma instalação de R para executar programas R localmente. É possível utilizar R sem RStudio, por exemplo, em seu console ou em outros ambientes de desenvolvimento. Também é possível usar o RStudio para outras linguagens.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Verifique sua compreensão
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Se você instalou apenas o RStudio Desktop e ele não encontra R, qual componente ainda será necessário instalar? Se o RStudio estiver fechado, a linguagem R deixa de existir?</p>
+</div>
+</div>
+</section>
+<section id="instalação-do-ambiente-local" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="instalação-do-ambiente-local"><span class="header-section-number">1.6</span> Instalação do ambiente local</h2>
+<p>O estudante poderá executar os exemplos interativos no navegador, mas o ambiente local é necessário para adquirir experiência com scripts, arquivos, pacotes e projetos.</p>
+<section id="instalação-do-r" class="level3" data-number="1.6.1">
+<h3 data-number="1.6.1" class="anchored" data-anchor-id="instalação-do-r"><span class="header-section-number">1.6.1</span> Instalação do R</h3>
+<ol type="1">
+<li>Acesse o <a href="https://cran.r-project.org/">CRAN</a>.</li>
+<li>Escolha o instalador correspondente ao seu sistema operacional.</li>
+<li>No Windows, escolha o instalador da distribuição base da versão estável. Em macOS, observe a arquitetura do processador (Apple Silicon ou Intel). No Linux, siga as orientações da distribuição.</li>
+<li>Execute o instalador e siga as instruções apresentadas.</li>
+</ol>
+<p>Evite escolher versões de desenvolvimento para as atividades iniciais. Não é necessário instalar todos os pacotes da comunidade R.</p>
+</section>
+<section id="instalação-do-rstudio" class="level3" data-number="1.6.2">
+<h3 data-number="1.6.2" class="anchored" data-anchor-id="instalação-do-rstudio"><span class="header-section-number">1.6.2</span> Instalação do RStudio</h3>
+<p>Após instalar o R, acesse a <a href="https://posit.co/download/rstudio-desktop/">página de download do RStudio Desktop</a> ou o <a href="https://docs.posit.co/ide/user/download.html">guia de instalação</a>. Escolha a versão gratuita compatível com seu sistema operacional e instale-a.</p>
+<p>Abra o RStudio. Se o programa informar que não localizou R, verifique se R foi instalado e consulte as opções de seleção de versão ou o guia oficial. A aparência exata dos menus pode variar conforme a versão e o sistema operacional.</p>
+</section>
+<section id="verifique-sua-instalação" class="level3" data-number="1.6.3">
+<h3 data-number="1.6.3" class="anchored" data-anchor-id="verifique-sua-instalação"><span class="header-section-number">1.6.3</span> Verifique sua instalação</h3>
+<p>Na aba <strong>Console</strong> do RStudio, execute:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>R.version.string</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>O comando apresenta uma descrição da versão do R utilizada naquela sessão. O resultado depende da instalação.</p>
+<p>Execute também:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>A saída contém informações sobre a versão de R, a plataforma e os pacotes associados à sessão. Guarde essas informações quando for necessário relatar uma dificuldade técnica.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Mão na massa
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Crie um pequeno registro em seu diário de programação: sistema operacional, versão de R e versão do RStudio (consulte Help &gt; About RStudio ou opção equivalente). Dessa forma, você saberá em qual ambiente realizou as atividades.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="conhecendo-o-rstudio" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="conhecendo-o-rstudio"><span class="header-section-number">1.7</span> Conhecendo o RStudio</h2>
+<p>O RStudio normalmente organiza sua interface em quatro áreas principais. A disposição a seguir é um esquema didático, não uma captura de tela; você poderá encontrar uma posição diferente se o layout estiver personalizado.</p>
+<div class="book-figure">
+<div class="book-pane">
+<p><strong>Source — Editor</strong></p>
+<p>Escreva, modifique e salve scripts e documentos. Envie instruções ao console.</p>
+</div>
+<div class="book-pane">
+<p><strong>Environment — Ambiente</strong></p>
+<p>Inspecione objetos criados durante a sessão e consulte o histórico em sua aba correspondente.</p>
+</div>
+<div class="book-pane">
+<p><strong>Console</strong></p>
+<p>Digite instruções, execute-as e observe valores, avisos ou mensagens de erro.</p>
+</div>
+<div class="book-pane">
+<p><strong>Output — Saídas e recursos</strong></p>
+<p>Acesse arquivos, gráficos, pacotes, documentação e visualizações por meio de abas.</p>
+</div>
+</div>
+<p>A documentação oficial descreve as áreas e suas funções com imagens da interface: <a href="https://docs.posit.co/ide/user/ide/guide/ui/ui-panes.html">RStudio — Pane Layout</a>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Aba ou área</th>
+<th>O que procurar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Source</td>
+<td>Arquivo de código que você está editando</td>
+</tr>
+<tr class="even">
+<td>Console</td>
+<td>Instruções executadas e resultados</td>
+</tr>
+<tr class="odd">
+<td>Environment</td>
+<td>Objetos disponíveis na sessão</td>
+</tr>
+<tr class="even">
+<td>History</td>
+<td>Histórico das instruções executadas</td>
+</tr>
+<tr class="odd">
+<td>Files</td>
+<td>Arquivos e diretórios</td>
+</tr>
+<tr class="even">
+<td>Plots</td>
+<td>Gráficos produzidos</td>
+</tr>
+<tr class="odd">
+<td>Packages</td>
+<td>Pacotes disponíveis e carregados</td>
+</tr>
+<tr class="even">
+<td>Help</td>
+<td>Documentação</td>
+</tr>
+<tr class="odd">
+<td>Viewer</td>
+<td>Visualização de conteúdo web e aplicações</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Pesquise por conta própria
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Localize as abas <strong>Console</strong>, <strong>Help</strong>, <strong>Environment</strong> e <strong>Plots</strong> em seu RStudio. Explique em seu caderno quando utilizaria cada uma. Consulte o guia da interface se necessário.</p>
+</div>
+</div>
+</section>
+<section id="o-console-seu-primeiro-laboratório" class="level2" data-number="1.8">
+<h2 data-number="1.8" class="anchored" data-anchor-id="o-console-seu-primeiro-laboratório"><span class="header-section-number">1.8</span> O console: seu primeiro laboratório</h2>
+<p>Quando R está pronto para receber uma instrução, o console normalmente apresenta o símbolo <code>&gt;</code>, chamado de prompt. Digite apenas a expressão, sem copiar esse símbolo.</p>
+<p>Experimente:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dv">12</span> <span class="sc">+</span> <span class="dv">5</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Saída esperada:</p>
+<pre class="text"><code>[1] 17</code></pre>
+<p>O console também realiza multiplicações e divisões. Quando uma expressão é concluída, normalmente sua avaliação ocorre ao pressionar Enter.</p>
+<section id="laboratório-1-experimente-no-navegador" class="level3" data-number="1.8.1">
+<h3 data-number="1.8.1" class="anchored" data-anchor-id="laboratório-1-experimente-no-navegador"><span class="header-section-number">1.8.1</span> Laboratório 1 — Experimente no navegador</h3>
+<p>Antes de executar a expressão, determine sua resposta no papel. Depois use <strong>Run Code</strong> e compare.</p>
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJjb2RlIjoiMTIgKyA1IiwiYXR0ciI6eyJhdXRvcnVuIjpmYWxzZSwiY2FwdGlvbiI6IkVkaXRvciBSIOKAlCBleHByZXNzw7VlcyBlbGVtZW50YXJlcyIsImV2YWwiOnRydWUsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCJ9fQ==
+</script>
+</div>
+<p>Modifique a expressão para calcular 12 multiplicado por 5 e depois 12 dividido por 5. O operador de multiplicação é <code>*</code>, e o de divisão é <code>/</code>.</p>
+<p>Procure uma expressão que produza o número 17 de outra maneira. Não é necessário utilizar uma função pronta.</p>
+</section>
+<section id="laboratório-2-a-média-de-três-observações" class="level3" data-number="1.8.2">
+<h3 data-number="1.8.2" class="anchored" data-anchor-id="laboratório-2-a-média-de-três-observações"><span class="header-section-number">1.8.2</span> Laboratório 2 — A média de três observações</h3>
+<p>A expressão a seguir recupera o exemplo anterior do tempo de deslocamento. Os parênteses indicam que desejamos calcular a soma antes de dividir.</p>
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJjb2RlIjoiKDIwICsgMzUgKyA1MCkgLyAzIiwiYXR0ciI6eyJhdXRvcnVuIjpmYWxzZSwiY2FwdGlvbiI6IkVkaXRvciBSIOKAlCBpbnZlc3RpZ2FuZG8gdW1hIGV4cHJlc3PDo28iLCJldmFsIjp0cnVlLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwidGltZWxpbWl0IjoiMzAifX0=
+</script>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Preveja a saída
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Sem executar, calcule mentalmente o resultado se removermos os parênteses:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dv">20</span> <span class="sc">+</span> <span class="dv">35</span> <span class="sc">+</span> <span class="dv">50</span> <span class="sc">/</span> <span class="dv">3</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Agora modifique a expressão no editor e verifique sua previsão. Explique por que os cálculos não são equivalentes.</p>
+</div>
+</div>
+<p>Essa diferença evidencia a necessidade de exprimir o procedimento correto, e não simplesmente digitar números e operações.</p>
+</section>
+</section>
+<section id="primeiro-contato-com-objetos-e-funções" class="level2" data-number="1.9">
+<h2 data-number="1.9" class="anchored" data-anchor-id="primeiro-contato-com-objetos-e-funções"><span class="header-section-number">1.9</span> Primeiro contato com objetos e funções</h2>
+<p>Não precisamos conhecer toda a sintaxe de R para escrever nossas primeiras instruções. Começaremos com dois conceitos que serão aprofundados no próximo capítulo.</p>
+<section id="objetos" class="level3" data-number="1.9.1">
+<h3 data-number="1.9.1" class="anchored" data-anchor-id="objetos"><span class="header-section-number">1.9.1</span> Objetos</h3>
+<p>Podemos dar um nome a um valor por meio do operador de atribuição <code>&lt;-</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>tempo <span class="ot">&lt;-</span> <span class="dv">35</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>tempo</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>A primeira linha associa o nome <code>tempo</code> ao valor 35; a segunda solicita a avaliação desse nome. Na saída, veremos:</p>
+<pre class="text"><code>[1] 35</code></pre>
+<p>Em uma sessão local, o objeto aparece normalmente no painel Environment. Atribuições posteriores podem modificar o valor associado a esse nome.</p>
+</section>
+<section id="funções" class="level3" data-number="1.9.2">
+<h3 data-number="1.9.2" class="anchored" data-anchor-id="funções"><span class="header-section-number">1.9.2</span> Funções</h3>
+<p>Funções representam operações que recebem informações — os argumentos — e realizam um procedimento. Por exemplo, <code>sqrt()</code> calcula uma raiz quadrada.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="dv">81</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Saída esperada:</p>
+<pre class="text"><code>[1] 9</code></pre>
+<p>Neste capítulo não é necessário memorizar nomes de funções. O importante é reconhecer a estrutura do comando e aprender a consultar sua documentação.</p>
+</section>
+<section id="laboratório-3-atribuir-consultar-e-modificar" class="level3" data-number="1.9.3">
+<h3 data-number="1.9.3" class="anchored" data-anchor-id="laboratório-3-atribuir-consultar-e-modificar"><span class="header-section-number">1.9.3</span> Laboratório 3 — Atribuir, consultar e modificar</h3>
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJjb2RlIjoidGVtcG8gPC0gMzVcbnRlbXBvXG50ZW1wbyA8LSB0ZW1wbyArIDEwXG50ZW1wbyIsImF0dHIiOnsiYXV0b3J1biI6ZmFsc2UsImNhcHRpb24iOiJFZGl0b3IgUiDigJQgbyBlc3RhZG8gZGUgdW0gb2JqZXRvIiwiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIn19
+</script>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lápis e papel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Antes de executar, faça a seguinte tabela em seu caderno:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Instrução</th>
+<th>Valor de tempo após a instrução</th>
+<th>Resultado exibido, se houver</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tempo &lt;- 35</code></td>
+<td>?</td>
+<td>?</td>
+</tr>
+<tr class="even">
+<td><code>tempo</code></td>
+<td>?</td>
+<td>?</td>
+</tr>
+<tr class="odd">
+<td><code>tempo &lt;- tempo + 10</code></td>
+<td>?</td>
+<td>?</td>
+</tr>
+<tr class="even">
+<td><code>tempo</code></td>
+<td>?</td>
+<td>?</td>
+</tr>
+</tbody>
+</table>
+<p>Depois, mude o incremento de 10 para 5. Explique a diferença entre modificar o objeto e apenas calcular <code>tempo + 5</code>.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="scripts-e-reprodutibilidade" class="level2" data-number="1.10">
+<h2 data-number="1.10" class="anchored" data-anchor-id="scripts-e-reprodutibilidade"><span class="header-section-number">1.10</span> Scripts e reprodutibilidade</h2>
+<p>O console é útil para explorar comandos. Entretanto, uma sequência digitada apenas no console não constitui necessariamente um programa bem documentado e facilmente reproduzível.</p>
+<p>Um <strong>script R</strong> é um arquivo de texto com extensão <code>.R</code> que contém instruções. Ele pode ser salvo, editado e executado novamente.</p>
+<section id="construindo-o-primeiro-script" class="level3" data-number="1.10.1">
+<h3 data-number="1.10.1" class="anchored" data-anchor-id="construindo-o-primeiro-script"><span class="header-section-number">1.10.1</span> Construindo o primeiro script</h3>
+<p>No RStudio:</p>
+<ol type="1">
+<li>Escolha <strong>File &gt; New File &gt; R Script</strong>.</li>
+<li>Digite o programa abaixo no editor.</li>
+<li>Salve-o com o nome <code>primeiro_script.R</code>.</li>
+<li>Posicione o cursor na primeira linha e use <strong>Run</strong>, ou Ctrl+Enter no Windows/Linux (Cmd+Enter no macOS), para enviar a instrução. Repita para as próximas linhas.</li>
+<li>Compare os resultados no Console e os objetos no Environment.</li>
+</ol>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># IEE045 - Meu primeiro script</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Tempos de deslocamento em minutos</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>tempo1 <span class="ot">&lt;-</span> <span class="dv">20</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>tempo2 <span class="ot">&lt;-</span> <span class="dv">35</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>tempo3 <span class="ot">&lt;-</span> <span class="dv">50</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>media_tempo <span class="ot">&lt;-</span> (tempo1 <span class="sc">+</span> tempo2 <span class="sc">+</span> tempo3) <span class="sc">/</span> <span class="dv">3</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(media_tempo)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>O símbolo <code>#</code> inicia um comentário até o fim da linha. O R ignora os comentários ao executar o programa. Eles ajudam a registrar o propósito da atividade e as unidades de medida. A função <code>print()</code> solicita explicitamente a exibição do valor, inclusive quando executamos o script completo usando <code>source()</code> ou o botão <strong>Source</strong>.</p>
+<p>Saída esperada:</p>
+<pre class="text"><code>[1] 35</code></pre>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Mão na massa
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Altere o segundo tempo de 35 para 44 minutos. Primeiro, calcule a nova média manualmente. Em seguida, altere apenas a linha correspondente no script e execute todo o arquivo. Você consegue obter o mesmo resultado se abrir uma nova sessão?</p>
+</div>
+</div>
+</section>
+<section id="o-que-permanece-após-encerrar-r" class="level3" data-number="1.10.2">
+<h3 data-number="1.10.2" class="anchored" data-anchor-id="o-que-permanece-após-encerrar-r"><span class="header-section-number">1.10.2</span> O que permanece após encerrar R?</h3>
+<p>O arquivo de script salvo permanece no armazenamento do computador. Os objetos criados durante a sessão existem em memória e não devem ser tratados como se fossem parte do script. RStudio pode oferecer opções para salvar ou restaurar o workspace, mas recomendamos não depender de restauração automática durante a disciplina: a análise deve ser reconstruída pelas instruções salvas.</p>
+<p>Para testar a reprodutibilidade do primeiro script, escolha <strong>Session &gt; Restart R</strong> (ou opção equivalente) e execute o script inteiro novamente. O objeto <code>media_tempo</code> deverá ser recriado. Confirme antes de reiniciar que salvou seu trabalho.</p>
+</section>
+</section>
+<section id="diretórios-e-projetos" class="level2" data-number="1.11">
+<h2 data-number="1.11" class="anchored" data-anchor-id="diretórios-e-projetos"><span class="header-section-number">1.11</span> Diretórios e projetos</h2>
+<p>R possui um diretório de trabalho: a pasta de referência usada para localizar arquivos com caminhos relativos.</p>
+<p>No console local, consulte:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">getwd</span>()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Você verá um caminho que depende do computador e da sessão. Para os primeiros scripts, recomenda-se utilizar projetos do RStudio, em vez de alterar o diretório de trabalho frequentemente usando caminhos específicos de uma máquina.</p>
+<section id="seu-projeto-para-a-disciplina" class="level3" data-number="1.11.1">
+<h3 data-number="1.11.1" class="anchored" data-anchor-id="seu-projeto-para-a-disciplina"><span class="header-section-number">1.11.1</span> Seu projeto para a disciplina</h3>
+<p>No RStudio, escolha <strong>File &gt; New Project &gt; New Directory &gt; New Project</strong>. Crie uma pasta chamada <code>IEE045-programacao-r</code>. Se a pasta já existir, use a opção correspondente a um diretório existente. Consulte o <a href="https://docs.posit.co/ide/user/ide/guide/code/projects.html">guia de projetos</a> se necessário.</p>
+<p>Uma organização inicial possível é:</p>
+<pre class="text"><code>IEE045-programacao-r/
+├── IEE045-programacao-r.Rproj
+├── scripts/
+│   └── primeiro_script.R
+├── dados/
+├── resultados/
+└── diario-programacao.md</code></pre>
+<p>Crie as pastas usando o explorador de arquivos ou a aba Files do RStudio. Salve o primeiro script na pasta scripts. Evite misturar dados originais, programas e resultados sem identificação.</p>
+<p>Quando abrir o arquivo <code>.Rproj</code>, o projeto passa a fornecer o contexto do trabalho. Confira novamente com <code>getwd()</code>.</p>
+</section>
+<section id="executando-um-script-salvo" class="level3" data-number="1.11.2">
+<h3 data-number="1.11.2" class="anchored" data-anchor-id="executando-um-script-salvo"><span class="header-section-number">1.11.2</span> Executando um script salvo</h3>
+<p>Estando na raiz do projeto, podemos solicitar ao R que execute as instruções do arquivo:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"scripts/primeiro_script.R"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>A função utiliza um caminho relativo à pasta atual. Se o arquivo estiver em outro local, se você tiver criado a pasta com outro nome ou se não estiver no projeto correto, o comando não encontrará o arquivo.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Caça ao erro
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A função <code>source()</code> informa que não consegue abrir o arquivo. Antes de tentar reinstalar R, verifique:</p>
+<ul>
+<li>a pasta retornada por <code>getwd()</code>;</li>
+<li>se a pasta scripts existe;</li>
+<li>se o arquivo foi salvo com extensão <code>.R</code>;</li>
+<li>se os nomes correspondem exatamente ao caminho informado.</li>
+</ul>
+<p>Use <code>file.exists("scripts/primeiro_script.R")</code> para testar se R consegue localizar o arquivo.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="pacotes-instalação-e-carregamento" class="level2" data-number="1.12">
+<h2 data-number="1.12" class="anchored" data-anchor-id="pacotes-instalação-e-carregamento"><span class="header-section-number">1.12</span> Pacotes: instalação e carregamento</h2>
+<p>Uma instalação de R já contém funções para inúmeras operações matemáticas, estatísticas e gráficas. Pacotes adicionais estendem a linguagem. Eles também podem reunir exemplos de dados e documentação.</p>
+<p>A instalação normalmente é realizada uma vez por ambiente de R; o carregamento é realizado nas sessões em que o pacote será utilizado.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operação</th>
+<th>Exemplo</th>
+<th>Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Instalar</td>
+<td><code>install.packages("ggplot2")</code></td>
+<td>Obter e instalar o pacote e suas dependências</td>
+</tr>
+<tr class="even">
+<td>Carregar</td>
+<td><code>library(ggplot2)</code></td>
+<td>Tornar as funções exportadas do pacote disponíveis na sessão</td>
+</tr>
+<tr class="odd">
+<td>Utilizar explicitamente</td>
+<td><code>ggplot2::ggplot</code></td>
+<td>Referenciar a função pelo nome do pacote</td>
+</tr>
+</tbody>
+</table>
+<p>O exemplo utiliza ggplot2, que será estudado em um capítulo posterior. Não é preciso instalá-lo para executar as atividades deste capítulo. Quando uma atividade pedir sua instalação, execute o comando no Console do RStudio, aguarde a conclusão e então carregue o pacote.</p>
+<p>Uma mensagem informando que determinado pacote não existe na biblioteca local pode indicar que ele ainda não foi instalado naquele ambiente. Leia toda a mensagem antes de decidir o próximo passo.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Pense antes de programar
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Se você instalou um pacote ontem, mas iniciou uma nova sessão hoje, por que talvez precise usar <code>library()</code> novamente, sem instalar o pacote outra vez?</p>
+</div>
+</div>
+</section>
+<section id="aprendendo-a-procurar-ajuda" class="level2" data-number="1.13">
+<h2 data-number="1.13" class="anchored" data-anchor-id="aprendendo-a-procurar-ajuda"><span class="header-section-number">1.13</span> Aprendendo a procurar ajuda</h2>
+<p>Não se espera que um iniciante saiba todos os comandos. A documentação é uma ferramenta de trabalho.</p>
+<p>No RStudio local, consulte a ajuda da função <code>sqrt()</code> usando:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>?sqrt</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>ou:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">help</span>(<span class="st">"sqrt"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>A documentação costuma apresentar a finalidade da função, sua forma de uso, os argumentos, detalhes, valores retornados e exemplos. Alguns tópicos agrupam funções relacionadas.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Comando</th>
+<th>Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>?sqrt</code></td>
+<td>Abrir a documentação relacionada a sqrt</td>
+</tr>
+<tr class="even">
+<td><code>help("sqrt")</code></td>
+<td>Consultar o mesmo tópico</td>
+</tr>
+<tr class="odd">
+<td><code>help.search("standard deviation")</code></td>
+<td>Procurar um assunto na documentação instalada</td>
+</tr>
+<tr class="even">
+<td><code>args(mean)</code></td>
+<td>Observar os argumentos formais da função mean</td>
+</tr>
+<tr class="odd">
+<td><code>example(sqrt)</code></td>
+<td>Executar exemplos do tópico de ajuda</td>
+</tr>
+<tr class="even">
+<td><code>help.start()</code></td>
+<td>Abrir a interface de documentação, quando disponível</td>
+</tr>
+</tbody>
+</table>
+<p>A interface Help do RStudio pode mostrar essas informações. A documentação online também está disponível nos <a href="https://cran.r-project.org/manuals.html">manuais do projeto R</a>.</p>
+<p>Ao consultar uma função, não é suficiente copiar o primeiro exemplo encontrado. Procure identificar o que ela recebe e o que retorna; depois experimente com dados simples cujo resultado seja conhecido.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Pesquise por conta própria
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Descubra, sem solicitar código a IA, uma função de R para calcular o valor absoluto de um número.</p>
+<ol type="1">
+<li>Utilize <code>help.search("absolute value")</code> e abra um tópico relevante.</li>
+<li>Registre o nome da função e sua finalidade.</li>
+<li>Teste-a com um número positivo, um negativo e zero.</li>
+<li>Explique por que considerou os resultados corretos.</li>
+</ol>
+<p>Não procure ainda uma resposta no gabarito. O objetivo do exercício é aprender a localizar a informação.</p>
+</div>
+</div>
+</section>
+<section id="erros-fazem-parte-da-aprendizagem" class="level2" data-number="1.14">
+<h2 data-number="1.14" class="anchored" data-anchor-id="erros-fazem-parte-da-aprendizagem"><span class="header-section-number">1.14</span> Erros fazem parte da aprendizagem</h2>
+<p>Quando o R não consegue avaliar uma instrução, pode apresentar uma mensagem de erro. Há também avisos, que sinalizam situações relevantes mesmo quando a execução produz um resultado. Um terceiro tipo de dificuldade é o erro lógico: o programa executa, mas a expressão não corresponde ao procedimento desejado.</p>
+<section id="um-nome-não-encontrado" class="level3" data-number="1.14.1">
+<h3 data-number="1.14.1" class="anchored" data-anchor-id="um-nome-não-encontrado"><span class="header-section-number">1.14.1</span> Um nome não encontrado</h3>
+<p>Considere uma sessão em que executamos:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>distancia <span class="ot">&lt;-</span> <span class="dv">12</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>Distancia</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>R distingue maiúsculas de minúsculas. Assim, <code>Distancia</code> e <code>distancia</code> são nomes diferentes. Se o objeto com a primeira letra maiúscula não existir, a segunda linha produz uma mensagem informando que o objeto não foi encontrado.</p>
+</section>
+<section id="uma-instrução-incompleta" class="level3" data-number="1.14.2">
+<h3 data-number="1.14.2" class="anchored" data-anchor-id="uma-instrução-incompleta"><span class="header-section-number">1.14.2</span> Uma instrução incompleta</h3>
+<p>No console local, se você digitar:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>(<span class="dv">4</span> <span class="sc">+</span> <span class="dv">6</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>R pode apresentar o prompt de continuação <code>+</code>, aguardando a conclusão da expressão. Você pode terminar digitando o parêntese restante, ou cancelar a entrada incompleta com Esc no RStudio. O símbolo de continuação não deve ser digitado como parte do código.</p>
+</section>
+<section id="uma-expressão-mal-planejada" class="level3" data-number="1.14.3">
+<h3 data-number="1.14.3" class="anchored" data-anchor-id="uma-expressão-mal-planejada"><span class="header-section-number">1.14.3</span> Uma expressão mal planejada</h3>
+<p>A expressão <code>20 + 35 + 50 / 3</code> não calcula a média das três observações. O R executa a divisão antes das adições. Não existe necessariamente uma mensagem de erro, porque a instrução é válida; a dificuldade está na maneira como formulamos a operação.</p>
+</section>
+<section id="laboratório-4-investigue-uma-mensagem" class="level3" data-number="1.14.4">
+<h3 data-number="1.14.4" class="anchored" data-anchor-id="laboratório-4-investigue-uma-mensagem"><span class="header-section-number">1.14.4</span> Laboratório 4 — Investigue uma mensagem</h3>
+<p>O código abaixo contém propositalmente uma referência a um nome diferente do objeto que foi criado. Execute, leia a mensagem e tente corrigir somente a segunda linha.</p>
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJjb2RlIjoidGVtcG8gPC0gNDBcblRlbXBvIiwiYXR0ciI6eyJhdXRvcnVuIjpmYWxzZSwiY2FwdGlvbiI6IkVkaXRvciBSIOKAlCBpbnZlc3RpZ2FuZG8gbm9tZXMgZGUgb2JqZXRvcyIsImV2YWwiOnRydWUsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCJ9fQ==
+</script>
+</div>
+<p>A mensagem pode aparecer em português ou inglês, conforme a configuração da sessão.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Caça ao erro: um roteiro
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Leia a primeira mensagem relevante.</li>
+<li>Identifique a instrução a que ela se refere.</li>
+<li>Reduza o problema a um exemplo pequeno.</li>
+<li>Modifique um elemento de cada vez.</li>
+<li>Execute novamente e compare a saída.</li>
+<li>Registre o que aprendeu.</li>
+</ol>
+<p>Não trate toda mensagem como sinal de que R está mal instalado. Na maioria das atividades iniciais, tente entender a instrução antes de modificar o software.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="exercícios-interativos-de-fixação" class="level2" data-number="1.15">
+<h2 data-number="1.15" class="anchored" data-anchor-id="exercícios-interativos-de-fixação"><span class="header-section-number">1.15</span> Exercícios interativos de fixação</h2>
+<p>Resolva antes no papel. Apenas depois escreva o código no editor. Use as dicas quando não conseguir avançar. A correção é formativa: ela verifica resultados ou objetos esperados, mas não substitui a explicação de como você chegou à solução.</p>
+<section id="exercício-1-expressar-uma-operação" class="level3" data-number="1.15.1">
+<h3 data-number="1.15.1" class="anchored" data-anchor-id="exercício-1-expressar-uma-operação"><span class="header-section-number">1.15.1</span> Exercício 1 — Expressar uma operação</h3>
+<p>Quatro estudantes demoram 20, 35, 50 e 55 minutos para chegar à universidade. Escreva uma expressão R que calcule a média aritmética, sem utilizar a função <code>mean()</code>. Deixe o resultado numérico como última expressão.</p>
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJjb2RlIjoiIyBFc2NyZXZhIHN1YSBleHByZXNzw6NvIGFxdWkuIiwiYXR0ciI6eyJhdXRvcnVuIjpmYWxzZSwiZWRpdCI6dHJ1ZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImV4ZXJjaXNlIjoiY2FwMS1tZWRpYSIsInRpbWVsaW1pdCI6IjMwIn19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap1-media">
+<p><strong>Dica 1.</strong> Calcule primeiro a soma dos quatro tempos. Quantas observações há?</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap1-media">
+<p><strong>Dica 2.</strong> Use parênteses para agrupar os quatro termos antes da divisão.</p>
+</div>
+<script type="exercise-check-cap1-media-contents">
+eyJjb2RlIjoib2sgPC0gaXMubnVtZXJpYygucmVzdWx0KSAmJiBsZW5ndGgoLnJlc3VsdCkgPT0gMUwgJiZcbiAgaXNUUlVFKGFsbC5lcXVhbChhcy5udW1lcmljKC5yZXN1bHQpLCA0MCkpXG5saXN0KGNvcnJlY3QgPSBvaywgbWVzc2FnZSA9IGlmIChvaylcbiAgXCJSZXN1bHRhZG8gY29ycmV0by4gQWdvcmEgZXhwbGlxdWUgcG9yIHF1ZSBvcyBwYXLDqm50ZXNlcyBzw6NvIGltcG9ydGFudGVzLlwiXG5lbHNlIFwiUmV2aXNlIGEgc29tYSBkb3MgcXVhdHJvIHZhbG9yZXMsIGEgcXVhbnRpZGFkZSBlIGEgb3JkZW0gZGFzIG9wZXJhw6fDtWVzLlwiKSIsImF0dHIiOnsiYXV0b3J1biI6ZmFsc2UsImNoZWNrIjp0cnVlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiZXhlcmNpc2UiOiJjYXAxLW1lZGlhIiwidGltZWxpbWl0IjoiMzAifX0=
+</script>
+</section>
+<section id="exercício-2-encontre-o-erro" class="level3" data-number="1.15.2">
+<h3 data-number="1.15.2" class="anchored" data-anchor-id="exercício-2-encontre-o-erro"><span class="header-section-number">1.15.2</span> Exercício 2 — Encontre o erro</h3>
+<p>A primeira linha associa um nome a um valor. Corrija apenas a última linha para apresentar o valor do objeto criado.</p>
+<div>
+<div id="webr-7" class="exercise-cell">
+
+</div>
+<script type="webr-7-contents">
+eyJjb2RlIjoidGVtcGVyYXR1cmEgPC0gMzJcblRlbXBlcmF0dXJhIiwiYXR0ciI6eyJhdXRvcnVuIjpmYWxzZSwiZWRpdCI6dHJ1ZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImV4ZXJjaXNlIjoiY2FwMS1ub21lcyIsInRpbWVsaW1pdCI6IjMwIn19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap1-nomes">
+<p><strong>Dica 1.</strong> Os dois nomes têm exatamente a mesma grafia?</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap1-nomes">
+<p><strong>Dica 2.</strong> R distingue letras maiúsculas de minúsculas. Compare a primeira letra de cada nome.</p>
+</div>
+<script type="exercise-check-cap1-nomes-contents">
+eyJjb2RlIjoib2sgPC0gaXMubnVtZXJpYygucmVzdWx0KSAmJiBsZW5ndGgoLnJlc3VsdCkgPT0gMUwgJiZcbiAgaXNUUlVFKGFsbC5lcXVhbChhcy5udW1lcmljKC5yZXN1bHQpLCAzMikpXG5saXN0KGNvcnJlY3QgPSBvaywgbWVzc2FnZSA9IGlmIChvaylcbiAgXCJSZXN1bHRhZG8gY29ycmV0byEgRXhwbGlxdWUgcXVhbCBjYXJhY3RlcsOtc3RpY2EgZGEgbGluZ3VhZ2VtIHByb2R1emlhIG8gZXJyby5cIlxuZWxzZSBcIkNvbmZpcmEgbyBub21lIHF1ZSBmb2kgY3JpYWRvIG5hIHByaW1laXJhIGxpbmhhIGUgbyB2YWxvciBxdWUgdm9jw6ogZXhpYml1LlwiKSIsImF0dHIiOnsiYXV0b3J1biI6ZmFsc2UsImNoZWNrIjp0cnVlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiZXhlcmNpc2UiOiJjYXAxLW5vbWVzIiwidGltZWxpbWl0IjoiMzAifX0=
+</script>
+</section>
+<section id="exercício-3-crie-e-apresente-um-objeto" class="level3" data-number="1.15.3">
+<h3 data-number="1.15.3" class="anchored" data-anchor-id="exercício-3-crie-e-apresente-um-objeto"><span class="header-section-number">1.15.3</span> Exercício 3 — Crie e apresente um objeto</h3>
+<p>Três valores de temperatura hipotéticos, em graus Celsius, são 29, 31 e 33. Crie um objeto chamado <code>media_temp</code> com a média calculada a partir desses três valores. Apresente-o na última linha.</p>
+<div>
+<div id="webr-9" class="exercise-cell">
+
+</div>
+<script type="webr-9-contents">
+eyJjb2RlIjoiIyBDYWxjdWxlIGEgbcOpZGlhIGUgYXNzb2NpZSBvIHJlc3VsdGFkbyBhbyBub21lIHNvbGljaXRhZG8uIiwiYXR0ciI6eyJhdXRvcnVuIjpmYWxzZSwiZWRpdCI6dHJ1ZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImV4ZXJjaXNlIjoiY2FwMS1vYmpldG8iLCJ0aW1lbGltaXQiOiIzMCJ9fQ==
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap1-objeto">
+<p><strong>Dica 1.</strong> Você precisa calcular uma expressão e dar um nome ao resultado.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap1-objeto">
+<p><strong>Dica 2.</strong> Use o operador de atribuição <code>&lt;-</code> com o nome solicitado à esquerda e a expressão à direita. Avalie o objeto na última linha.</p>
+</div>
+<script type="exercise-check-cap1-objeto-contents">
+eyJjb2RlIjoidiA8LSBnZXQwKFwibWVkaWFfdGVtcFwiLCBlbnZpciA9IC5lbnZpcl9yZXN1bHQsIGluaGVyaXRzID0gRkFMU0UsXG4gICAgICAgICAgaWZub3Rmb3VuZCA9IE5VTEwpXG5pZ3VhbCA8LSBmdW5jdGlvbih4KSBpcy5udW1lcmljKHgpICYmIGxlbmd0aCh4KSA9PSAxTCAmJlxuICBpc1RSVUUoYWxsLmVxdWFsKGFzLm51bWVyaWMoeCksIDMxKSlcbm9rIDwtIGlndWFsKHYpICYmIGlndWFsKC5yZXN1bHQpXG5saXN0KGNvcnJlY3QgPSBvaywgbWVzc2FnZSA9IGlmIChvaylcbiAgXCJPIG9iamV0byBlIG8gcmVzdWx0YWRvIGVzdMOjbyBjb3JyZXRvcy4gTW9zdHJlIGNvbW8gdm9jw6ogY2FsY3Vsb3UgYSBtw6lkaWEuXCJcbmVsc2UgXCJDcmllIG8gb2JqZXRvIG1lZGlhX3RlbXAgY29tIGEgbcOpZGlhIGUgYXByZXNlbnRlIHNldSB2YWxvciBuYSDDumx0aW1hIGxpbmhhLlwiKSIsImF0dHIiOnsiYXV0b3J1biI6ZmFsc2UsImNoZWNrIjp0cnVlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiZXhlcmNpc2UiOiJjYXAxLW9iamV0byIsInRpbWVsaW1pdCI6IjMwIn19
+</script>
+</section>
+</section>
+<section id="exercícios-de-investigação-e-prática-local" class="level2" data-number="1.16">
+<h2 data-number="1.16" class="anchored" data-anchor-id="exercícios-de-investigação-e-prática-local"><span class="header-section-number">1.16</span> Exercícios de investigação e prática local</h2>
+<ol type="1">
+<li><strong>Reconhecer.</strong> Explique a diferença entre R e RStudio. O que ocorre se apenas RStudio for instalado?</li>
+<li><strong>Compreender.</strong> Diferencie instalar e carregar um pacote. Por que essas operações não precisam ocorrer com a mesma frequência?</li>
+<li><strong>Interpretar.</strong> Qual é o resultado da expressão <code>(8 + 4) / 3</code>? Qual seria o resultado de <code>8 + 4 / 3</code>? Confira no R.</li>
+<li><strong>Investigar.</strong> Em uma sessão nova, execute <code>resultado &lt;- 10</code> e depois <code>Resultado</code>. Descreva o problema e a correção.</li>
+<li><strong>Aplicar.</strong> Crie seu projeto local, salve o primeiro script, reinicie a sessão e reproduza seus resultados sem depender de objetos previamente existentes.</li>
+<li><strong>Pesquisar.</strong> Localize na documentação a função que calcula o valor absoluto de um número. Teste e registre a fonte.</li>
+<li><strong>Adaptar.</strong> No primeiro script, substitua os valores pelos tempos hipotéticos de cinco estudantes (15, 25, 40, 45, 50). Faça as alterações necessárias e compare a média com um cálculo manual.</li>
+<li><strong>Explicar.</strong> Em duplas, apresente ao colega o script do exercício anterior. Ele deverá solicitar uma pequena alteração (por exemplo, acrescentar um novo estudante); implemente-a e explique o efeito no resultado.</li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Desafio computacional
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Um pesquisador anotou quatro temperaturas em um dia em Manaus: 27, 30, 33 e 30 graus Celsius. Elabore um script que calcule a média dessas temperaturas e mostre o resultado. Em seguida, prepare uma segunda versão para o caso em que o último valor foi revisado para 34.</p>
+<p>No diário de programação, registre o resultado previsto para os dois cenários, o código, o resultado obtido e o motivo da diferença. Não use funções prontas para calcular a média nesta atividade. Os valores são hipotéticos, utilizados exclusivamente para o exercício.</p>
+</div>
+</div>
+</section>
+<section id="síntese-do-capítulo" class="level2" data-number="1.17">
+<h2 data-number="1.17" class="anchored" data-anchor-id="síntese-do-capítulo"><span class="header-section-number">1.17</span> Síntese do capítulo</h2>
+<p>Neste capítulo conhecemos R como linguagem de programação e RStudio como ambiente de desenvolvimento; aprendemos a executar expressões, reconhecer objetos e funções, salvar scripts, organizar projetos, consultar documentação e investigar dificuldades.</p>
+<p>Retome estas perguntas antes de avançar:</p>
+<ul>
+<li>Sei identificar em qual área do RStudio devo escrever, executar e consultar informações?</li>
+<li>Consigo salvar um script e reproduzir o resultado em uma nova sessão?</li>
+<li>Consigo explicar o resultado de uma expressão simples?</li>
+<li>Sei onde consultar ajuda sem solicitar a solução de uma tarefa à IA?</li>
+<li>Sei diferenciar erro de sintaxe, dificuldade de execução e erro lógico em exemplos simples?</li>
+</ul>
+<p>No próximo capítulo estudaremos de maneira sistemática operadores, atribuições, nomes de objetos, funções elementares e organização de expressões.</p>
+</section>
+<section id="leituras-recomendadas" class="level2" data-number="1.18">
+<h2 data-number="1.18" class="anchored" data-anchor-id="leituras-recomendadas"><span class="header-section-number">1.18</span> Leituras recomendadas</h2>
+<ul>
+<li><a href="https://www.r-project.org/about.html">R Project — What is R?</a>: visão geral da linguagem.</li>
+<li><a href="https://cran.r-project.org/doc/manuals/r-release/R-intro.html">An Introduction to R</a>: ambiente e introdução à linguagem.</li>
+<li><a href="https://docs.posit.co/ide/user/">RStudio User Guide</a>: interface, scripts, projetos e utilização do ambiente.</li>
+<li><span class="citation" data-cites="grolemund2014">Grolemund (<a href="referencias.html#ref-grolemund2014" role="doc-biblioref">2014</a>)</span>: aprendizagem de programação em R por meio de exemplos.</li>
+<li><span class="citation" data-cites="jones2009">Jones, Maillardet, e Robinson (<a href="referencias.html#ref-jones2009" role="doc-biblioref">2009</a>)</span>: programação científica e simulação com R.</li>
+</ul>
+
+
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInBhY2thZ2VzIjp7InBrZ3MiOlsiZXZhbHVhdGUiLCJrbml0ciIsImh0bWx0b29scyJdLCJyZXBvcyI6W119LCJyZW5kZXJfZGYiOiJkZWZhdWx0In0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV85O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC05IiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl85ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItOS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXhlcmNpc2UgY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbihcbiAgICB7XG4gICAgICBpZDogXCJ3ZWJyLTktY29udGVudHNcIixcbiAgICAgIGVudmlyOiBgZXhlcmNpc2UtZW52LSR7YmxvY2suYXR0ci5leGVyY2lzZX1gLFxuICAgICAgZXJyb3I6IGZhbHNlLFxuICAgICAgY2FwdGlvbjogJ0V4ZXJjaXNlJyxcbiAgICB9LFxuICAgIGJsb2NrLmF0dHJcbiAgKTtcblxuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbnZpZXdvZiBfd2Vicl92YWx1ZV85ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl85LCB7fSk7XG5fd2Vicl9mZWVkYmFja185ID0ge1xuICBjb25zdCB7IFdlYlJHcmFkZXIgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IGVtcHR5RmVlZGJhY2sgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTtcblxuICBjb25zdCBncmFkZXIgPSBuZXcgV2ViUkdyYWRlcihfd2Vicl92YWx1ZV85LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImNlbGxOYW1lIjoid2Vici05IiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTciLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzcgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici03LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgLy8gRGVmYXVsdCBleGVyY2lzZSBjb25maWd1cmF0aW9uXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKFxuICAgIHtcbiAgICAgIGlkOiBcIndlYnItNy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzcsIHt9KTtcbl93ZWJyX2ZlZWRiYWNrXzcgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzcuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIiwiY2VsbE5hbWUiOiJ3ZWJyLTciLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtNSIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNSA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTUtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici01LWNvbnRlbnRzXCIsXG4gICAgICBlbnZpcjogYGV4ZXJjaXNlLWVudi0ke2Jsb2NrLmF0dHIuZXhlcmNpc2V9YCxcbiAgICAgIGVycm9yOiBmYWxzZSxcbiAgICAgIGNhcHRpb246ICdFeGVyY2lzZScsXG4gICAgfSxcbiAgICBibG9jay5hdHRyXG4gICk7XG5cbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG52aWV3b2YgX3dlYnJfdmFsdWVfNSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNSwge30pO1xuX3dlYnJfZmVlZGJhY2tfNSA9IHtcbiAgY29uc3QgeyBXZWJSR3JhZGVyIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBlbXB0eUZlZWRiYWNrID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7XG5cbiAgY29uc3QgZ3JhZGVyID0gbmV3IFdlYlJHcmFkZXIoX3dlYnJfdmFsdWVfNS5ldmFsdWF0b3IpO1xuICBjb25zdCBmZWVkYmFjayA9IGF3YWl0IGdyYWRlci5ncmFkZUV4ZXJjaXNlKCk7XG4gIGlmICghZmVlZGJhY2spIHJldHVybiBlbXB0eUZlZWRiYWNrO1xuICByZXR1cm4gZmVlZGJhY2s7XG59XG4iLCJjZWxsTmFtZSI6IndlYnItNSIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV80O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC00IiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl80ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTQtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfNCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNCwge30pO1xuIiwiY2VsbE5hbWUiOiJ3ZWJyLTQiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMyIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMyA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0zLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzMgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzMsIHt9KTtcbiIsImNlbGxOYW1lIjoid2Vici0zIiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzI7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTIiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0yLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8yID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yLCB7fSk7XG4iLCJjZWxsTmFtZSI6IndlYnItMiIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xIiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8xID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTEtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMSwge30pO1xuIiwiY2VsbE5hbWUiOiJ3ZWJyLTEiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IndlYlJPanMgPSB7XG4gIGNvbnN0IHsgV2ViUiwgQ2hhbm5lbFR5cGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWUuV2ViUjtcbiAgY29uc3Qge1xuICAgIFdlYlJFdmFsdWF0b3IsXG4gICAgV2ViUkVudmlyb25tZW50TWFuYWdlcixcbiAgICBzZXR1cFIsXG4gICAgYjY0RGVjb2RlLFxuICAgIGNvbGxhcHNlUGF0aFxuICB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcblxuICBjb25zdCBzdGF0dXNDb250YWluZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChcImV4ZXJjaXNlLWxvYWRpbmctc3RhdHVzXCIpO1xuICBjb25zdCBpbmRpY2F0b3JDb250YWluZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChcImV4ZXJjaXNlLWxvYWRpbmctaW5kaWNhdG9yXCIpO1xuICBpbmRpY2F0b3JDb250YWluZXIuY2xhc3NMaXN0LnJlbW92ZShcImQtbm9uZVwiKTtcblxuICBsZXQgc3RhdHVzVGV4dCA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJkaXZcIilcbiAgc3RhdHVzVGV4dC5jbGFzc0xpc3QgPSBcImV4ZXJjaXNlLWxvYWRpbmctZGV0YWlsc1wiO1xuICBzdGF0dXNUZXh0ID0gc3RhdHVzQ29udGFpbmVyLmFwcGVuZENoaWxkKHN0YXR1c1RleHQpO1xuICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYEluaXRpYWxpc2VgO1xuXG4gIC8vIEhvaXN0IGluZGljYXRvciBvdXQgZnJvbSBmaW5hbCBzbGlkZSB3aGVuIHJ1bm5pbmcgdW5kZXIgcmV2ZWFsXG4gIGNvbnN0IHJldmVhbFN0YXR1cyA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoXCIucmV2ZWFsIC5leGVyY2lzZS1sb2FkaW5nLWluZGljYXRvclwiKTtcbiAgaWYgKHJldmVhbFN0YXR1cykge1xuICAgIHJldmVhbFN0YXR1cy5yZW1vdmUoKTtcbiAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiLnJldmVhbCA+IC5zbGlkZXNcIikuYXBwZW5kQ2hpbGQocmV2ZWFsU3RhdHVzKTtcbiAgfVxuXG4gIC8vIE1ha2UgYW55IHJldmVhbCBzbGlkZXMgd2l0aCBsaXZlIGNlbGxzIHNjcm9sbGFibGVcbiAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbChcIi5yZXZlYWwgLmV4ZXJjaXNlLWNlbGxcIikuZm9yRWFjaCgoZWwpID0+IHtcbiAgICBlbC5jbG9zZXN0KCdzZWN0aW9uLnNsaWRlJykuY2xhc3NMaXN0LmFkZChcInNjcm9sbGFibGVcIik7XG4gIH0pXG5cbiAgLy8gd2ViUiBzdXBwbGVtZW50YWwgZGF0YSBhbmQgb3B0aW9uc1xuICBjb25zdCBkYXRhQ29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLWRhdGFcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBkYXRhID0gSlNPTi5wYXJzZShiNjREZWNvZGUoZGF0YUNvbnRlbnQpKTtcblxuICAvLyBHcmFiIGxpc3Qgb2YgcmVzb3VyY2VzIHRvIGJlIGRvd25sb2FkZWRcbiAgY29uc3QgZmlsZXNDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcInZmcy1maWxlXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgZmlsZXMgPSBKU09OLnBhcnNlKGI2NERlY29kZShmaWxlc0NvbnRlbnQpKTtcblxuICAvLyBJbml0aWFsaXNlIHdlYlIgYW5kIHNldHVwIGZvciBSIGNvZGUgZXZhbHVhdGlvblxuICBsZXQgd2ViUlByb21pc2UgPSAoYXN5bmMgKHdlYlIpID0+IHtcbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHdlYlJgO1xuICAgIGF3YWl0IHdlYlIuaW5pdCgpO1xuXG4gICAgLy8gSW5zdGFsbCBwcm92aWRlZCBsaXN0IG9mIHBhY2thZ2VzXG4gICAgLy8gRW5zdXJlIHdlYlIgZGVmYXVsdCByZXBvIGlzIGluY2x1ZGVkXG4gICAgZGF0YS5wYWNrYWdlcy5yZXBvcy5wdXNoKFwiaHR0cHM6Ly9yZXBvLnItd2FzbS5vcmdcIilcbiAgICBhd2FpdCBkYXRhLnBhY2thZ2VzLnBrZ3MubWFwKChwa2cpID0+ICgpID0+IHtcbiAgICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgcGFja2FnZTogJHtwa2d9YDtcbiAgICAgIHJldHVybiB3ZWJSLmV2YWxSVm9pZChgXG4gICAgICAgIHdlYnI6Omluc3RhbGwocGtnLCByZXBvcyA9IHJlcG9zKVxuICAgICAgICBsaWJyYXJ5KHBrZywgY2hhcmFjdGVyLm9ubHkgPSBUUlVFKVxuICAgICAgYCwgeyBlbnY6IHtcbiAgICAgICAgcGtnOiBwa2csXG4gICAgICAgIHJlcG9zOiBkYXRhLnBhY2thZ2VzLnJlcG9zLFxuICAgICAgfX0pO1xuICAgIH0pLnJlZHVjZSgoY3VyLCBuZXh0KSA9PiBjdXIudGhlbihuZXh0KSwgUHJvbWlzZS5yZXNvbHZlKCkpO1xuXG4gICAgLy8gRG93bmxvYWQgYW5kIGluc3RhbGwgcmVzb3VyY2VzXG4gICAgYXdhaXQgZmlsZXMubWFwKChmaWxlKSA9PiBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBuYW1lID0gZmlsZS5zdWJzdHJpbmcoZmlsZS5sYXN0SW5kZXhPZignLycpICsgMSk7XG4gICAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHJlc291cmNlOiAke25hbWV9YDtcbiAgICAgIGNvbnN0IHJlc3BvbnNlID0gYXdhaXQgZmV0Y2goZmlsZSk7XG4gICAgICBpZiAoIXJlc3BvbnNlLm9rKSB7XG4gICAgICAgIHRocm93IG5ldyBFcnJvcihgQ2FuJ3QgZG93bmxvYWQgXFxgJHtmaWxlfVxcYC4gRXJyb3IgJHtyZXNwb25zZS5zdGF0dXN9OiBcIiR7cmVzcG9uc2Uuc3RhdHVzVGV4dH1cIi5gKTtcbiAgICAgIH1cbiAgICAgIGNvbnN0IGRhdGEgPSBhd2FpdCByZXNwb25zZS5hcnJheUJ1ZmZlcigpO1xuXG4gICAgICAvLyBTdG9yZSBVUkxzIGluIHRoZSBjd2Qgd2l0aG91dCBhbnkgc3ViZGlyZWN0b3J5IHN0cnVjdHVyZVxuICAgICAgaWYgKGZpbGUuaW5jbHVkZXMoXCI6Ly9cIikpIHtcbiAgICAgICAgZmlsZSA9IG5hbWU7XG4gICAgICB9XG5cbiAgICAgIC8vIENvbGxhcHNlIGhpZ2hlciBkaXJlY3Rvcnkgc3RydWN0dXJlXG4gICAgICBmaWxlID0gY29sbGFwc2VQYXRoKGZpbGUpO1xuXG4gICAgICAvLyBDcmVhdGUgZGlyZWN0b3J5IHRyZWUsIGlnbm9yaW5nIFwiZGlyZWN0b3J5IGV4aXN0c1wiIFZGUyBlcnJvcnNcbiAgICAgIGNvbnN0IHBhcnRzID0gZmlsZS5zcGxpdCgnLycpLnNsaWNlKDAsIC0xKTtcbiAgICAgIGxldCBwYXRoID0gJyc7XG4gICAgICB3aGlsZSAocGFydHMubGVuZ3RoID4gMCkge1xuICAgICAgICBwYXRoICs9IHBhcnRzLnNoaWZ0KCkgKyAnLyc7XG4gICAgICAgIGNvbnN0IGFuYWx5c2lzID0gYXdhaXQgd2ViUi5GUy5hbmFseXplUGF0aChwYXRoKTtcbiAgICAgICAgaWYgKCFhbmFseXNpcy5leGlzdHMpIHtcbiAgICAgICAgICB0cnkge1xuICAgICAgICAgICAgYXdhaXQgd2ViUi5GUy5ta2RpcihwYXRoKTtcbiAgICAgICAgICB9IGNhdGNoIChlKSB7XG4gICAgICAgICAgICB0aHJvdyBuZXcgRXJyb3IoYEZpbGVzeXN0ZW0gRXJyb3I6IFwiJHtlLm1lc3NhZ2V9XCIuYCk7XG4gICAgICAgICAgfVxuICAgICAgICB9XG4gICAgICB9XG5cbiAgICAgIC8vIFdyaXRlIHRoaXMgZmlsZSB0byB0aGUgVkZTXG4gICAgICByZXR1cm4gYXdhaXQgd2ViUi5GUy53cml0ZUZpbGUoZmlsZSwgbmV3IFVpbnQ4QXJyYXkoZGF0YSkpO1xuICAgIH0pLnJlZHVjZSgoY3VyLCBuZXh0KSA9PiBjdXIudGhlbihuZXh0KSwgUHJvbWlzZS5yZXNvbHZlKCkpO1xuXG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBJbnN0YWxsaW5nIHdlYlIgc2hpbXNgO1xuICAgIGF3YWl0IHdlYlIuZXZhbFJWb2lkKGB3ZWJyOjpzaGltX2luc3RhbGwoKWApO1xuXG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBXZWJSIGVudmlyb25tZW50IHNldHVwYDtcbiAgICBhd2FpdCBzZXR1cFIod2ViUiwgZGF0YSk7XG5cbiAgICBzdGF0dXNUZXh0LnJlbW92ZSgpO1xuICAgIGlmIChzdGF0dXNDb250YWluZXIuY2hpbGRyZW4ubGVuZ3RoID09IDApIHtcbiAgICAgIHN0YXR1c0NvbnRhaW5lci5wYXJlbnROb2RlLnJlbW92ZSgpO1xuICAgIH1cbiAgICByZXR1cm4gd2ViUjtcbiAgfSkobmV3IFdlYlIoZGF0YS5vcHRpb25zKSk7XG5cbiAgLy8gS2VlcCB0cmFjayBvZiBpbml0aWFsIE9KUyBibG9jayByZW5kZXJcbiAgY29uc3QgcmVuZGVyZWRPanMgPSB7fTtcblxuICBjb25zdCBwcm9jZXNzID0gYXN5bmMgKGNvbnRleHQsIGlucHV0cykgPT4ge1xuICAgIGNvbnN0IHdlYlIgPSBhd2FpdCB3ZWJSUHJvbWlzZTtcbiAgICBjb25zdCBldmFsdWF0b3IgPSBuZXcgV2ViUkV2YWx1YXRvcih3ZWJSLCBjb250ZXh0KVxuICAgIGF3YWl0IGV2YWx1YXRvci5wcm9jZXNzKGlucHV0cyk7XG4gICAgcmV0dXJuIGV2YWx1YXRvci5jb250YWluZXI7XG4gIH1cblxuICByZXR1cm4ge1xuICAgIHByb2Nlc3MsXG4gICAgd2ViUlByb21pc2UsXG4gICAgcmVuZGVyZWRPanMsXG4gIH07XG59XG4iLCJjZWxsTmFtZSI6IndlYnItcHJlbHVkZSIsImlubGluZSI6ZmFsc2V9XX0=
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list" style="display: none">
+<div id="ref-grolemund2014" class="csl-entry" role="listitem">
+Grolemund, Garrett. 2014. <em>Hands-On Programming with R</em>. O’Reilly Media. <a href="https://rstudio-education.github.io/hopr/">https://rstudio-education.github.io/hopr/</a>.
+</div>
+<div id="ref-jones2009" class="csl-entry" role="listitem">
+Jones, Owen, Robert Maillardet, e Andrew Robinson. 2009. <em>Introduction to Scientific Programming and Simulation Using R</em>. Chapman; Hall/CRC.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copiada");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copiada");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./percurso.html" class="pagination-link" aria-label="Percurso de aprendizagem">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Percurso de aprendizagem</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./referencias.html" class="pagination-link" aria-label="Referências">
+        <span class="nav-page-text">Referências</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>IEE045 · Departamento de Estatística · UFAM</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>2027 · Edição em desenvolvimento</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

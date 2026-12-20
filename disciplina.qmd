@@ -1,0 +1,39 @@
+# Sobre a disciplina {.unnumbered}
+
+| Informação | Descrição |
+|---|---|
+| Instituição | Universidade Federal do Amazonas — UFAM |
+| Unidade | Instituto de Ciências Exatas — ICE |
+| Departamento | Departamento de Estatística |
+| Curso | Bacharelado em Estatística |
+| Disciplina | Introdução à Programação em R |
+| Código | IEE045 |
+| Pré-requisito | Não possui |
+| Crédito | 3.2.1 |
+| Carga horária | 60 horas |
+| Docente | Prof. José Clelto Barros Gomes |
+
+## Objetivos da disciplina
+
+Conforme a ementa fornecida, a disciplina apresenta conhecimentos sobre a linguagem e a programação em R, introduz noções básicas de manipulação de dados e busca conferir autonomia ao estudante para programar, simular e realizar análises estatísticas utilizando R.
+
+## Ementa
+
+Introdução ao Ambiente R. Fundamentos da Linguagem R. Programação em R. Manipulação de Dados em R. Visualização de Dados em R. Interação com Outras Linguagens de Programação.
+
+## Competências de aprendizagem
+
+Ao término da disciplina, espera-se que o estudante consiga:
+
+1. utilizar o ambiente R e organizar um projeto computacional;
+2. escolher estruturas de dados apropriadas e interpretar operações;
+3. formular algoritmos, escrever funções e testar programas;
+4. utilizar estruturas condicionais e de repetição, reconhecendo possibilidades de vetorização;
+5. simular experimentos aleatórios e registrar condições para reproduzir resultados;
+6. importar, transformar, resumir e visualizar conjuntos de dados;
+7. pesquisar documentação, identificar problemas e avaliar soluções;
+8. compreender formas de interação com outras linguagens e validar código produzido com auxílio de ferramentas computacionais.
+
+## Bibliografia da ementa
+
+As referências básicas e complementares indicadas para a disciplina estão reunidas na seção [Referências](referencias.qmd), juntamente com leituras adicionais e documentação oficial.

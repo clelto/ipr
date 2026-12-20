@@ -1,0 +1,38 @@
+# Apresentação {.unnumbered}
+
+::: {.instituicao}
+Universidade Federal do Amazonas
+
+Instituto de Ciências Exatas · Departamento de Estatística
+:::
+
+::: {.book-meta}
+Bacharelado em Estatística · IEE045 — Introdução à Programação em R
+
+Professor José Clelto Barros Gomes · Manaus, Amazonas · 2027
+:::
+
+::: {.book-intro}
+Programar não é apenas escrever comandos. É compreender um problema, organizar o pensamento, construir uma solução e investigar se ela funciona.
+:::
+
+Este livro acadêmico digital foi concebido para a formação inicial de estudantes de Estatística na linguagem R. Não pressupõe experiência anterior com programação. A proposta é partir de problemas simples e desenvolver, gradativamente, as habilidades necessárias para construir programas, manipular dados, realizar simulações e produzir análises estatísticas reproduzíveis.
+
+Em vez de apresentar uma sucessão de comandos prontos, o material procura estabelecer relações entre os conceitos matemáticos, o raciocínio algorítmico e sua implementação computacional. Os exemplos são acompanhados de perguntas, experiências, exercícios e desafios que exigem participação ativa do estudante.
+
+A versão digital oferece laboratórios de código R executável no navegador. Eles permitem testar hipóteses, alterar instruções, observar resultados e aprender com as mensagens de erro sem precisar abandonar a leitura. Não são ferramentas de inteligência artificial: são ambientes de execução de código.
+
+## Como navegar
+
+- [Prefácio](prefacio.qmd): princípios e motivações do livro.
+- [A disciplina](disciplina.qmd): objetivos e ementa.
+- [Como estudar](como-estudar.qmd): metodologia e modalidades de atividades.
+- [Autonomia na era da IA](autonomia-ia.qmd): orientações para desenvolver independência.
+- [Percurso de aprendizagem](percurso.qmd): organização de todo o conteúdo previsto.
+- [Capítulo 1 — Conhecendo a linguagem R e o RStudio](01-ambiente-r.qmd): a primeira aula completa.
+
+::: {.callout-note}
+## Edição em desenvolvimento
+
+Esta é a primeira entrega do livro, com os elementos iniciais e o Capítulo 1 completo. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
+:::

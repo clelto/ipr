@@ -1,0 +1,56 @@
+@font-face { font-family: 'Source Serif 4'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/source-serif-4-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Source Serif 4'; font-weight: 500; font-style: normal; font-display: swap; src: url('fonts/source-serif-4-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Source Serif 4'; font-weight: 600; font-style: normal; font-display: swap; src: url('fonts/source-serif-4-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Source Serif 4'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/source-serif-4-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Source Serif 4'; font-weight: 400; font-style: italic; font-display: swap; src: url('fonts/source-serif-4-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 500; font-style: normal; font-display: swap; src: url('fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+:root {
+  --bs-body-bg: #faf9f5;
+  --bs-body-color: #242424;
+  --bs-body-font-family: "Source Serif 4", Georgia, serif;
+  --bs-body-font-size: 21px;
+  --bs-body-line-height: 1.5;
+  --bs-link-color: #305b87;
+}
+body { font-family: "Source Serif 4", Georgia, serif; font-size: 21px; line-height: 1.5; background: #faf9f5; color: #242424; }
+main p { text-align: justify; hyphens: auto; margin-bottom: 1em; }
+h1, h2, h3, h4 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; line-height: 1.22; }
+h1 { font-size: 34px; }
+h2 { font-size: 28px; margin-top: 1.7em; }
+h3 { font-size: 24px; }
+.sidebar, #quarto-sidebar, #TOC { font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.35; }
+#quarto-sidebar { background-color: #faf9f5; }
+#quarto-sidebar .sidebar-title { font-size: 19px; font-weight: 600; }
+pre, code, .cm-editor, .cm-content, .cm-scroller { font-family: "JetBrains Mono", Consolas, monospace !important; font-size: 16px; line-height: 1.6; text-align: left; }
+div.sourceCode, pre.sourceCode { background: #eeefec; }
+.cm-editor { text-align: left; }
+table { font-size: 18px; }
+figcaption, .caption { font-size: 16px; }
+.callout { margin: 1.5em 0; }
+.callout .callout-body, .callout .callout-title-container { font-size: 18px; }
+.callout p { text-align: left; }
+.instituicao { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: #52616b; margin-bottom: 1.5em; }
+.lead-book { font-size: 23px; color: #305b87; border-left: 3px solid #477a9e; padding-left: 1em; }
+a { color: #305b87; }
+iframe { max-width: 100%; border: 0; }
+@media (max-width: 768px) { body { font-size: 18px; } main p { text-align: left; } h1 { font-size: 29px; } h2 { font-size: 24px; } pre, code, .cm-editor, .cm-content, .cm-scroller { font-size: 14px; } }
+#quarto-sidebar .sidebar-item-text, #quarto-sidebar .sidebar-item-container { font-size: 16px; }
+.quarto-title-meta, .quarto-title-meta-contents { font-size: 17px; }
+
+/* Elementos pedagógicos — preservar a mesma linguagem visual em cada capítulo */
+.book-meta { color: #52616b; font-size: 16px; line-height: 1.5; }
+.book-intro { border-left: 3px solid #477a9e; padding-left: 1em; color: #305b87; font-size: 23px; }
+.callout.callout-style-default { border-radius: 3px; background: #fffefb; }
+.callout.callout-style-default .callout-header { background-color: #eaeef2; }
+.callout p:last-child { margin-bottom: 0; }
+main .callout .callout-title-container { font-weight: 600; }
+.exercise-cell { margin: 1.5rem 0; }
+#quarto-document-content { overflow-wrap: anywhere; }
+#quarto-document-content pre { overflow-wrap: normal; }
+table { width: 100%; }
+.book-figure { margin: 1.8rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.book-pane { padding: 1rem; border: 1px solid #cad1d4; background: #fffefb; border-radius: 3px; font-size: 16px; }
+.book-pane strong { display: block; font-size: 19px; color: #305b87; margin-bottom: .4rem; }
+.book-pane p { text-align: left; margin-bottom: 0; }
+@media (max-width: 500px) { .book-figure { grid-template-columns: 1fr; } .book-pane { padding: .7rem; } }

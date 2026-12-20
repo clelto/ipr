@@ -1,0 +1,57 @@
+project:
+  type: book
+  output-dir: docs
+  resources:
+    - fonts/
+
+book:
+  title: "Introdução à Programação em R"
+  subtitle: "Do raciocínio algorítmico à autonomia computacional"
+  author: "José Clelto Barros Gomes"
+  chapters:
+    - index.qmd
+    - prefacio.qmd
+    - disciplina.qmd
+    - como-estudar.qmd
+    - autonomia-ia.qmd
+    - percurso.qmd
+    - part: "Parte I — Introdução ao ambiente R"
+      chapters:
+        - 01-ambiente-r.qmd
+    - referencias.qmd
+  sidebar:
+    style: docked
+    collapse-level: 2
+    search: true
+  page-footer:
+    left: "IEE045 · Departamento de Estatística · UFAM"
+    right: "2027 · Edição em desenvolvimento"
+
+lang: pt-BR
+bibliography: referencias.bib
+format:
+  live-html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-copy: true
+    code-overflow: scroll
+    embed-resources: false
+    fontsize: 21px
+    linestretch: 1.5
+    mainfont: "Source Serif 4"
+    monofont: "JetBrains Mono"
+    webr:
+      cell-options:
+        completion: false
+        autorun: false
+        timelimit: 30
+    live:
+      show-hints: true
+      show-solutions: false
+      show-grading: true
+engine: markdown
+execute:
+  echo: true

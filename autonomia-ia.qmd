@@ -1,0 +1,47 @@
+# Aprender a programar na era da inteligência artificial {.unnumbered}
+
+A facilidade de obter um código pronto não equivale à capacidade de programar. Um programa pode executar sem erros e ainda assim calcular a quantidade incorreta, utilizar uma fórmula inadequada ou produzir resultados não reproduzíveis. Para reconhecer essas situações, o estudante precisa construir conhecimento próprio.
+
+O objetivo desta proposta não é rejeitar a inteligência artificial, mas evitar que a ferramenta substitua as experiências fundamentais da aprendizagem inicial.
+
+## Princípio de trabalho
+
+::: {.book-intro}
+Primeiro, aprenda a pensar. Depois, aprenda a programar. Por fim, utilize ferramentas de assistência sem depender delas.
+:::
+
+Durante as atividades iniciais orientadas pelo professor, tente construir sua solução sem solicitar respostas ou códigos a sistemas de IA generativa. Consulte os exemplos do livro, a documentação do R, livros, anotações, fóruns e as dicas autorizadas. Quando consultar código de terceiros, procure explicá-lo, adaptá-lo e registrar a origem.
+
+## Três momentos de aprendizagem
+
+| Momento | Prática prevista |
+|---|---|
+| Formação da base | Raciocínio manual, programação sem IA e consulta a documentação |
+| Consolidação | Apoio orientado, quando autorizado, para compreender conceitos ou diagnosticar dificuldades |
+| Uso crítico | Análise de código assistido, comparação com soluções próprias e verificação de resultados |
+
+A passagem entre os momentos será orientada pelo professor. O uso permitido em cada atividade e em avaliações será definido e comunicado na disciplina; esta proposta pedagógica não substitui as regras formais de avaliação.
+
+## Antes de pedir ajuda
+
+1. Leia e reescreva o objetivo do exercício.
+2. Resolva um caso simples no papel.
+3. Escreva a primeira tentativa.
+4. Execute pequenas partes e observe a saída.
+5. Leia a mensagem de erro e consulte a ajuda.
+6. Abra uma dica progressiva, se disponível.
+7. Registre o ponto em que você ficou sem conseguir avançar.
+
+Ao pedir ajuda a um colega ou ao professor, apresente sua tentativa e a dificuldade específica. Esse modo de perguntar ajuda a identificar a origem do problema.
+
+## Quando a IA for autorizada
+
+Prefira questões que não transfiram toda a atividade à ferramenta: solicite esclarecimentos de conceitos ou pistas para investigar uma mensagem. Não aceite um código que você não consegue interpretar. Teste-o com dados simples, casos-limite e resultados esperados conhecidos.
+
+Se o programa foi elaborado com auxílio de IA, registre o recurso empregado, a finalidade da consulta, as mudanças realizadas e os testes de verificação conforme orientação docente.
+
+## Como demonstrar autonomia
+
+Durante as aulas, você poderá ser convidado a prever a saída de um programa, identificar uma linha incorreta, explicar seu raciocínio, executar um teste com novos dados ou modificar uma solução. Essas atividades valorizam a compreensão do processo, não somente o arquivo entregue.
+
+Os testes automáticos deste livro são formativos. Eles não impedem a consulta externa, não comprovam autoria e não substituem atividades individuais supervisionadas.

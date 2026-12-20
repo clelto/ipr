@@ -1,0 +1,520 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Introdução à Programação em R",
+    "section": "",
+    "text": "Apresentação\nEste livro acadêmico digital foi concebido para a formação inicial de estudantes de Estatística na linguagem R. Não pressupõe experiência anterior com programação. A proposta é partir de problemas simples e desenvolver, gradativamente, as habilidades necessárias para construir programas, manipular dados, realizar simulações e produzir análises estatísticas reproduzíveis.\nEm vez de apresentar uma sucessão de comandos prontos, o material procura estabelecer relações entre os conceitos matemáticos, o raciocínio algorítmico e sua implementação computacional. Os exemplos são acompanhados de perguntas, experiências, exercícios e desafios que exigem participação ativa do estudante.\nA versão digital oferece laboratórios de código R executável no navegador. Eles permitem testar hipóteses, alterar instruções, observar resultados e aprender com as mensagens de erro sem precisar abandonar a leitura. Não são ferramentas de inteligência artificial: são ambientes de execução de código.",
+    "crumbs": [
+      "Apresentação"
+    ]
+  },
+  {
+    "objectID": "index.html#como-navegar",
+    "href": "index.html#como-navegar",
+    "title": "Introdução à Programação em R",
+    "section": "Como navegar",
+    "text": "Como navegar\n\nPrefácio: princípios e motivações do livro.\nA disciplina: objetivos e ementa.\nComo estudar: metodologia e modalidades de atividades.\nAutonomia na era da IA: orientações para desenvolver independência.\nPercurso de aprendizagem: organização de todo o conteúdo previsto.\nCapítulo 1 — Conhecendo a linguagem R e o RStudio: a primeira aula completa.\n\n\n\n\n\n\n\nEdição em desenvolvimento\n\n\n\nEsta é a primeira entrega do livro, com os elementos iniciais e o Capítulo 1 completo. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.",
+    "crumbs": [
+      "Apresentação"
+    ]
+  },
+  {
+    "objectID": "prefacio.html",
+    "href": "prefacio.html",
+    "title": "Prefácio",
+    "section": "",
+    "text": "A Estatística é uma ciência que utiliza dados para compreender fenômenos, investigar relações e subsidiar decisões. Ao longo da formação acadêmica, surge a necessidade de transformar conceitos matemáticos e procedimentos estatísticos em operações que possam ser realizadas por um computador. É nesse contexto que a programação assume papel fundamental.\nO estudante que inicia seu contato com uma linguagem de programação frequentemente encontra dificuldades que não estão necessariamente associadas à Matemática. Compreender como uma instrução é interpretada, como uma informação é armazenada ou por que um resultado é diferente do esperado exige uma forma particular de organizar o pensamento. Essa habilidade não surge da memorização de comandos, mas da prática deliberada e do exercício da investigação.\nA linguagem R é especialmente adequada à formação do estatístico. Além de disponibilizar métodos de análise e ferramentas gráficas, permite a implementação de algoritmos, o estudo do comportamento de estimadores por meio de simulações e o desenvolvimento de novas soluções computacionais. Algumas dessas atividades serão retomadas em outras disciplinas do curso.\nNeste livro, os procedimentos mais elementares terão espaço próprio. Em alguns momentos, escreveremos instruções que poderiam ser substituídas por uma única função disponível no R. Essa escolha é intencional: precisamos compreender o procedimento antes de recorrer à sua implementação pronta. Em outros momentos, utilizaremos funções e pacotes consolidados, como ocorre no trabalho profissional.\nA formação de um programador autônomo também requer aprender a pesquisar. Consultar um manual, interpretar argumentos de uma função, experimentar pequenas alterações e diagnosticar erros são atividades legítimas do processo de aprendizagem. A resposta imediata nem sempre representa a melhor ajuda.\nA popularização da inteligência artificial generativa torna esse compromisso ainda mais importante. Hoje, a produção de um programa pode ser delegada a uma ferramenta mesmo quando o usuário não compreende o código gerado. A disciplina, contudo, tem como finalidade formar pessoas capazes de raciocinar sobre o programa que utilizam. As tecnologias de assistência poderão ser exploradas posteriormente, com critérios de verificação e responsabilidade.\nEste material é concebido como um livro em constante evolução. As experiências em sala de aula, as dúvidas dos estudantes e as diferentes estratégias de resolução constituirão oportunidades para seu aperfeiçoamento.\nDeseja-se que, ao final deste percurso, o estudante não apenas saiba utilizar a linguagem R, mas também seja capaz de enfrentar problemas que ainda não conhece, formular hipóteses, construir estratégias e verificar suas soluções.",
+    "crumbs": [
+      "Prefácio"
+    ]
+  },
+  {
+    "objectID": "disciplina.html",
+    "href": "disciplina.html",
+    "title": "Sobre a disciplina",
+    "section": "",
+    "text": "Objetivos da disciplina\nConforme a ementa fornecida, a disciplina apresenta conhecimentos sobre a linguagem e a programação em R, introduz noções básicas de manipulação de dados e busca conferir autonomia ao estudante para programar, simular e realizar análises estatísticas utilizando R.",
+    "crumbs": [
+      "Sobre a disciplina"
+    ]
+  },
+  {
+    "objectID": "disciplina.html#ementa",
+    "href": "disciplina.html#ementa",
+    "title": "Sobre a disciplina",
+    "section": "Ementa",
+    "text": "Ementa\nIntrodução ao Ambiente R. Fundamentos da Linguagem R. Programação em R. Manipulação de Dados em R. Visualização de Dados em R. Interação com Outras Linguagens de Programação.",
+    "crumbs": [
+      "Sobre a disciplina"
+    ]
+  },
+  {
+    "objectID": "disciplina.html#competências-de-aprendizagem",
+    "href": "disciplina.html#competências-de-aprendizagem",
+    "title": "Sobre a disciplina",
+    "section": "Competências de aprendizagem",
+    "text": "Competências de aprendizagem\nAo término da disciplina, espera-se que o estudante consiga:\n\nutilizar o ambiente R e organizar um projeto computacional;\nescolher estruturas de dados apropriadas e interpretar operações;\nformular algoritmos, escrever funções e testar programas;\nutilizar estruturas condicionais e de repetição, reconhecendo possibilidades de vetorização;\nsimular experimentos aleatórios e registrar condições para reproduzir resultados;\nimportar, transformar, resumir e visualizar conjuntos de dados;\npesquisar documentação, identificar problemas e avaliar soluções;\ncompreender formas de interação com outras linguagens e validar código produzido com auxílio de ferramentas computacionais.",
+    "crumbs": [
+      "Sobre a disciplina"
+    ]
+  },
+  {
+    "objectID": "disciplina.html#bibliografia-da-ementa",
+    "href": "disciplina.html#bibliografia-da-ementa",
+    "title": "Sobre a disciplina",
+    "section": "Bibliografia da ementa",
+    "text": "Bibliografia da ementa\nAs referências básicas e complementares indicadas para a disciplina estão reunidas na seção Referências, juntamente com leituras adicionais e documentação oficial.",
+    "crumbs": [
+      "Sobre a disciplina"
+    ]
+  },
+  {
+    "objectID": "como-estudar.html",
+    "href": "como-estudar.html",
+    "title": "Como estudar por este livro",
+    "section": "",
+    "text": "Um ciclo de aprendizagem\nNas primeiras atividades, faça uma previsão no caderno antes de executar os comandos. Aos poucos, você passará da leitura de códigos para a criação de programas próprios.",
+    "crumbs": [
+      "Como estudar por este livro"
+    ]
+  },
+  {
+    "objectID": "como-estudar.html#um-ciclo-de-aprendizagem",
+    "href": "como-estudar.html#um-ciclo-de-aprendizagem",
+    "title": "Como estudar por este livro",
+    "section": "",
+    "text": "Etapa\nPergunta que deve orientar seu trabalho\n\n\n\n\nCompreender\nQual é o problema? O que sabemos?\n\n\nPlanejar\nQue operações são necessárias?\n\n\nPrever\nQue resultado espero obter?\n\n\nImplementar\nComo traduzir o raciocínio para R?\n\n\nTestar\nO resultado está correto em diferentes casos?\n\n\nInvestigar\nO que explica o erro ou a diferença observada?\n\n\nExplicar\nConsigo justificar cada parte da solução?",
+    "crumbs": [
+      "Como estudar por este livro"
+    ]
+  },
+  {
+    "objectID": "como-estudar.html#elementos-didáticos",
+    "href": "como-estudar.html#elementos-didáticos",
+    "title": "Como estudar por este livro",
+    "section": "Elementos didáticos",
+    "text": "Elementos didáticos\n\n\n\n\n\n\nPense antes de programar\n\n\n\nQuestões para antecipar uma solução ou estabelecer uma estratégia, antes de consultar o computador.\n\n\n\n\n\n\n\n\nLápis e papel\n\n\n\nAtividades de cálculo manual, pseudocódigo e rastreamento de instruções.\n\n\n\n\n\n\n\n\nMão na massa\n\n\n\nExperiências e exemplos em R, que devem ser modificados e testados pelo estudante.\n\n\n\n\n\n\n\n\nPreveja a saída\n\n\n\nExercícios para interpretar um código antes de executá-lo.\n\n\n\n\n\n\n\n\nCaça ao erro\n\n\n\nInvestigações de falhas de sintaxe, execução ou lógica; a mensagem de erro é parte da aprendizagem.\n\n\n\n\n\n\n\n\nPesquise por conta própria\n\n\n\nConsultas a livros, manuais e documentação de funções. Registre o caminho percorrido.\n\n\n\n\n\n\n\n\nPrecisa de uma dica?\n\n\n\n\n\nAbra a orientação apenas depois de tentar resolver o problema por conta própria. Em exercícios interativos, o botão de dicas pode permitir avançar de uma orientação geral para uma mais específica.\n\n\n\n\n\n\n\n\n\nConexão com a Estatística\n\n\n\nAtividades que relacionam o raciocínio computacional aos conceitos matemáticos e estatísticos.\n\n\n\n\n\n\n\n\nDesafio computacional\n\n\n\nQuestões que exigem adaptar conhecimentos, formular hipóteses e implementar estratégias.",
+    "crumbs": [
+      "Como estudar por este livro"
+    ]
+  },
+  {
+    "objectID": "como-estudar.html#laboratórios-digitais",
+    "href": "como-estudar.html#laboratórios-digitais",
+    "title": "Como estudar por este livro",
+    "section": "Laboratórios digitais",
+    "text": "Laboratórios digitais\nEm algumas seções, o livro apresenta um editor com código R. Você poderá alterar o programa e usar o botão Run Code (executar código). A opção Start Over restaura o texto original do editor, mas não deve ser confundida com a reinicialização completa do ambiente.\nO R é executado no navegador por meio de webR, associado ao Quarto Live. O carregamento inicial pode depender da conexão com a internet. Os editores não substituem a prática no RStudio: você também deverá aprender a salvar scripts, criar projetos e organizar suas análises.\nSe um laboratório não funcionar, copie o trecho para um script R local e execute-o no RStudio. Nas atividades com avaliação automática, o retorno informa se determinados testes foram satisfeitos; ele não garante que o estudante compreendeu o algoritmo e não atribui uma nota oficial.",
+    "crumbs": [
+      "Como estudar por este livro"
+    ]
+  },
+  {
+    "objectID": "como-estudar.html#diário-de-programação",
+    "href": "como-estudar.html#diário-de-programação",
+    "title": "Como estudar por este livro",
+    "section": "Diário de programação",
+    "text": "Diário de programação\nMantenha um arquivo de anotações com os seguintes campos para as atividades selecionadas:\n\n\n\nCampo\nO que registrar\n\n\n\n\nProblema\nEnunciado resumido e objetivo\n\n\nPrevisão\nResultado ou comportamento esperado\n\n\nTentativa\nCódigo escrito por você\n\n\nDificuldade\nMensagem ou comportamento inesperado\n\n\nConsulta\nFonte e informação encontrada\n\n\nRevisão\nAlteração realizada e motivo\n\n\nAprendizado\nO que faria diferente na próxima vez\n\n\n\nRegistre também as tentativas que não funcionaram. O diário é uma ferramenta de reflexão, não uma exigência de que todos os exercícios sejam resolvidos sem dificuldades.",
+    "crumbs": [
+      "Como estudar por este livro"
+    ]
+  },
+  {
+    "objectID": "autonomia-ia.html",
+    "href": "autonomia-ia.html",
+    "title": "Aprender a programar na era da inteligência artificial",
+    "section": "",
+    "text": "Princípio de trabalho\nDurante as atividades iniciais orientadas pelo professor, tente construir sua solução sem solicitar respostas ou códigos a sistemas de IA generativa. Consulte os exemplos do livro, a documentação do R, livros, anotações, fóruns e as dicas autorizadas. Quando consultar código de terceiros, procure explicá-lo, adaptá-lo e registrar a origem.",
+    "crumbs": [
+      "Aprender a programar na era da inteligência artificial"
+    ]
+  },
+  {
+    "objectID": "autonomia-ia.html#princípio-de-trabalho",
+    "href": "autonomia-ia.html#princípio-de-trabalho",
+    "title": "Aprender a programar na era da inteligência artificial",
+    "section": "",
+    "text": "Primeiro, aprenda a pensar. Depois, aprenda a programar. Por fim, utilize ferramentas de assistência sem depender delas.",
+    "crumbs": [
+      "Aprender a programar na era da inteligência artificial"
+    ]
+  },
+  {
+    "objectID": "autonomia-ia.html#três-momentos-de-aprendizagem",
+    "href": "autonomia-ia.html#três-momentos-de-aprendizagem",
+    "title": "Aprender a programar na era da inteligência artificial",
+    "section": "Três momentos de aprendizagem",
+    "text": "Três momentos de aprendizagem\n\n\n\n\n\n\n\nMomento\nPrática prevista\n\n\n\n\nFormação da base\nRaciocínio manual, programação sem IA e consulta a documentação\n\n\nConsolidação\nApoio orientado, quando autorizado, para compreender conceitos ou diagnosticar dificuldades\n\n\nUso crítico\nAnálise de código assistido, comparação com soluções próprias e verificação de resultados\n\n\n\nA passagem entre os momentos será orientada pelo professor. O uso permitido em cada atividade e em avaliações será definido e comunicado na disciplina; esta proposta pedagógica não substitui as regras formais de avaliação.",
+    "crumbs": [
+      "Aprender a programar na era da inteligência artificial"
+    ]
+  },
+  {
+    "objectID": "autonomia-ia.html#antes-de-pedir-ajuda",
+    "href": "autonomia-ia.html#antes-de-pedir-ajuda",
+    "title": "Aprender a programar na era da inteligência artificial",
+    "section": "Antes de pedir ajuda",
+    "text": "Antes de pedir ajuda\n\nLeia e reescreva o objetivo do exercício.\nResolva um caso simples no papel.\nEscreva a primeira tentativa.\nExecute pequenas partes e observe a saída.\nLeia a mensagem de erro e consulte a ajuda.\nAbra uma dica progressiva, se disponível.\nRegistre o ponto em que você ficou sem conseguir avançar.\n\nAo pedir ajuda a um colega ou ao professor, apresente sua tentativa e a dificuldade específica. Esse modo de perguntar ajuda a identificar a origem do problema.",
+    "crumbs": [
+      "Aprender a programar na era da inteligência artificial"
+    ]
+  },
+  {
+    "objectID": "autonomia-ia.html#quando-a-ia-for-autorizada",
+    "href": "autonomia-ia.html#quando-a-ia-for-autorizada",
+    "title": "Aprender a programar na era da inteligência artificial",
+    "section": "Quando a IA for autorizada",
+    "text": "Quando a IA for autorizada\nPrefira questões que não transfiram toda a atividade à ferramenta: solicite esclarecimentos de conceitos ou pistas para investigar uma mensagem. Não aceite um código que você não consegue interpretar. Teste-o com dados simples, casos-limite e resultados esperados conhecidos.\nSe o programa foi elaborado com auxílio de IA, registre o recurso empregado, a finalidade da consulta, as mudanças realizadas e os testes de verificação conforme orientação docente.",
+    "crumbs": [
+      "Aprender a programar na era da inteligência artificial"
+    ]
+  },
+  {
+    "objectID": "autonomia-ia.html#como-demonstrar-autonomia",
+    "href": "autonomia-ia.html#como-demonstrar-autonomia",
+    "title": "Aprender a programar na era da inteligência artificial",
+    "section": "Como demonstrar autonomia",
+    "text": "Como demonstrar autonomia\nDurante as aulas, você poderá ser convidado a prever a saída de um programa, identificar uma linha incorreta, explicar seu raciocínio, executar um teste com novos dados ou modificar uma solução. Essas atividades valorizam a compreensão do processo, não somente o arquivo entregue.\nOs testes automáticos deste livro são formativos. Eles não impedem a consulta externa, não comprovam autoria e não substituem atividades individuais supervisionadas.",
+    "crumbs": [
+      "Aprender a programar na era da inteligência artificial"
+    ]
+  },
+  {
+    "objectID": "percurso.html",
+    "href": "percurso.html",
+    "title": "Percurso de aprendizagem",
+    "section": "",
+    "text": "Parte I — Introdução ao ambiente R",
+    "crumbs": [
+      "Percurso de aprendizagem"
+    ]
+  },
+  {
+    "objectID": "percurso.html#parte-i-introdução-ao-ambiente-r",
+    "href": "percurso.html#parte-i-introdução-ao-ambiente-r",
+    "title": "Percurso de aprendizagem",
+    "section": "",
+    "text": "Conhecendo a linguagem R e o RStudio.\nPrimeiros passos em R.",
+    "crumbs": [
+      "Percurso de aprendizagem"
+    ]
+  },
+  {
+    "objectID": "percurso.html#parte-ii-fundamentos-da-linguagem-r",
+    "href": "percurso.html#parte-ii-fundamentos-da-linguagem-r",
+    "title": "Percurso de aprendizagem",
+    "section": "Parte II — Fundamentos da linguagem R",
+    "text": "Parte II — Fundamentos da linguagem R\n\nTipos de dados e vetores.\nMatrizes e arrays.\nListas, fatores e data frames.",
+    "crumbs": [
+      "Percurso de aprendizagem"
+    ]
+  },
+  {
+    "objectID": "percurso.html#parte-iii-lógica-e-programação-em-r",
+    "href": "percurso.html#parte-iii-lógica-e-programação-em-r",
+    "title": "Percurso de aprendizagem",
+    "section": "Parte III — Lógica e programação em R",
+    "text": "Parte III — Lógica e programação em R\n\nPensamento computacional, algoritmos e estruturas condicionais.\nEstruturas de repetição.\nDesenvolvimento de funções.\nProgramação vetorizada e programação funcional.\nIntrodução à simulação computacional.",
+    "crumbs": [
+      "Percurso de aprendizagem"
+    ]
+  },
+  {
+    "objectID": "percurso.html#parte-iv-manipulação-de-dados",
+    "href": "percurso.html#parte-iv-manipulação-de-dados",
+    "title": "Percurso de aprendizagem",
+    "section": "Parte IV — Manipulação de dados",
+    "text": "Parte IV — Manipulação de dados\n\nImportação, exportação e preparação de dados.\nManipulação e transformação de dados.",
+    "crumbs": [
+      "Percurso de aprendizagem"
+    ]
+  },
+  {
+    "objectID": "percurso.html#parte-v-visualização-de-dados",
+    "href": "percurso.html#parte-v-visualização-de-dados",
+    "title": "Percurso de aprendizagem",
+    "section": "Parte V — Visualização de dados",
+    "text": "Parte V — Visualização de dados\n\nVisualização de dados com R base.\nVisualização de dados com ggplot2.",
+    "crumbs": [
+      "Percurso de aprendizagem"
+    ]
+  },
+  {
+    "objectID": "percurso.html#parte-vi-integração-e-autonomia-computacional",
+    "href": "percurso.html#parte-vi-integração-e-autonomia-computacional",
+    "title": "Percurso de aprendizagem",
+    "section": "Parte VI — Integração e autonomia computacional",
+    "text": "Parte VI — Integração e autonomia computacional\n\nInteração com outras linguagens de programação.\nProgramação assistida por inteligência artificial.",
+    "crumbs": [
+      "Percurso de aprendizagem"
+    ]
+  },
+  {
+    "objectID": "percurso.html#apêndices-planejados",
+    "href": "percurso.html#apêndices-planejados",
+    "title": "Percurso de aprendizagem",
+    "section": "Apêndices planejados",
+    "text": "Apêndices planejados\n\nA — Principais funções do R.\nB — Mensagens de erro e estratégias de depuração.\nC — Boas práticas de programação.\nD — Projetos computacionais.\n\nApenas os capítulos já concluídos aparecem no menu de navegação. Os demais serão incorporados a cada entrega, sem páginas vazias.",
+    "crumbs": [
+      "Percurso de aprendizagem"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html",
+    "href": "01-ambiente-r.html",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "",
+    "text": "1.1 Introdução\nImagine que o Departamento de Estatística queira investigar o tempo de deslocamento dos estudantes até a UFAM. Com um pequeno grupo, podemos organizar os valores em uma folha de papel e calcular algumas medidas manualmente. Mas, se os dados envolverem centenas de estudantes, e se for necessário repetir o cálculo para períodos, turmas ou bairros diferentes, o trabalho manual se torna demorado e propenso a erros.\nUm programa pode descrever o procedimento que utilizaremos para responder a essas perguntas. Ao receber novos dados, o mesmo procedimento poderá ser executado novamente. A automatização, contudo, exige que saibamos identificar as operações necessárias e avaliar os resultados.\nEste primeiro capítulo apresenta o ambiente em que aprenderemos a programar. Seu objetivo não é ensinar muitas funções, mas permitir que você comece a utilizar R com segurança, compreenda o funcionamento de uma sessão de trabalho e saiba buscar ajuda quando necessário.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#objetivos-de-aprendizagem",
+    "href": "01-ambiente-r.html#objetivos-de-aprendizagem",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.2 Objetivos de aprendizagem",
+    "text": "1.2 Objetivos de aprendizagem\nAo final do capítulo, você deverá ser capaz de:\n\ndistinguir linguagem R, interpretador R, RStudio, pacotes e Quarto;\ninstalar e verificar o ambiente de trabalho;\nidentificar as principais áreas do RStudio;\nexecutar instruções no console e em um script;\ninterpretar uma saída simples e reconhecer mensagens de erro;\ncriar um projeto, salvar um script e reproduzir sua execução;\nconsultar a documentação de funções e pacotes sem depender de respostas prontas.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#o-que-significa-programar",
+    "href": "01-ambiente-r.html#o-que-significa-programar",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.3 O que significa programar?",
+    "text": "1.3 O que significa programar?\nProgramar significa expressar um procedimento por meio de instruções em uma linguagem compreendida pelo computador. A linguagem determina como podemos escrever as instruções; o procedimento ou algoritmo determina quais operações realizaremos para obter um resultado.\nConsidere três tempos de deslocamento, em minutos: 20, 35 e 50. Para determinar a média aritmética, podemos proceder da seguinte forma:\n\nobter os três valores;\nsomá-los;\ndividir a soma pela quantidade de valores;\napresentar o resultado.\n\nMatematicamente,\n\\[\n\\bar{x} = \\frac{20+35+50}{3} = \\frac{105}{3} = 35.\n\\]\nEm R, uma forma de expressar a operação é:\n(20 + 35 + 50) / 3\nSaída esperada:\n[1] 35\nO R avaliou a expressão e apresentou o resultado. O texto [1] sinaliza a posição do primeiro elemento exibido; não faz parte do valor numérico. Voltaremos a essa notação quando estudarmos vetores.\n\n\n\n\n\n\nPense antes de programar\n\n\n\nSe o quarto estudante demorou 55 minutos para chegar à universidade, quais operações devem ser modificadas? Qual será a nova média? Registre sua previsão antes de recorrer ao R.\n\n\n\n1.3.1 Instruções e resultados\nUm programa precisa receber informações adequadas, aplicar as operações previstas e apresentar uma saída coerente. Uma maneira de pensar nesse processo é distinguir entradas, processamento e saídas.\n\n\n\n\n\n\n\n\nEntrada\nProcessamento\nSaída\n\n\n\n\nTempos em minutos\nSomar e dividir pela quantidade de tempos\nMédia em minutos\n\n\nTemperaturas registradas\nIdentificar o maior valor\nTemperatura máxima\n\n\nRespostas de um questionário\nContar cada categoria\nFrequências\n\n\n\nO computador não decide por conta própria se essas operações respondem adequadamente à questão estatística. Essa responsabilidade pertence a quem formula o problema e constrói a solução.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#a-linguagem-r",
+    "href": "01-ambiente-r.html#a-linguagem-r",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.4 A linguagem R",
+    "text": "1.4 A linguagem R\nR é uma linguagem e um ambiente voltados à computação estatística e à produção de gráficos. Originou-se do trabalho de Ross Ihaka e Robert Gentleman, na Universidade de Auckland, na Nova Zelândia, e possui forte relação com a linguagem S. Seu desenvolvimento conta com uma comunidade científica e de software livre.\nR pode ser empregado no tratamento de bases de dados, na análise exploratória, na inferência estatística, na modelagem, na simulação e em muitas outras aplicações. É extensível por meio de pacotes, que disponibilizam funções e dados para diferentes áreas de conhecimento. Uma descrição mais ampla encontra-se na página oficial do projeto R e no manual introdutório do R.\nNa formação de um estatístico, há dois papéis complementares para o R:\n\nutilizar métodos estatísticos implementados e documentados;\nimplementar procedimentos próprios, incluindo algoritmos e simulações, para compreender e investigar métodos.\n\nOs capítulos iniciais darão ênfase ao segundo papel, sem deixar de apresentar as funções já disponíveis na linguagem.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#r-rstudio-pacotes-e-quarto",
+    "href": "01-ambiente-r.html#r-rstudio-pacotes-e-quarto",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.5 R, RStudio, pacotes e Quarto",
+    "text": "1.5 R, RStudio, pacotes e Quarto\nÉ comum confundir a linguagem R com o RStudio. Embora trabalhem juntos, são recursos distintos.\n\n\n\n\n\n\n\nRecurso\nFinalidade\n\n\n\n\nR\nInterpretar instruções, realizar cálculos, produzir gráficos e executar programas.\n\n\nRStudio\nAmbiente integrado de desenvolvimento que facilita escrever, organizar, executar e investigar códigos.\n\n\nPacote R\nConjunto organizado de funções, documentação e, em alguns casos, dados.\n\n\nCRAN\nRede de repositórios que distribui R e numerosos pacotes.\n\n\nQuarto\nSistema de publicação de documentos e livros computacionais, como este material.\n\n\nwebR\nImplementação que permite executar R via WebAssembly no navegador.\n\n\n\nO RStudio necessita de uma instalação de R para executar programas R localmente. É possível utilizar R sem RStudio, por exemplo, em seu console ou em outros ambientes de desenvolvimento. Também é possível usar o RStudio para outras linguagens.\n\n\n\n\n\n\nVerifique sua compreensão\n\n\n\nSe você instalou apenas o RStudio Desktop e ele não encontra R, qual componente ainda será necessário instalar? Se o RStudio estiver fechado, a linguagem R deixa de existir?",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#instalação-do-ambiente-local",
+    "href": "01-ambiente-r.html#instalação-do-ambiente-local",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.6 Instalação do ambiente local",
+    "text": "1.6 Instalação do ambiente local\nO estudante poderá executar os exemplos interativos no navegador, mas o ambiente local é necessário para adquirir experiência com scripts, arquivos, pacotes e projetos.\n\n1.6.1 Instalação do R\n\nAcesse o CRAN.\nEscolha o instalador correspondente ao seu sistema operacional.\nNo Windows, escolha o instalador da distribuição base da versão estável. Em macOS, observe a arquitetura do processador (Apple Silicon ou Intel). No Linux, siga as orientações da distribuição.\nExecute o instalador e siga as instruções apresentadas.\n\nEvite escolher versões de desenvolvimento para as atividades iniciais. Não é necessário instalar todos os pacotes da comunidade R.\n\n\n1.6.2 Instalação do RStudio\nApós instalar o R, acesse a página de download do RStudio Desktop ou o guia de instalação. Escolha a versão gratuita compatível com seu sistema operacional e instale-a.\nAbra o RStudio. Se o programa informar que não localizou R, verifique se R foi instalado e consulte as opções de seleção de versão ou o guia oficial. A aparência exata dos menus pode variar conforme a versão e o sistema operacional.\n\n\n1.6.3 Verifique sua instalação\nNa aba Console do RStudio, execute:\nR.version.string\nO comando apresenta uma descrição da versão do R utilizada naquela sessão. O resultado depende da instalação.\nExecute também:\nsessionInfo()\nA saída contém informações sobre a versão de R, a plataforma e os pacotes associados à sessão. Guarde essas informações quando for necessário relatar uma dificuldade técnica.\n\n\n\n\n\n\nMão na massa\n\n\n\nCrie um pequeno registro em seu diário de programação: sistema operacional, versão de R e versão do RStudio (consulte Help &gt; About RStudio ou opção equivalente). Dessa forma, você saberá em qual ambiente realizou as atividades.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#conhecendo-o-rstudio",
+    "href": "01-ambiente-r.html#conhecendo-o-rstudio",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.7 Conhecendo o RStudio",
+    "text": "1.7 Conhecendo o RStudio\nO RStudio normalmente organiza sua interface em quatro áreas principais. A disposição a seguir é um esquema didático, não uma captura de tela; você poderá encontrar uma posição diferente se o layout estiver personalizado.\n\n\nSource — Editor\nEscreva, modifique e salve scripts e documentos. Envie instruções ao console.\n\n\nEnvironment — Ambiente\nInspecione objetos criados durante a sessão e consulte o histórico em sua aba correspondente.\n\n\nConsole\nDigite instruções, execute-as e observe valores, avisos ou mensagens de erro.\n\n\nOutput — Saídas e recursos\nAcesse arquivos, gráficos, pacotes, documentação e visualizações por meio de abas.\n\n\nA documentação oficial descreve as áreas e suas funções com imagens da interface: RStudio — Pane Layout.\n\n\n\nAba ou área\nO que procurar\n\n\n\n\nSource\nArquivo de código que você está editando\n\n\nConsole\nInstruções executadas e resultados\n\n\nEnvironment\nObjetos disponíveis na sessão\n\n\nHistory\nHistórico das instruções executadas\n\n\nFiles\nArquivos e diretórios\n\n\nPlots\nGráficos produzidos\n\n\nPackages\nPacotes disponíveis e carregados\n\n\nHelp\nDocumentação\n\n\nViewer\nVisualização de conteúdo web e aplicações\n\n\n\n\n\n\n\n\n\nPesquise por conta própria\n\n\n\nLocalize as abas Console, Help, Environment e Plots em seu RStudio. Explique em seu caderno quando utilizaria cada uma. Consulte o guia da interface se necessário.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#o-console-seu-primeiro-laboratório",
+    "href": "01-ambiente-r.html#o-console-seu-primeiro-laboratório",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.8 O console: seu primeiro laboratório",
+    "text": "1.8 O console: seu primeiro laboratório\nQuando R está pronto para receber uma instrução, o console normalmente apresenta o símbolo &gt;, chamado de prompt. Digite apenas a expressão, sem copiar esse símbolo.\nExperimente:\n12 + 5\nSaída esperada:\n[1] 17\nO console também realiza multiplicações e divisões. Quando uma expressão é concluída, normalmente sua avaliação ocorre ao pressionar Enter.\n\n1.8.1 Laboratório 1 — Experimente no navegador\nAntes de executar a expressão, determine sua resposta no papel. Depois use Run Code e compare.\n\n\n\n\n\n\nModifique a expressão para calcular 12 multiplicado por 5 e depois 12 dividido por 5. O operador de multiplicação é *, e o de divisão é /.\nProcure uma expressão que produza o número 17 de outra maneira. Não é necessário utilizar uma função pronta.\n\n\n1.8.2 Laboratório 2 — A média de três observações\nA expressão a seguir recupera o exemplo anterior do tempo de deslocamento. Os parênteses indicam que desejamos calcular a soma antes de dividir.\n\n\n\n\n\n\n\n\n\n\n\n\nPreveja a saída\n\n\n\nSem executar, calcule mentalmente o resultado se removermos os parênteses:\n20 + 35 + 50 / 3\nAgora modifique a expressão no editor e verifique sua previsão. Explique por que os cálculos não são equivalentes.\n\n\nEssa diferença evidencia a necessidade de exprimir o procedimento correto, e não simplesmente digitar números e operações.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#primeiro-contato-com-objetos-e-funções",
+    "href": "01-ambiente-r.html#primeiro-contato-com-objetos-e-funções",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.9 Primeiro contato com objetos e funções",
+    "text": "1.9 Primeiro contato com objetos e funções\nNão precisamos conhecer toda a sintaxe de R para escrever nossas primeiras instruções. Começaremos com dois conceitos que serão aprofundados no próximo capítulo.\n\n1.9.1 Objetos\nPodemos dar um nome a um valor por meio do operador de atribuição &lt;-.\ntempo &lt;- 35\ntempo\nA primeira linha associa o nome tempo ao valor 35; a segunda solicita a avaliação desse nome. Na saída, veremos:\n[1] 35\nEm uma sessão local, o objeto aparece normalmente no painel Environment. Atribuições posteriores podem modificar o valor associado a esse nome.\n\n\n1.9.2 Funções\nFunções representam operações que recebem informações — os argumentos — e realizam um procedimento. Por exemplo, sqrt() calcula uma raiz quadrada.\nsqrt(81)\nSaída esperada:\n[1] 9\nNeste capítulo não é necessário memorizar nomes de funções. O importante é reconhecer a estrutura do comando e aprender a consultar sua documentação.\n\n\n1.9.3 Laboratório 3 — Atribuir, consultar e modificar\n\n\n\n\n\n\n\n\n\n\n\n\nLápis e papel\n\n\n\nAntes de executar, faça a seguinte tabela em seu caderno:\n\n\n\n\n\n\n\n\nInstrução\nValor de tempo após a instrução\nResultado exibido, se houver\n\n\n\n\ntempo &lt;- 35\n?\n?\n\n\ntempo\n?\n?\n\n\ntempo &lt;- tempo + 10\n?\n?\n\n\ntempo\n?\n?\n\n\n\nDepois, mude o incremento de 10 para 5. Explique a diferença entre modificar o objeto e apenas calcular tempo + 5.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#scripts-e-reprodutibilidade",
+    "href": "01-ambiente-r.html#scripts-e-reprodutibilidade",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.10 Scripts e reprodutibilidade",
+    "text": "1.10 Scripts e reprodutibilidade\nO console é útil para explorar comandos. Entretanto, uma sequência digitada apenas no console não constitui necessariamente um programa bem documentado e facilmente reproduzível.\nUm script R é um arquivo de texto com extensão .R que contém instruções. Ele pode ser salvo, editado e executado novamente.\n\n1.10.1 Construindo o primeiro script\nNo RStudio:\n\nEscolha File &gt; New File &gt; R Script.\nDigite o programa abaixo no editor.\nSalve-o com o nome primeiro_script.R.\nPosicione o cursor na primeira linha e use Run, ou Ctrl+Enter no Windows/Linux (Cmd+Enter no macOS), para enviar a instrução. Repita para as próximas linhas.\nCompare os resultados no Console e os objetos no Environment.\n\n# IEE045 - Meu primeiro script\n# Tempos de deslocamento em minutos\n\ntempo1 &lt;- 20\ntempo2 &lt;- 35\ntempo3 &lt;- 50\n\nmedia_tempo &lt;- (tempo1 + tempo2 + tempo3) / 3\nprint(media_tempo)\nO símbolo # inicia um comentário até o fim da linha. O R ignora os comentários ao executar o programa. Eles ajudam a registrar o propósito da atividade e as unidades de medida. A função print() solicita explicitamente a exibição do valor, inclusive quando executamos o script completo usando source() ou o botão Source.\nSaída esperada:\n[1] 35\n\n\n\n\n\n\nMão na massa\n\n\n\nAltere o segundo tempo de 35 para 44 minutos. Primeiro, calcule a nova média manualmente. Em seguida, altere apenas a linha correspondente no script e execute todo o arquivo. Você consegue obter o mesmo resultado se abrir uma nova sessão?\n\n\n\n\n1.10.2 O que permanece após encerrar R?\nO arquivo de script salvo permanece no armazenamento do computador. Os objetos criados durante a sessão existem em memória e não devem ser tratados como se fossem parte do script. RStudio pode oferecer opções para salvar ou restaurar o workspace, mas recomendamos não depender de restauração automática durante a disciplina: a análise deve ser reconstruída pelas instruções salvas.\nPara testar a reprodutibilidade do primeiro script, escolha Session &gt; Restart R (ou opção equivalente) e execute o script inteiro novamente. O objeto media_tempo deverá ser recriado. Confirme antes de reiniciar que salvou seu trabalho.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#diretórios-e-projetos",
+    "href": "01-ambiente-r.html#diretórios-e-projetos",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.11 Diretórios e projetos",
+    "text": "1.11 Diretórios e projetos\nR possui um diretório de trabalho: a pasta de referência usada para localizar arquivos com caminhos relativos.\nNo console local, consulte:\ngetwd()\nVocê verá um caminho que depende do computador e da sessão. Para os primeiros scripts, recomenda-se utilizar projetos do RStudio, em vez de alterar o diretório de trabalho frequentemente usando caminhos específicos de uma máquina.\n\n1.11.1 Seu projeto para a disciplina\nNo RStudio, escolha File &gt; New Project &gt; New Directory &gt; New Project. Crie uma pasta chamada IEE045-programacao-r. Se a pasta já existir, use a opção correspondente a um diretório existente. Consulte o guia de projetos se necessário.\nUma organização inicial possível é:\nIEE045-programacao-r/\n├── IEE045-programacao-r.Rproj\n├── scripts/\n│   └── primeiro_script.R\n├── dados/\n├── resultados/\n└── diario-programacao.md\nCrie as pastas usando o explorador de arquivos ou a aba Files do RStudio. Salve o primeiro script na pasta scripts. Evite misturar dados originais, programas e resultados sem identificação.\nQuando abrir o arquivo .Rproj, o projeto passa a fornecer o contexto do trabalho. Confira novamente com getwd().\n\n\n1.11.2 Executando um script salvo\nEstando na raiz do projeto, podemos solicitar ao R que execute as instruções do arquivo:\nsource(\"scripts/primeiro_script.R\")\nA função utiliza um caminho relativo à pasta atual. Se o arquivo estiver em outro local, se você tiver criado a pasta com outro nome ou se não estiver no projeto correto, o comando não encontrará o arquivo.\n\n\n\n\n\n\nCaça ao erro\n\n\n\nA função source() informa que não consegue abrir o arquivo. Antes de tentar reinstalar R, verifique:\n\na pasta retornada por getwd();\nse a pasta scripts existe;\nse o arquivo foi salvo com extensão .R;\nse os nomes correspondem exatamente ao caminho informado.\n\nUse file.exists(\"scripts/primeiro_script.R\") para testar se R consegue localizar o arquivo.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#pacotes-instalação-e-carregamento",
+    "href": "01-ambiente-r.html#pacotes-instalação-e-carregamento",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.12 Pacotes: instalação e carregamento",
+    "text": "1.12 Pacotes: instalação e carregamento\nUma instalação de R já contém funções para inúmeras operações matemáticas, estatísticas e gráficas. Pacotes adicionais estendem a linguagem. Eles também podem reunir exemplos de dados e documentação.\nA instalação normalmente é realizada uma vez por ambiente de R; o carregamento é realizado nas sessões em que o pacote será utilizado.\n\n\n\n\n\n\n\n\nOperação\nExemplo\nFinalidade\n\n\n\n\nInstalar\ninstall.packages(\"ggplot2\")\nObter e instalar o pacote e suas dependências\n\n\nCarregar\nlibrary(ggplot2)\nTornar as funções exportadas do pacote disponíveis na sessão\n\n\nUtilizar explicitamente\nggplot2::ggplot\nReferenciar a função pelo nome do pacote\n\n\n\nO exemplo utiliza ggplot2, que será estudado em um capítulo posterior. Não é preciso instalá-lo para executar as atividades deste capítulo. Quando uma atividade pedir sua instalação, execute o comando no Console do RStudio, aguarde a conclusão e então carregue o pacote.\nUma mensagem informando que determinado pacote não existe na biblioteca local pode indicar que ele ainda não foi instalado naquele ambiente. Leia toda a mensagem antes de decidir o próximo passo.\n\n\n\n\n\n\nPense antes de programar\n\n\n\nSe você instalou um pacote ontem, mas iniciou uma nova sessão hoje, por que talvez precise usar library() novamente, sem instalar o pacote outra vez?",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#aprendendo-a-procurar-ajuda",
+    "href": "01-ambiente-r.html#aprendendo-a-procurar-ajuda",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.13 Aprendendo a procurar ajuda",
+    "text": "1.13 Aprendendo a procurar ajuda\nNão se espera que um iniciante saiba todos os comandos. A documentação é uma ferramenta de trabalho.\nNo RStudio local, consulte a ajuda da função sqrt() usando:\n?sqrt\nou:\nhelp(\"sqrt\")\nA documentação costuma apresentar a finalidade da função, sua forma de uso, os argumentos, detalhes, valores retornados e exemplos. Alguns tópicos agrupam funções relacionadas.\n\n\n\n\n\n\n\nComando\nFinalidade\n\n\n\n\n?sqrt\nAbrir a documentação relacionada a sqrt\n\n\nhelp(\"sqrt\")\nConsultar o mesmo tópico\n\n\nhelp.search(\"standard deviation\")\nProcurar um assunto na documentação instalada\n\n\nargs(mean)\nObservar os argumentos formais da função mean\n\n\nexample(sqrt)\nExecutar exemplos do tópico de ajuda\n\n\nhelp.start()\nAbrir a interface de documentação, quando disponível\n\n\n\nA interface Help do RStudio pode mostrar essas informações. A documentação online também está disponível nos manuais do projeto R.\nAo consultar uma função, não é suficiente copiar o primeiro exemplo encontrado. Procure identificar o que ela recebe e o que retorna; depois experimente com dados simples cujo resultado seja conhecido.\n\n\n\n\n\n\nPesquise por conta própria\n\n\n\nDescubra, sem solicitar código a IA, uma função de R para calcular o valor absoluto de um número.\n\nUtilize help.search(\"absolute value\") e abra um tópico relevante.\nRegistre o nome da função e sua finalidade.\nTeste-a com um número positivo, um negativo e zero.\nExplique por que considerou os resultados corretos.\n\nNão procure ainda uma resposta no gabarito. O objetivo do exercício é aprender a localizar a informação.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#erros-fazem-parte-da-aprendizagem",
+    "href": "01-ambiente-r.html#erros-fazem-parte-da-aprendizagem",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.14 Erros fazem parte da aprendizagem",
+    "text": "1.14 Erros fazem parte da aprendizagem\nQuando o R não consegue avaliar uma instrução, pode apresentar uma mensagem de erro. Há também avisos, que sinalizam situações relevantes mesmo quando a execução produz um resultado. Um terceiro tipo de dificuldade é o erro lógico: o programa executa, mas a expressão não corresponde ao procedimento desejado.\n\n1.14.1 Um nome não encontrado\nConsidere uma sessão em que executamos:\ndistancia &lt;- 12\nDistancia\nR distingue maiúsculas de minúsculas. Assim, Distancia e distancia são nomes diferentes. Se o objeto com a primeira letra maiúscula não existir, a segunda linha produz uma mensagem informando que o objeto não foi encontrado.\n\n\n1.14.2 Uma instrução incompleta\nNo console local, se você digitar:\n(4 + 6\nR pode apresentar o prompt de continuação +, aguardando a conclusão da expressão. Você pode terminar digitando o parêntese restante, ou cancelar a entrada incompleta com Esc no RStudio. O símbolo de continuação não deve ser digitado como parte do código.\n\n\n1.14.3 Uma expressão mal planejada\nA expressão 20 + 35 + 50 / 3 não calcula a média das três observações. O R executa a divisão antes das adições. Não existe necessariamente uma mensagem de erro, porque a instrução é válida; a dificuldade está na maneira como formulamos a operação.\n\n\n1.14.4 Laboratório 4 — Investigue uma mensagem\nO código abaixo contém propositalmente uma referência a um nome diferente do objeto que foi criado. Execute, leia a mensagem e tente corrigir somente a segunda linha.\n\n\n\n\n\n\nA mensagem pode aparecer em português ou inglês, conforme a configuração da sessão.\n\n\n\n\n\n\nCaça ao erro: um roteiro\n\n\n\n\nLeia a primeira mensagem relevante.\nIdentifique a instrução a que ela se refere.\nReduza o problema a um exemplo pequeno.\nModifique um elemento de cada vez.\nExecute novamente e compare a saída.\nRegistre o que aprendeu.\n\nNão trate toda mensagem como sinal de que R está mal instalado. Na maioria das atividades iniciais, tente entender a instrução antes de modificar o software.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#exercícios-interativos-de-fixação",
+    "href": "01-ambiente-r.html#exercícios-interativos-de-fixação",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.15 Exercícios interativos de fixação",
+    "text": "1.15 Exercícios interativos de fixação\nResolva antes no papel. Apenas depois escreva o código no editor. Use as dicas quando não conseguir avançar. A correção é formativa: ela verifica resultados ou objetos esperados, mas não substitui a explicação de como você chegou à solução.\n\n1.15.1 Exercício 1 — Expressar uma operação\nQuatro estudantes demoram 20, 35, 50 e 55 minutos para chegar à universidade. Escreva uma expressão R que calcule a média aritmética, sem utilizar a função mean(). Deixe o resultado numérico como última expressão.\n\n\n\n\n\n\n\nDica 1. Calcule primeiro a soma dos quatro tempos. Quantas observações há?\n\n\nDica 2. Use parênteses para agrupar os quatro termos antes da divisão.\n\n\n\n\n1.15.2 Exercício 2 — Encontre o erro\nA primeira linha associa um nome a um valor. Corrija apenas a última linha para apresentar o valor do objeto criado.\n\n\n\n\n\n\n\nDica 1. Os dois nomes têm exatamente a mesma grafia?\n\n\nDica 2. R distingue letras maiúsculas de minúsculas. Compare a primeira letra de cada nome.\n\n\n\n\n1.15.3 Exercício 3 — Crie e apresente um objeto\nTrês valores de temperatura hipotéticos, em graus Celsius, são 29, 31 e 33. Crie um objeto chamado media_temp com a média calculada a partir desses três valores. Apresente-o na última linha.\n\n\n\n\n\n\n\nDica 1. Você precisa calcular uma expressão e dar um nome ao resultado.\n\n\nDica 2. Use o operador de atribuição &lt;- com o nome solicitado à esquerda e a expressão à direita. Avalie o objeto na última linha.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#exercícios-de-investigação-e-prática-local",
+    "href": "01-ambiente-r.html#exercícios-de-investigação-e-prática-local",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.16 Exercícios de investigação e prática local",
+    "text": "1.16 Exercícios de investigação e prática local\n\nReconhecer. Explique a diferença entre R e RStudio. O que ocorre se apenas RStudio for instalado?\nCompreender. Diferencie instalar e carregar um pacote. Por que essas operações não precisam ocorrer com a mesma frequência?\nInterpretar. Qual é o resultado da expressão (8 + 4) / 3? Qual seria o resultado de 8 + 4 / 3? Confira no R.\nInvestigar. Em uma sessão nova, execute resultado &lt;- 10 e depois Resultado. Descreva o problema e a correção.\nAplicar. Crie seu projeto local, salve o primeiro script, reinicie a sessão e reproduza seus resultados sem depender de objetos previamente existentes.\nPesquisar. Localize na documentação a função que calcula o valor absoluto de um número. Teste e registre a fonte.\nAdaptar. No primeiro script, substitua os valores pelos tempos hipotéticos de cinco estudantes (15, 25, 40, 45, 50). Faça as alterações necessárias e compare a média com um cálculo manual.\nExplicar. Em duplas, apresente ao colega o script do exercício anterior. Ele deverá solicitar uma pequena alteração (por exemplo, acrescentar um novo estudante); implemente-a e explique o efeito no resultado.\n\n\n\n\n\n\n\nDesafio computacional\n\n\n\nUm pesquisador anotou quatro temperaturas em um dia em Manaus: 27, 30, 33 e 30 graus Celsius. Elabore um script que calcule a média dessas temperaturas e mostre o resultado. Em seguida, prepare uma segunda versão para o caso em que o último valor foi revisado para 34.\nNo diário de programação, registre o resultado previsto para os dois cenários, o código, o resultado obtido e o motivo da diferença. Não use funções prontas para calcular a média nesta atividade. Os valores são hipotéticos, utilizados exclusivamente para o exercício.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#síntese-do-capítulo",
+    "href": "01-ambiente-r.html#síntese-do-capítulo",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.17 Síntese do capítulo",
+    "text": "1.17 Síntese do capítulo\nNeste capítulo conhecemos R como linguagem de programação e RStudio como ambiente de desenvolvimento; aprendemos a executar expressões, reconhecer objetos e funções, salvar scripts, organizar projetos, consultar documentação e investigar dificuldades.\nRetome estas perguntas antes de avançar:\n\nSei identificar em qual área do RStudio devo escrever, executar e consultar informações?\nConsigo salvar um script e reproduzir o resultado em uma nova sessão?\nConsigo explicar o resultado de uma expressão simples?\nSei onde consultar ajuda sem solicitar a solução de uma tarefa à IA?\nSei diferenciar erro de sintaxe, dificuldade de execução e erro lógico em exemplos simples?\n\nNo próximo capítulo estudaremos de maneira sistemática operadores, atribuições, nomes de objetos, funções elementares e organização de expressões.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "01-ambiente-r.html#leituras-recomendadas",
+    "href": "01-ambiente-r.html#leituras-recomendadas",
+    "title": "1  Conhecendo a linguagem R e o RStudio",
+    "section": "1.18 Leituras recomendadas",
+    "text": "1.18 Leituras recomendadas\n\nR Project — What is R?: visão geral da linguagem.\nAn Introduction to R: ambiente e introdução à linguagem.\nRStudio User Guide: interface, scripts, projetos e utilização do ambiente.\nGrolemund (2014): aprendizagem de programação em R por meio de exemplos.\nJones, Maillardet, e Robinson (2009): programação científica e simulação com R.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nGrolemund, Garrett. 2014. Hands-On Programming with R. O’Reilly Media. https://rstudio-education.github.io/hopr/.\n\n\nJones, Owen, Robert Maillardet, e Andrew Robinson. 2009. Introduction to Scientific Programming and Simulation Using R. Chapman; Hall/CRC.",
+    "crumbs": [
+      "Parte I — Introdução ao ambiente R",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Conhecendo a linguagem R e o RStudio</span>"
+    ]
+  },
+  {
+    "objectID": "referencias.html",
+    "href": "referencias.html",
+    "title": "Referências",
+    "section": "",
+    "text": "Bibliografia básica da disciplina\nAs seguintes referências reproduzem as obras informadas na ementa. Os dados editoriais poderão ser conferidos e normalizados na revisão bibliográfica definitiva.",
+    "crumbs": [
+      "Referências"
+    ]
+  },
+  {
+    "objectID": "referencias.html#bibliografia-básica-da-disciplina",
+    "href": "referencias.html#bibliografia-básica-da-disciplina",
+    "title": "Referências",
+    "section": "",
+    "text": "PETERNELLI, L. A.; MELLO, A. P. Conhecendo o R: uma visão estatística. UFV, Série Didática, 2011.\nJONES, O.; MAILLARDET, R.; ROBINSON, A. Introduction to Scientific Programming and Simulation Using R. Chapman & Hall/CRC, 2009.\nR DEVELOPMENT CORE TEAM. R: A Language and Environment for Statistical Computing. R Foundation for Statistical Computing, 2006.",
+    "crumbs": [
+      "Referências"
+    ]
+  },
+  {
+    "objectID": "referencias.html#bibliografia-complementar-da-disciplina",
+    "href": "referencias.html#bibliografia-complementar-da-disciplina",
+    "title": "Referências",
+    "section": "Bibliografia complementar da disciplina",
+    "text": "Bibliografia complementar da disciplina\n\nDALGAARD, P. Introductory Statistics with R. 2. ed. Springer, 2008.\nRIZZO, M. L. Statistical Computing with R. Chapman & Hall/CRC, 2007.\nMURRELL, P. R Graphics. Chapman & Hall/CRC, 2006.\nCRAWLEY, M. J. The R Book. 2. ed. Wiley, 2012.\nMATLOFF, N. The Art of R Programming: A Tour of Statistical Software Design. No Starch Press, 2011.",
+    "crumbs": [
+      "Referências"
+    ]
+  },
+  {
+    "objectID": "referencias.html#leituras-adicionais",
+    "href": "referencias.html#leituras-adicionais",
+    "title": "Referências",
+    "section": "Leituras adicionais",
+    "text": "Leituras adicionais\n\nGROLEMUND, G. Hands-On Programming with R. O’Reilly Media, 2014.\nWICKHAM, H.; ÇETINKAYA-RUNDEL, M.; GROLEMUND, G. R for Data Science. 2. ed. O’Reilly Media, 2023.\nWICKHAM, H. Advanced R. 2. ed. Chapman & Hall/CRC, 2019.",
+    "crumbs": [
+      "Referências"
+    ]
+  },
+  {
+    "objectID": "referencias.html#documentação-técnica",
+    "href": "referencias.html#documentação-técnica",
+    "title": "Referências",
+    "section": "Documentação técnica",
+    "text": "Documentação técnica\n\nR PROJECT. What is R?\nR CORE TEAM. An Introduction to R\nPOSIT. RStudio User Guide\nQUARTO. Creating a Book\nQUARTO LIVE. Documentação\nSHINYLIVE. Extensão para Quarto",
+    "crumbs": [
+      "Referências"
+    ]
+  },
+  {
+    "objectID": "referencias.html#obras-citadas-nesta-edição",
+    "href": "referencias.html#obras-citadas-nesta-edição",
+    "title": "Referências",
+    "section": "Obras citadas nesta edição",
+    "text": "Obras citadas nesta edição\n\n\nGrolemund, Garrett. 2014. Hands-on Programming with r. O’Reilly\nMedia. https://rstudio-education.github.io/hopr/.\n\n\nJones, Owen, Robert Maillardet, and Andrew Robinson. 2009.\nIntroduction to Scientific Programming and Simulation Using r.\nChapman; Hall/CRC.",
+    "crumbs": [
+      "Referências"
+    ]
+  }
+]

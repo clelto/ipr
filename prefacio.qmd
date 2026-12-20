@@ -1,0 +1,17 @@
+# Prefácio {.unnumbered}
+
+A Estatística é uma ciência que utiliza dados para compreender fenômenos, investigar relações e subsidiar decisões. Ao longo da formação acadêmica, surge a necessidade de transformar conceitos matemáticos e procedimentos estatísticos em operações que possam ser realizadas por um computador. É nesse contexto que a programação assume papel fundamental.
+
+O estudante que inicia seu contato com uma linguagem de programação frequentemente encontra dificuldades que não estão necessariamente associadas à Matemática. Compreender como uma instrução é interpretada, como uma informação é armazenada ou por que um resultado é diferente do esperado exige uma forma particular de organizar o pensamento. Essa habilidade não surge da memorização de comandos, mas da prática deliberada e do exercício da investigação.
+
+A linguagem R é especialmente adequada à formação do estatístico. Além de disponibilizar métodos de análise e ferramentas gráficas, permite a implementação de algoritmos, o estudo do comportamento de estimadores por meio de simulações e o desenvolvimento de novas soluções computacionais. Algumas dessas atividades serão retomadas em outras disciplinas do curso.
+
+Neste livro, os procedimentos mais elementares terão espaço próprio. Em alguns momentos, escreveremos instruções que poderiam ser substituídas por uma única função disponível no R. Essa escolha é intencional: precisamos compreender o procedimento antes de recorrer à sua implementação pronta. Em outros momentos, utilizaremos funções e pacotes consolidados, como ocorre no trabalho profissional.
+
+A formação de um programador autônomo também requer aprender a pesquisar. Consultar um manual, interpretar argumentos de uma função, experimentar pequenas alterações e diagnosticar erros são atividades legítimas do processo de aprendizagem. A resposta imediata nem sempre representa a melhor ajuda.
+
+A popularização da inteligência artificial generativa torna esse compromisso ainda mais importante. Hoje, a produção de um programa pode ser delegada a uma ferramenta mesmo quando o usuário não compreende o código gerado. A disciplina, contudo, tem como finalidade formar pessoas capazes de raciocinar sobre o programa que utilizam. As tecnologias de assistência poderão ser exploradas posteriormente, com critérios de verificação e responsabilidade.
+
+Este material é concebido como um livro em constante evolução. As experiências em sala de aula, as dúvidas dos estudantes e as diferentes estratégias de resolução constituirão oportunidades para seu aperfeiçoamento.
+
+Deseja-se que, ao final deste percurso, o estudante não apenas saiba utilizar a linguagem R, mas também seja capaz de enfrentar problemas que ainda não conhece, formular hipóteses, construir estratégias e verificar suas soluções.
