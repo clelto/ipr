@@ -100,7 +100,7 @@ Comece pelo preenchimento em colunas. Antes de avançar pela segunda vez, escrev
 .painel4 .fita4 span.usado4,.painel4 td.usado4{background:#e2eee8;color:#154e40}
 .painel4 .fita4 span.atual4,.painel4 td.atual4{background:#fae7bb;color:#573c12;box-shadow:inset 0 0 0 2px #a67517;font-weight:600}
 .painel4 table{display:table!important;width:100%;table-layout:fixed;margin:.65em auto;border-collapse:collapse;font-size:17px}
-.painel4 th{background:#eef3f6;font-weight:600;color:#214862}
+.painel4 th,.painel4 tbody tr > :first-child{background:#eef3f6;font-weight:600;color:#214862}
 .painel4 p{text-align:left;margin:.55em 0}
 .painel4 code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#174866;background:#f2f5f5;padding:.5em;font-size:15px}
 .painel4 .par4{display:grid;grid-template-columns:1fr 1fr;gap:1em}
@@ -116,7 +116,7 @@ Comece pelo preenchimento em colunas. Antes de avançar pela segunda vez, escrev
 </div>
 <script>
 (function(){
-const r=document.getElementById('grade4'),f=s=>r.querySelector(s),x=[25,30,40,35,55,60],td=r.querySelectorAll('td'),src=r.querySelectorAll('.fita4 span');
+const r=document.getElementById('grade4'),f=s=>r.querySelector(s),x=[25,30,40,35,55,60],td=r.querySelectorAll('tbody tr > :nth-child(2), tbody tr > :nth-child(3)'),src=r.querySelectorAll('.fita4 span');
 let n=0;
 function render(){
 const lin=f('select').value==='lin',pos=lin?[0,1,2,3,4,5]:[0,2,4,1,3,5];
@@ -483,7 +483,7 @@ Escolha uma etapa e uma atividade. Identifique a linha da primeira tabela e a co
 </div>
 <script>
 (function(){
-const r=document.getElementById("produto4"),f=s=>r.querySelector(s),a=f("#etapa4"),b=f("#ativ4"),u=r.querySelectorAll("td"),q=[[2,1],[3,4]],d=[[5,20],[2,10]];
+const r=document.getElementById("produto4"),f=s=>r.querySelector(s),a=f("#etapa4"),b=f("#ativ4"),u=r.querySelectorAll("tbody tr > :nth-child(2), tbody tr > :nth-child(3)"),q=[[2,1],[3,4]],d=[[5,20],[2,10]];
 let answers={};
 function show(reveal){
 const i=Number(a.value),j=Number(b.value),v=q[i][0]*d[0][j]+q[i][1]*d[1][j];
