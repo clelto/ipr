@@ -22,6 +22,7 @@ book:
     - part: "Parte II — Fundamentos da linguagem R"
       chapters:
         - 03-vetores.qmd
+        - 04-matrizes-arrays.qmd
     - referencias.qmd
   sidebar:
     style: docked

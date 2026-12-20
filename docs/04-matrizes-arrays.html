@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.43">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Introdução à Programação em R – 4&nbsp; Matrizes e arrays</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./referencias.html" rel="next">
+<link href="./03-vetores.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-vetores.html">Parte II — Fundamentos da linguagem R</a></li><li class="breadcrumb-item"><a href="./04-matrizes-arrays.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Matrizes e arrays</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introdução à Programação em R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Apresentação</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prefacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./disciplina.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sobre a disciplina</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./como-estudar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Como estudar por este livro</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./autonomia-ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aprender a programar na era da inteligência artificial</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./percurso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Percurso de aprendizagem</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte I — Introdução ao ambiente R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-ambiente-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Conhecendo a linguagem R e o RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-primeiros-passos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Primeiros passos em R</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte II — Fundamentos da linguagem R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-vetores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Tipos de dados e vetores</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-matrizes-arrays.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Matrizes e arrays</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referências</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Índice</h2>
+   
+  <ul>
+  <li><a href="#seis-tempos-e-uma-pergunta" id="toc-seis-tempos-e-uma-pergunta" class="nav-link active" data-scroll-target="#seis-tempos-e-uma-pergunta"><span class="header-section-number">4.1</span> Seis tempos e uma pergunta</a></li>
+  <li><a href="#objetivos-de-aprendizagem" id="toc-objetivos-de-aprendizagem" class="nav-link" data-scroll-target="#objetivos-de-aprendizagem"><span class="header-section-number">4.2</span> Objetivos de aprendizagem</a></li>
+  <li><a href="#da-ficha-à-matriz" id="toc-da-ficha-à-matriz" class="nav-link" data-scroll-target="#da-ficha-à-matriz"><span class="header-section-number">4.3</span> Da ficha à matriz</a>
+  <ul class="collapse">
+  <li><a href="#linha-coluna-e-elemento" id="toc-linha-coluna-e-elemento" class="nav-link" data-scroll-target="#linha-coluna-e-elemento"><span class="header-section-number">4.3.1</span> Linha, coluna e elemento</a></li>
+  <li><a href="#construção-com-matrix" id="toc-construção-com-matrix" class="nav-link" data-scroll-target="#construção-com-matrix"><span class="header-section-number">4.3.2</span> Construção com <code>matrix()</code></a></li>
+  <li><a href="#simulação-para-onde-vai-o-próximo-valor" id="toc-simulação-para-onde-vai-o-próximo-valor" class="nav-link" data-scroll-target="#simulação-para-onde-vai-o-próximo-valor"><span class="header-section-number">4.3.3</span> Simulação — Para onde vai o próximo valor?</a></li>
+  <li><a href="#laboratório-1-duas-organizações-dos-mesmos-dados" id="toc-laboratório-1-duas-organizações-dos-mesmos-dados" class="nav-link" data-scroll-target="#laboratório-1-duas-organizações-dos-mesmos-dados"><span class="header-section-number">4.3.4</span> Laboratório 1 — Duas organizações dos mesmos dados</a></li>
+  </ul></li>
+  <li><a href="#dimensões-nomes-e-armazenamento" id="toc-dimensões-nomes-e-armazenamento" class="nav-link" data-scroll-target="#dimensões-nomes-e-armazenamento"><span class="header-section-number">4.4</span> Dimensões, nomes e armazenamento</a>
+  <ul class="collapse">
+  <li><a href="#quantas-medidas-há-no-objeto" id="toc-quantas-medidas-há-no-objeto" class="nav-link" data-scroll-target="#quantas-medidas-há-no-objeto"><span class="header-section-number">4.4.1</span> Quantas medidas há no objeto?</a></li>
+  <li><a href="#laboratório-2-por-que-a-ordem-mudou" id="toc-laboratório-2-por-que-a-ordem-mudou" class="nav-link" data-scroll-target="#laboratório-2-por-que-a-ordem-mudou"><span class="header-section-number">4.4.2</span> Laboratório 2 — Por que a ordem mudou?</a></li>
+  <li><a href="#construir-pelas-colunas-ou-pelas-linhas" id="toc-construir-pelas-colunas-ou-pelas-linhas" class="nav-link" data-scroll-target="#construir-pelas-colunas-ou-pelas-linhas"><span class="header-section-number">4.4.3</span> Construir pelas colunas ou pelas linhas</a></li>
+  <li><a href="#laboratório-3-uma-correspondência-que-precisa-ser-conferida" id="toc-laboratório-3-uma-correspondência-que-precisa-ser-conferida" class="nav-link" data-scroll-target="#laboratório-3-uma-correspondência-que-precisa-ser-conferida"><span class="header-section-number">4.4.4</span> Laboratório 3 — Uma correspondência que precisa ser conferida</a></li>
+  </ul></li>
+  <li><a href="#seleção-e-alteração-de-elementos" id="toc-seleção-e-alteração-de-elementos" class="nav-link" data-scroll-target="#seleção-e-alteração-de-elementos"><span class="header-section-number">4.5</span> Seleção e alteração de elementos</a>
+  <ul class="collapse">
+  <li><a href="#o-papel-da-vírgula" id="toc-o-papel-da-vírgula" class="nav-link" data-scroll-target="#o-papel-da-vírgula"><span class="header-section-number">4.5.1</span> O papel da vírgula</a></li>
+  <li><a href="#laboratório-4-uma-coluna-ou-um-vetor" id="toc-laboratório-4-uma-coluna-ou-um-vetor" class="nav-link" data-scroll-target="#laboratório-4-uma-coluna-ou-um-vetor"><span class="header-section-number">4.5.2</span> Laboratório 4 — Uma coluna ou um vetor?</a></li>
+  <li><a href="#selecionar-linhas-ou-localizar-células" id="toc-selecionar-linhas-ou-localizar-células" class="nav-link" data-scroll-target="#selecionar-linhas-ou-localizar-células"><span class="header-section-number">4.5.3</span> Selecionar linhas ou localizar células?</a></li>
+  <li><a href="#laboratório-5-corrigir-sem-apagar-a-origem" id="toc-laboratório-5-corrigir-sem-apagar-a-origem" class="nav-link" data-scroll-target="#laboratório-5-corrigir-sem-apagar-a-origem"><span class="header-section-number">4.5.4</span> Laboratório 5 — Corrigir sem apagar a origem</a></li>
+  </ul></li>
+  <li><a href="#resumos-por-linha-e-por-coluna" id="toc-resumos-por-linha-e-por-coluna" class="nav-link" data-scroll-target="#resumos-por-linha-e-por-coluna"><span class="header-section-number">4.6</span> Resumos por linha e por coluna</a>
+  <ul class="collapse">
+  <li><a href="#escolha-a-unidade-antes-da-função" id="toc-escolha-a-unidade-antes-da-função" class="nav-link" data-scroll-target="#escolha-a-unidade-antes-da-função"><span class="header-section-number">4.6.1</span> Escolha a unidade antes da função</a></li>
+  <li><a href="#laboratório-6-minutos-por-viagem-ou-por-pessoa" id="toc-laboratório-6-minutos-por-viagem-ou-por-pessoa" class="nav-link" data-scroll-target="#laboratório-6-minutos-por-viagem-ou-por-pessoa"><span class="header-section-number">4.6.2</span> Laboratório 6 — Minutos por viagem ou por pessoa?</a></li>
+  <li><a href="#laboratório-7-a-média-das-médias-volta-a-aparecer" id="toc-laboratório-7-a-média-das-médias-volta-a-aparecer" class="nav-link" data-scroll-target="#laboratório-7-a-média-das-médias-volta-a-aparecer"><span class="header-section-number">4.6.3</span> Laboratório 7 — A média das médias volta a aparecer</a></li>
+  </ul></li>
+  <li><a href="#transposição-e-operações-elemento-a-elemento" id="toc-transposição-e-operações-elemento-a-elemento" class="nav-link" data-scroll-target="#transposição-e-operações-elemento-a-elemento"><span class="header-section-number">4.7</span> Transposição e operações elemento a elemento</a>
+  <ul class="collapse">
+  <li><a href="#trocar-o-papel-dos-eixos" id="toc-trocar-o-papel-dos-eixos" class="nav-link" data-scroll-target="#trocar-o-papel-dos-eixos"><span class="header-section-number">4.7.1</span> Trocar o papel dos eixos</a></li>
+  <li><a href="#laboratório-8-transpor-ou-mudar-a-dimensão" id="toc-laboratório-8-transpor-ou-mudar-a-dimensão" class="nav-link" data-scroll-target="#laboratório-8-transpor-ou-mudar-a-dimensão"><span class="header-section-number">4.7.2</span> Laboratório 8 — Transpor ou mudar a dimensão?</a></li>
+  <li><a href="#transformações-com-uma-unidade-de-medida" id="toc-transformações-com-uma-unidade-de-medida" class="nav-link" data-scroll-target="#transformações-com-uma-unidade-de-medida"><span class="header-section-number">4.7.3</span> Transformações com uma unidade de medida</a></li>
+  </ul></li>
+  <li><a href="#quando-multiplicar-significa-combinar" id="toc-quando-multiplicar-significa-combinar" class="nav-link" data-scroll-target="#quando-multiplicar-significa-combinar"><span class="header-section-number">4.8</span> Quando multiplicar significa combinar</a>
+  <ul class="collapse">
+  <li><a href="#duas-operações-duas-perguntas" id="toc-duas-operações-duas-perguntas" class="nav-link" data-scroll-target="#duas-operações-duas-perguntas"><span class="header-section-number">4.8.1</span> Duas operações, duas perguntas</a></li>
+  <li><a href="#simulação-calcule-uma-célula-do-produto" id="toc-simulação-calcule-uma-célula-do-produto" class="nav-link" data-scroll-target="#simulação-calcule-uma-célula-do-produto"><span class="header-section-number">4.8.2</span> Simulação — Calcule uma célula do produto</a></li>
+  <li><a href="#a-regra-geral" id="toc-a-regra-geral" class="nav-link" data-scroll-target="#a-regra-geral"><span class="header-section-number">4.8.3</span> A regra geral</a></li>
+  <li><a href="#laboratório-9-o-erro-que-uma-matriz-quadrada-pode-esconder" id="toc-laboratório-9-o-erro-que-uma-matriz-quadrada-pode-esconder" class="nav-link" data-scroll-target="#laboratório-9-o-erro-que-uma-matriz-quadrada-pode-esconder"><span class="header-section-number">4.8.4</span> Laboratório 9 — O erro que uma matriz quadrada pode esconder</a></li>
+  <li><a href="#uma-aplicação-estatística-média-ponderada" id="toc-uma-aplicação-estatística-média-ponderada" class="nav-link" data-scroll-target="#uma-aplicação-estatística-média-ponderada"><span class="header-section-number">4.8.5</span> Uma aplicação estatística — média ponderada</a></li>
+  </ul></li>
+  <li><a href="#sistemas-lineares-e-verificação-de-soluções" id="toc-sistemas-lineares-e-verificação-de-soluções" class="nav-link" data-scroll-target="#sistemas-lineares-e-verificação-de-soluções"><span class="header-section-number">4.9</span> Sistemas lineares e verificação de soluções</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-10-resolver-e-conferir" id="toc-laboratório-10-resolver-e-conferir" class="nav-link" data-scroll-target="#laboratório-10-resolver-e-conferir"><span class="header-section-number">4.9.1</span> Laboratório 10 — Resolver e conferir</a></li>
+  <li><a href="#quando-as-informações-se-repetem" id="toc-quando-as-informações-se-repetem" class="nav-link" data-scroll-target="#quando-as-informações-se-repetem"><span class="header-section-number">4.9.2</span> Quando as informações se repetem</a></li>
+  </ul></li>
+  <li><a href="#arrays-uma-dimensão-para-cada-pergunta" id="toc-arrays-uma-dimensão-para-cada-pergunta" class="nav-link" data-scroll-target="#arrays-uma-dimensão-para-cada-pergunta"><span class="header-section-number">4.10</span> Arrays — uma dimensão para cada pergunta</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-11-construa-e-leia-duas-fatias" id="toc-laboratório-11-construa-e-leia-duas-fatias" class="nav-link" data-scroll-target="#laboratório-11-construa-e-leia-duas-fatias"><span class="header-section-number">4.10.1</span> Laboratório 11 — Construa e leia duas fatias</a></li>
+  <li><a href="#laboratório-12-que-dimensões-devem-permanecer" id="toc-laboratório-12-que-dimensões-devem-permanecer" class="nav-link" data-scroll-target="#laboratório-12-que-dimensões-devem-permanecer"><span class="header-section-number">4.10.2</span> Laboratório 12 — Que dimensões devem permanecer?</a></li>
+  </ul></li>
+  <li><a href="#exercícios-interativos-de-fixação" id="toc-exercícios-interativos-de-fixação" class="nav-link" data-scroll-target="#exercícios-interativos-de-fixação"><span class="header-section-number">4.11</span> Exercícios interativos de fixação</a>
+  <ul class="collapse">
+  <li><a href="#exercício-1-reconstruir-fichas" id="toc-exercício-1-reconstruir-fichas" class="nav-link" data-scroll-target="#exercício-1-reconstruir-fichas"><span class="header-section-number">4.11.1</span> Exercício 1 — Reconstruir fichas</a></li>
+  <li><a href="#exercício-2-selecionar-sem-perder-a-forma" id="toc-exercício-2-selecionar-sem-perder-a-forma" class="nav-link" data-scroll-target="#exercício-2-selecionar-sem-perder-a-forma"><span class="header-section-number">4.11.2</span> Exercício 2 — Selecionar sem perder a forma</a></li>
+  <li><a href="#exercício-3-quantas-medições-conhecidas" id="toc-exercício-3-quantas-medições-conhecidas" class="nav-link" data-scroll-target="#exercício-3-quantas-medições-conhecidas"><span class="header-section-number">4.11.3</span> Exercício 3 — Quantas medições conhecidas?</a></li>
+  <li><a href="#exercício-4-totais-de-dias-completos" id="toc-exercício-4-totais-de-dias-completos" class="nav-link" data-scroll-target="#exercício-4-totais-de-dias-completos"><span class="header-section-number">4.11.4</span> Exercício 4 — Totais de dias completos</a></li>
+  <li><a href="#exercício-5-centrar-as-colunas" id="toc-exercício-5-centrar-as-colunas" class="nav-link" data-scroll-target="#exercício-5-centrar-as-colunas"><span class="header-section-number">4.11.5</span> Exercício 5 — Centrar as colunas</a></li>
+  <li><a href="#exercício-6-combinar-notas-e-pesos" id="toc-exercício-6-combinar-notas-e-pesos" class="nav-link" data-scroll-target="#exercício-6-combinar-notas-e-pesos"><span class="header-section-number">4.11.6</span> Exercício 6 — Combinar notas e pesos</a></li>
+  <li><a href="#exercício-7-recuperar-durações" id="toc-exercício-7-recuperar-durações" class="nav-link" data-scroll-target="#exercício-7-recuperar-durações"><span class="header-section-number">4.11.7</span> Exercício 7 — Recuperar durações</a></li>
+  <li><a href="#exercício-8-resumir-um-array-por-dia" id="toc-exercício-8-resumir-um-array-por-dia" class="nav-link" data-scroll-target="#exercício-8-resumir-um-array-por-dia"><span class="header-section-number">4.11.8</span> Exercício 8 — Resumir um array por dia</a></li>
+  </ul></li>
+  <li><a href="#investigação-e-prática-no-rstudio" id="toc-investigação-e-prática-no-rstudio" class="nav-link" data-scroll-target="#investigação-e-prática-no-rstudio"><span class="header-section-number">4.12</span> Investigação e prática no RStudio</a>
+  <ul class="collapse">
+  <li><a href="#ler-e-prever" id="toc-ler-e-prever" class="nav-link" data-scroll-target="#ler-e-prever"><span class="header-section-number">4.12.1</span> Ler e prever</a></li>
+  <li><a href="#construir-e-investigar" id="toc-construir-e-investigar" class="nav-link" data-scroll-target="#construir-e-investigar"><span class="header-section-number">4.12.2</span> Construir e investigar</a></li>
+  <li><a href="#testar-uma-hipótese" id="toc-testar-uma-hipótese" class="nav-link" data-scroll-target="#testar-uma-hipótese"><span class="header-section-number">4.12.3</span> Testar uma hipótese</a></li>
+  </ul></li>
+  <li><a href="#desafio-computacional-três-dias-no-campus" id="toc-desafio-computacional-três-dias-no-campus" class="nav-link" data-scroll-target="#desafio-computacional-três-dias-no-campus"><span class="header-section-number">4.13</span> Desafio computacional — Três dias no campus</a>
+  <ul class="collapse">
+  <li><a href="#planeje-a-análise" id="toc-planeje-a-análise" class="nav-link" data-scroll-target="#planeje-a-análise"><span class="header-section-number">4.13.1</span> Planeje a análise</a></li>
+  <li><a href="#implemente-e-confira" id="toc-implemente-e-confira" class="nav-link" data-scroll-target="#implemente-e-confira"><span class="header-section-number">4.13.2</span> Implemente e confira</a></li>
+  <li><a href="#submeta-o-programa-a-três-mudanças" id="toc-submeta-o-programa-a-três-mudanças" class="nav-link" data-scroll-target="#submeta-o-programa-a-três-mudanças"><span class="header-section-number">4.13.3</span> Submeta o programa a três mudanças</a></li>
+  </ul></li>
+  <li><a href="#síntese-e-autoavaliação" id="toc-síntese-e-autoavaliação" class="nav-link" data-scroll-target="#síntese-e-autoavaliação"><span class="header-section-number">4.14</span> Síntese e autoavaliação</a></li>
+  <li><a href="#leituras-recomendadas" id="toc-leituras-recomendadas" class="nav-link" data-scroll-target="#leituras-recomendadas"><span class="header-section-number">4.15</span> Leituras recomendadas</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-vetores.html">Parte II — Fundamentos da linguagem R</a></li><li class="breadcrumb-item"><a href="./04-matrizes-arrays.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Matrizes e arrays</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-matrizes-arrays" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Matrizes e arrays</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="seis-tempos-e-uma-pergunta" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="seis-tempos-e-uma-pergunta"><span class="header-section-number">4.1</span> Seis tempos e uma pergunta</h2>
+<p>Na segunda-feira, três estudantes anotaram quanto tempo levaram para chegar à UFAM e para voltar para casa. Cada um registrou primeiro a ida e depois a volta. As fichas foram digitadas na ordem A, B, C.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>tempos <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">35</span>, <span class="dv">55</span>, <span class="dv">60</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Um colega calculou o tempo médio de ida e encontrou 31,67 minutos. Outra colega usou os mesmos seis números e encontrou 40 minutos. Os dois conferiram a soma de todas as medidas e obtiveram 245 minutos. <strong>Como o total pode estar certo nas duas análises e as médias de ida serem diferentes?</strong></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lápis e papel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Desenhe uma tabela com três linhas e duas colunas. Identifique as linhas com A, B e C e as colunas com “ida” e “volta”. Preencha a tabela a partir das fichas. Depois desenhe outra e distribua os seis números completando a primeira coluna antes de passar à segunda.</p>
+<p>Marque a primeira posição em que as tabelas divergem. Calcule a média da primeira coluna de cada uma. Qual tabela respeita a maneira como as fichas foram digitadas?</p>
+</div>
+</div>
+<p>No capítulo anterior, a posição de cada elemento permitia identificar uma observação. Agora precisamos de duas informações para localizar uma medida. Quem fez o percurso? Em qual sentido? Quando repetirmos a coleta na terça-feira, precisaremos de uma terceira informação, o dia.</p>
+<p>Todos os dados deste capítulo são hipotéticos. Os exemplos usam minutos como unidade de tempo. Nos laboratórios, registre sua previsão antes de executar o código. Inclua na previsão a <strong>forma da saída</strong>. Um número, um vetor de três valores e uma matriz de três linhas por uma coluna podem responder a perguntas diferentes.</p>
+</section>
+<section id="objetivos-de-aprendizagem" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="objetivos-de-aprendizagem"><span class="header-section-number">4.2</span> Objetivos de aprendizagem</h2>
+<p>Ao terminar o capítulo, você deverá conseguir:</p>
+<ul>
+<li>representar medições em uma matriz e explicar o significado de cada dimensão;</li>
+<li>escolher a ordem de preenchimento com base na organização dos dados originais;</li>
+<li>selecionar, reordenar e substituir elementos, preservando dimensões quando necessário;</li>
+<li>calcular resumos por linha e por coluna e identificar seus denominadores;</li>
+<li>distinguir transposição, multiplicação elemento a elemento e produto matricial;</li>
+<li>traduzir duas equações lineares para o R e conferir uma solução por substituição;</li>
+<li>organizar três dimensões em um <em>array</em>, extrair uma fatia e interpretar os resultados.</li>
+</ul>
+</section>
+<section id="da-ficha-à-matriz" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="da-ficha-à-matriz"><span class="header-section-number">4.3</span> Da ficha à matriz</h2>
+<section id="linha-coluna-e-elemento" class="level3" data-number="4.3.1">
+<h3 data-number="4.3.1" class="anchored" data-anchor-id="linha-coluna-e-elemento"><span class="header-section-number">4.3.1</span> Linha, coluna e elemento</h3>
+<p>Uma <strong>matriz</strong> organiza elementos em linhas e colunas. Uma matriz de ordem <span class="math inline">\(m \times n\)</span> tem <span class="math inline">\(m\)</span> linhas, <span class="math inline">\(n\)</span> colunas e <span class="math inline">\(mn\)</span> posições. Neste capítulo, trabalharemos com matrizes numéricas ou lógicas. Em uma matriz atômica do R, todos os elementos compartilham o mesmo tipo básico.</p>
+<p>Usando as informações sobre a coleta, obtemos a tabela a seguir.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estudante</th>
+<th style="text-align: right;">Ida (min)</th>
+<th style="text-align: right;">Volta (min)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">60</td>
+</tr>
+</tbody>
+</table>
+<p>Podemos representar os tempos pela matriz</p>
+<p><span class="math display">\[
+T=\begin{pmatrix}
+25 &amp; 30\\
+40 &amp; 35\\
+55 &amp; 60
+\end{pmatrix}.
+\]</span></p>
+<p>Na notação <span class="math inline">\(t_{ij}\)</span>, o índice <span class="math inline">\(i\)</span> identifica a linha e <span class="math inline">\(j\)</span> identifica a coluna. Assim, <span class="math inline">\(t_{21}=40\)</span> é o tempo de ida de B. Já <span class="math inline">\(t_{12}=30\)</span> é o tempo de volta de A. A troca dos índices muda a pergunta.</p>
+<p>A matriz tem seis medidas, mas o estudo envolve três pessoas. Cada pessoa contribuiu com duas observações relacionadas. Essa distinção será importante sempre que você precisar dizer quantas unidades foram estudadas.</p>
+</section>
+<section id="construção-com-matrix" class="level3" data-number="4.3.2">
+<h3 data-number="4.3.2" class="anchored" data-anchor-id="construção-com-matrix"><span class="header-section-number">4.3.2</span> Construção com <code>matrix()</code></h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>tempos <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">35</span>, <span class="dv">55</span>, <span class="dv">60</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>trajeto <span class="ot">&lt;-</span> <span class="fu">matrix</span>(tempos, <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">ncol =</span> <span class="dv">2</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>trajeto</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre class="text"><code>     [,1] [,2]
+[1,]   25   30
+[2,]   40   35
+[3,]   55   60</code></pre>
+<p>O primeiro argumento fornece os dados. <code>nrow</code> indica o número de linhas e <code>ncol</code>, o número de colunas. Com <code>byrow = TRUE</code>, o R usa os primeiros dois valores para completar a primeira linha. Com <code>byrow = FALSE</code>, que é o padrão, os primeiros três valores completam a primeira coluna.</p>
+<p>A indicação <code>[2,]</code> na impressão identifica a segunda linha. A indicação <code>[,1]</code> identifica a primeira coluna. A vírgula separa as duas dimensões. Em breve usaremos a mesma ideia para selecionar elementos.</p>
+</section>
+<section id="simulação-para-onde-vai-o-próximo-valor" class="level3" data-number="4.3.3">
+<h3 data-number="4.3.3" class="anchored" data-anchor-id="simulação-para-onde-vai-o-próximo-valor"><span class="header-section-number">4.3.3</span> Simulação — Para onde vai o próximo valor?</h3>
+<p>Comece pelo preenchimento em colunas. Antes de avançar pela segunda vez, escreva as coordenadas que receberão o valor 30. Depois de preencher as seis células, troque a ordem e compare a primeira coluna. A simulação mantém a quantidade de valores já distribuídos quando você muda o critério.</p>
+<div id="grade4" class="painel4" role="group" aria-label="Preenchimento de uma matriz de três linhas e duas colunas">
+<style>
+.painel4{margin:1.3em 0;padding:clamp(12px,2vw,22px);border:1px solid #b9cbd4;border-radius:5px;background:#fffefa;color:#243748;font-size:18px}
+.painel4 .barra4{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;margin:.6em 0}
+.painel4 button,.painel4 select{font:inherit;border:1px solid #819cae;background:#f1f5f7;color:#153c54;border-radius:5px;padding:.32em .65em;max-width:100%}
+.painel4 button:not(:disabled){cursor:pointer}
+.painel4 button.av4{background:#225877;color:white}
+.painel4 button:disabled{opacity:.48}
+.painel4 .fita4{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:1em 0}
+.painel4 .fita4 span,.painel4 td,.painel4 th{text-align:center!important;padding:.44em .15em;border:1px solid #cbd7d9;font-variant-numeric:tabular-nums}
+.painel4 .fita4 span,.painel4 td{background:#f3f4f0;font:16px/1.45 'JetBrains Mono',monospace}
+.painel4 .fita4 span.usado4,.painel4 td.usado4{background:#e2eee8;color:#154e40}
+.painel4 .fita4 span.atual4,.painel4 td.atual4{background:#fae7bb;color:#573c12;box-shadow:inset 0 0 0 2px #a67517;font-weight:600}
+.painel4 table{display:table!important;width:100%;table-layout:fixed;margin:.65em auto;border-collapse:collapse;font-size:17px}
+.painel4 th{background:#eef3f6;font-weight:600;color:#214862}
+.painel4 p{text-align:left;margin:.55em 0}
+.painel4 code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#174866;background:#f2f5f5;padding:.5em;font-size:15px}
+.painel4 .par4{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+@media(max-width:540px){.painel4 .par4{grid-template-columns:1fr;gap:.15em}.painel4 table{font-size:16px}.painel4 .fita4 span{font-size:14px}}
+</style>
+<div class="barra4"><label for="ordem4">Preencher por</label><select id="ordem4"><option value="col">Colunas</option><option value="lin">Linhas</option></select></div>
+<div class="fita4" aria-label="Vetor de entrada"><span>25</span><span>30</span><span>40</span><span>35</span><span>55</span><span>60</span></div>
+
+<table class="caption-top table" data-quarto-postprocess="true" aria-label="Tempos registrados">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Ficha</th>
+<th data-quarto-table-cell-role="th">Ida</th>
+<th data-quarto-table-cell-role="th">Volta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th" scope="row">A</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th" scope="row">B</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th" scope="row">C</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+
+<code></code><p aria-live="polite"></p>
+<div class="barra4"><button type="button" data-volta="">Voltar</button><button type="button" class="av4">Avançar</button><button type="button" data-fim="">Completar</button><button type="button" data-inicio="">Reiniciar</button></div>
+<noscript>Use as tabelas e o laboratório 1 para comparar as duas ordens de preenchimento.</noscript>
+</div>
+<script>
+(function(){
+const r=document.getElementById('grade4'),f=s=>r.querySelector(s),x=[25,30,40,35,55,60],td=r.querySelectorAll('td'),src=r.querySelectorAll('.fita4 span');
+let n=0;
+function render(){
+const lin=f('select').value==='lin',pos=lin?[0,1,2,3,4,5]:[0,2,4,1,3,5];
+td.forEach(c=>{c.className='';c.textContent='—'});
+src.forEach((a,k)=>{a.className=k<n?(k===n-1?'atual4':'usado4'):'';if(k<n){td[pos[k]].textContent=x[k];td[pos[k]].className=a.className}});
+const h=pos[n-1];
+f('code').textContent='matrix(tempos, nrow = 3, ncol = 2, byrow = '+(lin?'TRUE':'FALSE')+')';
+f('p').textContent=n===0?'0 de 6 · Qual célula recebe o primeiro valor?':n+' de 6 · '+x[n-1]+' entrou em ['+(Math.floor(h/2)+1)+', '+(h%2+1)+'].'+(n===6?' Média da primeira coluna: '+(lin?'40':'31,67')+' min.':'');
+f('[data-volta]').disabled=!n;f('.av4').disabled=f('[data-fim]').disabled=n===6;
+}
+f('select').onchange=render;
+f('.av4').onclick=()=>{n++;render()};f('[data-volta]').onclick=()=>{n--;render()};
+f('[data-fim]').onclick=()=>{n=6;render()};f('[data-inicio]').onclick=()=>{n=0;render()};render()
+})();
+</script>
+<p>O destaque acompanha o último valor distribuído. O traço representa uma posição ainda não preenchida na simulação. O comando <code>matrix()</code> cria a matriz inteira de uma vez. Use o laboratório a seguir para verificar o resultado real em R.</p>
+</section>
+<section id="laboratório-1-duas-organizações-dos-mesmos-dados" class="level3" data-number="4.3.4">
+<h3 data-number="4.3.4" class="anchored" data-anchor-id="laboratório-1-duas-organizações-dos-mesmos-dados"><span class="header-section-number">4.3.4</span> Laboratório 1 — Duas organizações dos mesmos dados</h3>
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJjb2RlIjoidGVtcG9zIDwtIGMoMjUsIDMwLCA0MCwgMzUsIDU1LCA2MClcbnBvcl9jb2x1bmEgPC0gbWF0cml4KHRlbXBvcywgbnJvdyA9IDMsIG5jb2wgPSAyKVxucG9yX2xpbmhhIDwtIG1hdHJpeCh0ZW1wb3MsIG5yb3cgPSAzLCBuY29sID0gMiwgYnlyb3cgPSBUUlVFKVxucG9yX2NvbHVuYVxucG9yX2xpbmhhXG5zdW0ocG9yX2NvbHVuYSlcbnN1bShwb3JfbGluaGEpXG5tZWFuKHBvcl9jb2x1bmFbLCAxXSlcbm1lYW4ocG9yX2xpbmhhWywgMV0pIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjYXB0aW9uIjoiRWRpdG9yIFIg4oCUIGludmVzdGlndWUgYXMgZHVhcyBtw6lkaWFzIiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCJ9fQ==
+</script>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Confira sua previsão inicial
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A primeira coluna da construção padrão contém 25, 30 e 40. Sua média é <span class="math inline">\(95/3\)</span>, aproximadamente 31,67. Ela mistura a volta de A com as idas de A e B. A primeira coluna do preenchimento por linhas contém 25, 40 e 55. A média de ida é 40 minutos.</p>
+<p>A soma geral não detecta a troca porque os seis números continuam presentes. Para conferir a organização, procure uma medida cuja origem você conhece. A volta de A precisa estar em <code>[1, 2]</code> e valer 30.</p>
+</div>
+</div>
+</div>
+<p>Agora altere o vetor de entrada para <code>c(25, 40, 55, 30, 35, 60)</code>. Que ordem de preenchimento é adequada desta vez? Explique por que a decisão depende da sequência em que os dados chegaram.</p>
+</section>
+</section>
+<section id="dimensões-nomes-e-armazenamento" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="dimensões-nomes-e-armazenamento"><span class="header-section-number">4.4</span> Dimensões, nomes e armazenamento</h2>
+<section id="quantas-medidas-há-no-objeto" class="level3" data-number="4.4.1">
+<h3 data-number="4.4.1" class="anchored" data-anchor-id="quantas-medidas-há-no-objeto"><span class="header-section-number">4.4.1</span> Quantas medidas há no objeto?</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Pergunta</th>
+<th>Comando</th>
+<th>Saída para a matriz das fichas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quantas linhas?</td>
+<td><code>nrow(trajeto)</code></td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>Quantas colunas?</td>
+<td><code>ncol(trajeto)</code></td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>Quais são as dimensões?</td>
+<td><code>dim(trajeto)</code></td>
+<td>3, 2</td>
+</tr>
+<tr class="even">
+<td>Quantas posições?</td>
+<td><code>length(trajeto)</code></td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>Qual é o tipo interno?</td>
+<td><code>typeof(trajeto)</code></td>
+<td><code>"double"</code></td>
+</tr>
+<tr class="even">
+<td>O objeto é uma matriz?</td>
+<td><code>is.matrix(trajeto)</code></td>
+<td><code>TRUE</code></td>
+</tr>
+</tbody>
+</table>
+<p>A dimensão é um atributo do objeto. Para uma matriz numérica, podemos pensar em um vetor de valores acompanhado de uma indicação de como distribuí-los em duas dimensões. A igualdade <code>length(trajeto) == nrow(trajeto) * ncol(trajeto)</code> verifica o número de posições. Não diz se a posição de cada medida está correta.</p>
+</section>
+<section id="laboratório-2-por-que-a-ordem-mudou" class="level3" data-number="4.4.2">
+<h3 data-number="4.4.2" class="anchored" data-anchor-id="laboratório-2-por-que-a-ordem-mudou"><span class="header-section-number">4.4.2</span> Laboratório 2 — Por que a ordem mudou?</h3>
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJjb2RlIjoidiA8LSBjKDI1LCAzMCwgNDAsIDM1LCA1NSwgNjApXG5NIDwtIG1hdHJpeCh2LCBucm93ID0gMywgYnlyb3cgPSBUUlVFKVxucm93bmFtZXMoTSkgPC0gYyhcIkFcIiwgXCJCXCIsIFwiQ1wiKVxuY29sbmFtZXMoTSkgPC0gYyhcImlkYVwiLCBcInZvbHRhXCIpXG5NXG5kaW0oTSlcbmxlbmd0aChNKVxuYXMudmVjdG9yKE0pXG5NWzJdXG5NWzEsIDJdIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjYXB0aW9uIjoiRWRpdG9yIFIg4oCUIGNvbnN0cnXDp8OjbyBlIGxlaXR1cmEgbGluZWFyIiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCJ9fQ==
+</script>
+</div>
+<p>Embora <code>byrow = TRUE</code> tenha determinado como os dados entraram, a leitura linear em R percorre as colunas. Por isso, <code>as.vector(M)</code> devolve 25, 40, 55, 30, 35 e 60. A segunda posição linear contém 40. Já a primeira linha da segunda coluna contém 30.</p>
+<p>Em uma matriz com <span class="math inline">\(m\)</span> linhas, a posição linear de <span class="math inline">\(M[i,j]\)</span> é</p>
+<p><span class="math display">\[
+k=i+(j-1)m.
+\]</span></p>
+<p>Para chegar à coluna <span class="math inline">\(j\)</span>, atravessamos <span class="math inline">\(j-1\)</span> colunas completas. Cada uma tem <span class="math inline">\(m\)</span> posições. Em seguida, avançamos até a linha <span class="math inline">\(i\)</span>. Para a volta de B, temos <span class="math inline">\(k=2+(2-1)3=5\)</span>. Confira se <code>M[5]</code> e <code>M["B", "volta"]</code> apresentam a mesma medida.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Caça ao erro — uma tabela completa demais
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Uma ficha se perdeu e você recebeu apenas <code>c(25, 30, 40)</code>. Preveja a saída de <code>matrix(c(25, 30, 40), nrow = 3, ncol = 2)</code>. Os dados podem ser reciclados exatamente, sem aviso. A segunda coluna repete a primeira.</p>
+<p>Se o protocolo exige seis observações, confira <strong>antes da construção</strong> se <code>length(v) == 3 * 2</code>. Uma vez criada a matriz, conferir apenas o seu tamanho não detecta essa repetição. Se souber qual medida faltou, registre <code>NA</code> na posição correspondente. Se a posição for desconhecida, consulte a fonte.</p>
+</div>
+</div>
+</section>
+<section id="construir-pelas-colunas-ou-pelas-linhas" class="level3" data-number="4.4.3">
+<h3 data-number="4.4.3" class="anchored" data-anchor-id="construir-pelas-colunas-ou-pelas-linhas"><span class="header-section-number">4.4.3</span> Construir pelas colunas ou pelas linhas</h3>
+<p>Se o pesquisador recebeu dois vetores, um para cada sentido do deslocamento, cada vetor já representa uma coluna. A função <code>cbind()</code> coloca os vetores lado a lado. A função <code>rbind()</code> os empilha como linhas.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>ida <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">25</span>, <span class="at">B =</span> <span class="dv">40</span>, <span class="at">C =</span> <span class="dv">55</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>volta <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">30</span>, <span class="at">B =</span> <span class="dv">35</span>, <span class="at">C =</span> <span class="dv">60</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(ida, volta)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(ida, volta)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>A primeira construção tem ordem <span class="math inline">\(3\times2\)</span> e a segunda, <span class="math inline">\(2\times3\)</span>. As duas organizações podem ser úteis. A interpretação de uma média por linha muda de acordo com a organização escolhida.</p>
+</section>
+<section id="laboratório-3-uma-correspondência-que-precisa-ser-conferida" class="level3" data-number="4.4.4">
+<h3 data-number="4.4.4" class="anchored" data-anchor-id="laboratório-3-uma-correspondência-que-precisa-ser-conferida"><span class="header-section-number">4.4.4</span> Laboratório 3 — Uma correspondência que precisa ser conferida</h3>
+<p>As fichas de volta chegaram na ordem C, A, B. Antes de executar, diga qual valor será associado à volta de A na primeira tentativa.</p>
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJjb2RlIjoiaWRhIDwtIGMoQSA9IDI1LCBCID0gNDAsIEMgPSA1NSlcbnZvbHRhIDwtIGMoQyA9IDYwLCBBID0gMzAsIEIgPSAzNSlcbmlkZW50aWNhbChuYW1lcyhpZGEpLCBuYW1lcyh2b2x0YSkpXG5jYmluZChpZGEsIHZvbHRhKVxucmV0b3JubyA8LSB2b2x0YVtuYW1lcyhpZGEpXVxuY2JpbmQoaWRhLCB2b2x0YSA9IHJldG9ybm8pIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjYXB0aW9uIjoiRWRpdG9yIFIg4oCUIGFsaW5oZSBhcyBmaWNoYXMgYW50ZXMgZGUgY29tYmluYXIiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIn19
+</script>
+</div>
+<p>A combinação direta associa 60 a A, embora o valor pertença a C. Para esses vetores, <code>cbind()</code> trabalha por posição. A seleção pelos nomes reorganiza o retorno. O uso de <code>volta = retorno</code> atribui à segunda coluna o nome que queremos ler na tabela.</p>
+<p>O procedimento pressupõe identificadores únicos e presentes nas duas fontes. Confira a ausência de duplicação com <code>anyDuplicated(names(volta))</code>, que retorna zero se não houver duplicação, e a correspondência dos conjuntos com <code>setequal(names(ida), names(volta))</code>. Um teste de conjuntos, sozinho, não verifica a multiplicidade dos identificadores.</p>
+</section>
+</section>
+<section id="seleção-e-alteração-de-elementos" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="seleção-e-alteração-de-elementos"><span class="header-section-number">4.5</span> Seleção e alteração de elementos</h2>
+<section id="o-papel-da-vírgula" class="level3" data-number="4.5.1">
+<h3 data-number="4.5.1" class="anchored" data-anchor-id="o-papel-da-vírgula"><span class="header-section-number">4.5.1</span> O papel da vírgula</h3>
+<p>Para os próximos exemplos, use esta construção. A atribuição dos nomes permite consultar uma medida pela origem.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">ida =</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">40</span>, <span class="dv">55</span>), <span class="at">volta =</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">35</span>, <span class="dv">60</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(M) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Expressão</th>
+<th>O que é selecionado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>M[2, 1]</code></td>
+<td>Ida de B</td>
+</tr>
+<tr class="even">
+<td><code>M["B", "ida"]</code></td>
+<td>A mesma medida, agora pelos nomes</td>
+</tr>
+<tr class="odd">
+<td><code>M[2, ]</code></td>
+<td>Todos os tempos de B</td>
+</tr>
+<tr class="even">
+<td><code>M[, 1]</code></td>
+<td>Todos os tempos de ida</td>
+</tr>
+<tr class="odd">
+<td><code>M[c(3, 1), ]</code></td>
+<td>Linhas C e A, nessa ordem</td>
+</tr>
+<tr class="even">
+<td><code>M[-2, ]</code></td>
+<td>Todas as linhas, exceto B</td>
+</tr>
+<tr class="odd">
+<td><code>M[M &gt; 40]</code></td>
+<td>Valores acima de 40, em ordem de leitura linear</td>
+</tr>
+</tbody>
+</table>
+<p>Deixar uma dimensão em branco seleciona todas as suas posições. Omitir a vírgula em <code>M[2]</code> solicita uma única posição linear. Compare <code>M[2]</code>, <code>M[2, ]</code> e <code>M[, 2]</code> no caderno. Para cada uma, anote quantos valores espera obter.</p>
+</section>
+<section id="laboratório-4-uma-coluna-ou-um-vetor" class="level3" data-number="4.5.2">
+<h3 data-number="4.5.2" class="anchored" data-anchor-id="laboratório-4-uma-coluna-ou-um-vetor"><span class="header-section-number">4.5.2</span> Laboratório 4 — Uma coluna ou um vetor?</h3>
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJjb2RlIjoiTSA8LSBjYmluZChpZGEgPSBjKDI1LCA0MCwgNTUpLCB2b2x0YSA9IGMoMzAsIDM1LCA2MCkpXG5yb3duYW1lcyhNKSA8LSBjKFwiQVwiLCBcIkJcIiwgXCJDXCIpXG54IDwtIE1bLCBcImlkYVwiXVxueSA8LSBNWywgXCJpZGFcIiwgZHJvcCA9IEZBTFNFXVxueFxueVxuZGltKHgpXG5kaW0oeSlcbmlzLm1hdHJpeCh4KVxuaXMubWF0cml4KHkpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjYXB0aW9uIjoiRWRpdG9yIFIg4oCUIHF1YW5kbyBhIGRpbWVuc8OjbyBkZXNhcGFyZWNlIiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCJ9fQ==
+</script>
+</div>
+<p>Ao extrair uma única coluna, o R normalmente simplifica a saída para um vetor. <code>dim(x)</code> devolve <code>NULL</code>, embora <code>length(x)</code> seja 3. Com <code>drop = FALSE</code>, preservamos uma matriz de três linhas e uma coluna. Isso permite aplicar uma operação que requer duas dimensões, como <code>rowSums(y)</code>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Um caso que merece teste
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Imagine que você programou uma seleção de pessoas e testou apenas um caso com várias linhas. O que acontece quando uma só pessoa satisfaz o critério? Teste <code>M[M[, "ida"] &gt; 40, ]</code> e depois acrescente <code>drop = FALSE</code>. Repita com limite 90. Uma matriz com zero linhas e duas colunas ainda registra a estrutura esperada.</p>
+</div>
+</div>
+</section>
+<section id="selecionar-linhas-ou-localizar-células" class="level3" data-number="4.5.3">
+<h3 data-number="4.5.3" class="anchored" data-anchor-id="selecionar-linhas-ou-localizar-células"><span class="header-section-number">4.5.3</span> Selecionar linhas ou localizar células?</h3>
+<p>Cada pessoa pode satisfazer uma condição e cada medida individual também. Observe as formas dos dois testes.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">ida =</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">40</span>, <span class="dv">55</span>), <span class="at">volta =</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">35</span>, <span class="dv">60</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(M) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>M[, <span class="st">"ida"</span>] <span class="sc">&gt;</span> <span class="dv">40</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>M <span class="sc">&gt;</span> <span class="dv">40</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>O primeiro teste produz três decisões, uma por pessoa. O segundo produz seis decisões organizadas na forma da matriz. Se o objetivo é recuperar os dois trajetos de quem levou mais de 40 minutos na ida, selecione linhas. Se deseja localizar todas as medidas acima de 40, procure coordenadas.</p>
+</section>
+<section id="laboratório-5-corrigir-sem-apagar-a-origem" class="level3" data-number="4.5.4">
+<h3 data-number="4.5.4" class="anchored" data-anchor-id="laboratório-5-corrigir-sem-apagar-a-origem"><span class="header-section-number">4.5.4</span> Laboratório 5 — Corrigir sem apagar a origem</h3>
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJjb2RlIjoiTSA8LSBjYmluZChpZGEgPSBjKDI1LCA0MCwgNTUpLCB2b2x0YSA9IGMoMzAsIDM1LCA2MCkpXG5yb3duYW1lcyhNKSA8LSBjKFwiQVwiLCBcIkJcIiwgXCJDXCIpXG5NW01bLCBcImlkYVwiXSA+IDQwLCAsIGRyb3AgPSBGQUxTRV1cbndoaWNoKE0gPiA0MCwgYXJyLmluZCA9IFRSVUUpXG5yZXZpc2FkYSA8LSBNXG5yZXZpc2FkYVtcIkJcIiwgXCJ2b2x0YVwiXSA8LSA0NVxucmV2aXNhZGEgLSBNIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjYXB0aW9uIjoiRWRpdG9yIFIg4oCUIGxpbmhhcywgY29vcmRlbmFkYXMgZSBzdWJzdGl0dWnDp8OjbyIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZSwidGltZWxpbWl0IjoiMzAifX0=
+</script>
+</div>
+<p><code>which(..., arr.ind = TRUE)</code> devolve uma matriz de coordenadas das condições verdadeiras. A volta de B foi corrigida de 35 para 45 minutos após conferência da ficha. Subtrair a matriz original da revisada produz um único 10 na linha B, coluna volta, e zeros nas demais posições.</p>
+<p>Sem executar outra conta, preveja a alteração no total de B, na média da coluna de volta e na média das seis medidas. Os três resultados recebem o mesmo acréscimo?</p>
+</section>
+</section>
+<section id="resumos-por-linha-e-por-coluna" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="resumos-por-linha-e-por-coluna"><span class="header-section-number">4.6</span> Resumos por linha e por coluna</h2>
+<section id="escolha-a-unidade-antes-da-função" class="level3" data-number="4.6.1">
+<h3 data-number="4.6.1" class="anchored" data-anchor-id="escolha-a-unidade-antes-da-função"><span class="header-section-number">4.6.1</span> Escolha a unidade antes da função</h3>
+<p>A expressão “tempo médio de deslocamento” pode se referir ao tempo médio de uma viagem ou ao tempo diário médio por pessoa. Escreva a unidade junto ao resultado para deixar claro qual pergunta foi respondida.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pergunta</th>
+<th>Comando</th>
+<th>Uma resposta por</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quanto tempo cada estudante gastou no dia?</td>
+<td><code>rowSums(M)</code></td>
+<td>Estudante</td>
+</tr>
+<tr class="even">
+<td>Qual foi o tempo médio por trecho de cada estudante?</td>
+<td><code>rowMeans(M)</code></td>
+<td>Estudante</td>
+</tr>
+<tr class="odd">
+<td>Qual foi o total de minutos em cada sentido?</td>
+<td><code>colSums(M)</code></td>
+<td>Sentido</td>
+</tr>
+<tr class="even">
+<td>Qual foi o tempo médio em cada sentido?</td>
+<td><code>colMeans(M)</code></td>
+<td>Sentido</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="laboratório-6-minutos-por-viagem-ou-por-pessoa" class="level3" data-number="4.6.2">
+<h3 data-number="4.6.2" class="anchored" data-anchor-id="laboratório-6-minutos-por-viagem-ou-por-pessoa"><span class="header-section-number">4.6.2</span> Laboratório 6 — Minutos por viagem ou por pessoa?</h3>
+<div>
+<div id="webr-6" class="exercise-cell">
+
+</div>
+<script type="webr-6-contents">
+eyJjb2RlIjoiTSA8LSBjYmluZChpZGEgPSBjKDI1LCA0MCwgNTUpLCB2b2x0YSA9IGMoMzAsIDM1LCA2MCkpXG5yb3duYW1lcyhNKSA8LSBjKFwiQVwiLCBcIkJcIiwgXCJDXCIpXG5yb3dTdW1zKE0pXG5yb3dNZWFucyhNKVxuY29sU3VtcyhNKVxuY29sTWVhbnMoTSlcbm1lYW4oTSlcbm1lYW4ocm93U3VtcyhNKSkiLCJhdHRyIjp7ImV2YWwiOnRydWUsImNhcHRpb24iOiJFZGl0b3IgUiDigJQgZGVzY3VicmEgbyBkZW5vbWluYWRvciIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZSwidGltZWxpbWl0IjoiMzAifX0=
+</script>
+</div>
+<p>Os totais individuais são 55, 75 e 115 minutos. Temos 245 minutos distribuídos por seis trechos, ou aproximadamente 40,83 minutos por trecho. Ao dividir os mesmos 245 minutos por três estudantes, obtemos aproximadamente 81,67 minutos por estudante no dia.</p>
+<p>A segunda média é o dobro da primeira porque cada pessoa tem dois trechos registrados. Antes de usar essa relação em outra base, examine quantos trechos foram observados por pessoa.</p>
+</section>
+<section id="laboratório-7-a-média-das-médias-volta-a-aparecer" class="level3" data-number="4.6.3">
+<h3 data-number="4.6.3" class="anchored" data-anchor-id="laboratório-7-a-média-das-médias-volta-a-aparecer"><span class="header-section-number">4.6.3</span> Laboratório 7 — A média das médias volta a aparecer</h3>
+<p>A ficha B perdeu a informação da volta. Primeiro descubra a média dos cinco tempos conhecidos. Depois calcule a média de cada pessoa usando seus trechos conhecidos e dê o mesmo peso a cada pessoa.</p>
+<div>
+<div id="webr-7" class="exercise-cell">
+
+</div>
+<script type="webr-7-contents">
+eyJjb2RlIjoiTSA8LSBjYmluZChpZGEgPSBjKDI1LCA0MCwgNTUpLCB2b2x0YSA9IGMoMzAsIE5BLCA2MCkpXG5yb3duYW1lcyhNKSA8LSBjKFwiQVwiLCBcIkJcIiwgXCJDXCIpXG5uIDwtIHJvd1N1bXMoIWlzLm5hKE0pKVxubWVkaWFzIDwtIHJvd01lYW5zKE0sIG5hLnJtID0gVFJVRSlcbm5cbm1lZGlhc1xubWVhbihNLCBuYS5ybSA9IFRSVUUpXG5tZWFuKG1lZGlhcylcbnN1bShtZWRpYXMgKiBuKSAvIHN1bShuKVxucm93U3VtcyhNKVxucm93U3VtcyhNLCBuYS5ybSA9IFRSVUUpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjYXB0aW9uIjoiRWRpdG9yIFIg4oCUIGF1c8OqbmNpYXMgZSBwZXNvcyIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZSwidGltZWxpbWl0IjoiMzAifX0=
+</script>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Reconstrua o cálculo
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Os cinco trechos somam 210 minutos. A média por trecho observado é <span class="math inline">\(210/5=42\)</span> minutos. As médias individuais observadas são 27,5, 40 e 57,5 minutos. A média simples desses três valores é aproximadamente 41,67 minutos.</p>
+<p>Se o objetivo é recuperar a média por trecho, cada média individual recebe peso igual ao número de trechos que a originaram.</p>
+<p><span class="math display">\[
+\frac{2(27{,}5)+1(40)+2(57{,}5)}{2+1+2}=42.
+\]</span></p>
+<p>A contribuição de B é uma única ida. Ela não permite saber o tempo diário total de B. Com <code>na.rm = TRUE</code>, a soma dos tempos conhecidos de B é 40, que é um total parcial.</p>
+</div>
+</div>
+</div>
+<p>Agora transforme a linha de B inteira em ausências. Para isso, acrescente <code>M["B", ] &lt;- NA_real_</code> antes de calcular <code>n</code>. Uma linha sem observações produz soma zero e média <code>NaN</code> ao retirar as ausências. Multiplicar essa média por zero ainda produz <code>NaN</code>. Se houver ao menos um trecho observado no conjunto, a média por trecho pode ser calculada diretamente com <code>mean(M, na.rm = TRUE)</code> ou usando somente linhas com <code>n &gt; 0</code> na fórmula ponderada.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Qual pergunta continua possível?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Para estimar a média dos <strong>totais completos observados</strong>, uma opção descritiva é restringir a análise a quem informou ambos os trajetos. Use <code>completa &lt;- rowSums(!is.na(M)) == ncol(M)</code> e depois <code>rowSums(M[completa, , drop = FALSE])</code>. Informe quantas pessoas contribuíram para o resumo. Se a ausência estiver associada a trajetos mais demorados, a descrição dos casos completos pode representar mal o conjunto inicial.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="transposição-e-operações-elemento-a-elemento" class="level2" data-number="4.7">
+<h2 data-number="4.7" class="anchored" data-anchor-id="transposição-e-operações-elemento-a-elemento"><span class="header-section-number">4.7</span> Transposição e operações elemento a elemento</h2>
+<section id="trocar-o-papel-dos-eixos" class="level3" data-number="4.7.1">
+<h3 data-number="4.7.1" class="anchored" data-anchor-id="trocar-o-papel-dos-eixos"><span class="header-section-number">4.7.1</span> Trocar o papel dos eixos</h3>
+<p>A transposta de uma matriz <span class="math inline">\(M\)</span> de ordem <span class="math inline">\(m\times n\)</span> é a matriz <span class="math inline">\(M^\mathsf{T}\)</span> de ordem <span class="math inline">\(n\times m\)</span> em que a posição <span class="math inline">\([j,i]\)</span> recebe o elemento da posição <span class="math inline">\([i,j]\)</span> de <span class="math inline">\(M\)</span>. Em R, usamos <code>t()</code>.</p>
+<p><span class="math display">\[
+M=\begin{pmatrix}25&amp;30\\40&amp;35\\55&amp;60\end{pmatrix},
+\qquad
+M^\mathsf{T}=\begin{pmatrix}25&amp;40&amp;55\\30&amp;35&amp;60\end{pmatrix}.
+\]</span></p>
+<p>A volta de B ocupa a posição <span class="math inline">\([2,2]\)</span> nas duas matrizes. Essa posição isolada é um teste ruim para detectar a transposição. Escolha uma medida fora da diagonal, como a ida de C. Em que posição ela aparecerá depois da troca?</p>
+</section>
+<section id="laboratório-8-transpor-ou-mudar-a-dimensão" class="level3" data-number="4.7.2">
+<h3 data-number="4.7.2" class="anchored" data-anchor-id="laboratório-8-transpor-ou-mudar-a-dimensão"><span class="header-section-number">4.7.2</span> Laboratório 8 — Transpor ou mudar a dimensão?</h3>
+<div>
+<div id="webr-8" class="exercise-cell">
+
+</div>
+<script type="webr-8-contents">
+eyJjb2RlIjoiTSA8LSBtYXRyaXgoYygyNSwgNDAsIDU1LCAzMCwgMzUsIDYwKSwgbnJvdyA9IDMpXG5vdXRyYSA8LSBNXG5kaW0ob3V0cmEpIDwtIGMoMiwgMylcbnQoTSlcbm91dHJhXG5pZGVudGljYWwodCh0KE0pKSwgTSlcbnJvd1N1bXModChNKSlcbmNvbFN1bXMoTSkiLCJhdHRyIjp7ImV2YWwiOnRydWUsImNhcHRpb24iOiJFZGl0b3IgUiDigJQgZHVhcyBtYW5laXJhcyBkZSBvYnRlciBkdWFzIGxpbmhhcyBlIHRyw6pzIGNvbHVuYXMiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIn19
+</script>
+</div>
+<p>A atribuição a <code>dim(outra)</code> conserva a sequência linear e a interpreta com novas dimensões. A transposição troca os índices. Embora as duas saídas tenham a mesma forma, a primeira linha de <code>outra</code> contém 25, 55, 35. A primeira linha de <code>t(M)</code> contém os tempos de ida.</p>
+<p>O total por linha da transposta coincide com o total por coluna da matriz original. Use essa propriedade para conferir seus resultados e explique a coincidência sem recorrer à sintaxe do R.</p>
+</section>
+<section id="transformações-com-uma-unidade-de-medida" class="level3" data-number="4.7.3">
+<h3 data-number="4.7.3" class="anchored" data-anchor-id="transformações-com-uma-unidade-de-medida"><span class="header-section-number">4.7.3</span> Transformações com uma unidade de medida</h3>
+<p>Se <code>M</code> contém minutos, a expressão <code>M / 60</code> converte cada medida em horas. Para matrizes numéricas de mesmas dimensões, <code>A + B</code>, <code>A - B</code>, <code>A * B</code> e <code>A / B</code> operam sobre posições correspondentes. A multiplicação <code>A * B</code> produz uma matriz com as dimensões dos operandos.</p>
+<p>Para aplicar ajustes diferentes a cada coluna, a ordem linear pode surpreender. Suponha que um relógio exija acrescentar 1 minuto à ida e 5 à volta.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">ida =</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">40</span>, <span class="dv">55</span>), <span class="at">volta =</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">35</span>, <span class="dv">60</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>M <span class="sc">+</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sweep</span>(M, <span class="at">MARGIN =</span> <span class="dv">2</span>, <span class="at">STATS =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>), <span class="at">FUN =</span> <span class="st">"+"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Na primeira soma, os ajustes são reciclados ao longo das colunas. A primeira coluna recebe 1, 5, 1. Na segunda chamada, <code>MARGIN = 2</code> associa um ajuste a cada coluna. O argumento <code>FUN</code> indica a operação. Com <code>MARGIN = 1</code>, os ajustes seriam especificados por linha. Compare o resultado com uma conta feita diretamente sobre a ficha de B.</p>
+</section>
+</section>
+<section id="quando-multiplicar-significa-combinar" class="level2" data-number="4.8">
+<h2 data-number="4.8" class="anchored" data-anchor-id="quando-multiplicar-significa-combinar"><span class="header-section-number">4.8</span> Quando multiplicar significa combinar</h2>
+<section id="duas-operações-duas-perguntas" class="level3" data-number="4.8.1">
+<h3 data-number="4.8.1" class="anchored" data-anchor-id="duas-operações-duas-perguntas"><span class="header-section-number">4.8.1</span> Duas operações, duas perguntas</h3>
+<p>Uma equipe fez duas etapas de coleta. Em cada etapa registrou quantas entrevistas foram realizadas presencialmente e por telefone. Cada modalidade exige um tempo de preparação e um tempo de entrevista, em minutos por pessoa.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Etapa</th>
+<th style="text-align: right;">Presenciais</th>
+<th style="text-align: right;">Telefônicas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Modalidade</th>
+<th style="text-align: right;">Preparação</th>
+<th style="text-align: right;">Entrevista</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Presencial</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Telefônica</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p>Para encontrar o tempo de preparação da primeira etapa, multiplique cada quantidade pelo tempo correspondente e some as duas contribuições. O resultado é <span class="math inline">\(2\times5+1\times2=12\)</span> minutos. Para o tempo de entrevista, use a outra coluna. São <span class="math inline">\(2\times20+1\times10=50\)</span> minutos.</p>
+<p>Escrevendo as duas tabelas como matrizes <span class="math inline">\(Q\)</span> e <span class="math inline">\(D\)</span>, obtemos</p>
+<p><span class="math display">\[
+QD =
+\begin{pmatrix}2&amp;1\\3&amp;4\end{pmatrix}
+\begin{pmatrix}5&amp;20\\2&amp;10\end{pmatrix}
+=
+\begin{pmatrix}12&amp;50\\23&amp;100\end{pmatrix}.
+\]</span></p>
+<p>A unidade do produto ajuda a interpretar a conta. O número de entrevistas multiplicado por minutos por entrevista resulta em minutos. As linhas do produto representam etapas e as colunas representam atividades.</p>
+</section>
+<section id="simulação-calcule-uma-célula-do-produto" class="level3" data-number="4.8.2">
+<h3 data-number="4.8.2" class="anchored" data-anchor-id="simulação-calcule-uma-célula-do-produto"><span class="header-section-number">4.8.2</span> Simulação — Calcule uma célula do produto</h3>
+<p>Escolha uma etapa e uma atividade. Identifique a linha da primeira tabela e a coluna da segunda. Calcule o resultado no papel antes de revelar a conta. Experimente as quatro combinações.</p>
+<div id="produto4" class="painel4" role="group" aria-label="Produto de duas matrizes por linha e coluna">
+<div class="barra4"><label for="etapa4">Etapa</label><select id="etapa4"><option value="0">1</option><option value="1">2</option></select>
+<label for="ativ4">Atividade</label><select id="ativ4"><option value="0">Preparação</option><option value="1">Entrevista</option></select></div>
+<div class="par4">
+<div><strong>Q · Quantidades</strong>
+<table class="caption-top table" data-quarto-postprocess="true" aria-label="Quantidade por etapa e modalidade">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Etapa</th>
+<th data-quarto-table-cell-role="th">Pres.</th>
+<th data-quarto-table-cell-role="th">Tel.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">1</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">2</td>
+<td>3</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div><strong>D · Minutos por pessoa</strong>
+<table class="caption-top table" data-quarto-postprocess="true" aria-label="Duração por modalidade e atividade">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Via</th>
+<th data-quarto-table-cell-role="th">Prep.</th>
+<th data-quarto-table-cell-role="th">Entr.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">Pres.</td>
+<td>5</td>
+<td>20</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">Tel.</td>
+<td>2</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<code></code><div class="barra4"><button class="av4" type="button">Revelar cálculo</button><button type="button" data-clear="">Reiniciar</button></div>
+<p aria-live="polite"></p>
+</div>
+<script>
+(function(){
+const r=document.getElementById("produto4"),f=s=>r.querySelector(s),a=f("#etapa4"),b=f("#ativ4"),u=r.querySelectorAll("td"),q=[[2,1],[3,4]],d=[[5,20],[2,10]];
+let answers={};
+function show(reveal){
+const i=Number(a.value),j=Number(b.value),v=q[i][0]*d[0][j]+q[i][1]*d[1][j];
+u.forEach((cell,k)=>cell.className=(k<4?Math.floor(k/2)===i:k%2===j)?"atual4":"");
+f("code").textContent="(Q %*% D)["+(i+1)+", "+(j+1)+"]";
+if(reveal)answers[i+"-"+j]=v;
+f("p").textContent=reveal?q[i][0]+" × "+d[0][j]+" + "+q[i][1]+" × "+d[1][j]+" = "+v+" minutos. Células conferidas: "+Object.keys(answers).length+" de 4.":"Combine a linha "+(i+1)+" de Q com a coluna "+(j+1)+" de D. Qual é o total em minutos?";
+}
+a.onchange=b.onchange=()=>show(false);f(".av4").onclick=()=>show(true);
+f("[data-clear]").onclick=()=>{answers={};a.value=b.value="0";show(false)};show(false)
+})();
+</script>
+</section>
+<section id="a-regra-geral" class="level3" data-number="4.8.3">
+<h3 data-number="4.8.3" class="anchored" data-anchor-id="a-regra-geral"><span class="header-section-number">4.8.3</span> A regra geral</h3>
+<p>Se <span class="math inline">\(A\)</span> tem ordem <span class="math inline">\(m\times p\)</span> e <span class="math inline">\(B\)</span> tem ordem <span class="math inline">\(p\times n\)</span>, o produto <span class="math inline">\(C=AB\)</span> tem ordem <span class="math inline">\(m\times n\)</span>. As dimensões internas devem coincidir. Cada elemento resulta da soma dos produtos correspondentes de uma linha de <span class="math inline">\(A\)</span> e uma coluna de <span class="math inline">\(B\)</span>.</p>
+<p><span class="math display">\[
+c_{ij}=\sum_{k=1}^{p} a_{ik}b_{kj}.
+\]</span></p>
+<p>O índice <span class="math inline">\(k\)</span> percorre as modalidades no exemplo da coleta. A soma agrega suas contribuições e deixa apenas a etapa <span class="math inline">\(i\)</span> e a atividade <span class="math inline">\(j\)</span>. Em R, o operador desse produto é <code>%*%</code>.</p>
+</section>
+<section id="laboratório-9-o-erro-que-uma-matriz-quadrada-pode-esconder" class="level3" data-number="4.8.4">
+<h3 data-number="4.8.4" class="anchored" data-anchor-id="laboratório-9-o-erro-que-uma-matriz-quadrada-pode-esconder"><span class="header-section-number">4.8.4</span> Laboratório 9 — O erro que uma matriz quadrada pode esconder</h3>
+<div>
+<div id="webr-9" class="exercise-cell">
+
+</div>
+<script type="webr-9-contents">
+eyJjb2RlIjoiUSA8LSBtYXRyaXgoYygyLCAxLCAzLCA0KSwgbnJvdyA9IDIsIGJ5cm93ID0gVFJVRSlcbkQgPC0gbWF0cml4KGMoNSwgMjAsIDIsIDEwKSwgbnJvdyA9IDIsIGJ5cm93ID0gVFJVRSlcblEgKiBEXG5RICUqJSBEXG5EICUqJSBRXG5zdW0oUVsyLCBdICogRFssIDFdKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiY2FwdGlvbiI6IkVkaXRvciBSIOKAlCBjb21wYXJlIG9zIGRvaXMgcHJvZHV0b3MiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIn19
+</script>
+</div>
+<p>As duas primeiras operações produzem matrizes de ordem <span class="math inline">\(2\times2\)</span>. O primeiro elemento de <code>Q * D</code> vale 10 e contabiliza apenas um produto. O primeiro elemento de <code>Q %*% D</code> vale 12 e inclui as duas modalidades. A última linha reproduz a célula <span class="math inline">\([2,1]\)</span> do produto matricial.</p>
+<p>No exemplo, a ordem inversa é computacionalmente possível. Contudo, as colunas de atividades de <code>D</code> não representam as etapas das linhas de <code>Q</code>. A compatibilidade das dimensões, sozinha, não justifica essa operação no contexto da pesquisa.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Caça ao erro — confira três coisas
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Dimensões.</strong> O número de colunas da primeira matriz coincide com o de linhas da segunda?</li>
+<li><strong>Significado.</strong> Os dois eixos internos descrevem as mesmas categorias?</li>
+<li><strong>Ordem.</strong> Essas categorias aparecem na mesma sequência?</li>
+</ol>
+<p>O R multiplica posições correspondentes. Mesmo que existam nomes, ele não reorganiza as modalidades automaticamente. Se os nomes forem únicos e os conjuntos coincidirem, use <code>D[colnames(Q), , drop = FALSE]</code> para alinhar as linhas de <code>D</code>.</p>
+</div>
+</div>
+</section>
+<section id="uma-aplicação-estatística-média-ponderada" class="level3" data-number="4.8.5">
+<h3 data-number="4.8.5" class="anchored" data-anchor-id="uma-aplicação-estatística-média-ponderada"><span class="header-section-number">4.8.5</span> Uma aplicação estatística — média ponderada</h3>
+<p>Considere as notas de três estudantes em duas atividades com pesos 0,4 e 0,6. Escreva os pesos como uma matriz de duas linhas e uma coluna. O produto tem ordem <span class="math inline">\((3\times2)(2\times1)=3\times1\)</span>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>notas <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">6</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">9</span>), <span class="at">C =</span> <span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">7</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>pesos <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.6</span>), <span class="at">ncol =</span> <span class="dv">1</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>notas <span class="sc">%*%</span> pesos</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Para A, a conta é <span class="math inline">\(8(0{,}4)+6(0{,}6)=6{,}8\)</span>. Para C, o resultado deve continuar em 7. Esse é um caso de teste útil quando os pesos somam um. Se os pesos fossem 2 e 3, poderíamos normalizá-los usando <code>pesos / sum(pesos)</code> antes de multiplicar. Com pesos não negativos de soma positiva, cada média deve ficar entre a menor e a maior nota da respectiva pessoa.</p>
+</section>
+</section>
+<section id="sistemas-lineares-e-verificação-de-soluções" class="level2" data-number="4.9">
+<h2 data-number="4.9" class="anchored" data-anchor-id="sistemas-lineares-e-verificação-de-soluções"><span class="header-section-number">4.9</span> Sistemas lineares e verificação de soluções</h2>
+<p>Em duas sessões de um estudo piloto, a equipe registrou o tempo total gasto em dois tipos de tarefa. Na primeira sessão, duas tarefas do tipo X e uma do tipo Y levaram 100 minutos. Na segunda, uma tarefa X e duas Y levaram 110 minutos. Para o exercício, admita que cada tipo tem duração constante e que não há tempo adicional.</p>
+<p>Se <span class="math inline">\(x\)</span> e <span class="math inline">\(y\)</span> são as durações por tarefa, as informações fornecem o sistema</p>
+<p><span class="math display">\[
+\begin{aligned}
+2x+y&amp;=100,\\
+x+2y&amp;=110.
+\end{aligned}
+\]</span></p>
+<p>No papel, dobre a primeira equação e subtraia a segunda. O resultado é <span class="math inline">\(3x=90\)</span>. Assim, <span class="math inline">\(x=30\)</span> e <span class="math inline">\(y=40\)</span>. Antes de executar o R, substitua esses valores nas duas equações.</p>
+<p>Podemos escrever o sistema como <span class="math inline">\(A\boldsymbol{u}=\boldsymbol{b}\)</span>, em que as linhas de <span class="math inline">\(A\)</span> representam sessões, as colunas representam tipos de tarefa e <span class="math inline">\(\boldsymbol{b}\)</span> contém os totais observados.</p>
+<section id="laboratório-10-resolver-e-conferir" class="level3" data-number="4.9.1">
+<h3 data-number="4.9.1" class="anchored" data-anchor-id="laboratório-10-resolver-e-conferir"><span class="header-section-number">4.9.1</span> Laboratório 10 — Resolver e conferir</h3>
+<div>
+<div id="webr-10" class="exercise-cell">
+
+</div>
+<script type="webr-10-contents">
+eyJjb2RlIjoiQSA8LSByYmluZChjKDIsIDEpLCBjKDEsIDIpKVxuYiA8LSBjKDEwMCwgMTEwKVxudSA8LSBzb2x2ZShBLCBiKVxudVxucmVjb25zdHJ1aWRvIDwtIGFzLnZlY3RvcihBICUqJSB1KVxucmVjb25zdHJ1aWRvXG5iIC0gcmVjb25zdHJ1aWRvXG5pc1RSVUUoYWxsLmVxdWFsKGIsIHJlY29uc3RydWlkbykpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjYXB0aW9uIjoiRWRpdG9yIFIg4oCUIHJlY29uc3RydcOnw6NvIGRvcyB0b3RhaXMiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIn19
+</script>
+</div>
+<p><code>solve(A, b)</code> resolve o sistema quadrado quando a matriz é não singular e o problema é numericamente tratável. Como <code>b</code> é um vetor, a solução aqui também é um vetor. O produto <code>A %*% u</code> tem uma coluna. Usamos <code>as.vector()</code> para comparar objetos com a mesma forma. A diferença entre o total informado e o reconstruído é o <strong>resíduo</strong>. Diferenças diminutas podem surgir por arredondamento numérico.</p>
+</section>
+<section id="quando-as-informações-se-repetem" class="level3" data-number="4.9.2">
+<h3 data-number="4.9.2" class="anchored" data-anchor-id="quando-as-informações-se-repetem"><span class="header-section-number">4.9.2</span> Quando as informações se repetem</h3>
+<p>No RStudio, faça uma cópia do laboratório. Altere a segunda linha de <code>A</code> para <code>c(4, 2)</code> e o segundo total para 200. A segunda equação agora repete a primeira multiplicada por dois. Os pares <span class="math inline">\((30,40)\)</span> e <span class="math inline">\((20,60)\)</span> satisfazem ambas. Não há solução única.</p>
+<p>Se o segundo total passar a 210 e a linha continuar <code>c(4, 2)</code>, as equações serão incompatíveis. A primeira exige que o dobro do total seja 200. A outra exige 210. Uma mensagem de singularidade de <code>solve()</code> pode aparecer nos dois casos. A leitura das equações revela por que os problemas são diferentes.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Limites do modelo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Na prática, duas entrevistas do mesmo tipo podem durar tempos diferentes. A solução exata deste sistema depende da hipótese de duração constante. Conferir a multiplicação valida a conta. Avaliar a hipótese exige observar o processo de coleta.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="arrays-uma-dimensão-para-cada-pergunta" class="level2" data-number="4.10">
+<h2 data-number="4.10" class="anchored" data-anchor-id="arrays-uma-dimensão-para-cada-pergunta"><span class="header-section-number">4.10</span> Arrays — uma dimensão para cada pergunta</h2>
+<p>Retomemos as viagens. Na terça-feira, A registrou 30 e 35 minutos, B registrou 45 minutos de ida e não informou a volta, e C registrou 50 e 65 minutos. Manter uma matriz por dia funciona para uma inspeção rápida. Um <em>array</em> permite reunir essas matrizes e consultar simultaneamente estudante, sentido e dia.</p>
+<p>Um <em>array</em> em R é um objeto com dimensões. Uma matriz é um caso de duas dimensões. Nosso objeto terá dimensão <span class="math inline">\(3\times2\times2\)</span>, com doze posições. Uma posição ausente continua ocupando espaço na estrutura.</p>
+<section id="laboratório-11-construa-e-leia-duas-fatias" class="level3" data-number="4.10.1">
+<h3 data-number="4.10.1" class="anchored" data-anchor-id="laboratório-11-construa-e-leia-duas-fatias"><span class="header-section-number">4.10.1</span> Laboratório 11 — Construa e leia duas fatias</h3>
+<div>
+<div id="webr-11" class="exercise-cell">
+
+</div>
+<script type="webr-11-contents">
+eyJjb2RlIjoic2VnIDwtIGNiaW5kKGlkYSA9IGMoMjUsIDQwLCA1NSksIHZvbHRhID0gYygzMCwgMzUsIDYwKSlcbnRlciA8LSBjYmluZChpZGEgPSBjKDMwLCA0NSwgNTApLCB2b2x0YSA9IGMoMzUsIE5BLCA2NSkpXG52aWFnZW5zIDwtIGFycmF5KGMoc2VnLCB0ZXIpLCBkaW0gPSBjKDMsIDIsIDIpLFxuICBkaW1uYW1lcyA9IGxpc3QoZXN0dWRhbnRlID0gYyhcIkFcIiwgXCJCXCIsIFwiQ1wiKSxcbiAgICAgICAgICAgICAgICAgIHNlbnRpZG8gPSBjKFwiaWRhXCIsIFwidm9sdGFcIiksXG4gICAgICAgICAgICAgICAgICBkaWEgPSBjKFwic2VnXCIsIFwidGVyXCIpKSlcbmRpbSh2aWFnZW5zKVxudmlhZ2Vuc1ssICwgXCJ0ZXJcIl1cbnZpYWdlbnNbXCJCXCIsIFwidm9sdGFcIiwgXCJ0ZXJcIl1cbnZpYWdlbnNbXCJBXCIsICwgXVxuZGltKHZpYWdlbnNbLCAsIFwidGVyXCIsIGRyb3AgPSBGQUxTRV0pIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjYXB0aW9uIjoiRWRpdG9yIFIg4oCUIGVzdHVkYW50ZXMsIHNlbnRpZG9zIGUgZGlhcyIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZSwidGltZWxpbWl0IjoiMzAifX0=
+</script>
+</div>
+<p><code>c(seg, ter)</code> reúne os valores de segunda e depois os de terça, percorrendo cada matriz por colunas. A função <code>array()</code> preenche a primeira dimensão mais rapidamente, depois a segunda e, por fim, a terceira. O argumento <code>dimnames</code> recebe uma lista com os nomes de cada eixo. Usamos <code>list()</code> aqui para agrupar vetores de comprimentos diferentes. Estudaremos essa estrutura no próximo capítulo.</p>
+<p>A consulta <code>viagens[, , "ter"]</code> fixa o terceiro índice e deixa os dois primeiros livres, produzindo uma matriz <span class="math inline">\(3\times2\)</span>. Com <code>drop = FALSE</code>, a mesma fatia conserva três dimensões, <span class="math inline">\(3\times2\times1\)</span>. A consulta <code>viagens["A", , ]</code> fixa a pessoa. As linhas passam a representar sentidos e as colunas, dias.</p>
+</section>
+<section id="laboratório-12-que-dimensões-devem-permanecer" class="level3" data-number="4.10.2">
+<h3 data-number="4.10.2" class="anchored" data-anchor-id="laboratório-12-que-dimensões-devem-permanecer"><span class="header-section-number">4.10.2</span> Laboratório 12 — Que dimensões devem permanecer?</h3>
+<p>A função <code>apply()</code> permite calcular resumos sobre uma matriz ou um <em>array</em>. Em <code>MARGIN</code>, indicamos os eixos que queremos <strong>manter</strong> no resultado. Os demais fornecem os valores que a função vai resumir.</p>
+<div>
+<div id="webr-12" class="exercise-cell">
+
+</div>
+<script type="webr-12-contents">
+eyJjb2RlIjoiViA8LSBhcnJheShjKDI1LCA0MCwgNTUsIDMwLCAzNSwgNjAsXG4gICAgICAgICAgICAgMzAsIDQ1LCA1MCwgMzUsIE5BLCA2NSksXG4gICAgICAgICAgIGRpbSA9IGMoMywgMiwgMiksXG4gICAgICAgICAgIGRpbW5hbWVzID0gbGlzdChjKFwiQVwiLCBcIkJcIiwgXCJDXCIpLFxuICAgICAgICAgICAgICAgICAgICAgICAgICAgYyhcImlkYVwiLCBcInZvbHRhXCIpLCBjKFwic2VnXCIsIFwidGVyXCIpKSlcbmFwcGx5KFYsIDMsIG1lYW4sIG5hLnJtID0gVFJVRSlcbmFwcGx5KCFpcy5uYShWKSwgMywgc3VtKVxuYXBwbHkoViwgYygxLCAzKSwgc3VtKVxuYXBwbHkoViwgYygyLCAzKSwgbWVhbiwgbmEucm0gPSBUUlVFKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiY2FwdGlvbiI6IkVkaXRvciBSIOKAlCByZXN1bW9zIHBvciBwZXNzb2EsIHNlbnRpZG8gZSBkaWEiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIn19
+</script>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Eixos mantidos</th>
+<th>O que é resumido</th>
+<th>Interpretação</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>3</code></td>
+<td>Pessoas e sentidos</td>
+<td>Um valor por dia</td>
+</tr>
+<tr class="even">
+<td><code>c(1, 3)</code></td>
+<td>Sentidos</td>
+<td>Um valor por pessoa e dia</td>
+</tr>
+<tr class="odd">
+<td><code>c(2, 3)</code></td>
+<td>Pessoas</td>
+<td>Um valor por sentido e dia</td>
+</tr>
+</tbody>
+</table>
+<p>Em <code>apply(V, c(1, 3), sum)</code> não retiramos as ausências. Desejamos o total diário de cada pessoa. A volta de B na terça é desconhecida, portanto seu total diário também é desconhecido. Em <code>apply(V, 3, mean, na.rm = TRUE)</code>, a pergunta se refere aos trechos observados. Há seis na segunda e cinco na terça.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+O que realmente aumentou de segunda para terça?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A média dos trechos registrados passou de <span class="math inline">\(245/6\approx40{,}83\)</span> para <span class="math inline">\(225/5=45\)</span> minutos. Os conjuntos comparados têm composições distintas. Para comparar as mesmas posições, retire também a volta de B da segunda. A média de segunda entre os cinco pares observados passa a <span class="math inline">\((245-35)/5=42\)</span> minutos. A diferença entre os dias, para esses pares, é 3 minutos.</p>
+<p>No RStudio, crie <code>s &lt;- V[, , "seg"]</code>, <code>t2 &lt;- V[, , "ter"]</code> e <code>pares &lt;- !is.na(s) &amp; !is.na(t2)</code>. Confira <code>mean(t2[pares] - s[pares])</code>. Essa é uma comparação descritiva das posições observadas nos dois dias. Ela não demonstra a causa da mudança.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="exercícios-interativos-de-fixação" class="level2" data-number="4.11">
+<h2 data-number="4.11" class="anchored" data-anchor-id="exercícios-interativos-de-fixação"><span class="header-section-number">4.11</span> Exercícios interativos de fixação</h2>
+<p>Mantenha as atribuições iniciais no começo do editor e na ordem indicada. Escreva sua solução abaixo delas. A última expressão deve produzir o objeto pedido. O corretor também testa outros dados. Sempre que o enunciado pedir uma matriz, preserve as dimensões, inclusive se restar apenas uma linha ou coluna.</p>
+<p>Faça primeiro um esboço da saída no caderno. Se precisar de ajuda, use <strong>Show Hint</strong> e, depois, <strong>Next Hint</strong>. Ao acertar, registre uma alteração de entrada que revelaria um erro em uma solução aparentemente convincente.</p>
+<section id="exercício-1-reconstruir-fichas" class="level3" data-number="4.11.1">
+<h3 data-number="4.11.1" class="anchored" data-anchor-id="exercício-1-reconstruir-fichas"><span class="header-section-number">4.11.1</span> Exercício 1 — Reconstruir fichas</h3>
+<p>Cada pessoa informou dois tempos consecutivos em <code>v</code>. Construa uma matriz com uma linha por pessoa e duas colunas. O vetor terá comprimento par e pelo menos duas medidas.</p>
+<div>
+<div id="webr-13" class="exercise-cell">
+
+</div>
+<script type="webr-13-contents">
+eyJjb2RlIjoidiA8LSBjKDI1LDMwLDQwLDM1LDU1LDYwKVxuIyBFc2NyZXZhIHN1YSBzb2x1w6fDo28gYXF1aS4iLCJhdHRyIjp7ImV2YWwiOnRydWUsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDQtZXgxIn19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex1">
+<p><strong>Dica 1.</strong> Desenhe a primeira linha e indique quais elementos de v a ocupam.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex1">
+<p><strong>Dica 2.</strong> Informe a quantidade de colunas e a ordem de preenchimento. O número de pessoas pode mudar.</p>
+</div>
+<script type="exercise-check-cap4-ex1-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgcHJvZ3JhbWEgPC0gcGFyc2UodGV4dCA9IHBhc3RlKC51c2VyX2NvZGUsIGNvbGxhcHNlID0gXCJcXG5cIikpXG4gIG5vbWVzIDwtIGMoXCJ2XCIpXG4gIG4gPC0gbGVuZ3RoKG5vbWVzKVxuICBpZiAobGVuZ3RoKHByb2dyYW1hKSA8PSBuKSByZXR1cm4oXCJBY3Jlc2NlbnRlIHN1YSBzb2x1w6fDo28gYWJhaXhvIGRvcyBkYWRvcy5cIilcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIHtcbiAgICBhIDwtIHByb2dyYW1hW1tpXV1cbiAgICBpZiAoIWlzLmNhbGwoYSkgfHwgIShhcy5jaGFyYWN0ZXIoYVtbMV1dKVsxXSAlaW4lIGMoXCI8LVwiLCBcIj1cIikpIHx8XG4gICAgICAgICFpZGVudGljYWwoYVtbMl1dLCBhcy5uYW1lKG5vbWVzW2ldKSkpIHJldHVybihcIlByZXNlcnZlIG9zIG5vbWVzIGUgYSBvcmRlbSBkYXMgbGluaGFzIGRlIGVudHJhZGEuXCIpXG4gIH1cbiAgY29ycG8gPC0gcHJvZ3JhbWFbLXNlcV9sZW4obildXG4gIGluaSA8LSBuZXcuZW52KHBhcmVudCA9IGJhc2VlbnYoKSlcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIGV2YWwocHJvZ3JhbWFbW2ldXSwgaW5pKVxuICBjYXNvcyA8LSBsaXN0KG1nZXQobm9tZXMsIGluaSksIGxpc3QoYygzLDgsMiw2KSksIGxpc3QoYyg3LDkpKSwgbGlzdCgxOjgpKVxuICBmb3IgKGogaW4gc2VxX2Fsb25nKGNhc29zKSkge1xuICAgIGQgPC0gY2Fzb3NbW2pdXVxuICAgIG5hbWVzKGQpIDwtIG5vbWVzXG4gICAgYWx2byA8LSBldmFsKHF1b3RlKG1hdHJpeCh2LCBuY29sID0gMiwgYnlyb3cgPSBUUlVFKSksIGxpc3QyZW52KGQsIHBhcmVudD1iYXNlZW52KCkpKVxuICAgIG9idGlkbyA8LSBpZiAoaiA9PSAxTCkgLnJlc3VsdCBlbHNlIGV2YWwoY29ycG8sIGxpc3QyZW52KGQsIHBhcmVudD1iYXNlZW52KCkpKVxuICAgIGlmICghaXMubnVtZXJpYyhvYnRpZG8pIHx8ICFpZGVudGljYWwoZGltKG9idGlkbyksZGltKGFsdm8pKSB8fFxuICAgICAgICBsZW5ndGgob2J0aWRvKSE9bGVuZ3RoKGFsdm8pIHx8XG4gICAgICAgICFpc1RSVUUoYWxsLmVxdWFsKGFzLm51bWVyaWMob2J0aWRvKSxhcy5udW1lcmljKGFsdm8pKSkpIHJldHVybihcIlZlcmlmaXF1ZSBzZSBjYWRhIHBhciBjb25zZWN1dGl2byBvY3VwYSB1bWEgbGluaGEsIGluY2x1c2l2ZSBxdWFuZG8gaMOhIHVtYSBzw7MgcGVzc29hLlwiKVxuICB9XG4gIE5VTExcbn1cbm1zZyA8LSB0cnlDYXRjaChhdmFsaWFyKCksZXJyb3I9ZnVuY3Rpb24oZSkgXCJSZXZpc2UgYXMgZW50cmFkYXMgZSBjb25maXJhIHNlIG8gY8OhbGN1bG8gZnVuY2lvbmEgY29tIG91dHJhcyBkaW1lbnPDtWVzLlwiKVxubGlzdChjb3JyZWN0PWlzLm51bGwobXNnKSxtZXNzYWdlPWlmKGlzLm51bGwobXNnKSkgXCJPcyBwYXJlcyBmb3JhbSBwcmVzZXJ2YWRvcy4gSW5kaXF1ZSBhIG9yaWdlbSBkYSBzZWd1bmRhIGNvbHVuYS5cIiBlbHNlIG1zZykiLCJhdHRyIjp7ImV2YWwiOnRydWUsImNoZWNrIjp0cnVlLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZXhlcmNpc2UiOiJjYXA0LWV4MSJ9fQ==
+</script>
+</section>
+<section id="exercício-2-selecionar-sem-perder-a-forma" class="level3" data-number="4.11.2">
+<h3 data-number="4.11.2" class="anchored" data-anchor-id="exercício-2-selecionar-sem-perder-a-forma"><span class="header-section-number">4.11.2</span> Exercício 2 — Selecionar sem perder a forma</h3>
+<p>Devolva as linhas de <code>M</code> indicadas por <code>idx</code>, na ordem pedida, com todas as colunas. A saída deve ser uma matriz mesmo se o índice tiver comprimento um ou zero.</p>
+<div>
+<div id="webr-15" class="exercise-cell">
+
+</div>
+<script type="webr-15-contents">
+eyJjb2RlIjoiTSA8LSBtYXRyaXgoMToxMiw0KVxuaWR4IDwtIGMoMywxKVxuIyBFc2NyZXZhIHN1YSBzb2x1w6fDo28gYXF1aS4iLCJhdHRyIjp7ImV2YWwiOnRydWUsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDQtZXgyIn19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex2">
+<p><strong>Dica 1.</strong> Use a vírgula para separar as linhas das colunas.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex2">
+<p><strong>Dica 2.</strong> O argumento drop controla a simplificação das dimensões.</p>
+</div>
+<script type="exercise-check-cap4-ex2-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgcHJvZ3JhbWEgPC0gcGFyc2UodGV4dCA9IHBhc3RlKC51c2VyX2NvZGUsIGNvbGxhcHNlID0gXCJcXG5cIikpXG4gIG5vbWVzIDwtIGMoXCJNXCIsXCJpZHhcIilcbiAgbiA8LSBsZW5ndGgobm9tZXMpXG4gIGlmIChsZW5ndGgocHJvZ3JhbWEpIDw9IG4pIHJldHVybihcIkFjcmVzY2VudGUgc3VhIHNvbHXDp8OjbyBhYmFpeG8gZG9zIGRhZG9zLlwiKVxuICBmb3IgKGkgaW4gc2VxX2xlbihuKSkge1xuICAgIGEgPC0gcHJvZ3JhbWFbW2ldXVxuICAgIGlmICghaXMuY2FsbChhKSB8fCAhKGFzLmNoYXJhY3RlcihhW1sxXV0pWzFdICVpbiUgYyhcIjwtXCIsIFwiPVwiKSkgfHxcbiAgICAgICAgIWlkZW50aWNhbChhW1syXV0sIGFzLm5hbWUobm9tZXNbaV0pKSkgcmV0dXJuKFwiUHJlc2VydmUgb3Mgbm9tZXMgZSBhIG9yZGVtIGRhcyBsaW5oYXMgZGUgZW50cmFkYS5cIilcbiAgfVxuICBjb3JwbyA8LSBwcm9ncmFtYVstc2VxX2xlbihuKV1cbiAgaW5pIDwtIG5ldy5lbnYocGFyZW50ID0gYmFzZWVudigpKVxuICBmb3IgKGkgaW4gc2VxX2xlbihuKSkgZXZhbChwcm9ncmFtYVtbaV1dLCBpbmkpXG4gIGNhc29zIDwtIGxpc3QobWdldChub21lcywgaW5pKSwgbGlzdChtYXRyaXgoMTE6MTYsMyksMiksIGxpc3QobWF0cml4KDE6NiwyKSxpbnRlZ2VyKDApKSwgbGlzdChtYXRyaXgoMTozLDMpLGMoMSwxKSkpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2Fzb3MpKSB7XG4gICAgZCA8LSBjYXNvc1tbal1dXG4gICAgbmFtZXMoZCkgPC0gbm9tZXNcbiAgICBhbHZvIDwtIGV2YWwocXVvdGUoTVtpZHgsICwgZHJvcCA9IEZBTFNFXSksIGxpc3QyZW52KGQsIHBhcmVudD1iYXNlZW52KCkpKVxuICAgIG9idGlkbyA8LSBpZiAoaiA9PSAxTCkgLnJlc3VsdCBlbHNlIGV2YWwoY29ycG8sIGxpc3QyZW52KGQsIHBhcmVudD1iYXNlZW52KCkpKVxuICAgIGlmICghaXMubnVtZXJpYyhvYnRpZG8pIHx8ICFpZGVudGljYWwoZGltKG9idGlkbyksZGltKGFsdm8pKSB8fFxuICAgICAgICBsZW5ndGgob2J0aWRvKSE9bGVuZ3RoKGFsdm8pIHx8XG4gICAgICAgICFpc1RSVUUoYWxsLmVxdWFsKGFzLm51bWVyaWMob2J0aWRvKSxhcy5udW1lcmljKGFsdm8pKSkpIHJldHVybihcIkNvbmZpcmEgYSBvcmRlbSwgYXMgcmVwZXRpw6fDtWVzIGUgYXMgZGltZW5zw7VlcyBxdWFuZG8gdW1hIMO6bmljYSBsaW5oYSBwZXJtYW5lY2UuXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIlJldmlzZSBhcyBlbnRyYWRhcyBlIGNvbmZpcmEgc2UgbyBjw6FsY3VsbyBmdW5jaW9uYSBjb20gb3V0cmFzIGRpbWVuc8O1ZXMuXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkEgc2VsZcOnw6NvIG1hbnRldmUgYSBlc3RydXR1cmEgcmV0YW5ndWxhci4gRXhwbGlxdWUgbyBjYXNvIGRlIHplcm8gbGluaGFzLlwiIGVsc2UgbXNnKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiY2hlY2siOnRydWUsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDQtZXgyIn19
+</script>
+</section>
+<section id="exercício-3-quantas-medições-conhecidas" class="level3" data-number="4.11.3">
+<h3 data-number="4.11.3" class="anchored" data-anchor-id="exercício-3-quantas-medições-conhecidas"><span class="header-section-number">4.11.3</span> Exercício 3 — Quantas medições conhecidas?</h3>
+<p>Para cada coluna de <code>M</code>, conte as posições que não são ausentes. Devolva um vetor de contagens, na ordem das colunas. Zero é um valor conhecido.</p>
+<div>
+<div id="webr-17" class="exercise-cell">
+
+</div>
+<script type="webr-17-contents">
+eyJjb2RlIjoiTSA8LSBtYXRyaXgoYygwLE5BLDMsNCw1LDYpLDMpXG4jIEVzY3JldmEgc3VhIHNvbHXDp8OjbyBhcXVpLiIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImV4ZXJjaXNlIjoiY2FwNC1leDMifX0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex3">
+<p><strong>Dica 1.</strong> Construa primeiro uma matriz lógica que identifique os dados conhecidos.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex3">
+<p><strong>Dica 2.</strong> Somar valores lógicos por coluna permite contar os verdadeiros.</p>
+</div>
+<script type="exercise-check-cap4-ex3-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgcHJvZ3JhbWEgPC0gcGFyc2UodGV4dCA9IHBhc3RlKC51c2VyX2NvZGUsIGNvbGxhcHNlID0gXCJcXG5cIikpXG4gIG5vbWVzIDwtIGMoXCJNXCIpXG4gIG4gPC0gbGVuZ3RoKG5vbWVzKVxuICBpZiAobGVuZ3RoKHByb2dyYW1hKSA8PSBuKSByZXR1cm4oXCJBY3Jlc2NlbnRlIHN1YSBzb2x1w6fDo28gYWJhaXhvIGRvcyBkYWRvcy5cIilcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIHtcbiAgICBhIDwtIHByb2dyYW1hW1tpXV1cbiAgICBpZiAoIWlzLmNhbGwoYSkgfHwgIShhcy5jaGFyYWN0ZXIoYVtbMV1dKVsxXSAlaW4lIGMoXCI8LVwiLCBcIj1cIikpIHx8XG4gICAgICAgICFpZGVudGljYWwoYVtbMl1dLCBhcy5uYW1lKG5vbWVzW2ldKSkpIHJldHVybihcIlByZXNlcnZlIG9zIG5vbWVzIGUgYSBvcmRlbSBkYXMgbGluaGFzIGRlIGVudHJhZGEuXCIpXG4gIH1cbiAgY29ycG8gPC0gcHJvZ3JhbWFbLXNlcV9sZW4obildXG4gIGluaSA8LSBuZXcuZW52KHBhcmVudCA9IGJhc2VlbnYoKSlcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIGV2YWwocHJvZ3JhbWFbW2ldXSwgaW5pKVxuICBjYXNvcyA8LSBsaXN0KG1nZXQobm9tZXMsIGluaSksIGxpc3QobWF0cml4KGMoTkEsTkEsMSxOQSwwLDIpLDIpKSwgbGlzdChtYXRyaXgoYygwLE5BLDApLG5jb2w9MSkpLCBsaXN0KG1hdHJpeChjKDIsTkEsNyksbnJvdz0xKSkpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2Fzb3MpKSB7XG4gICAgZCA8LSBjYXNvc1tbal1dXG4gICAgbmFtZXMoZCkgPC0gbm9tZXNcbiAgICBhbHZvIDwtIGV2YWwocXVvdGUoY29sU3VtcyghaXMubmEoTSkpKSwgbGlzdDJlbnYoZCwgcGFyZW50PWJhc2VlbnYoKSkpXG4gICAgb2J0aWRvIDwtIGlmIChqID09IDFMKSAucmVzdWx0IGVsc2UgZXZhbChjb3JwbywgbGlzdDJlbnYoZCwgcGFyZW50PWJhc2VlbnYoKSkpXG4gICAgaWYgKCFpcy5udW1lcmljKG9idGlkbykgfHwgIWlkZW50aWNhbChkaW0ob2J0aWRvKSxkaW0oYWx2bykpIHx8XG4gICAgICAgIGxlbmd0aChvYnRpZG8pIT1sZW5ndGgoYWx2bykgfHxcbiAgICAgICAgIWlzVFJVRShhbGwuZXF1YWwoYXMubnVtZXJpYyhvYnRpZG8pLGFzLm51bWVyaWMoYWx2bykpKSkgcmV0dXJuKFwiQ2FkYSBjb2x1bmEgcHJlY2lzYSBnZXJhciB1bWEgY29udGFnZW0uIFByZXNlcnZlIHplcm9zIG9ic2VydmFkb3MgZSBkZXNjYXJ0ZSBzb21lbnRlIGF1c8OqbmNpYXMuXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIlJldmlzZSBhcyBlbnRyYWRhcyBlIGNvbmZpcmEgc2UgbyBjw6FsY3VsbyBmdW5jaW9uYSBjb20gb3V0cmFzIGRpbWVuc8O1ZXMuXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkFzIGNvbnRhZ2VucyBlc3TDo28gY29ycmV0YXMuIEVtIHF1YWwgY29sdW5hIHVtYSBtw6lkaWEgcG9kZXJpYSBmaWNhciBpbmRlZmluaWRhP1wiIGVsc2UgbXNnKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiY2hlY2siOnRydWUsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDQtZXgzIn19
+</script>
+</section>
+<section id="exercício-4-totais-de-dias-completos" class="level3" data-number="4.11.4">
+<h3 data-number="4.11.4" class="anchored" data-anchor-id="exercício-4-totais-de-dias-completos"><span class="header-section-number">4.11.4</span> Exercício 4 — Totais de dias completos</h3>
+<p>Cada linha de <code>M</code> é um estudante. Selecione as linhas que não têm nenhuma ausência e devolva o vetor dos totais dessas linhas, na ordem original. Se não houver nenhuma linha completa, devolva um vetor numérico vazio.</p>
+<div>
+<div id="webr-19" class="exercise-cell">
+
+</div>
+<script type="webr-19-contents">
+eyJjb2RlIjoiTSA8LSBtYXRyaXgoYygyNSw0MCw1NSwzMCxOQSw2MCksMylcbiMgRXNjcmV2YSBzdWEgc29sdcOnw6NvIGFxdWkuIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZXhlcmNpc2UiOiJjYXA0LWV4NCJ9fQ==
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex4">
+<p><strong>Dica 1.</strong> Compare o número de dados conhecidos por linha com o número de colunas.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex4">
+<p><strong>Dica 2.</strong> Selecione linhas preservando a matriz ou selecione os resultados depois de calcular os totais.</p>
+</div>
+<script type="exercise-check-cap4-ex4-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgcHJvZ3JhbWEgPC0gcGFyc2UodGV4dCA9IHBhc3RlKC51c2VyX2NvZGUsIGNvbGxhcHNlID0gXCJcXG5cIikpXG4gIG5vbWVzIDwtIGMoXCJNXCIpXG4gIG4gPC0gbGVuZ3RoKG5vbWVzKVxuICBpZiAobGVuZ3RoKHByb2dyYW1hKSA8PSBuKSByZXR1cm4oXCJBY3Jlc2NlbnRlIHN1YSBzb2x1w6fDo28gYWJhaXhvIGRvcyBkYWRvcy5cIilcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIHtcbiAgICBhIDwtIHByb2dyYW1hW1tpXV1cbiAgICBpZiAoIWlzLmNhbGwoYSkgfHwgIShhcy5jaGFyYWN0ZXIoYVtbMV1dKVsxXSAlaW4lIGMoXCI8LVwiLCBcIj1cIikpIHx8XG4gICAgICAgICFpZGVudGljYWwoYVtbMl1dLCBhcy5uYW1lKG5vbWVzW2ldKSkpIHJldHVybihcIlByZXNlcnZlIG9zIG5vbWVzIGUgYSBvcmRlbSBkYXMgbGluaGFzIGRlIGVudHJhZGEuXCIpXG4gIH1cbiAgY29ycG8gPC0gcHJvZ3JhbWFbLXNlcV9sZW4obildXG4gIGluaSA8LSBuZXcuZW52KHBhcmVudCA9IGJhc2VlbnYoKSlcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIGV2YWwocHJvZ3JhbWFbW2ldXSwgaW5pKVxuICBjYXNvcyA8LSBsaXN0KG1nZXQobm9tZXMsIGluaSksIGxpc3QobWF0cml4KGMoMSxOQSwzLE5BLDUsNiksMikpLCBsaXN0KG1hdHJpeChjKE5BLDIsMyxOQSksMikpLCBsaXN0KG1hdHJpeChjKDAsMSwzKSxuY29sPTEpKSlcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjYXNvcykpIHtcbiAgICBkIDwtIGNhc29zW1tqXV1cbiAgICBuYW1lcyhkKSA8LSBub21lc1xuICAgIGFsdm8gPC0gZXZhbChxdW90ZShyb3dTdW1zKE0pW3Jvd1N1bXMoaXMubmEoTSkpID09IDBdKSwgbGlzdDJlbnYoZCwgcGFyZW50PWJhc2VlbnYoKSkpXG4gICAgb2J0aWRvIDwtIGlmIChqID09IDFMKSAucmVzdWx0IGVsc2UgZXZhbChjb3JwbywgbGlzdDJlbnYoZCwgcGFyZW50PWJhc2VlbnYoKSkpXG4gICAgaWYgKCFpcy5udW1lcmljKG9idGlkbykgfHwgIWlkZW50aWNhbChkaW0ob2J0aWRvKSxkaW0oYWx2bykpIHx8XG4gICAgICAgIGxlbmd0aChvYnRpZG8pIT1sZW5ndGgoYWx2bykgfHxcbiAgICAgICAgIWlzVFJVRShhbGwuZXF1YWwoYXMubnVtZXJpYyhvYnRpZG8pLGFzLm51bWVyaWMoYWx2bykpKSkgcmV0dXJuKFwiUmV0aXJlIGFzIGxpbmhhcyBpbmNvbXBsZXRhcyBlIHByZXNlcnZlIG8gdG90YWwgZGUgY2FkYSBsaW5oYSBjb21wbGV0YSwgaW5jbHVzaXZlIHF1YW5kbyBmb3IgemVyby5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiUmV2aXNlIGFzIGVudHJhZGFzIGUgY29uZmlyYSBzZSBvIGPDoWxjdWxvIGZ1bmNpb25hIGNvbSBvdXRyYXMgZGltZW5zw7Vlcy5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksbWVzc2FnZT1pZihpcy5udWxsKG1zZykpIFwiVm9jw6ogc2VwYXJvdSBvcyB0b3RhaXMgY29tcGxldG9zIGRvcyBwYXJjaWFpcy4gRXhwbGlxdWUgbyBlZmVpdG8gZGUgdW1hIGF1c8OqbmNpYS5cIiBlbHNlIG1zZykiLCJhdHRyIjp7ImV2YWwiOnRydWUsImNoZWNrIjp0cnVlLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZXhlcmNpc2UiOiJjYXA0LWV4NCJ9fQ==
+</script>
+</section>
+<section id="exercício-5-centrar-as-colunas" class="level3" data-number="4.11.5">
+<h3 data-number="4.11.5" class="anchored" data-anchor-id="exercício-5-centrar-as-colunas"><span class="header-section-number">4.11.5</span> Exercício 5 — Centrar as colunas</h3>
+<p>De cada medida de <code>M</code>, subtraia a média da sua própria coluna. Devolva uma matriz com as dimensões originais. Não há ausências.</p>
+<div>
+<div id="webr-21" class="exercise-cell">
+
+</div>
+<script type="webr-21-contents">
+eyJjb2RlIjoiTSA8LSBtYXRyaXgoYygyLDQsNiwxMCwxNSwyMCksMylcbiMgRXNjcmV2YSBzdWEgc29sdcOnw6NvIGFxdWkuIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZXhlcmNpc2UiOiJjYXA0LWV4NSJ9fQ==
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex5">
+<p><strong>Dica 1.</strong> Calcule as médias das colunas e veja se os ajustes estão associados ao eixo correto.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex5">
+<p><strong>Dica 2.</strong> Consulte sweep() com MARGIN igual a 2. Outra estratégia é transpor, subtrair e transpor de volta.</p>
+</div>
+<script type="exercise-check-cap4-ex5-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgcHJvZ3JhbWEgPC0gcGFyc2UodGV4dCA9IHBhc3RlKC51c2VyX2NvZGUsIGNvbGxhcHNlID0gXCJcXG5cIikpXG4gIG5vbWVzIDwtIGMoXCJNXCIpXG4gIG4gPC0gbGVuZ3RoKG5vbWVzKVxuICBpZiAobGVuZ3RoKHByb2dyYW1hKSA8PSBuKSByZXR1cm4oXCJBY3Jlc2NlbnRlIHN1YSBzb2x1w6fDo28gYWJhaXhvIGRvcyBkYWRvcy5cIilcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIHtcbiAgICBhIDwtIHByb2dyYW1hW1tpXV1cbiAgICBpZiAoIWlzLmNhbGwoYSkgfHwgIShhcy5jaGFyYWN0ZXIoYVtbMV1dKVsxXSAlaW4lIGMoXCI8LVwiLCBcIj1cIikpIHx8XG4gICAgICAgICFpZGVudGljYWwoYVtbMl1dLCBhcy5uYW1lKG5vbWVzW2ldKSkpIHJldHVybihcIlByZXNlcnZlIG9zIG5vbWVzIGUgYSBvcmRlbSBkYXMgbGluaGFzIGRlIGVudHJhZGEuXCIpXG4gIH1cbiAgY29ycG8gPC0gcHJvZ3JhbWFbLXNlcV9sZW4obildXG4gIGluaSA8LSBuZXcuZW52KHBhcmVudCA9IGJhc2VlbnYoKSlcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIGV2YWwocHJvZ3JhbWFbW2ldXSwgaW5pKVxuICBjYXNvcyA8LSBsaXN0KG1nZXQobm9tZXMsIGluaSksIGxpc3QobWF0cml4KGMoMyw1LDQsNiw4LDEyKSwyKSksIGxpc3QobWF0cml4KGMoNCw3LDgpLG5yb3c9MSkpLCBsaXN0KG1hdHJpeChjKDQsNyw4KSxuY29sPTEpKSlcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjYXNvcykpIHtcbiAgICBkIDwtIGNhc29zW1tqXV1cbiAgICBuYW1lcyhkKSA8LSBub21lc1xuICAgIGFsdm8gPC0gZXZhbChxdW90ZShzd2VlcChNLCAyLCBjb2xNZWFucyhNKSwgRlVOID0gXCItXCIpKSwgbGlzdDJlbnYoZCwgcGFyZW50PWJhc2VlbnYoKSkpXG4gICAgb2J0aWRvIDwtIGlmIChqID09IDFMKSAucmVzdWx0IGVsc2UgZXZhbChjb3JwbywgbGlzdDJlbnYoZCwgcGFyZW50PWJhc2VlbnYoKSkpXG4gICAgaWYgKCFpcy5udW1lcmljKG9idGlkbykgfHwgIWlkZW50aWNhbChkaW0ob2J0aWRvKSxkaW0oYWx2bykpIHx8XG4gICAgICAgIGxlbmd0aChvYnRpZG8pIT1sZW5ndGgoYWx2bykgfHxcbiAgICAgICAgIWlzVFJVRShhbGwuZXF1YWwoYXMubnVtZXJpYyhvYnRpZG8pLGFzLm51bWVyaWMoYWx2bykpKSkgcmV0dXJuKFwiQ29uZmlyYSBvIGVpeG8gZGUgc3VidHJhw6fDo28uIEEgbcOpZGlhIGRlIGNhZGEgY29sdW5hIGNlbnRyYWRhIGRldmUgZmljYXIgcHLDs3hpbWEgZGUgemVyby5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiUmV2aXNlIGFzIGVudHJhZGFzIGUgY29uZmlyYSBzZSBvIGPDoWxjdWxvIGZ1bmNpb25hIGNvbSBvdXRyYXMgZGltZW5zw7Vlcy5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksbWVzc2FnZT1pZihpcy5udWxsKG1zZykpIFwiQSBjZW50cmFsaXphw6fDo28gcHJlc2Vydm91IGFzIGRpbWVuc8O1ZXMuIENvbmZpcmEgYXMgbcOpZGlhcyBkYXMgbm92YXMgY29sdW5hcy5cIiBlbHNlIG1zZykiLCJhdHRyIjp7ImV2YWwiOnRydWUsImNoZWNrIjp0cnVlLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZXhlcmNpc2UiOiJjYXA0LWV4NSJ9fQ==
+</script>
+</section>
+<section id="exercício-6-combinar-notas-e-pesos" class="level3" data-number="4.11.6">
+<h3 data-number="4.11.6" class="anchored" data-anchor-id="exercício-6-combinar-notas-e-pesos"><span class="header-section-number">4.11.6</span> Exercício 6 — Combinar notas e pesos</h3>
+<p>As linhas de <code>N</code> representam estudantes e as colunas, atividades. O vetor <code>w</code> traz pesos positivos na ordem das atividades. Produza uma matriz de uma coluna com a média ponderada de cada estudante, mesmo quando os pesos não somarem um.</p>
+<div>
+<div id="webr-23" class="exercise-cell">
+
+</div>
+<script type="webr-23-contents">
+eyJjb2RlIjoiTiA8LSByYmluZChjKDgsNiksYyg1LDkpLGMoNyw3KSlcbncgPC0gYygyLDMpXG4jIEVzY3JldmEgc3VhIHNvbHXDp8OjbyBhcXVpLiIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImV4ZXJjaXNlIjoiY2FwNC1leDYifX0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex6">
+<p><strong>Dica 1.</strong> Divida cada peso pela soma dos pesos.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex6">
+<p><strong>Dica 2.</strong> O produto de uma matriz com p colunas por uma coluna de p pesos gera uma coluna de resultados.</p>
+</div>
+<script type="exercise-check-cap4-ex6-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgcHJvZ3JhbWEgPC0gcGFyc2UodGV4dCA9IHBhc3RlKC51c2VyX2NvZGUsIGNvbGxhcHNlID0gXCJcXG5cIikpXG4gIG5vbWVzIDwtIGMoXCJOXCIsXCJ3XCIpXG4gIG4gPC0gbGVuZ3RoKG5vbWVzKVxuICBpZiAobGVuZ3RoKHByb2dyYW1hKSA8PSBuKSByZXR1cm4oXCJBY3Jlc2NlbnRlIHN1YSBzb2x1w6fDo28gYWJhaXhvIGRvcyBkYWRvcy5cIilcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIHtcbiAgICBhIDwtIHByb2dyYW1hW1tpXV1cbiAgICBpZiAoIWlzLmNhbGwoYSkgfHwgIShhcy5jaGFyYWN0ZXIoYVtbMV1dKVsxXSAlaW4lIGMoXCI8LVwiLCBcIj1cIikpIHx8XG4gICAgICAgICFpZGVudGljYWwoYVtbMl1dLCBhcy5uYW1lKG5vbWVzW2ldKSkpIHJldHVybihcIlByZXNlcnZlIG9zIG5vbWVzIGUgYSBvcmRlbSBkYXMgbGluaGFzIGRlIGVudHJhZGEuXCIpXG4gIH1cbiAgY29ycG8gPC0gcHJvZ3JhbWFbLXNlcV9sZW4obildXG4gIGluaSA8LSBuZXcuZW52KHBhcmVudCA9IGJhc2VlbnYoKSlcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIGV2YWwocHJvZ3JhbWFbW2ldXSwgaW5pKVxuICBjYXNvcyA8LSBsaXN0KG1nZXQobm9tZXMsIGluaSksIGxpc3QobWF0cml4KDE6NiwyKSxjKDEsMiwxKSksIGxpc3QobWF0cml4KGMoOCw0KSwxKSxjKDAuNSwwLjUpKSwgbGlzdChtYXRyaXgoYyg0LDUpLDIpLDMpKVxuICBmb3IgKGogaW4gc2VxX2Fsb25nKGNhc29zKSkge1xuICAgIGQgPC0gY2Fzb3NbW2pdXVxuICAgIG5hbWVzKGQpIDwtIG5vbWVzXG4gICAgYWx2byA8LSBldmFsKHF1b3RlKE4gJSolICh3IC8gc3VtKHcpKSksIGxpc3QyZW52KGQsIHBhcmVudD1iYXNlZW52KCkpKVxuICAgIG9idGlkbyA8LSBpZiAoaiA9PSAxTCkgLnJlc3VsdCBlbHNlIGV2YWwoY29ycG8sIGxpc3QyZW52KGQsIHBhcmVudD1iYXNlZW52KCkpKVxuICAgIGlmICghaXMubnVtZXJpYyhvYnRpZG8pIHx8ICFpZGVudGljYWwoZGltKG9idGlkbyksZGltKGFsdm8pKSB8fFxuICAgICAgICBsZW5ndGgob2J0aWRvKSE9bGVuZ3RoKGFsdm8pIHx8XG4gICAgICAgICFpc1RSVUUoYWxsLmVxdWFsKGFzLm51bWVyaWMob2J0aWRvKSxhcy5udW1lcmljKGFsdm8pKSkpIHJldHVybihcIkNvbmZpcmEgYSBzb21hIGRvcyBwZXNvcyBlIHByZXNlcnZlIHVtYSBtYXRyaXogY29tIHVtYSBjb2x1bmEsIG1lc21vIHBhcmEgdW1hIHBlc3NvYS5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiUmV2aXNlIGFzIGVudHJhZGFzIGUgY29uZmlyYSBzZSBvIGPDoWxjdWxvIGZ1bmNpb25hIGNvbSBvdXRyYXMgZGltZW5zw7Vlcy5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksbWVzc2FnZT1pZihpcy5udWxsKG1zZykpIFwiQXMgbcOpZGlhcyBwb25kZXJhZGFzIGZvcmFtIGNhbGN1bGFkYXMuIFBvciBxdWUgbXVsdGlwbGljYXIgdG9kb3Mgb3MgcGVzb3MgcG9yIGRvaXMgbsOjbyBhbHRlcmEgbyByZXN1bHRhZG8/XCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjaGVjayI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImV4ZXJjaXNlIjoiY2FwNC1leDYifX0=
+</script>
+</section>
+<section id="exercício-7-recuperar-durações" class="level3" data-number="4.11.7">
+<h3 data-number="4.11.7" class="anchored" data-anchor-id="exercício-7-recuperar-durações"><span class="header-section-number">4.11.7</span> Exercício 7 — Recuperar durações</h3>
+<p>A matriz quadrada não singular <code>A</code> contém quantidades de tarefas e o vetor <code>b</code> contém os totais. Devolva como vetor a solução do sistema. Depois de acertar, confira no papel o primeiro total.</p>
+<div>
+<div id="webr-25" class="exercise-cell">
+
+</div>
+<script type="webr-25-contents">
+eyJjb2RlIjoiQSA8LSByYmluZChjKDIsMSksYygxLDIpKVxuYiA8LSBjKDEwMCwxMTApXG4jIEVzY3JldmEgc3VhIHNvbHXDp8OjbyBhcXVpLiIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImV4ZXJjaXNlIjoiY2FwNC1leDcifX0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex7">
+<p><strong>Dica 1.</strong> As durações são as incógnitas. O que deve resultar do produto de A pela solução?</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex7">
+<p><strong>Dica 2.</strong> Consulte a forma de solve() que recebe a matriz e o vetor de totais.</p>
+</div>
+<script type="exercise-check-cap4-ex7-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgcHJvZ3JhbWEgPC0gcGFyc2UodGV4dCA9IHBhc3RlKC51c2VyX2NvZGUsIGNvbGxhcHNlID0gXCJcXG5cIikpXG4gIG5vbWVzIDwtIGMoXCJBXCIsXCJiXCIpXG4gIG4gPC0gbGVuZ3RoKG5vbWVzKVxuICBpZiAobGVuZ3RoKHByb2dyYW1hKSA8PSBuKSByZXR1cm4oXCJBY3Jlc2NlbnRlIHN1YSBzb2x1w6fDo28gYWJhaXhvIGRvcyBkYWRvcy5cIilcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIHtcbiAgICBhIDwtIHByb2dyYW1hW1tpXV1cbiAgICBpZiAoIWlzLmNhbGwoYSkgfHwgIShhcy5jaGFyYWN0ZXIoYVtbMV1dKVsxXSAlaW4lIGMoXCI8LVwiLCBcIj1cIikpIHx8XG4gICAgICAgICFpZGVudGljYWwoYVtbMl1dLCBhcy5uYW1lKG5vbWVzW2ldKSkpIHJldHVybihcIlByZXNlcnZlIG9zIG5vbWVzIGUgYSBvcmRlbSBkYXMgbGluaGFzIGRlIGVudHJhZGEuXCIpXG4gIH1cbiAgY29ycG8gPC0gcHJvZ3JhbWFbLXNlcV9sZW4obildXG4gIGluaSA8LSBuZXcuZW52KHBhcmVudCA9IGJhc2VlbnYoKSlcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIGV2YWwocHJvZ3JhbWFbW2ldXSwgaW5pKVxuICBjYXNvcyA8LSBsaXN0KG1nZXQobm9tZXMsIGluaSksIGxpc3QocmJpbmQoYygxLDIpLGMoMywxKSksYygxMCwxNSkpLCBsaXN0KGRpYWcoYygyLDMsNCkpLGMoOCw5LDIwKSksIGxpc3QobWF0cml4KDUsMSksMjApKVxuICBmb3IgKGogaW4gc2VxX2Fsb25nKGNhc29zKSkge1xuICAgIGQgPC0gY2Fzb3NbW2pdXVxuICAgIG5hbWVzKGQpIDwtIG5vbWVzXG4gICAgYWx2byA8LSBldmFsKHF1b3RlKHNvbHZlKEEsIGIpKSwgbGlzdDJlbnYoZCwgcGFyZW50PWJhc2VlbnYoKSkpXG4gICAgb2J0aWRvIDwtIGlmIChqID09IDFMKSAucmVzdWx0IGVsc2UgZXZhbChjb3JwbywgbGlzdDJlbnYoZCwgcGFyZW50PWJhc2VlbnYoKSkpXG4gICAgaWYgKCFpcy5udW1lcmljKG9idGlkbykgfHwgIWlkZW50aWNhbChkaW0ob2J0aWRvKSxkaW0oYWx2bykpIHx8XG4gICAgICAgIGxlbmd0aChvYnRpZG8pIT1sZW5ndGgoYWx2bykgfHxcbiAgICAgICAgIWlzVFJVRShhbGwuZXF1YWwoYXMubnVtZXJpYyhvYnRpZG8pLGFzLm51bWVyaWMoYWx2bykpKSkgcmV0dXJuKFwiQSBzYcOtZGEgZGV2ZSBzZXIgdW0gdmV0b3IgcXVlIHJlY29uc3Ryw7NpIG9zIHRvdGFpcyBhbyBzZXIgbXVsdGlwbGljYWRvIHBlbGEgbWF0cml6IGRlIHF1YW50aWRhZGVzLlwiKVxuICB9XG4gIE5VTExcbn1cbm1zZyA8LSB0cnlDYXRjaChhdmFsaWFyKCksZXJyb3I9ZnVuY3Rpb24oZSkgXCJSZXZpc2UgYXMgZW50cmFkYXMgZSBjb25maXJhIHNlIG8gY8OhbGN1bG8gZnVuY2lvbmEgY29tIG91dHJhcyBkaW1lbnPDtWVzLlwiKVxubGlzdChjb3JyZWN0PWlzLm51bGwobXNnKSxtZXNzYWdlPWlmKGlzLm51bGwobXNnKSkgXCJBIHNvbHXDp8OjbyByZXByb2R1eiBvcyB0b3RhaXMuIEV4cGxpcXVlIHBvciBxdWUgdW1hIGVxdWHDp8OjbyByZXBldGlkYSBwb2RlcmlhIGltcGVkaXIgdW1hIHNvbHXDp8OjbyDDum5pY2EuXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjaGVjayI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImV4ZXJjaXNlIjoiY2FwNC1leDcifX0=
+</script>
+</section>
+<section id="exercício-8-resumir-um-array-por-dia" class="level3" data-number="4.11.8">
+<h3 data-number="4.11.8" class="anchored" data-anchor-id="exercício-8-resumir-um-array-por-dia"><span class="header-section-number">4.11.8</span> Exercício 8 — Resumir um array por dia</h3>
+<p>As dimensões de <code>V</code> são pessoa, sentido e dia. Devolva a matriz de médias por sentido e dia, mantendo os sentidos nas linhas e os dias nas colunas. Retire as ausências apenas no cálculo de cada média. Cada grupo possui pelo menos uma resposta.</p>
+<div>
+<div id="webr-27" class="exercise-cell">
+
+</div>
+<script type="webr-27-contents">
+eyJjb2RlIjoiViA8LSBhcnJheShjKDI1LDQwLDU1LDMwLDM1LDYwLDMwLDQ1LDUwLDM1LE5BLDY1KSxjKDMsMiwyKSlcbiMgRXNjcmV2YSBzdWEgc29sdcOnw6NvIGFxdWkuIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZXhlcmNpc2UiOiJjYXA0LWV4OCJ9fQ==
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex8">
+<p><strong>Dica 1.</strong> O eixo que desaparece é o das pessoas. Quais eixos ficam?</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap4-ex8">
+<p><strong>Dica 2.</strong> Use apply() com duas dimensões em MARGIN e informe como tratar as ausências.</p>
+</div>
+<script type="exercise-check-cap4-ex8-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgcHJvZ3JhbWEgPC0gcGFyc2UodGV4dCA9IHBhc3RlKC51c2VyX2NvZGUsIGNvbGxhcHNlID0gXCJcXG5cIikpXG4gIG5vbWVzIDwtIGMoXCJWXCIpXG4gIG4gPC0gbGVuZ3RoKG5vbWVzKVxuICBpZiAobGVuZ3RoKHByb2dyYW1hKSA8PSBuKSByZXR1cm4oXCJBY3Jlc2NlbnRlIHN1YSBzb2x1w6fDo28gYWJhaXhvIGRvcyBkYWRvcy5cIilcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIHtcbiAgICBhIDwtIHByb2dyYW1hW1tpXV1cbiAgICBpZiAoIWlzLmNhbGwoYSkgfHwgIShhcy5jaGFyYWN0ZXIoYVtbMV1dKVsxXSAlaW4lIGMoXCI8LVwiLCBcIj1cIikpIHx8XG4gICAgICAgICFpZGVudGljYWwoYVtbMl1dLCBhcy5uYW1lKG5vbWVzW2ldKSkpIHJldHVybihcIlByZXNlcnZlIG9zIG5vbWVzIGUgYSBvcmRlbSBkYXMgbGluaGFzIGRlIGVudHJhZGEuXCIpXG4gIH1cbiAgY29ycG8gPC0gcHJvZ3JhbWFbLXNlcV9sZW4obildXG4gIGluaSA8LSBuZXcuZW52KHBhcmVudCA9IGJhc2VlbnYoKSlcbiAgZm9yIChpIGluIHNlcV9sZW4obikpIGV2YWwocHJvZ3JhbWFbW2ldXSwgaW5pKVxuICBjYXNvcyA8LSBsaXN0KG1nZXQobm9tZXMsIGluaSksIGxpc3QoYXJyYXkoMToxMixjKDIsMiwzKSkpLCBsaXN0KGFycmF5KGMoMCxOQSwzLDkpLGMoMiwyLDEpKSksIGxpc3QoYXJyYXkoMTo2LGMoMiwxLDMpKSkpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2Fzb3MpKSB7XG4gICAgZCA8LSBjYXNvc1tbal1dXG4gICAgbmFtZXMoZCkgPC0gbm9tZXNcbiAgICBhbHZvIDwtIGV2YWwocXVvdGUoYXBwbHkoViwgYygyLCAzKSwgbWVhbiwgbmEucm0gPSBUUlVFKSksIGxpc3QyZW52KGQsIHBhcmVudD1iYXNlZW52KCkpKVxuICAgIG9idGlkbyA8LSBpZiAoaiA9PSAxTCkgLnJlc3VsdCBlbHNlIGV2YWwoY29ycG8sIGxpc3QyZW52KGQsIHBhcmVudD1iYXNlZW52KCkpKVxuICAgIGlmICghaXMubnVtZXJpYyhvYnRpZG8pIHx8ICFpZGVudGljYWwoZGltKG9idGlkbyksZGltKGFsdm8pKSB8fFxuICAgICAgICBsZW5ndGgob2J0aWRvKSE9bGVuZ3RoKGFsdm8pIHx8XG4gICAgICAgICFpc1RSVUUoYWxsLmVxdWFsKGFzLm51bWVyaWMob2J0aWRvKSxhcy5udW1lcmljKGFsdm8pKSkpIHJldHVybihcIkNvbmZpcmEgYSBvcmRlbSBzZW50aWRvIHBvciBkaWEgZSBvIHRyYXRhbWVudG8gZG9zIGdydXBvcyBjb20gdW1hIHJlc3Bvc3RhIGF1c2VudGUuXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIlJldmlzZSBhcyBlbnRyYWRhcyBlIGNvbmZpcmEgc2UgbyBjw6FsY3VsbyBmdW5jaW9uYSBjb20gb3V0cmFzIGRpbWVuc8O1ZXMuXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIlZvY8OqIG1hbnRldmUgb3MgZG9pcyBlaXhvcyBwZWRpZG9zLiBJZGVudGlmaXF1ZSBhIHVuaWRhZGUgZGUgY2FkYSBtw6lkaWEuXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjaGVjayI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImV4ZXJjaXNlIjoiY2FwNC1leDgifX0=
+</script>
+</section>
+</section>
+<section id="investigação-e-prática-no-rstudio" class="level2" data-number="4.12">
+<h2 data-number="4.12" class="anchored" data-anchor-id="investigação-e-prática-no-rstudio"><span class="header-section-number">4.12</span> Investigação e prática no RStudio</h2>
+<p>Crie o arquivo <code>scripts/04-matrizes-arrays.R</code>. Antes de cada bloco, escreva um comentário com as dimensões esperadas. Ao final, registre um exemplo em que o R concluiu a execução e o resultado respondeu à pergunta errada.</p>
+<section id="ler-e-prever" class="level3" data-number="4.12.1">
+<h3 data-number="4.12.1" class="anchored" data-anchor-id="ler-e-prever"><span class="header-section-number">4.12.1</span> Ler e prever</h3>
+<ol type="1">
+<li><strong>Dois preenchimentos.</strong> Construa no papel duas matrizes de duas linhas e três colunas usando <code>1:6</code>. Em uma, preencha por colunas. Na outra, por linhas. Indique o valor de <code>[2, 1]</code> em cada caso. Confira com <code>matrix()</code>.</li>
+<li><strong>Um índice ou dois?</strong> Para <code>M &lt;- matrix(11:22, nrow = 3)</code>, determine <code>M[8]</code> e o par de índices correspondente. Identifique a posição linear de <code>M[3, 4]</code>. Confira com dois comandos diferentes.</li>
+<li><strong>O que acontece com o tipo?</strong> Combine <code>c("A", "B")</code> e <code>c(25, 40)</code> usando <code>cbind()</code>. Preveja o resultado de <code>typeof()</code> e examine a segunda coluna. Refaça a organização usando os identificadores como nomes das linhas de uma matriz numérica.</li>
+<li><strong>Uma linha só.</strong> Crie uma matriz <span class="math inline">\(3\times4\)</span> e extraia a segunda linha com e sem <code>drop = FALSE</code>. Compare <code>length()</code>, <code>dim()</code> e <code>is.matrix()</code>. Qual versão pode ser fornecida diretamente a <code>rowMeans()</code>?</li>
+</ol>
+</section>
+<section id="construir-e-investigar" class="level3" data-number="4.12.2">
+<h3 data-number="4.12.2" class="anchored" data-anchor-id="construir-e-investigar"><span class="header-section-number">4.12.2</span> Construir e investigar</h3>
+<ol start="5" type="1">
+<li><strong>Coordenadas.</strong> Para <code>M &lt;- matrix(c(2, 8, 5, 9, 4, 7), nrow = 3)</code>, encontre as coordenadas de todas as medidas maiores que 6. Depois use a matriz de coordenadas como índice de <code>M</code>. Compare com <code>M[M &gt; 6]</code>.</li>
+<li><strong>A ordem das etiquetas.</strong> Crie dois vetores nomeados representando três pessoas nas ordens A, B, C e C, A, B. Construa uma matriz alinhada. Retire uma pessoa do segundo vetor. Que verificação poderia alertar sobre o problema antes da combinação?</li>
+<li><strong>Uma correção por coluna.</strong> Considere <code>M &lt;- matrix(1:8, nrow = 4)</code>. Da primeira coluna subtraia 1 e da segunda, 10. Compare a subtração direta do vetor de ajustes com <code>sweep()</code>. Quantas posições ficaram erradas na primeira tentativa?</li>
+<li><strong>O peso das ausências.</strong> Construa uma matriz de duas linhas com <code>c(10, 20)</code> na primeira e <code>c(40, NA)</code> na segunda. Calcule a média das medidas conhecidas e a média simples das duas médias individuais. Troque o valor ausente por 40. Por que as duas estratégias passam a concordar?</li>
+</ol>
+</section>
+<section id="testar-uma-hipótese" class="level3" data-number="4.12.3">
+<h3 data-number="4.12.3" class="anchored" data-anchor-id="testar-uma-hipótese"><span class="header-section-number">4.12.3</span> Testar uma hipótese</h3>
+<ol start="9" type="1">
+<li><strong>A ordem dos fatores.</strong> Construa uma matriz <span class="math inline">\(A\)</span> de ordem <span class="math inline">\(2\times3\)</span> e uma matriz <span class="math inline">\(B\)</span> de ordem <span class="math inline">\(3\times2\)</span>. Preveja as dimensões de <code>A %*% B</code> e <code>B %*% A</code>. Calcule uma célula de cada produto no papel. Explique por que <code>A * B</code> falha nesse caso.</li>
+<li><strong>O caso da identidade.</strong> Consulte <code>?diag</code>. Construa a matriz identidade de ordem três, que tem 1 na diagonal principal e 0 nas demais posições. Escolha uma matriz quadrada <span class="math inline">\(M\)</span> de ordem três com valores fora da diagonal diferentes de zero. Compare <code>M %*% diag(3)</code> e <code>M * diag(3)</code>. Que informação se perde na segunda operação?</li>
+<li><strong>Solução conhecida.</strong> Escolha <code>u &lt;- c(4, 7)</code> e <code>A &lt;- rbind(c(3, 1), c(1, 2))</code>. Construa <code>b</code> a partir do produto. Depois recupere a solução usando apenas <code>A</code> e <code>b</code>. Troque as linhas de <code>A</code> sem trocar os totais. O que explica a mudança da solução?</li>
+<li><strong>Três eixos.</strong> Crie <code>X &lt;- array(1:24, dim = c(3, 2, 4))</code>. Descubra o valor de <code>X[2, 1, 3]</code> sem imprimir o objeto. Compare as dimensões de <code>apply(X, c(1, 3), sum)</code> e <code>apply(X, c(3, 1), sum)</code>. Formule e teste uma relação entre as duas saídas.</li>
+</ol>
+</section>
+</section>
+<section id="desafio-computacional-três-dias-no-campus" class="level2" data-number="4.13">
+<h2 data-number="4.13" class="anchored" data-anchor-id="desafio-computacional-três-dias-no-campus"><span class="header-section-number">4.13</span> Desafio computacional — Três dias no campus</h2>
+<p>Uma terceira coleta chegou na quarta-feira. Os registros de segunda e terça estão na ordem A, B, C. A nova equipe entregou as fichas na ordem C, A, B. A pessoa A não informou a volta de quarta-feira. A ficha original da terça continua com a volta de B em branco.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>seg <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">30</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">35</span>), <span class="at">C =</span> <span class="fu">c</span>(<span class="dv">55</span>, <span class="dv">60</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>ter <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">35</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="cn">NA</span>), <span class="at">C =</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">65</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>qua <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">C =</span> <span class="fu">c</span>(<span class="dv">55</span>, <span class="dv">65</span>), <span class="at">A =</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="cn">NA</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">40</span>))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Em todas as matrizes, a primeira coluna representa ida e a segunda representa volta. Os tempos estão em minutos. O objetivo é elaborar um relatório que diferencie a média por trecho conhecido da média dos totais diários completos.</p>
+<section id="planeje-a-análise" class="level3" data-number="4.13.1">
+<h3 data-number="4.13.1" class="anchored" data-anchor-id="planeje-a-análise"><span class="header-section-number">4.13.1</span> Planeje a análise</h3>
+<p>Desenhe três tabelas com os nomes das pessoas na mesma ordem. Para cada dia, circule os trechos observados e marque as pessoas com os dois trechos conhecidos. Preveja a quantidade de medidas e de totais completos disponíveis. Registre em pseudocódigo como impedir que os dados de quarta sejam atribuídos à pessoa errada.</p>
+</section>
+<section id="implemente-e-confira" class="level3" data-number="4.13.2">
+<h3 data-number="4.13.2" class="anchored" data-anchor-id="implemente-e-confira"><span class="header-section-number">4.13.2</span> Implemente e confira</h3>
+<ol type="1">
+<li>Confira se os três conjuntos de nomes são iguais e se não há nomes duplicados. Use os nomes de segunda como referência e alinhe as outras matrizes antes de combinar os valores.</li>
+<li>Construa um <em>array</em> com eixos estudante, sentido e dia. Atribua nomes aos três eixos. Confira, por nome, a volta de C e a ida de B na quarta-feira.</li>
+<li>Produza uma matriz de totais por pessoa e dia. Se um dos sentidos for desconhecido, mantenha o total daquele dia como ausente.</li>
+<li>Calcule, por dia, o número de trechos conhecidos, a média por trecho conhecido, o número de pessoas com registro completo e a média dos totais completos.</li>
+<li>Calcule a média dos tempos de ida de cada estudante ao longo dos três dias. Confira a de B usando diretamente as fichas de origem.</li>
+<li>Redija um parágrafo curto com as duas médias de quarta-feira. Indique quem contribuiu para cada uma. Explique por que dobrar uma delas não recupera necessariamente a outra.</li>
+</ol>
+<p>Use esta tabela para comparar sua previsão e a saída. Se o grupo de interesse estiver vazio, registre “sem observações” no relatório.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dia</th>
+<th style="text-align: right;">Trechos conhecidos</th>
+<th style="text-align: right;">Média por trecho (min)</th>
+<th style="text-align: right;">Pessoas com dados completos</th>
+<th style="text-align: right;">Média diária completa (min)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Seg</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td>Ter</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td>Qua</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="submeta-o-programa-a-três-mudanças" class="level3" data-number="4.13.3">
+<h3 data-number="4.13.3" class="anchored" data-anchor-id="submeta-o-programa-a-três-mudanças"><span class="header-section-number">4.13.3</span> Submeta o programa a três mudanças</h3>
+<p>Sempre recomece com as três matrizes originais. Altere uma condição por vez e execute o arquivo desde a primeira linha.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Cenário</th>
+<th>Alteração em quarta-feira</th>
+<th>Pergunta para o teste</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>A informa que a volta levou 35 minutos.</td>
+<td>Quantos denominadores mudam?</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>A volta de C também fica sem resposta.</td>
+<td>De quem é o único total completo?</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>A equipe reenvia as mesmas fichas na ordem B, C, A.</td>
+<td>Quais resultados individuais devem permanecer iguais depois do alinhamento?</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Explique sua solução sem consultar o script
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Um colega afirma que basta comparar as médias gerais antes e depois da troca de ordem para validar a análise. Mostre um caso em que a média geral esteja certa e o tempo atribuído a uma pessoa esteja errado. Use uma coordenada específica como evidência. Depois reabra o arquivo e indique a linha que previne o erro.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="síntese-e-autoavaliação" class="level2" data-number="4.14">
+<h2 data-number="4.14" class="anchored" data-anchor-id="síntese-e-autoavaliação"><span class="header-section-number">4.14</span> Síntese e autoavaliação</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Decisão</th>
+<th>Pergunta de controle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Construir uma matriz</td>
+<td>Em que ordem as medições foram registradas?</td>
+</tr>
+<tr class="even">
+<td>Juntar vetores</td>
+<td>As posições correspondem às mesmas pessoas?</td>
+</tr>
+<tr class="odd">
+<td>Selecionar elementos</td>
+<td>Quero valores isolados, linhas completas ou coordenadas?</td>
+</tr>
+<tr class="even">
+<td>Conservar dimensões</td>
+<td>A operação seguinte precisa de uma matriz?</td>
+</tr>
+<tr class="odd">
+<td>Resumir</td>
+<td>Qual é a unidade e quem entra no denominador?</td>
+</tr>
+<tr class="even">
+<td>Multiplicar</td>
+<td>Quero apenas produtos correspondentes ou uma soma de produtos?</td>
+</tr>
+<tr class="odd">
+<td>Resolver um sistema</td>
+<td>A solução reconstrói os totais e faz sentido no problema?</td>
+</tr>
+<tr class="even">
+<td>Resumir um <em>array</em></td>
+<td>Que eixos precisam continuar na resposta?</td>
+</tr>
+</tbody>
+</table>
+<p>Feche os exemplos e desenhe um <em>array</em> de dimensão <span class="math inline">\(4\times2\times3\)</span> com quatro estudantes, dois sentidos e três dias. Quantas posições existem? Quais índices identificam a volta do terceiro estudante no segundo dia? Que dimensões você manteria para produzir uma média por sentido e dia? Depois de responder, crie o objeto com <code>array(1:24, dim = c(4, 2, 3))</code> e verifique suas previsões.</p>
+<p>No próximo capítulo, acrescentaremos às medições informações como o curso, o meio de transporte e o turno. Como reunir textos, categorias e tempos em uma única estrutura sem transformar as medidas numéricas em texto? Essa questão nos levará às listas, aos fatores e aos <em>data frames</em>.</p>
+</section>
+<section id="leituras-recomendadas" class="level2" data-number="4.15">
+<h2 data-number="4.15" class="anchored" data-anchor-id="leituras-recomendadas"><span class="header-section-number">4.15</span> Leituras recomendadas</h2>
+<ul>
+<li><a href="https://cran.r-project.org/doc/manuals/r-release/R-intro.html#Arrays-and-matrices">An Introduction to R — Arrays and matrices</a>. Consulte os exemplos de indexação e álgebra matricial.</li>
+<li>Documentação do R base sobre <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/matrix.html">matrizes</a>, <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/matmult.html">produto matricial</a>, <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/solve.html">sistemas lineares</a> e <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/apply.html">aplicação de funções por dimensão</a>.</li>
+<li>No RStudio, experimente <code>?matrix</code>, <code>?array</code>, <code>?drop</code>, <code>?sweep</code> e <code>?colSums</code>. Escolha uma função, altere um exemplo do manual e anote o que mudou na saída.</li>
+<li><span class="citation" data-cites="matloff2011">Matloff (<a href="referencias.html#ref-matloff2011" role="doc-biblioref">2011</a>)</span> e <span class="citation" data-cites="jones2009">Jones, Maillardet, e Robinson (<a href="referencias.html#ref-jones2009" role="doc-biblioref">2009</a>)</span> para aprofundar a programação com matrizes e os cálculos científicos no R.</li>
+</ul>
+
+
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInJlbmRlcl9kZiI6ImRlZmF1bHQiLCJwYWNrYWdlcyI6eyJwa2dzIjpbImV2YWx1YXRlIiwia25pdHIiLCJodG1sdG9vbHMiXSwicmVwb3MiOltdfX0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yNyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0yNyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI3ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yNy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzI3ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yNywge30pO1xuX3dlYnJfZmVlZGJhY2tfMjcgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzI3LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjU7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0yNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI1ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjUtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yNS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzI1ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yNSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMjUgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzI1LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjM7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0yMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIzID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yMy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzIzID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yMywge30pO1xuX3dlYnJfZmVlZGJhY2tfMjMgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzIzLmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yMSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0yMSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIxID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yMS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzIxID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yMSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMjEgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzIxLmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xOSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTk7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0xOSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE5ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTktY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xOS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE5ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xOSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMTkgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE5LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xNyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0xNyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE3ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xNy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE3ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xNywge30pO1xuX3dlYnJfZmVlZGJhY2tfMTcgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE3LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTU7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0xNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE1ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTUtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xNS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE1ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xNSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMTUgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE1LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTM7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0xMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEzID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xMy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzEzID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xMywge30pO1xuX3dlYnJfZmVlZGJhY2tfMTMgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzEzLmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTI7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0xMiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEyID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTItY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTIsIHt9KTtcbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0xMSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzExID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTEsIHt9KTtcbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMCIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTA7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0xMCIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEwID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTAtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTAsIHt9KTtcbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC05IiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV85O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiaW5saW5lIjpmYWxzZX0seyJjZWxsTmFtZSI6IndlYnItOSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzkgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici05LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItOS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV85ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl85LCB7fSk7XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtOCIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfODtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLTgiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl84ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItOC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTgtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfOCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfOCwge30pO1xuIiwiaW5saW5lIjpmYWxzZX0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTciLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici03IiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNyA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici03LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzcsIHt9KTtcbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC02IiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV82O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiaW5saW5lIjpmYWxzZX0seyJjZWxsTmFtZSI6IndlYnItNiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzYgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici02LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV82ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl82LCB7fSk7XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLTUiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl81ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTUtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfNSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNSwge30pO1xuIiwiaW5saW5lIjpmYWxzZX0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTQiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici00IiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNCA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici00LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzQgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzQsIHt9KTtcbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zIiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8zO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiaW5saW5lIjpmYWxzZX0seyJjZWxsTmFtZSI6IndlYnItMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzMgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0zLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8zID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8zLCB7fSk7XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLTIiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8yID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMi1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTItY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMiwge30pO1xuIiwiaW5saW5lIjpmYWxzZX0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTEiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0xIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMSA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzEgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzEsIHt9KTtcbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXByZWx1ZGUiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ3ZWJST2pzID0ge1xuICBjb25zdCB7IFdlYlIsIENoYW5uZWxUeXBlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lLldlYlI7XG4gIGNvbnN0IHtcbiAgICBXZWJSRXZhbHVhdG9yLFxuICAgIFdlYlJFbnZpcm9ubWVudE1hbmFnZXIsXG4gICAgc2V0dXBSLFxuICAgIGI2NERlY29kZSxcbiAgICBjb2xsYXBzZVBhdGhcbiAgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG5cbiAgY29uc3Qgc3RhdHVzQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLXN0YXR1c1wiKTtcbiAgY29uc3QgaW5kaWNhdG9yQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLWluZGljYXRvclwiKTtcbiAgaW5kaWNhdG9yQ29udGFpbmVyLmNsYXNzTGlzdC5yZW1vdmUoXCJkLW5vbmVcIik7XG5cbiAgbGV0IHN0YXR1c1RleHQgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpXG4gIHN0YXR1c1RleHQuY2xhc3NMaXN0ID0gXCJleGVyY2lzZS1sb2FkaW5nLWRldGFpbHNcIjtcbiAgc3RhdHVzVGV4dCA9IHN0YXR1c0NvbnRhaW5lci5hcHBlbmRDaGlsZChzdGF0dXNUZXh0KTtcbiAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBJbml0aWFsaXNlYDtcblxuICAvLyBIb2lzdCBpbmRpY2F0b3Igb3V0IGZyb20gZmluYWwgc2xpZGUgd2hlbiBydW5uaW5nIHVuZGVyIHJldmVhbFxuICBjb25zdCByZXZlYWxTdGF0dXMgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiLnJldmVhbCAuZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGlmIChyZXZlYWxTdGF0dXMpIHtcbiAgICByZXZlYWxTdGF0dXMucmVtb3ZlKCk7XG4gICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgPiAuc2xpZGVzXCIpLmFwcGVuZENoaWxkKHJldmVhbFN0YXR1cyk7XG4gIH1cblxuICAvLyBNYWtlIGFueSByZXZlYWwgc2xpZGVzIHdpdGggbGl2ZSBjZWxscyBzY3JvbGxhYmxlXG4gIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoXCIucmV2ZWFsIC5leGVyY2lzZS1jZWxsXCIpLmZvckVhY2goKGVsKSA9PiB7XG4gICAgZWwuY2xvc2VzdCgnc2VjdGlvbi5zbGlkZScpLmNsYXNzTGlzdC5hZGQoXCJzY3JvbGxhYmxlXCIpO1xuICB9KVxuXG4gIC8vIHdlYlIgc3VwcGxlbWVudGFsIGRhdGEgYW5kIG9wdGlvbnNcbiAgY29uc3QgZGF0YUNvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici1kYXRhXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgZGF0YSA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGRhdGFDb250ZW50KSk7XG5cbiAgLy8gR3JhYiBsaXN0IG9mIHJlc291cmNlcyB0byBiZSBkb3dubG9hZGVkXG4gIGNvbnN0IGZpbGVzQ29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ2ZnMtZmlsZVxcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGZpbGVzID0gSlNPTi5wYXJzZShiNjREZWNvZGUoZmlsZXNDb250ZW50KSk7XG5cbiAgLy8gSW5pdGlhbGlzZSB3ZWJSIGFuZCBzZXR1cCBmb3IgUiBjb2RlIGV2YWx1YXRpb25cbiAgbGV0IHdlYlJQcm9taXNlID0gKGFzeW5jICh3ZWJSKSA9PiB7XG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyB3ZWJSYDtcbiAgICBhd2FpdCB3ZWJSLmluaXQoKTtcblxuICAgIC8vIEluc3RhbGwgcHJvdmlkZWQgbGlzdCBvZiBwYWNrYWdlc1xuICAgIC8vIEVuc3VyZSB3ZWJSIGRlZmF1bHQgcmVwbyBpcyBpbmNsdWRlZFxuICAgIGRhdGEucGFja2FnZXMucmVwb3MucHVzaChcImh0dHBzOi8vcmVwby5yLXdhc20ub3JnXCIpXG4gICAgYXdhaXQgZGF0YS5wYWNrYWdlcy5wa2dzLm1hcCgocGtnKSA9PiAoKSA9PiB7XG4gICAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHBhY2thZ2U6ICR7cGtnfWA7XG4gICAgICByZXR1cm4gd2ViUi5ldmFsUlZvaWQoYFxuICAgICAgICB3ZWJyOjppbnN0YWxsKHBrZywgcmVwb3MgPSByZXBvcylcbiAgICAgICAgbGlicmFyeShwa2csIGNoYXJhY3Rlci5vbmx5ID0gVFJVRSlcbiAgICAgIGAsIHsgZW52OiB7XG4gICAgICAgIHBrZzogcGtnLFxuICAgICAgICByZXBvczogZGF0YS5wYWNrYWdlcy5yZXBvcyxcbiAgICAgIH19KTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIC8vIERvd25sb2FkIGFuZCBpbnN0YWxsIHJlc291cmNlc1xuICAgIGF3YWl0IGZpbGVzLm1hcCgoZmlsZSkgPT4gYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbmFtZSA9IGZpbGUuc3Vic3RyaW5nKGZpbGUubGFzdEluZGV4T2YoJy8nKSArIDEpO1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyByZXNvdXJjZTogJHtuYW1lfWA7XG4gICAgICBjb25zdCByZXNwb25zZSA9IGF3YWl0IGZldGNoKGZpbGUpO1xuICAgICAgaWYgKCFyZXNwb25zZS5vaykge1xuICAgICAgICB0aHJvdyBuZXcgRXJyb3IoYENhbid0IGRvd25sb2FkIFxcYCR7ZmlsZX1cXGAuIEVycm9yICR7cmVzcG9uc2Uuc3RhdHVzfTogXCIke3Jlc3BvbnNlLnN0YXR1c1RleHR9XCIuYCk7XG4gICAgICB9XG4gICAgICBjb25zdCBkYXRhID0gYXdhaXQgcmVzcG9uc2UuYXJyYXlCdWZmZXIoKTtcblxuICAgICAgLy8gU3RvcmUgVVJMcyBpbiB0aGUgY3dkIHdpdGhvdXQgYW55IHN1YmRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGlmIChmaWxlLmluY2x1ZGVzKFwiOi8vXCIpKSB7XG4gICAgICAgIGZpbGUgPSBuYW1lO1xuICAgICAgfVxuXG4gICAgICAvLyBDb2xsYXBzZSBoaWdoZXIgZGlyZWN0b3J5IHN0cnVjdHVyZVxuICAgICAgZmlsZSA9IGNvbGxhcHNlUGF0aChmaWxlKTtcblxuICAgICAgLy8gQ3JlYXRlIGRpcmVjdG9yeSB0cmVlLCBpZ25vcmluZyBcImRpcmVjdG9yeSBleGlzdHNcIiBWRlMgZXJyb3JzXG4gICAgICBjb25zdCBwYXJ0cyA9IGZpbGUuc3BsaXQoJy8nKS5zbGljZSgwLCAtMSk7XG4gICAgICBsZXQgcGF0aCA9ICcnO1xuICAgICAgd2hpbGUgKHBhcnRzLmxlbmd0aCA+IDApIHtcbiAgICAgICAgcGF0aCArPSBwYXJ0cy5zaGlmdCgpICsgJy8nO1xuICAgICAgICBjb25zdCBhbmFseXNpcyA9IGF3YWl0IHdlYlIuRlMuYW5hbHl6ZVBhdGgocGF0aCk7XG4gICAgICAgIGlmICghYW5hbHlzaXMuZXhpc3RzKSB7XG4gICAgICAgICAgdHJ5IHtcbiAgICAgICAgICAgIGF3YWl0IHdlYlIuRlMubWtkaXIocGF0aCk7XG4gICAgICAgICAgfSBjYXRjaCAoZSkge1xuICAgICAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBGaWxlc3lzdGVtIEVycm9yOiBcIiR7ZS5tZXNzYWdlfVwiLmApO1xuICAgICAgICAgIH1cbiAgICAgICAgfVxuICAgICAgfVxuXG4gICAgICAvLyBXcml0ZSB0aGlzIGZpbGUgdG8gdGhlIFZGU1xuICAgICAgcmV0dXJuIGF3YWl0IHdlYlIuRlMud3JpdGVGaWxlKGZpbGUsIG5ldyBVaW50OEFycmF5KGRhdGEpKTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5zdGFsbGluZyB3ZWJSIHNoaW1zYDtcbiAgICBhd2FpdCB3ZWJSLmV2YWxSVm9pZChgd2Vicjo6c2hpbV9pbnN0YWxsKClgKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgV2ViUiBlbnZpcm9ubWVudCBzZXR1cGA7XG4gICAgYXdhaXQgc2V0dXBSKHdlYlIsIGRhdGEpO1xuXG4gICAgc3RhdHVzVGV4dC5yZW1vdmUoKTtcbiAgICBpZiAoc3RhdHVzQ29udGFpbmVyLmNoaWxkcmVuLmxlbmd0aCA9PSAwKSB7XG4gICAgICBzdGF0dXNDb250YWluZXIucGFyZW50Tm9kZS5yZW1vdmUoKTtcbiAgICB9XG4gICAgcmV0dXJuIHdlYlI7XG4gIH0pKG5ldyBXZWJSKGRhdGEub3B0aW9ucykpO1xuXG4gIC8vIEtlZXAgdHJhY2sgb2YgaW5pdGlhbCBPSlMgYmxvY2sgcmVuZGVyXG4gIGNvbnN0IHJlbmRlcmVkT2pzID0ge307XG5cbiAgY29uc3QgcHJvY2VzcyA9IGFzeW5jIChjb250ZXh0LCBpbnB1dHMpID0+IHtcbiAgICBjb25zdCB3ZWJSID0gYXdhaXQgd2ViUlByb21pc2U7XG4gICAgY29uc3QgZXZhbHVhdG9yID0gbmV3IFdlYlJFdmFsdWF0b3Iod2ViUiwgY29udGV4dClcbiAgICBhd2FpdCBldmFsdWF0b3IucHJvY2VzcyhpbnB1dHMpO1xuICAgIHJldHVybiBldmFsdWF0b3IuY29udGFpbmVyO1xuICB9XG5cbiAgcmV0dXJuIHtcbiAgICBwcm9jZXNzLFxuICAgIHdlYlJQcm9taXNlLFxuICAgIHJlbmRlcmVkT2pzLFxuICB9O1xufVxuIiwiaW5saW5lIjpmYWxzZX1dfQ==
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list" style="display: none">
+<div id="ref-jones2009" class="csl-entry" role="listitem">
+Jones, Owen, Robert Maillardet, e Andrew Robinson. 2009. <em>Introduction to Scientific Programming and Simulation Using R</em>. Chapman; Hall/CRC.
+</div>
+<div id="ref-matloff2011" class="csl-entry" role="listitem">
+Matloff, Norman. 2011. <em>The Art of R Programming: A Tour of Statistical Software Design</em>. No Starch Press.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copiada");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copiada");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./03-vetores.html" class="pagination-link" aria-label="Tipos de dados e vetores">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Tipos de dados e vetores</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./referencias.html" class="pagination-link" aria-label="Referências">
+        <span class="nav-page-text">Referências</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>IEE045 · Departamento de Estatística · UFAM</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>2027 · Edição em desenvolvimento</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

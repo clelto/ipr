@@ -1,14 +1,11 @@
-# Validação da Entrega 03 · IEE045
+# Validação da Entrega 04 · IEE045
 
-## Resultados observados
-
-- Quarto 1.8.27 compilou o livro de dez páginas, incluindo a nova Parte II. Conferência de destinos locais de arquivos e âncoras HTML sem falhas. A página de leitura separada também passou pela verificação.
-- R 4.6.2 executou os testes dos capítulos 1 (19 casos), 2 (51) e 3 (64). Para o terceiro capítulo, os testes usam duas soluções, duas versões das entradas e quatro respostas incorretas por exercício. Os corretores também aplicam casos internos adicionais.
-- R nativo executou os dez laboratórios do capítulo 3 e conferiu os avisos esperados nos laboratórios 3 e 7, os resultados finais e os quatro cenários do desafio. O roteiro reproduzível está em scripts/validar-capitulo-03.R.
-- Em Chromium, servido por HTTP local, o capítulo 3 exibiu 18 editores. Foi executada uma solução correta e uma incorreta em cada um dos oito exercícios. As duas dicas do exercício 1 foram abertas. Os laboratórios livres 1, 3, 7, 9 e 10 também foram executados no navegador.
-- A simulação foi conferida com 40 e 80 minutos, nos dois critérios. Avanço, retorno e reinício testados. O componente usa JavaScript com seis fichas fixas. Os editores executam R de verdade via webR.
-- Página do capítulo em tela de 1440 px com Source Serif 4, texto de 21 px e entrelinha de 31,5 px. Teste de largura em janela de 390 px sem rolagem horizontal da página. A edição de leitura foi aberta em Chromium e o filtro avançou até a seleção final.
+- Quarto 1.8.27 compilou as onze páginas do livro. Os destinos dos links locais e das âncoras foram conferidos nas onze páginas e no HTML de leitura separado.
+- R 4.6.2 executou 198 casos de teste dos corretores dos capítulos 1 a 4, respectivamente 19, 51, 64 e 64. Para o capítulo 4 também foram verificados os 12 laboratórios e os quatro cenários do desafio. Consulte scripts/validar-capitulo-04.R.
+- No Chromium, por HTTP local, foram conferidos os 20 editores do capítulo 4, os 12 laboratórios, as duas dicas do primeiro exercício e uma resposta correta e uma incorreta em cada um dos oito exercícios. As duas simulações foram testadas, incluindo os dois preenchimentos e as quatro células do produto.
+- Na página do livro, a fonte do texto mediu 21 px com entrelinha de 31,5 px. A largura de tela simulada de 390 px não provocou rolagem horizontal da página.
+- No HTML separado, aberto diretamente no Chromium, foram verificadas a abertura de uma dica, as duas simulações e a largura de 390 px. Essa versão exibe os códigos para leitura. A execução de R e a correção automática pertencem à versão do livro servida por HTTP.
 
 ## Limites
 
-Não houve implantação no GitHub Pages, teste da interface do RStudio no Windows ou teste em aparelho móvel físico. A primeira carga dos editores depende de rede. A edição HTML de leitura tem dicas e simulação, sem execução de R. O código de verificação em navegador é inspecionável e não comprova autoria. Mantenha privados os gabaritos e os scripts de validação. O histórico da revisão anterior está em professor/VALIDACAO-PARTE-I.md.
+Não houve publicação no GitHub Pages, execução no RStudio em Windows, teste em telefone físico ou verificação de todos os links externos. Os testes do navegador usaram um ambiente local. As versões anteriores têm registros na pasta professor.

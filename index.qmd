@@ -32,9 +32,10 @@ A versão digital oferece laboratórios de código R executável no navegador. E
 - [Capítulo 1 — Conhecendo a linguagem R e o RStudio](01-ambiente-r.qmd): a primeira aula completa.
 - [Capítulo 2 — Primeiros passos em R](02-primeiros-passos.qmd): expressões, objetos, operadores e funções.
 - [Capítulo 3 — Tipos de dados e vetores](03-vetores.qmd): seleção, operações vetorizadas e interpretação de dados ausentes.
+- [Capítulo 4 — Matrizes e arrays](04-matrizes-arrays.qmd): dimensões, produtos, sistemas lineares e medidas repetidas.
 
 ::: {.callout-note}
 ## Edição em desenvolvimento
 
-Esta edição reúne os elementos iniciais e a Parte I completa e o primeiro capítulo da Parte II. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
+Esta edição reúne os elementos iniciais, a Parte I completa e os dois primeiros capítulos da Parte II. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
 :::
