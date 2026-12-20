@@ -29,6 +29,7 @@ book:
         - 06-condicionais.qmd
         - 07-repeticoes.qmd
         - 08-funcoes.qmd
+        - 09-vetorizacao.qmd
     - referencias.qmd
   sidebar:
     style: docked

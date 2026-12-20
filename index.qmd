@@ -37,9 +37,10 @@ A versão digital oferece laboratórios de código R executável no navegador. E
 - [Capítulo 6 — Pensamento computacional, algoritmos e estruturas condicionais](06-condicionais.qmd). Como representar, executar e testar decisões.
 - [Capítulo 7 — Estruturas de repetição](07-repeticoes.qmd). Como acompanhar acumuladores, percorrer matrizes e justificar uma parada.
 - [Capítulo 8 — Desenvolvimento de funções](08-funcoes.qmd). Como transformar um script em funções, conferir retornos e testar casos de fronteira.
+- [Capítulo 9 — Programação vetorizada e programação funcional](09-vetorizacao.qmd). Como comparar laços, operações por elemento e funções aplicadas a matrizes e listas.
 
 ::: {.callout-note}
 ## Edição em desenvolvimento
 
-Esta edição reúne os elementos iniciais, as Partes I e II completas e os três primeiros capítulos da Parte III. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
+Esta edição reúne os elementos iniciais, as Partes I e II completas e os quatro primeiros capítulos da Parte III. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
 :::

@@ -1,0 +1,1027 @@
+# Programação vetorizada e programação funcional {#sec-vetorizacao}
+
+## A média mudou quando o programa ficou menor
+
+Uma estudante reescreveu o relatório da oficina do capítulo 8. Para o lote Norte, o programa antigo devolvia 56,67 minutos. A nova versão devolveu 48 minutos. A estudante conferiu a ordem das fichas e a regra de validade. Nenhum tempo havia sido alterado.
+
+```r
+norte <- c(30, 0, 20, NA, 120, 121, 45, 25)
+```
+
+A tarefa original era calcular a média dos **três primeiros tempos válidos**, em ordem de chegada. Um tempo é válido se for finito, positivo e de até 120 minutos. Examine a substituição que ela fez.
+
+```r
+ok <- is.finite(norte) & norte > 0 & norte <= 120
+mean(norte[ok])
+```
+
+::: {.callout-note}
+## Lápis e papel — onde os algoritmos se separam?
+
+Copie as oito fichas e numere-as. Na primeira linha, circule as três primeiras medidas aceitas pelo protocolo. Na segunda, marque todas as posições em que `ok` será verdadeiro. Para cada linha, registre a soma, o denominador e a média.
+
+Qual é a primeira ficha que altera o resultado da nova versão? A sexta ficha muda alguma das duas somas? Proponha um lote em que o erro passaria despercebido.
+:::
+
+O laço anterior parava na quinta ficha. O novo código seleciona também a sétima e a oitava. A estudante preservou a regra de validade e perdeu a regra de parada. Antes de encurtar um programa, precisamos saber quais propriedades queremos conservar.
+
+Neste capítulo, vamos comparar formas de escrever uma mesma operação. Começaremos pela conta que pode ser refeita à mão. Depois de reconstruí-la com um laço, vamos identificar a parte que o R já sabe executar sobre um vetor e a parte que pode ser entregue a uma função.
+
+## Objetivos de aprendizagem
+
+Ao final deste capítulo, você deverá conseguir
+
+- identificar se uma operação atua por elemento, por linha, por coluna, por grupo ou por lote,
+- substituir um laço por uma expressão vetorizada e verificar se a regra estatística foi preservada,
+- prever a forma da saída de `apply()`, `lapply()`, `sapply()` e `vapply()`,
+- combinar entradas correspondentes com `Map()` e calcular resumos por grupo com `tapply()`,
+- reconhecer a proposta de `map()` e `map_dbl()` do pacote `purrr`,
+- comparar implementações quanto à correção, à clareza e ao tempo observado de execução.
+
+Crie o arquivo `capitulo-09.R`. Para cada tentativa, anote a unidade de entrada, o que a função recebe em uma chamada e a forma esperada da resposta. Quando houver nomes, registre também a ordem em que eles devem aparecer.
+
+## O que significa vetorizar?
+
+Suponha que a equipe tenha armazenado três durações em minutos e precise publicá-las em segundos. Primeiro escreva as três multiplicações. Depois cubra os números com a mão. A regra que sobra é a mesma em todas as posições.
+
+### Laboratório 1 — Três escritas para uma transformação
+
+```{.webr}
+minutos <- c(25, 40, 55)
+manual <- c(25 * 60, 40 * 60, 55 * 60)
+
+com_laco <- numeric(length(minutos))
+for (i in seq_along(minutos)) {
+  com_laco[i] <- minutos[i] * 60
+}
+
+direto <- minutos * 60
+stopifnot(identical(manual, com_laco), identical(com_laco, direto))
+direto
+```
+
+A expressão `minutos * 60` recebe o vetor inteiro e multiplica cada elemento por 60. Dizemos que a multiplicação é **vetorizada**. A repetição necessária para produzir os três resultados fica a cargo da operação que usamos.
+
+O comprimento da saída depende da operação. `minutos * 60` produz três valores. `sum(minutos)` reduz os três a um total. `cumsum(minutos)` devolve três somas acumuladas. Uma chamada escrita em uma linha pode expressar perguntas muito diferentes.
+
+Substitua 40 por `NA_real_` no vetor de entrada e também na conta manual. Compare o comportamento de `minutos * 60`, `sum(minutos)` e `cumsum(minutos)`. Em qual delas a ausência na segunda posição afeta a terceira? Explique a dependência entre as parcelas.
+
+### Laboratório 2 — Recupere a regra de parada
+
+```{.webr}
+x <- c(30, 0, 20, NA, 120, 121, 45, 25)
+meta <- 3L
+ok <- is.finite(x) & x > 0 & x <= 120
+pos <- which(ok)
+pos
+aceitas <- pos[seq_len(min(meta, length(pos)))]
+x[aceitas]
+lidas <- if (length(pos) >= meta) pos[meta] else length(x)
+solicitada <- if (length(aceitas) == meta) mean(x[aceitas]) else NA_real_
+c(lidas = lidas, media = solicitada)
+```
+
+`which(ok)` devolve as posições originais 1, 3, 5, 7 e 8. As três primeiras são 1, 3 e 5. Na quinta leitura, já há três tempos válidos. O numerador é 170 e o denominador é 3. O outro programa usa 240/5 = 48.
+
+A expressão `min(meta, length(pos))` protege a seleção quando há menos posições válidas que a meta. Se não houver nenhuma, `seq_len(0)` produz um índice vazio. O relatório ainda precisa decidir se uma média parcial é aceitável. Aqui, a média solicitada exige a meta inteira.
+
+**Um detalhe de implementação.** A expressão vetorizada verificou as oito posições para descobrir que a conferência manual terminaria na quinta ficha. O valor de `lidas` reconstrói o ponto de parada do protocolo. Se as fichas precisassem ser buscadas uma por vez em um equipamento, um laço com `break` permitiria interromper a própria aquisição.
+
+::: {.callout-tip collapse="true"}
+## Um teste que distingue as versões
+
+Com `c(10, 20, 30)` e meta três, ambas devolvem 20. Acrescente 100. A média solicitada continua em 20 e a média de todos os tempos passa a 40. Uma ficha válida colocada depois da meta não deve modificar a primeira medida. Essa propriedade será útil no desafio.
+:::
+
+## Reciclagem e correspondência
+
+Em `minutos * 60`, um único fator de conversão serve para todas as posições. O R também pode repetir um vetor com mais de um elemento para completar uma operação entre comprimentos diferentes. Essa regra é chamada de **reciclagem**.
+
+A equipe agora quer descontar dois minutos de preparação de cada ida e cinco de cada volta. As medidas aparecem na ordem ida e volta de A, ida e volta de B, ida e volta de C.
+
+### Laboratório 3 — Quando o programa não avisa
+
+```{.webr}
+tempos <- c(25, 30, 40, 35, 55, 60)
+descontos <- c(2, 5)
+tempos - descontos
+rep(descontos, times = 3)
+
+por_sentido <- c(25, 40, 55, 30, 35, 60)
+por_sentido - descontos
+por_sentido - rep(descontos, each = 3)
+```
+
+No primeiro vetor, as posições alternam ida e volta. No segundo, as três idas aparecem antes das três voltas. A subtração continua repetindo 2, 5, 2, 5, 2, 5. Como seis é múltiplo de dois, a operação termina sem aviso. A segunda ida, de 40 minutos, recebe desconto de cinco quando deveria receber dois.
+
+Se o comprimento maior não for múltiplo do menor e ambos forem positivos, uma operação aritmética comum como `1:5 + c(10, 20)` produz um aviso de reciclagem parcial. A ausência desse aviso não garante que as parcelas estejam alinhadas. Se um dos vetores numéricos tiver comprimento zero, o resultado da soma também terá comprimento zero.
+
+### Simulação — quem recebeu o desconto?
+
+Altere a ordem dos seis registros e escolha como distribuir os descontos. Preveja a primeira posição incorreta. Depois confira se a soma de todos os tempos ajustados consegue denunciar a troca.
+
+```{=html}
+<style>
+.p9{margin:1.25em 0;padding:clamp(.55em,2vw,1.1em);background:#f3f7f2;border:1px solid #9ab9b0;border-radius:10px;color:#153e38;font-size:clamp(16px,2vw,19px);line-height:1.45;overflow-wrap:anywhere}
+.p9 select,.p9 button{font:inherit;color:#184e44;border:1px solid #53796f;border-radius:6px;padding:.28em .5em;background:#fffefa;margin:.15em .12em .15em 0;max-width:100%}
+.p9 label{display:inline-block;margin:0 .6em .35em 0}
+.p9 button{cursor:pointer}.p9 button.go9{background:#155347;color:white}.p9 button:disabled{opacity:.5;cursor:default}
+.p9 .cards9{display:flex;gap:.4em;flex-wrap:wrap;margin:.6em 0}
+.p9 .cards9 span{flex:1 1 90px;background:#fffefa;border:1px solid #afc5bf;border-radius:5px;text-align:center;padding:.35em .25em;font-variant-numeric:tabular-nums}
+.p9 .cards9 .bad9{background:#fae4cf;border-color:#a57625;color:#732f17}
+.p9 small{display:block;font-size:.8em}
+.p9 .msg9{border-left:4px solid #a87334;background:#fffcf4;padding:.6em .7em;margin:.6em 0 0}
+.p9 pre{white-space:pre-wrap;overflow-wrap:anywhere!important;font-size:.85em;line-height:1.5;padding:.65em;background:#e6efeb;color:#143e37}
+.p9 .grade9{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:3px;margin:.65em 0}
+.p9 .grade9>*{background:#fffefa;border:1px solid #b6c8c1;text-align:center;padding:.35em .12em}
+.p9 .grade9 .sel9{background:#fbe7bd;box-shadow:inset 0 0 0 2px #a57625;color:#553500}
+.p9 .grade9 b{background:#dcece5}
+</style>
+<div id="recicla9" class="p9" role="group" aria-label="Alinhamento dos descontos por registro">
+<label>Ordem <select><option>Por pessoa</option><option>Por sentido</option></select></label>
+<label>Desconto <select><option>Alternar 2 e 5</option><option>Três de cada</option><option>Pelo sentido</option></select></label>
+<pre></pre><div class="cards9"></div>
+<button type="button" class="go9">Conferir descontos</button><button type="button">Reiniciar</button>
+<div class="msg9" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+const b=document.querySelector('#recicla9'),[ord,modo]=b.querySelectorAll('select'),[go,reset]=b.querySelectorAll('button'),msg=b.querySelector('.msg9'),cards=b.querySelector('.cards9');
+const x=[25,30,40,35,55,60],ids=['A','B','C'];
+function show(reveal){
+ const seq=ord.selectedIndex?[0,2,4,1,3,5]:[0,1,2,3,4,5];let total=0,erros=[];
+ b.querySelector('pre').textContent=['tempos - c(2, 5)','tempos - rep(c(2, 5), each = 3)','tempos - ifelse(sentido == "ida", 2, 5)'][modo.selectedIndex];
+ cards.replaceChildren();
+ seq.forEach((j,i)=>{
+ const certo=j%2?5:2,d=[i%2?5:2,i<3?2:5,certo][modo.selectedIndex],v=x[j]-d;
+ if(d!==certo)erros.push(i+1);total+=v;
+ let card=document.createElement('span');card.className=reveal&&d!==certo?'bad9':'';
+ card.innerHTML='<small>'+ids[Math.floor(j/2)]+' · '+(j%2?'volta':'ida')+'</small>'+x[j]+' − '+d+' = '+(reveal?v:'?')+'<small>'+(reveal?(d!==certo?'Usar '+certo:'Correto'):'Posição '+(i+1))+'</small>';cards.append(card);
+ });
+ msg.textContent=reveal?(erros.length?'Rever posições '+erros.join(' e ')+'.':'Todos os descontos conferem.')+' Soma ajustada = '+total+' min.':'Confira o sentido de cada registro antes de revelar os resultados.';
+}
+ord.onchange=modo.onchange=()=>show(false);go.onclick=()=>show(true);reset.onclick=()=>{ord.selectedIndex=modo.selectedIndex=0;show(false)};show(false);
+})();
+</script>
+```
+
+Cada método subtrai três vezes 2 e três vezes 5. O total final é sempre 245 − 21 = 224 minutos. Um teste que examinasse somente essa soma aprovaria uma solução com descontos trocados. Esse é o mesmo cuidado que tivemos no capítulo 4 com o preenchimento de matrizes.
+
+Quando a ordem pode mudar, uma coluna `sentido` associada a cada medida permite escolher o desconto pela informação do próprio registro. Nesta simulação há apenas dois sentidos conhecidos. Em dados reais, verifique as categorias e ausências antes de considerar que tudo o que não é ida representa volta.
+
+## Da matriz ao apply
+
+Recrie a tabela das três pessoas. As linhas representam estudantes e as colunas, os sentidos do trajeto. Calcule o total de B e o tempo médio de volta com lápis e papel. Anote quantas respostas espera ao repetir cada cálculo para toda a matriz.
+
+### Laboratório 4 — O significado de MARGIN
+
+```{.webr}
+M <- matrix(c(25, 30, 40, 35, 55, 60), ncol = 2, byrow = TRUE,
+            dimnames = list(c("A", "B", "C"), c("ida", "volta")))
+total <- numeric(nrow(M))
+for (i in seq_len(nrow(M))) {
+  total[i] <- sum(M[i, ])
+}
+names(total) <- rownames(M)
+total
+apply(M, MARGIN = 1, FUN = sum)
+rowSums(M)
+apply(M, MARGIN = 2, FUN = mean)
+```
+
+Em `apply(X, MARGIN, FUN)`, `X` é a matriz ou o array. `MARGIN` indica quais dimensões identificam as unidades para as quais queremos respostas. `FUN` recebe cada parte selecionada. Com `MARGIN = 1`, cada chamada de `sum` recebe uma linha inteira e devolve um total por pessoa. Com `MARGIN = 2`, cada chamada de `mean` recebe uma coluna e devolve uma média por sentido.
+
+A primeira linha é `c(25, 30)`. A primeira coluna é `c(25, 40, 55)`. A pergunta “o que a função recebe na primeira chamada?” ajuda a decidir a margem sem decorar uma regra.
+
+### Simulação — o que chega à função?
+
+Selecione a margem e a operação. Antes de avançar, indique quantas medidas serão usadas em cada chamada e quantos resultados deverão aparecer. A matriz conserva as posições originais durante toda a atividade.
+
+```{=html}
+<div id="margem9" class="p9" role="group" aria-label="Aplicação por linha ou coluna">
+<label>Margem <select><option>1 · Pessoas</option><option>2 · Sentidos</option></select></label>
+<label>Função <select><option>sum</option><option>mean</option><option>max</option></select></label>
+<pre></pre>
+<div class="grade9"><b>Ficha</b><b>Ida</b><b>Volta</b><b>A</b><span>25</span><span>30</span><b>B</b><span>40</span><span>35</span><b>C</b><span>55</span><span>60</span></div>
+<button type="button" data-ant>Voltar</button><button type="button" class="go9">Avançar</button><button type="button" data-fim>Completar</button><button type="button" data-zero>Reiniciar</button>
+<div class="msg9" aria-live="polite"></div><div class="cards9"></div>
+</div>
+<script>
+(()=>{
+const b=document.querySelector('#margem9'),f=s=>b.querySelector(s),[m,op]=b.querySelectorAll('select'),val=[25,30,40,35,55,60],cel=b.querySelectorAll('.grade9 span');
+const fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});let k=0;
+function draw(){
+ const col=m.selectedIndex,grupos=col?[[0,2,4],[1,3,5]]:[[0,1],[2,3],[4,5]],rot=col?['ida','volta']:['A','B','C'];
+ f('pre').textContent='apply(M, '+(col+1)+', '+op.value+')';
+ cel.forEach((el,i)=>el.classList.toggle('sel9',k>0&&grupos[k-1].includes(i)));
+ f('.cards9').replaceChildren();let msg='Preveja o comprimento da saída.';
+ grupos.forEach((g,j)=>{
+ const x=g.map(i=>val[i]),s=x.reduce((a,v)=>a+v,0),y=[s,s/x.length,Math.max(...x)][op.selectedIndex];
+ let card=document.createElement('span');card.innerHTML='<small>'+rot[j]+'</small>'+(j<k?fmt(y):'—');f('.cards9').append(card);
+ if(j===k-1)msg='Chamada '+k+' de '+grupos.length+' · '+op.value+'(c('+x.join(', ')+')) → '+fmt(y)+' min.';
+ });
+ f('.msg9').textContent=msg;f('[data-ant]').disabled=!k;f('.go9').disabled=f('[data-fim]').disabled=k===grupos.length;
+}
+m.onchange=op.onchange=f('[data-zero]').onclick=()=>{k=0;draw()};f('.go9').onclick=()=>{k++;draw()};f('[data-ant]').onclick=()=>{k--;draw()};f('[data-fim]').onclick=()=>{k=m.selectedIndex?2:3;draw()};draw();
+})();
+</script>
+```
+
+Quando a tarefa é simplesmente somar ou calcular médias, `rowSums()`, `colSums()`, `rowMeans()` e `colMeans()` expressam o objetivo diretamente. O interesse de `apply()` fica mais evidente ao pedir uma estatística que nós mesmos definimos.
+
+### Laboratório 5 — E se a função devolver dois números?
+
+```{.webr}
+M <- rbind(A = c(25, 30), B = c(40, NA), C = c(55, 60))
+colnames(M) <- c("ida", "volta")
+resumir <- function(x) {
+  v <- x[is.finite(x)]
+  c(n = length(v), media = if (length(v)) mean(v) else NA_real_)
+}
+r <- apply(M, 1, resumir)
+r
+dim(r)
+t(r)
+```
+
+Cada chamada devolve dois números. O R combina os resultados em uma matriz com as estatísticas nas linhas e as pessoas nas colunas. O resultado `r` tem dimensão 2 por 3. A transposição `t(r)` nos devolve uma linha por pessoa. B tem uma medida conhecida e média de 40 minutos. Seu tempo total diário continua desconhecido.
+
+Há duas ideias distintas aqui. A margem define quais partes de `M` serão enviadas à função. O comprimento de cada resposta também participa da construção do resultado. A afirmação “margem 1 sempre devolve um vetor” falha neste exemplo.
+
+::: {.callout-warning}
+## Uma tabela mista pode virar texto
+
+Crie `d <- data.frame(id = c("A", "B"), ida = c(25, 40))`. Compare `str(d)` com `str(as.matrix(d))`. Ao receber esse data frame, `apply()` o converte em matriz. A presença da coluna de texto altera também a representação da coluna numérica.
+
+Antes de aplicar uma operação aritmética, escolha as colunas pelas quais a pergunta faz sentido. Mesmo uma coluna numérica pode representar apenas um código de identificação.
+:::
+
+## Da função de um lote à lista de lotes
+
+Um **funcional** é uma função que recebe outra função como argumento e, no caso que estudaremos, organiza os resultados de suas chamadas. Já fizemos algo semelhante no capítulo 8, quando passamos uma medida estatística para `resumo_valido`.
+
+Em uma lista, cada lote pode ter seu próprio comprimento. O Norte contém oito registros, o Sul tem quatro, o Leste está vazio e o Oeste tem quatro. Não precisamos preencher a lista com tempos fictícios para torná-la retangular.
+
+### Laboratório 6 — Conserve um resultado por lote com lapply
+
+```{.webr}
+lotes <- list(Norte = c(30, 0, 20, NA, 120, 121, 45, 25),
+              Sul = c(NA, 15, 45, 121),
+              Leste = numeric(0), Oeste = c(10, 30, 35, 90))
+filtrar <- function(x, limite = 120) {
+  x[is.finite(x) & x > 0 & x <= limite]
+}
+
+manual <- vector("list", length(lotes))
+names(manual) <- names(lotes)
+for (i in seq_along(lotes)) {
+  manual[[i]] <- filtrar(lotes[[i]])
+}
+
+validos <- lapply(lotes, filtrar)
+stopifnot(identical(manual, validos))
+str(validos)
+lengths(validos)
+```
+
+Na primeira passagem, `filtrar` recebe um vetor de oito tempos. Na segunda, recebe os quatro registros do Sul. A lista de saída conserva um componente para cada entrada, inclusive o vetor de comprimento zero associado ao Leste. Compare `length(validos)` com `lengths(validos)`. A primeira resposta é 4. A segunda contém 5, 2, 0 e 4.
+
+Escrevemos `lapply(lotes, filtrar)` porque estamos entregando a função para ser chamada depois. Para mudar o limite em todos os lotes, experimente `lapply(lotes, filtrar, limite = 60)`. Esse argumento adicional será repassado a cada chamada de `filtrar`.
+
+Mantenha a lista quando a identidade dos lotes for importante. `unlist(validos)` concatena os tempos e não reserva uma posição vazia para o Leste. Uma média desse vetor dá o mesmo peso a cada medida. Uma média calculada sobre as médias disponíveis dos lotes dá o mesmo peso a cada lote participante.
+
+### Laboratório 7 — Quando sapply muda a estrutura da saída
+
+```{.webr}
+lotes <- list(A = c(10, 20), B = c(30, 40))
+a <- sapply(lotes, identity)
+str(a)
+lotes$C <- 50
+b <- sapply(lotes, identity)
+str(b)
+sapply(lotes, length)
+```
+
+`identity` devolve o que recebe. Ela nos permite observar a organização da saída sem misturá-la a um cálculo. Na primeira chamada, os dois resultados têm comprimento dois e podem formar uma matriz. Depois da inclusão de C, os comprimentos são 2, 2 e 1. A simplificação usual não consegue montar a mesma estrutura e o resultado permanece uma lista. Já `length` devolve um inteiro para cada lote e o resultado é um vetor.
+
+A conveniência de `sapply()` vem dessa tentativa de simplificar. Se a etapa seguinte usa `a[1, ]`, ela depende da presença de uma dimensão que poderá desaparecer quando chegarem novos dados. Antes de automatizar o relatório, decida se essa mudança é aceitável.
+
+### Laboratório 8 — Declare a resposta esperada com vapply
+
+```{.webr}
+lotes <- list(Norte = c(30, 20, 120, 45, 25),
+              Sul = c(15, 45), Leste = numeric(0),
+              Oeste = c(10, 30, 35, 90))
+media_meta <- function(x, meta = 3) {
+  if (length(x) < meta) return(NA_real_)
+  mean(x[seq_len(meta)])
+}
+r <- vapply(lotes, media_meta, FUN.VALUE = numeric(1))
+r
+vapply(lotes, media_meta, numeric(1), meta = 2)
+```
+
+As entradas deste laboratório já foram filtradas. `numeric(1)` descreve a resposta esperada de **cada chamada**. O número 1 indica o comprimento de cada retorno. A quantidade de lotes determina o comprimento final neste exemplo. Uma média igual a zero e uma média ausente cabem no modelo. Uma resposta com dois números ou o texto `"sem dados"` viola essa expectativa.
+
+O R permite algumas conversões compatíveis. Por exemplo, uma contagem inteira pode preencher um modelo `numeric(1)`. No sentido inverso, `integer(1)` exige cuidado com uma função que devolve valores do tipo `double`, mesmo quando o número exibido parece inteiro.
+
+Troque `return(NA_real_)` por `return("sem dados")` e observe a mensagem. Identifique a primeira chamada que falha com meta três. Restaure o código antes de continuar.
+
+### Simulação — que objeto vai sair?
+
+Escolha uma coleção de vetores e uma operação. Aqui, “manter valores” usa `identity`, e “contar” usa `length`. O modelo de `vapply` exige um número por chamada. Antecipe se o resultado terá dimensões e se será possível usar dois índices.
+
+```{=html}
+<div class="p9" id="forma9" role="group" aria-label="Comparação de formas de retorno">
+<label>Entradas <select><option>Dois pares</option><option>Pares e um valor</option><option>Um valor por lote</option><option>Lista vazia</option></select></label>
+<label>Operação <select><option>Manter valores</option><option>Contar</option></select></label>
+<pre></pre><button type="button" class="go9">Conferir objetos</button>
+<div class="msg9" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+const b=document.querySelector('#forma9'),[s,f]=b.querySelectorAll('select'),out=b.querySelector('.msg9');
+function draw(show){
+ const i=s.selectedIndex,j=f.selectedIndex,op=j?'length':'identity',v=['list(A=c(10,20), B=c(30,40))','list(A=c(10,20), B=c(30,40), C=50)','list(A=10, B=30)','list()'][i];
+ b.querySelector('pre').textContent='x <- '+v+'\nlapply(x, '+op+')\nsapply(x, '+op+')\nvapply(x, '+op+', numeric(1))';
+ const n=[2,3,2,0][i],z=j?['2, 2','2, 2, 1','1, 1',''][i]:['10, 20 / 30, 40','10, 20 / 30, 40 / 50','10, 30',''][i];
+ const l='lista de comprimento '+n,vetor='vetor de comprimento '+n;
+ const a=i===3?l:j||i===2?vetor:i===0?'matriz 2 × 2':l;
+ const typed=!j&&i<2?'erro · A devolveu dois valores':vetor;
+ out.replaceChildren();
+ if(!show){out.textContent='Para cada expressão, preveja a classe e o tamanho da resposta.';return}
+ for(const t of ['Retornos individuais → '+(z||'nenhuma chamada'),'lapply → '+l,'sapply → '+a,'vapply → '+typed]){let d=document.createElement('div');d.textContent=t;out.append(d)}
+}
+s.onchange=f.onchange=()=>draw(false);b.querySelector('button').onclick=()=>draw(true);draw(false);
+})();
+</script>
+```
+
+Execute as três expressões da simulação no RStudio, uma de cada vez. Com `list()`, compare `str(sapply(list(), length))` e `str(vapply(list(), length, numeric(1)))`. Uma entrada vazia é um bom teste para descobrir se a saída mantém a forma de que seu programa precisa.
+
+## Dois conjuntos de entradas e uma função
+
+A equipe decidiu que a meta de leitura pode variar entre os lotes. O Norte deve fornecer três medidas, o Sul duas e o Oeste uma. A expressão `lapply(lotes, media_meta, meta = metas)` enviaria o vetor inteiro de metas a cada chamada. Precisamos de pares.
+
+### Laboratório 9 — Nomes iguais, ordens diferentes
+
+```{.webr}
+lotes <- list(Norte = c(30, 20, 120, 45, 25),
+              Sul = c(15, 45), Oeste = c(10, 30, 35, 90))
+metas <- c(Oeste = 1L, Norte = 3L, Sul = 2L)
+media_meta <- function(x, k) {
+  if (length(x) < k) return(NA_real_)
+  mean(x[seq_len(k)])
+}
+Map(media_meta, lotes, metas)
+
+stopifnot(!anyDuplicated(names(metas)),
+          setequal(names(lotes), names(metas)))
+alinhadas <- metas[names(lotes)]
+pares <- Map(media_meta, lotes, alinhadas)
+vapply(pares, identity, numeric(1))
+```
+
+`Map()` combina as entradas por posição e conserva uma lista de resultados. A primeira tentativa combina Norte com 1, Sul com 3 e Oeste com 2. Os nomes estão presentes, mas o pareamento automático não procura uma chave. Na segunda tentativa, `metas[names(lotes)]` reorganiza os valores antes das chamadas.
+
+Neste exemplo, a lista foi criada com nomes únicos e conhecidos. Em um programa que recebe dados de outra pessoa, verifique também os nomes da lista, a presença de textos vazios e a validade de cada meta. `setequal()` compara conjuntos e, isoladamente, não detecta nomes repetidos. Além disso, `Map()` pode reciclar entradas mais curtas. Um lote sem meta não deve herdar silenciosamente a meta de outro.
+
+### Laboratório 10 — Uma estatística por grupo com tapply
+
+Recebemos agora uma tabela de registros individuais. O lote Leste estava previsto no formulário, mas não enviou nenhuma ficha. O Sul enviou duas fichas, ambas sem tempo válido. Devemos distinguir essas situações.
+
+```{.webr}
+grupo <- factor(c("Norte", "Sul", "Norte", "Sul", "Oeste"),
+                levels = c("Norte", "Sul", "Leste", "Oeste"))
+x <- c(30, NA, 20, 0, 45)
+ok <- is.finite(x) & x > 0 & x <= 120
+fichas <- table(grupo)
+n <- tapply(ok, grupo, sum, default = 0L)
+m <- tapply(x, grupo, function(v) {
+  y <- v[is.finite(v) & v > 0 & v <= 120]
+  if (length(y)) mean(y) else NA_real_
+})
+data.frame(lote = levels(grupo), fichas = as.integer(fichas),
+           validas = as.integer(n), media = as.numeric(m))
+as.integer(n)
+```
+
+`tapply` separa os elementos de `x` conforme as categorias de `grupo` e chama a função para os grupos observados. O argumento `default = 0L` define o preenchimento das combinações vazias na contagem. A saída simplificada com um fator é um array de uma dimensão. Use `str(n)` e `dim(n)` antes da conversão.
+
+| Lote | Fichas | Válidas | Média em minutos |
+|:---|---:|---:|---:|
+| Norte | 2 | 2 | 25 |
+| Sul | 2 | 0 | `NA` |
+| Leste | 0 | 0 | `NA` |
+| Oeste | 1 | 1 | 45 |
+
+Somente a coluna de médias não permite distinguir Sul e Leste. A contagem de fichas informa onde houve ausência de coleta e onde houve coleta sem tempo aproveitável. Que mensagem você enviaria a cada equipe?
+
+## Uma primeira leitura de purrr
+
+O pacote `purrr` oferece funções para aplicar uma operação aos elementos de um objeto. Vamos reconhecer uma correspondência com o R base. Todos os laboratórios executáveis no navegador e todos os corretores deste capítulo funcionam sem instalar pacotes adicionais.
+
+**Atividade complementar no RStudio.** Se necessário, execute `install.packages("purrr")` uma vez no Console. Salve o exemplo seguinte em um script. A notação `purrr::` indica de qual pacote vem a função.
+
+```r
+lotes <- list(A = c(30, 20), B = c(15, 45, 120), C = numeric(0))
+media_segura <- function(x) {
+  if (!length(x)) return(NA_real_)
+  mean(x)
+}
+lista_base <- lapply(lotes, media_segura)
+lista_purrr <- purrr::map(lotes, media_segura)
+vetor_base <- vapply(lotes, media_segura, numeric(1))
+vetor_purrr <- purrr::map_dbl(lotes, media_segura)
+stopifnot(identical(lista_base, lista_purrr),
+          identical(vetor_base, vetor_purrr))
+vetor_purrr
+```
+
+A primeira dupla devolve listas. A segunda devolve vetores de tipo `double`. Nesta entrada, os valores são 25, 60 e `NA`. Para contagens inteiras, experimente `purrr::map_int(lotes, length)`. Para uma condição por lote, experimente `purrr::map_lgl(lotes, function(x) length(x) > 0)`. Os sufixos indicam o tipo de saída esperado.
+
+## Como comparar programas
+
+### Laboratório 11 — Uma coincidência não basta
+
+Uma colega propôs trocar o laço por uma expressão mais curta. Outro colega quer preservar a parada na meta. Os dois recebem vetores numéricos e uma meta inteira positiva. Eles precisam produzir a mesma média solicitada. O que seria um teste justo?
+
+```{.webr}
+por_laco <- function(x, k) {
+  n <- s <- 0
+  for (v in x) {
+    if (!is.finite(v) || v <= 0 || v > 120) next
+    n <- n + 1
+    s <- s + v
+    if (n == k) return(s / n)
+  }
+  NA_real_
+}
+por_vetor <- function(x, k) {
+  v <- x[is.finite(x) & x > 0 & x <= 120]
+  if (length(v) < k) return(NA_real_)
+  mean(v[seq_len(k)])
+}
+casos <- list(c(10, 20, 30, 100), c(0, NA, 120), numeric(0),
+              c(Inf, 2, 3, 4), c(121, 0, -1))
+a <- vapply(casos, por_laco, numeric(1), k = 3)
+b <- vapply(casos, por_vetor, numeric(1), k = 3)
+stopifnot(isTRUE(all.equal(a, b)))
+a
+```
+
+A primeira entrada impede que a média de todos os válidos passe por solução da média dos três primeiros. A segunda verifica insuficiência de dados. Acrescente uma entrada com 120 na terceira posição válida, pois um erro que excluísse 120 poderia passar pelo segundo teste. Quando ambas as funções devolvem ausência, isso pode ocorrer pelo motivo certo ou pelo mesmo defeito nas duas.
+
+Use `identical()` quando os atributos e os tipos precisarem coincidir exatamente. Para cálculos sujeitos a pequenas diferenças de arredondamento, `isTRUE(all.equal(a, b))` admite tolerância. Antes de remover nomes ou dimensões para passar em um teste, pergunte se essas informações fazem parte da resposta.
+
+### Laboratório 12 — Trabalho realizado e tempo observado
+
+Vamos comparar duas implementações que devolvem o quadrado de cada número. A entrada é criada antes da medição. A versão com laço reserva espaço desde o início.
+
+```{.webr}
+quadrados <- function(x) {
+  y <- numeric(length(x))
+  for (i in seq_along(x)) y[i] <- x[i] * x[i]
+  y
+}
+x <- seq_len(10000) / 10
+a <- quadrados(x)
+b <- x * x
+stopifnot(identical(a, b))
+system.time(for (j in seq_len(10)) a <- quadrados(x))
+system.time(for (j in seq_len(10)) b <- x * x)
+identical(a, b)
+```
+
+Em `system.time()`, observe `elapsed`, o tempo decorrido em segundos. Em um navegador, o relógio disponível e o ambiente de execução podem produzir tempos muito curtos ou arredondados para zero. Um registro de zero não significa custo nulo. Repita o experimento no RStudio, alterne a ordem e registre o tamanho da entrada e o número de repetições.
+
+O resultado desta comparação vale para uma operação aritmética simples. Não use esse único experimento para concluir que `apply()` é sempre mais rápido que `for`. Uma função aplicada a cada elemento ainda precisa ser chamada. A criação de objetos intermediários também custa tempo e memória.
+
+Considere o laboratório 11 com um milhão de posições e as três primeiras válidas. O laço pode parar depois de três leituras. A versão que constrói toda a máscara examina um milhão de posições. Se somente as três últimas forem válidas, a quantidade de trabalho muda. A distribuição dos dados faz parte do desenho do experimento.
+
+::: {.callout-note}
+## Roteiro para uma comparação honesta
+
+Antes de cronometrar, escreva a saída exigida, prepare os dados uma única vez e confirme os resultados. Faça uma execução inicial de cada versão. Repita as medições alternando a ordem. Compare os tempos na mesma máquina e preserve também as tentativas que contrariaram sua previsão. Se as diferenças forem pequenas diante da variação entre medições, informe que o teste não distinguiu bem os métodos.
+:::
+
+## Exercícios interativos de fixação
+
+Substitua `NULL` pelo corpo da função de cada editor. Preserve o nome, os parâmetros e os valores padrão. Antes de programar, desenhe a saída e indique se ela precisa de nomes ou dimensões. Tente primeiro com a ferramenta proposta e depois confira por outro método em R base. O corretor faz novas chamadas e compara os valores e a estrutura. Ele não avalia qual método você empregou.
+
+Se precisar de uma orientação, use **Show Hint** e, depois, **Next Hint**. Todas as entradas numéricas são vetores simples ou matrizes, conforme o enunciado. Uma medida de tempo válida é finita e pertence ao intervalo (0, 120], salvo quando houver outro limite explícito.
+
+### Exercício 1 — Uma decisão por posição
+
+Em `validar(x, limite = 120)`, devolva um vetor lógico que marque os valores finitos, positivos e de até `limite`. Uma ausência deve produzir FALSE. O limite é positivo e finito. Preserve a ordem e os nomes.
+
+```{.webr}
+#| exercise: cap9-ex1
+validar <- function(x, limite = 120) {
+  NULL
+}
+validar(c(30, 0, NA, 120, 121))
+```
+
+::: {.hint exercise="cap9-ex1"}
+**Dica 1.** Quantas respostas deve produzir uma entrada com quatro posições?
+:::
+
+::: {.hint exercise="cap9-ex1"}
+**Dica 2.** Combine is.finite() com duas comparações elemento a elemento.
+:::
+
+```{.webr}
+#| exercise: cap9-ex1
+#| check: true
+avaliar <- function() {
+  nome <- "validar"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, limite = 120) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(30, 0, NA, 120, 121))),
+    quote(f(c(A=10,B=30),20)),
+    quote(f(numeric(0))),
+    quote(f(c(-Inf,NaN,-1,Inf))))
+  alvos <- list(c(TRUE,FALSE,FALSE,TRUE,FALSE), c(A=TRUE,B=FALSE), logical(0), rep(FALSE,4))
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira ausências, limites e o comprimento da resposta.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A máscara preserva as posições e os nomes. Qual posição testa a igualdade?" else msg)
+```
+
+### Exercício 2 — Ajustar sem depender da ordem
+
+Em `ajustar(tempo, sentido)`, subtraia 2 para ida e 5 para volta. Os vetores têm o mesmo comprimento, sem nomes, e os textos possíveis são `"ida"` e `"volta"`. Preserve medidas ausentes. A resposta deve ser numérica mesmo com comprimento zero.
+
+```{.webr}
+#| exercise: cap9-ex2
+ajustar <- function(tempo, sentido) {
+  NULL
+}
+ajustar(c(25, 40, 30), c("ida","ida","volta"))
+```
+
+::: {.hint exercise="cap9-ex2"}
+**Dica 1.** Qual informação descreve o desconto de cada registro?
+:::
+
+::: {.hint exercise="cap9-ex2"}
+**Dica 2.** Use ifelse() para formar o vetor de descontos ou atribua por uma condição lógica.
+:::
+
+```{.webr}
+#| exercise: cap9-ex2
+#| check: true
+avaliar <- function() {
+  nome <- "ajustar"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(tempo, sentido) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(25, 40, 30), c("ida","ida","volta"))),
+    quote(f(c(35,NA,25),c("volta","ida","ida"))),
+    quote(f(numeric(0),character(0))),
+    quote(f(30,"volta")))
+  alvos <- list(c(23,38,25), c(30,NA,23), numeric(0), 25)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Use a categoria de cada medida para definir o desconto.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A associação foi preservada. Troque a ordem das linhas para conferir." else msg)
+```
+
+### Exercício 3 — Contar por linha
+
+Use `apply` em `contar(M)` para calcular quantos elementos finitos há em cada linha. A matriz numérica tem pelo menos uma linha e uma coluna, sem nomes. Devolva um vetor. Zero conta como conhecido.
+
+```{.webr}
+#| exercise: cap9-ex3
+contar <- function(M) {
+  NULL
+}
+contar(matrix(c(1,NA,0,5,Inf,2),nrow=3))
+```
+
+::: {.hint exercise="cap9-ex3"}
+**Dica 1.** Cada resposta precisa corresponder a uma linha.
+:::
+
+::: {.hint exercise="cap9-ex3"}
+**Dica 2.** Aplique sum a uma matriz lógica ou escreva uma função que receba uma linha.
+:::
+
+```{.webr}
+#| exercise: cap9-ex3
+#| check: true
+avaliar <- function() {
+  nome <- "contar"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(M) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(matrix(c(1,NA,0,5,Inf,2),nrow=3))),
+    quote(f(matrix(c(NA,Inf,3),nrow=1))),
+    quote(f(matrix(c(NA,0,-2),ncol=1))))
+  alvos <- list(c(2,0,2), 1, c(0,1,1))
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira a margem e diferencie infinito de zero.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Há uma contagem por linha. Qual função especializada também resolve?" else msg)
+```
+
+### Exercício 4 — Preservar até os lotes vazios
+
+Escreva `limpar(lotes)` com `lapply`. Devolva uma lista com os tempos válidos de cada lote, mantendo nomes e ordem. Os vetores de entrada são numéricos sem nomes. Um lote sem tempos válidos deve permanecer como vetor numérico vazio.
+
+```{.webr}
+#| exercise: cap9-ex4
+limpar <- function(lotes) {
+  NULL
+}
+limpar(list(A=c(0,30,NA), B=c(121,120)))
+```
+
+::: {.hint exercise="cap9-ex4"}
+**Dica 1.** Escolha uma função que preserve um componente para cada lote.
+:::
+
+::: {.hint exercise="cap9-ex4"}
+**Dica 2.** Filtre o vetor recebido dentro de uma função anônima.
+:::
+
+```{.webr}
+#| exercise: cap9-ex4
+#| check: true
+avaliar <- function() {
+  nome <- "limpar"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(lotes) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(list(A=c(0,30,NA), B=c(121,120)))),
+    quote(f(list(X=c(0,NA),Y=c(1,2)))),
+    quote(f(list())),
+    quote(f(list(c(Inf,2,-1,1)))))
+  alvos <- list(list(A=30,B=120), list(X=numeric(0),Y=c(1,2)), list(), list(c(2,1)))
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Preserve a lista e seus nomes, inclusive os componentes vazios.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O lote vazio continua identificável. O que unlist() apagaria?" else msg)
+```
+
+### Exercício 5 — Fixar a forma do relatório
+
+Em `medias(lotes)`, use `vapply` para devolver um vetor de médias por lote, preservando os nomes. Os tempos já foram filtrados. Para um lote vazio use `NA_real_`. Para `list()` use `numeric(0)`.
+
+```{.webr}
+#| exercise: cap9-ex5
+medias <- function(lotes) {
+  NULL
+}
+medias(list(A=c(10,20),B=numeric(0)))
+```
+
+::: {.hint exercise="cap9-ex5"}
+**Dica 1.** A média de nenhuma medida precisa de uma regra explícita.
+:::
+
+::: {.hint exercise="cap9-ex5"}
+**Dica 2.** O modelo de saída de cada chamada é numeric(1).
+:::
+
+```{.webr}
+#| exercise: cap9-ex5
+#| check: true
+avaliar <- function() {
+  nome <- "medias"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(lotes) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(list(A=c(10,20),B=numeric(0)))),
+    quote(f(list(X=5,Y=c(1,3,8)))),
+    quote(f(list())),
+    quote(f(list(numeric(0)))))
+  alvos <- list(c(A=15,B=NA_real_), c(X=5,Y=4), numeric(0), NA_real_)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Diferencie lista e vetor, ausência numérica e NaN. Confira os nomes.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O formato se mantém mesmo quando faltam lotes." else msg)
+```
+
+### Exercício 6 — Duas estatísticas por coluna
+
+Em `extremos(M)`, devolva uma matriz de duas linhas com os mínimos e máximos de cada coluna, nessa ordem. Use `apply` e `range`. A entrada é uma matriz sem nomes, com pelo menos uma linha e uma coluna, somente valores finitos. A saída não deve ter nomes.
+
+```{.webr}
+#| exercise: cap9-ex6
+extremos <- function(M) {
+  NULL
+}
+extremos(matrix(c(3,1,5,9,4,7),3))
+```
+
+::: {.hint exercise="cap9-ex6"}
+**Dica 1.** Quantos valores a função devolve por coluna?
+:::
+
+::: {.hint exercise="cap9-ex6"}
+**Dica 2.** Use a margem das colunas. Teste também uma matriz com uma única coluna.
+:::
+
+```{.webr}
+#| exercise: cap9-ex6
+#| check: true
+avaliar <- function() {
+  nome <- "extremos"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(M) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(matrix(c(3,1,5,9,4,7),3))),
+    quote(f(matrix(c(-2,0,8),ncol=1))),
+    quote(f(matrix(c(4,6),nrow=1))))
+  alvos <- list(matrix(c(1,5,4,9),2), matrix(c(-2,8),2), matrix(c(4,4,6,6),2))
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira as duas dimensões. Cada coluna da saída contém um mínimo e um máximo.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Os extremos ficaram em duas linhas. O que aconteceria ao transpor a saída?" else msg)
+```
+
+### Exercício 7 — Uma meta para cada lote
+
+Em `por_meta(lotes, metas)`, os lotes já contêm apenas tempos válidos. Devolva uma lista nomeada de médias dos primeiros k tempos. Use `NA_real_` quando faltarem tempos. Há pelo menos um lote e as metas são inteiros positivos com os mesmos nomes únicos, possivelmente fora de ordem. Preserve a ordem dos lotes.
+
+```{.webr}
+#| exercise: cap9-ex7
+por_meta <- function(lotes, metas) {
+  NULL
+}
+por_meta(list(A=c(10,20),B=c(30,60,90)), c(B=2,A=1))
+```
+
+::: {.hint exercise="cap9-ex7"}
+**Dica 1.** Comece por alinhar os nomes. Só depois combine as posições.
+:::
+
+::: {.hint exercise="cap9-ex7"}
+**Dica 2.** Use Map() com os lotes e metas[names(lotes)].
+:::
+
+```{.webr}
+#| exercise: cap9-ex7
+#| check: true
+avaliar <- function() {
+  nome <- "por_meta"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(lotes, metas) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(list(A=c(10,20),B=c(30,60,90)), c(B=2,A=1))),
+    quote(f(list(B=12,A=c(6,8)),c(A=2,B=2))),
+    quote(f(list(X=numeric(0)),c(X=1))))
+  alvos <- list(list(A=10,B=45), list(B=NA_real_,A=7), list(X=NA_real_))
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira o alinhamento dos nomes e mantenha a lista na ordem dos lotes.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Cada lote recebeu a meta correspondente. Troque a ordem das metas e confira." else msg)
+```
+
+### Exercício 8 — Grupos previstos sem observações
+
+Em `por_grupo(x, grupo)`, devolva o número de tempos válidos por nível do fator `grupo`. Preserve a ordem dos níveis, inclusive níveis sem registros, com zero. Devolva um vetor nomeado sem dimensão. O fator não tem ausências e possui pelo menos um nível.
+
+```{.webr}
+#| exercise: cap9-ex8
+por_grupo <- function(x, grupo) {
+  NULL
+}
+por_grupo(c(30,0,NA),factor(c("A","B","A"),levels=c("B","A","C")))
+```
+
+::: {.hint exercise="cap9-ex8"}
+**Dica 1.** Um grupo sem registros e um grupo sem tempo válido precisam de contagem zero.
+:::
+
+::: {.hint exercise="cap9-ex8"}
+**Dica 2.** Use tapply() com default igual a zero. Converta o array em vetor e atribua os nomes dos níveis.
+:::
+
+```{.webr}
+#| exercise: cap9-ex8
+#| check: true
+avaliar <- function() {
+  nome <- "por_grupo"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, grupo) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(30,0,NA),factor(c("A","B","A"),levels=c("B","A","C")))),
+    quote(f(c(121,10,120),factor(c("X","X","X")))),
+    quote(f(numeric(0),factor(character(0),levels=c("D","E")))))
+  alvos <- list(c(B=0,A=1,C=0), c(X=2), c(D=0,E=0))
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira os níveis sem registros, os nomes e a ausência de dimensões.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Todos os níveis estão presentes. Como distinguir grupos sem fichas dos que só têm tempos inválidos?" else msg)
+```
+
+## Investigação e prática no RStudio
+
+Para cada questão, guarde a previsão, a primeira implementação e um teste que compare os resultados. Se uma função não produzir a forma esperada, consulte `str()` antes de acrescentar conversões. Anote por que a conversão é necessária.
+
+### Vetores e correspondência
+
+1. Converta `c(1.5, 0, NA, 2)` de horas para minutos com um laço e uma expressão vetorizada. Compare as saídas com `identical()`.
+2. Para `x <- c(25, 40, 55, 30, 35, 60)`, calcule à mão as seis diferenças de `x - c(2, 5)` e de `x - rep(c(2, 5), each = 3)`. Aponte a primeira divergência e explique por que a soma não a revela.
+3. Em `x <- c(15, 20, 30, 40)` e `y <- c(10, 25, 35, 40)`, compare `max(x, y)` e `pmax(x, y)`. Escreva um enunciado em que cada cálculo seja a resposta adequada.
+4. Proponha um vetor de cinco tempos válidos no qual a média dos três primeiros coincida com a média de todos, embora os cinco valores sejam diferentes. Modifique apenas a última medida para desfazer a coincidência.
+
+### Matrizes e listas
+
+5. Use `M <- matrix(1:12, nrow = 3)`. Antecipe os resultados de `apply(M, 1, sum)` e `apply(M, 2, sum)`. Reproduza ambos com laços e confira com as funções especializadas.
+6. Na mesma matriz, aplique `range` às linhas. Desenhe o resultado com as dimensões corretas antes de executar. Como obter uma linha por estudante e duas colunas de extremos?
+7. Para `d <- data.frame(id = c("A", "B"), ida = c(25, 40), volta = c(30, 35))`, investigue `sapply(d, class)` e `apply(d, 2, class)`. Calcule as médias somente de ida e volta.
+8. Construa uma lista para a qual `sapply(x, identity)` devolva uma matriz. Altere somente um componente para que a saída passe a ser uma lista. Compare com o comportamento de `lapply`.
+
+### Contratos e desempenho
+
+9. Compare `vapply(list(1:3, 4:6), length, integer(1))` e a mesma chamada com `numeric(1)`. Confira os tipos. Depois substitua `length` por `mean` mantendo o modelo inteiro. Leia a mensagem mesmo que a média seja um número inteiro.
+10. Retome o laboratório 9. Acrescente um lote sem meta e proponha uma verificação que interrompa o programa antes de `Map()`. Construa outro caso com metas duplicadas e descubra por que verificar somente o conjunto de nomes é insuficiente.
+11. Compare `tapply` com `split` seguido de `lapply` nos dados do laboratório 10. Observe o componente Leste. Quantos valores a função receberá nesse grupo em cada abordagem? Use `drop = FALSE` em `split`.
+12. Faça cinco pares de medições do laboratório 12 para dois tamanhos de entrada. Alterne a ordem das versões e registre os tempos em uma tabela. Antes de comparar medianas, confirme os resultados e observe a variação dos tempos. Explique por que uma única execução é evidência insuficiente.
+
+## Desafio integrador — Metas diferentes, relatório comparável
+
+A equipe da oficina precisa conferir vários lotes. Agora cada lote tem sua própria meta. A ordem da lista e a ordem da ficha de metas são diferentes. A coordenação quer saber se é possível reproduzir o relatório do capítulo 8 usando programação funcional.
+
+```r
+lotes <- list(
+  Norte = c(30, 0, 20, NA, 120, 121, 45, 25),
+  Sul   = c(NA, 15, 45, 121),
+  Leste = numeric(0),
+  Oeste = c(10, 30, 35, 90)
+)
+metas <- c(Oeste = 2L, Leste = 1L, Sul = 3L, Norte = 3L)
+```
+
+### Etapa 1 — Escolha o que vai comparar
+
+Desenhe uma linha para cada lote. Escreva ao lado de cada nome a meta correta. Cubra as fichas posteriores à parada. O tempo 121 que aparece no Norte entra na contagem de revisões? E o 121 do Sul? Use esses dois valores como teste da sua regra.
+
+A função `conferir_lote(x, meta, limite)` do capítulo 8 já resolve uma unidade do problema. Use a sua implementação ou reconstrua-a com o contrato a seguir. Essa etapa permite resolver o desafio mesmo sem um arquivo anterior.
+
+- Examine os tempos na ordem de chegada e pare na ficha que completa a meta. Se não houver válidos suficientes, examine toda a pilha.
+- Conte como ausentes `NA` e `NaN`. Conte como revisão os infinitos, números menores ou iguais a zero e valores acima do limite. As contagens referem-se somente ao trecho examinado.
+- Registre a média parcial quando houver ao menos uma medida válida e a média solicitada apenas quando o lote atingir a meta. Use `NA_real_` para médias indisponíveis.
+- Classifique o lote como `"vazio"` se não houver fichas, `"completo"` se a meta for alcançada e `"incompleto"` nos demais casos.
+
+### Etapa 2 — Duas implementações independentes
+
+Crie `relatar_for(lotes, metas, limite = 120)` e `relatar_funcional(lotes, metas, limite = 120)`. Ambas devem devolver um data frame com uma linha por lote, na ordem da lista de entrada. Use as colunas `lote`, `meta`, `lidas`, `ausentes`, `revisar`, `validas`, `soma`, `parcial`, `solicitada` e `estado`, nessa ordem. Armazene metas e contagens como inteiros, somas e médias como números de tipo `double` e nomes e estados como texto.
+
+Na primeira versão, use um laço e procure cada meta pelo nome do lote. Na segunda, alinhe as metas, use `Map()` para combinar as entradas e extraia os campos com `vapply()`. Experimente também uma segunda forma de determinar o ponto de parada com `which()`. Limite todas as contagens ao trecho que teria sido lido pelo laço.
+
+As duas funções devem rejeitar identificadores ausentes, em branco ou repetidos, lotes sem meta, metas extras, metas não inteiras ou não positivas e limites não positivos ou não finitos. Considere metas representáveis pelo tipo inteiro do R. As entradas `list()` e `integer(0)` juntas devem gerar uma tabela vazia com as dez colunas.
+
+### Etapa 3 — Compare as saídas e tente encontrar um defeito
+
+Teste primeiro um lote à mão. Só então compare os dois data frames com `all.equal()`. Se encontrar diferença de nomes, ordem ou tipo, descreva o motivo antes de decidir se é aceitável.
+
+1. Inverta a ordem do vetor de metas sem alterar a associação entre nome e valor.
+2. Inverta a ordem dos lotes. Verifique a correspondência depois de recolocar as linhas na ordem original.
+3. Substitua a última medida de Oeste por 500. Em seguida, recomece com os dados originais e altere a primeira para 500.
+4. Troque o limite para 60, preserve as metas e antecipe a nova parada no Norte.
+5. Retire a meta de Leste. O fato de o lote estar vazio permite dispensar sua identificação no arquivo de metas?
+6. Acrescente uma entrada original que possa fazer os dois programas concordarem com uma resposta errada. Inclua uma conferência independente.
+
+::: {.callout-tip collapse="true"}
+## Um ponto de controle
+
+O lote Oeste usa apenas 10 e 30 na configuração inicial. A média solicitada é 20, e a terceira e a quarta fichas não participam do relatório. No Sul, o último tempo precisa ser examinado porque ainda faltava uma medida válida.
+:::
+
+### Etapa 4 — Interprete três médias
+
+Calcule a média de todas as medidas aceitas, a média das médias parciais disponíveis e a média das médias solicitadas disponíveis. Para cada número, declare o denominador e a unidade que recebe peso igual. Se o denominador for zero, devolva uma ausência numérica.
+
+Uma equipe que deseja comparar somente metas cumpridas deveria usar qual das três? Mesmo entre lotes completos, todos contribuíram com a mesma quantidade de tempos? Escreva uma resposta que um colega consiga verificar consultando o relatório.
+
+### Etapa 5 — Defenda a escolha do método
+
+Entregue as duas funções, o roteiro de testes e uma recomendação curta. Explique onde a versão funcional tornou uma etapa mais clara e onde o laço permitiu observar melhor o processo. Se decidir medir o tempo, aumente o número de lotes sem duplicar identificadores. Informe o ambiente e evite transformar o resultado local em regra universal.
+
+## Síntese e autoavaliação
+
+| O que preciso fazer? | Ferramenta a considerar |
+|:---|:---|
+| Transformar valores correspondentes | Operadores vetorizados, `pmin()` e `pmax()` |
+| Somar ou calcular médias de linhas e colunas | `rowSums()`, `colSums()`, `rowMeans()` e `colMeans()` |
+| Aplicar outra estatística às margens de uma matriz | `apply()` |
+| Conservar um resultado por elemento, inclusive vetores vazios | `lapply()` ou `purrr::map()` |
+| Explorar uma possível simplificação | `sapply()` |
+| Exigir um tipo e um comprimento por chamada | `vapply()` ou uma versão tipada de `map()` para respostas escalares |
+| Parear entradas já alinhadas | `Map()` |
+| Resumir por categorias | `tapply()` |
+| Encerrar a leitura na primeira ocorrência | Laço com `break` |
+
+Sem abrir o R, explique por que `lapply(lotes, mean)` e `mean(unlist(lotes))` respondem a perguntas diferentes. Considere uma lista de lotes já filtrados. Indique onde um lote vazio permanece visível e que regra adotaria para sua média.
+
+No próximo capítulo, a repetição terá outra finalidade. Em vez de percorrer apenas lotes já observados, vamos gerar resultados de experimentos aleatórios e investigar quanto variam as estatísticas quando o experimento é repetido.
+
+## Leituras recomendadas
+
+- No RStudio, consulte `?apply`, `?lapply`, `?vapply`, `?tapply`, `?Map` e `?system.time`. Em cada caso, localize a seção que descreve o valor devolvido.
+- Documentação do R sobre [margens de matrizes e arrays](https://stat.ethz.ch/R-manual/R-devel/library/base/html/apply.html), [aplicação em listas](https://stat.ethz.ch/R-manual/R-devel/library/base/html/lapply.html), [agrupamento](https://stat.ethz.ch/R-manual/R-devel/library/base/html/tapply.html) e [funções de ordem superior](https://stat.ethz.ch/R-manual/R-devel/library/base/html/funprog.html).
+- [Referência de map e variantes do pacote purrr](https://purrr.tidyverse.org/reference/map.html). Compare a descrição da saída de `map()` com a de `map_dbl()`.
+- Para aprofundar a organização de cálculos vetorizados e a programação estatística, consulte @matloff2011 e @jones2009.
+
