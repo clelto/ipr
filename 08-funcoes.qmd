@@ -1,0 +1,1080 @@
+# Desenvolvimento de funções {#sec-funcoes}
+
+## A média que veio do lote errado
+
+A equipe da oficina quer repetir a conferência do capítulo anterior. Desta vez, o pedido é calcular a média dos **dois primeiros tempos válidos** de cada lote. Um monitor resolveu o problema para o Norte, copiou o código, trocou os dados e entregou duas médias iguais a 25 minutos.
+
+| Lote | Tempos na ordem de chegada, em minutos |
+|:---|:---|
+| Norte | 30, 0, 20, `NA`, 120, 121, 45, 25 |
+| Sul | `NA`, 15, 45, 121 |
+
+Como antes, uma duração válida é conhecida, maior que zero e de até 120 minutos. No Norte, o monitor leu as três primeiras fichas e selecionou 30 e 20. No Sul, também leu três fichas. Isso basta para concluir que a média foi a mesma?
+
+::: {.callout-note}
+## Lápis e papel — revise o programa de um colega
+
+Antes de executar, circule os nomes que precisam mudar quando trocamos o lote. Sublinhe os números que representam regras da oficina. Descubra de qual lote saíram as parcelas da segunda média.
+
+```r
+norte <- c(30, 0, 20, NA, 120, 121, 45, 25)
+sul <- c(NA, 15, 45, 121)
+
+ok_norte <- !is.na(norte) & norte > 0 & norte <= 120
+media_norte <- mean(norte[ok_norte][1:2])
+
+ok_sul <- !is.na(sul) & sul > 0 & sul <= 120
+media_sul <- mean(norte[ok_norte][1:2])
+```
+
+Corrija a última linha. Depois imagine que a equipe envie mais 40 lotes e altere a meta para três. Quantas oportunidades haverá para esquecer uma substituição?
+:::
+
+O último comando é válido em R. Ele consulta objetos existentes, produz um número plausível e não emite aviso. O nome à esquerda da seta informa onde o resultado será guardado. Quem determina a origem dos dados é a expressão à direita.
+
+Há ainda uma segunda questão. O que deve acontecer quando só encontramos dois tempos válidos e a equipe solicita três? A resposta depende da finalidade da análise. No capítulo 7, guardamos uma média parcial e informamos o estado do lote. Aqui começaremos com uma regra mais restritiva para a **média solicitada**. Se a meta não for atingida, ela ficará ausente. No desafio, vamos devolver as duas medidas e explicar quando cada uma está disponível.
+
+## Objetivos de aprendizagem
+
+Ao concluir este capítulo, você deverá conseguir
+
+- separar os dados que variam das regras que definem uma tarefa,
+- escrever e chamar uma função com argumentos obrigatórios e opcionais,
+- prever o valor devolvido e identificar quais objetos são locais a uma chamada,
+- distinguir uma entrada inválida de um conjunto válido que não permite calcular a estatística,
+- testar funções com dados novos, inclusive situações de fronteira,
+- passar uma função como argumento e acompanhar uma chamada recursiva simples.
+
+Crie o script `capitulo-08.R`. Antes de cada função, escreva três comentários. O primeiro descreve o que ela recebe. O segundo esclarece o que ela devolve. O terceiro registra um caso em que alguém poderia interpretar mal o resultado.
+
+## Da conta conhecida à primeira função
+
+### Laboratório 1 — Faça a conta sem atalhos
+
+No Sul, descarte a ausência e o tempo acima de 120. Calcule a média das duas medidas restantes no papel. Depois siga a execução linha por linha.
+
+```{.webr}
+sul <- c(NA, 15, 45, 121)
+ok <- !is.na(sul) & sul > 0 & sul <= 120
+aceitos <- sul[ok]
+aceitos
+(aceitos[1] + aceitos[2]) / 2
+mean(aceitos)
+```
+
+Os dois cálculos devolvem 30 minutos. Acrescente 90 ao fim do lote e repita. A primeira expressão aritmética continuará usando os dois primeiros valores aceitos. A última passará a usar três. Uma coincidência no primeiro exemplo escondeu duas perguntas diferentes.
+
+Antes de resolvermos a seleção das fichas, vamos isolar uma operação pequena. Precisamos obter a média de duas medidas já conhecidas.
+
+### Laboratório 2 — Definir é diferente de chamar
+
+```{.webr}
+media_dupla <- function(a, b) {
+  (a + b) / 2
+}
+
+is.function(media_dupla)
+media_dupla(30, 20)
+media_dupla(15, 45)
+```
+
+A expressão `function(a, b) { ... }` cria uma função. A seta associa essa função ao nome `media_dupla`. Ao executar a definição, o R guarda a receita. A conta é feita quando chamamos a função, como em `media_dupla(15, 45)`.
+
+Leia a definição de fora para dentro.
+
+| Trecho | Papel no programa |
+|:---|:---|
+| `media_dupla` | Nome associado à função |
+| `a` e `b` | Parâmetros formais, os nomes usados na definição |
+| `15` e `45` | Argumentos fornecidos na segunda chamada |
+| `(a + b) / 2` | Expressão avaliada no corpo da função |
+| `30` | Valor devolvido pela segunda chamada |
+
+Digite `media_dupla` sem parênteses no Console e compare com `media_dupla(15, 45)`. No primeiro caso, você examina a própria função. No segundo, consulta o resultado de um cálculo. Experimente também `f <- media_dupla` e `f(15, 45)`. Uma função pode ser guardada em outro nome, assim como um vetor.
+
+A fórmula aceita operações que talvez não pretendêssemos oferecer. Teste `media_dupla(c(10, 20), 40)`. A aritmética vetorizada produz duas respostas. Se o combinado fosse devolver sempre um único número, como poderíamos detectar o uso indevido? Voltaremos a essa pergunta.
+
+## Um contrato para a média solicitada
+
+Definir um **contrato** significa registrar quais entradas são aceitas, o significado do cálculo e a forma da saída. Um colega deve conseguir prever o comportamento da função antes de ler seu código.
+
+| Decisão | Regra adotada |
+|:---|:---|
+| Entrada | Um vetor numérico de tempos em minutos, possivelmente vazio ou com ausências |
+| Meta | Um inteiro positivo. Na ausência de indicação, usar 2 |
+| Limite | Um número positivo e finito. Por padrão, 120 minutos |
+| Seleção | Conservar a ordem e escolher os primeiros tempos finitos em `(0, limite]` |
+| Saída | Uma média numérica de comprimento um ou `NA_real_` se faltarem medidas |
+
+Na seleção, `is.finite(x)` devolve falso para `NA`, `NaN`, `Inf` e `-Inf`. Aqui excluímos todos esses valores do cálculo. Quando for necessário explicar a causa da exclusão, voltaremos aos registros originais.
+
+### Laboratório 3 — Troque os dados sem alterar o corpo
+
+Por enquanto, suponha que as entradas respeitam o contrato. Identifique a linha que faz o papel de `ok_norte` e `ok_sul` ao mesmo tempo.
+
+```{.webr}
+media_primeiras <- function(x, meta = 2, limite = 120) {
+  ok <- is.finite(x) & x > 0 & x <= limite
+  v <- x[ok]
+  if (length(v) < meta) return(NA_real_)
+  mean(v[seq_len(meta)])
+}
+
+norte <- c(30, 0, 20, NA, 120, 121, 45, 25)
+sul <- c(NA, 15, 45, 121)
+media_primeiras(norte)
+media_primeiras(sul)
+media_primeiras(sul, meta = 3)
+```
+
+Ao receber `norte`, a função usa o nome local `x` para trabalhar com os dados do Norte. Em outra chamada, `x` representa o Sul. O corpo continua igual. A expressão `v[seq_len(meta)]` seleciona as primeiras posições do vetor **já filtrado**. Trocar a ordem das duas operações mudaria o resultado.
+
+Há uma diferença de procedimento em relação ao laço do capítulo 7. A expressão vetorizada examina todo o vetor antes de selecionar o início. O laço com `break` pode parar de ler assim que a meta é atingida. Para os mesmos dados em memória, as médias podem coincidir. Para informar quantas fichas foram abertas na conferência manual, precisamos recuperar a posição na sequência original.
+
+### Laboratório 4 — Uma chamada pode estar correta e ser difícil de ler
+
+```{.webr}
+media_primeiras <- function(x, meta = 2, limite = 120) {
+  v <- x[is.finite(x) & x > 0 & x <= limite]
+  if (length(v) < meta) return(NA_real_)
+  mean(v[seq_len(meta)])
+}
+x <- c(30, 0, 20, NA, 120, 121, 45, 25)
+media_primeiras(x, 3, 60)
+media_primeiras(limite = 60, x = x, meta = 3)
+media_primeiras(x, 60, 3)
+media_primeiras(x, limite = 60)
+```
+
+Na primeira chamada, os argumentos sem nome ocupam as posições de `x`, `meta` e `limite`. Na segunda, os nomes completos tornam explícita a correspondência, mesmo em outra ordem. Na terceira, pedimos 60 tempos de até três minutos. É um pedido possível, embora improvável para esta oficina. Na quarta, o limite muda e a meta continua em dois.
+
+Quando escrevemos `x = x` na chamada, o nome à esquerda identifica o parâmetro da função. A expressão à direita vem do ambiente de quem chama. Os nomes podem coincidir, mas também poderíamos escrever `x = norte`. Evite abreviaturas de argumentos. Uma correspondência parcial que funciona hoje pode tornar-se ambígua ao acrescentar outro parâmetro.
+
+### Simulação — o que cada argumento controla?
+
+Escolha um lote e altere apenas um argumento por vez. Preveja quais fichas entram no cálculo. Compare o efeito de mudar a meta com o de diminuir o limite. Os cartões mostram a seleção produzida pelo laboratório 3. “Reserva” identifica uma medida válida que ficou depois das primeiras solicitadas.
+
+```{=html}
+<style>
+.p8{margin:1.3em 0;border:1px solid #a6c0b7;border-radius:10px;background:#f3f7f2;color:#153e38;padding:clamp(.55em,2vw,1.1em);font-size:clamp(16px,2vw,19px);line-height:1.45;overflow-wrap:anywhere}
+.p8 button,.p8 select{font:inherit;border:1px solid #53796f;border-radius:6px;padding:.27em .55em;background:#fffefa;color:#184e44;margin:.18em .12em .18em 0;max-width:100%}
+.p8 label{display:inline-block;margin:0 .5em .35em 0}
+.p8 button{cursor:pointer}.p8 button.go8{background:#155347;color:white}.p8 button:disabled{opacity:.5;cursor:default}
+.p8 .cards8{display:flex;gap:.34em;flex-wrap:wrap;margin:.65em 0}
+.p8 .cards8 span,.p8 .frame8{border:1px solid #9eb7ae;background:#fffefa;border-radius:5px;padding:.35em .45em;text-align:center;font-variant-numeric:tabular-nums}
+.p8 small{display:block;font-size:.78em}
+.p8 .cards8 .in8{background:#cce5d9;border-color:#447e69}
+.p8 .cards8 .out8{color:#6d4334;background:#f8e9df}
+.p8 .cards8 .now8{background:#fae6b8;box-shadow:inset 0 0 0 2px #a57625}
+.p8 .msg8{border-left:4px solid #ae7532;background:#fffdf6;padding:.6em .7em;margin:.6em 0 0}
+.p8 pre{white-space:pre-wrap;overflow-wrap:anywhere!important;font-size:.86em;line-height:1.5;padding:.7em;background:#e7eee9;color:#153e37}
+.p8 .frame8{flex:1 1 130px;text-align:left}
+</style>
+<div id="args8" class="p8" role="group" aria-label="Escolha de argumentos para a média">
+<label>Lote <select><option>Norte</option><option>Sul</option><option>Leste</option><option>Oeste</option></select></label>
+<label>Meta <select><option>Padrão (2)</option><option>1</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Limite <select><option>Padrão (120)</option><option>30</option><option>60</option><option>150</option></select></label>
+<pre></pre><div class="cards8"></div>
+<button class="go8" type="button">Conferir previsão</button><button type="button">Reiniciar</button>
+<div class="msg8" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+const b=document.querySelector('#args8'),[l,m,u]=b.querySelectorAll('select'),[go,reset]=b.querySelectorAll('button'),cards=b.querySelector('.cards8'),msg=b.querySelector('.msg8');
+const dados=[[30,0,20,null,120,121,45,25],[null,15,45,121],[],[10,30,35,90]];
+function show(revelar){
+const x=dados[l.selectedIndex],meta=[2,1,3,4,5][m.selectedIndex],lim=[120,30,60,150][u.selectedIndex],usados=[];
+b.querySelector('pre').textContent='media_primeiras('+l.value.toLowerCase()+(m.selectedIndex?', meta = '+meta:'')+(u.selectedIndex?', limite = '+lim:'')+')';
+cards.replaceChildren();
+x.forEach((v,i)=>{
+const ok=v!==null&&v>0&&v<=lim,entra=ok&&usados.length<meta;
+if(entra)usados.push(v);
+let c=document.createElement('span');c.className=!revelar?'':entra?'in8':ok?'':'out8';
+c.innerHTML='<small>F'+(i+1)+'</small>'+(v===null?'NA':v)+'<small>'+(!revelar?'?':entra?'Selecionada':ok?'Reserva':'Excluída')+'</small>';cards.append(c);
+});
+if(!x.length)cards.textContent='Vetor vazio · numeric(0)';
+msg.textContent=!revelar?'Quais fichas serão selecionadas? A média poderá ser calculada?':usados.length<meta?'Somente '+usados.length+' de '+meta+' disponíveis. Retorno = NA_real_.':'('+usados.join(' + ')+') / '+meta+' → '+(usados.reduce((a,v)=>a+v,0)/meta).toLocaleString('pt-BR',{maximumFractionDigits:2})+' min.';
+}
+for(const s of [l,m,u])s.onchange=()=>show(false);
+go.onclick=()=>show(true);reset.onclick=()=>{l.selectedIndex=m.selectedIndex=u.selectedIndex=0;show(false)};show(false);
+})();
+</script>
+```
+
+Os lotes Leste e Oeste contêm, respectivamente, `numeric(0)` e `c(10, 30, 35, 90)`. No Norte, aumente o limite até 150 e conserve a meta dois. A ficha de 121 muda de categoria. Por que a média permanece igual? Aumente a meta para quatro e investigue novamente.
+
+## O que sai da função?
+
+### Laboratório 5 — Exibir uma mensagem e devolver um resultado
+
+```{.webr}
+mostrar <- function(x) {
+  cat("Média observada =", mean(x), "\n")
+}
+calcular <- function(x) {
+  m <- mean(x)
+  cat("Média observada =", m, "\n")
+  m
+}
+a <- mostrar(c(15, 45))
+b <- calcular(c(15, 45))
+is.null(a)
+b + 5
+```
+
+As duas funções escrevem a mesma mensagem. Na primeira, a última expressão é `cat()`, que devolve `NULL` invisivelmente. A segunda termina com `m` e entrega o número 30. Por isso, `b + 5` resulta em 35. A informação que vemos na tela e o objeto que recebe a seta podem ser diferentes.
+
+Em geral, o R devolve o valor da última expressão avaliada no corpo. A função `return()` permite sair mais cedo. No laboratório 3, se faltam medidas, `return(NA_real_)` encerra a chamada antes da seleção. Caso contrário, a média é devolvida pela última linha.
+
+Um detalhe útil ao depurar. `print(x)` mostra o objeto e, em geral, devolve o próprio `x` invisivelmente. Não conclua que toda função de exibição se comporta como `cat()`. Teste o objeto guardado com `str()` ou `is.null()`.
+
+### Laboratório 6 — Uma chamada, vários resultados
+
+```{.webr}
+resumir <- function(x) {
+  v <- x[is.finite(x) & x > 0 & x <= 120]
+  n <- length(v)
+  m <- if (n > 0) sum(v) / n else NA_real_
+  list(validas = n, soma = sum(v), media = m)
+}
+
+r <- resumir(c(NA, 15, 45, 121))
+str(r)
+r$media
+resumir(numeric(0))
+```
+
+A função devolve um único objeto, uma lista de três componentes. Esse formato permite recuperar a soma sem recalcular a seleção. A entrada vazia produz contagem zero, soma zero e média ausente. O conjunto de nomes permanece o mesmo.
+
+Compare com `c(n, sum(v), m)`. Um vetor poderia bastar para três medidas numéricas. O que aconteceria ao acrescentar o texto `"incompleto"` ao vetor? Relembre a conversão de tipos do capítulo 3 e explique por que escolheria uma lista para incluir também o estado do lote.
+
+## Escopo — qual objeto será usado?
+
+Em uma chamada, o R cria um ambiente de execução que contém os parâmetros e as associações locais. Um nome livre é um nome usado no corpo que não foi definido ali nem recebido como parâmetro. Para procurá-lo, o R segue os ambientes associados à definição da função. Essa regra é chamada de **escopo léxico**.
+
+### Laboratório 7 — O mesmo nome em dois lugares
+
+```{.webr}
+limite <- 120
+soma <- 999
+contar <- function(x, limite = 60) {
+  soma <- sum(is.finite(x) & x > 0 & x <= limite)
+  soma
+}
+x <- c(15, 45, 90)
+contar(x)
+contar(x, limite = 120)
+c(limite, soma)
+```
+
+A primeira chamada encontra o parâmetro local `limite` com valor padrão 60. A segunda recebe 120 explicitamente. Em ambas, `soma <- ...` cria uma associação local. Ao final, os objetos externos conservam 120 e 999. Para usar o resultado fora da chamada, escreva `quantidade <- contar(x)`.
+
+### Laboratório 8 — Uma dependência escondida
+
+Antes de executar, localize a definição de `contar_livre`. Ao entrar em `chamar`, qual dos dois objetos chamados `limite` será consultado por `contar_livre`?
+
+```{.webr}
+limite <- 60
+contar_livre <- function(x) {
+  sum(is.finite(x) & x > 0 & x <= limite)
+}
+chamar <- function(x) {
+  limite <- 30
+  contar_livre(x)
+}
+dados <- c(15, 45, 90)
+antes <- chamar(dados)
+limite <- 120
+depois <- chamar(dados)
+c(antes, depois)
+```
+
+`contar_livre` foi definida fora de `chamar`. Como não recebe `limite`, procura esse nome no ambiente em que foi definida. A primeira chamada usa 60 e conta duas medidas. Depois da alteração externa, a segunda usa 120 e conta três. O valor 30 criado por `chamar` não foi consultado.
+
+A função guarda uma referência ao ambiente de definição. Nesse exemplo, a definição não congelou uma cópia do número 60. Para que o limite usado na análise fique visível, passe-o como argumento. Compare `contar_livre(dados)` com `contar(dados, limite = 60)`.
+
+### Simulação — siga a busca pelo limite
+
+Os tempos são 15, 45 e 90. Mantenha o valor 30 no ambiente de quem chama. Compare uma função com nome livre, uma com parâmetro padrão e outra que recebe o limite de quem chama. Altere o valor externo e identifique em quais casos o resultado muda.
+
+```{=html}
+<div id="escopo8" class="p8" role="group" aria-label="Origens de um nome em uma função">
+<label>Limite externo <select><option>60</option><option>120</option><option>10</option></select></label>
+<label>Função <select><option>Nome livre</option><option>Padrão de 60</option><option>Argumento explícito</option></select></label>
+<pre></pre><div class="cards8"></div>
+<button type="button" class="go8">Localizar o limite</button>
+<div class="msg8" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+const b=document.querySelector('#escopo8'),[ex,t]=b.querySelectorAll('select');
+function draw(reveal){
+const i=t.selectedIndex,externo=Number(ex.value),v=[externo,60,30][i],p=i===0?'x':'x, limite = 60';
+b.querySelector('pre').textContent='limite <- '+externo+'\nf <- function('+p+') sum(x <= limite)\ng <- function(x) {\n  limite <- 30\n  f(x'+(i===2?', limite = limite':'')+')\n}\ng(c(15, 45, 90))';
+b.querySelector('.cards8').innerHTML=['Ambiente de definição<br>limite = '+externo,'Chamada de g<br>limite = 30','Chamada de f<br>'+(i===0?'sem parâmetro limite':i===1?'padrão de 60':'argumento vindo de g')].map((a,k)=>'<div class="frame8 '+(reveal&&k===(i?2:0)?'now8':'')+'">'+a+'</div>').join('');
+b.querySelector('.msg8').textContent=reveal?['Nome livre. Busca no ambiente de definição.','Parâmetro local com o valor padrão.','Parâmetro local com o valor passado por g.'][i]+' Limite usado = '+v+'. Contagem = '+[15,45,90].filter(x=>x<=v).length+'.':'Qual ambiente fornece o limite para o cálculo de f?';
+}
+ex.onchange=t.onchange=()=>draw(false);b.querySelector('button').onclick=()=>draw(true);draw(false);
+})();
+</script>
+```
+
+Aqui os três tempos já são conhecidos e positivos. Por isso o exemplo curto verifica apenas o limite superior. Na terceira opção, em `f(x, limite = limite)`, o primeiro `limite` nomeia o parâmetro de `f` e o segundo é procurado no ambiente da chamada feita por `g`. Essa distinção explica por que o valor 30 agora participa da conta.
+
+::: {.callout-note}
+## Faça uma revisão de nomes
+
+Escolha uma função escrita até aqui. Em azul, marque os parâmetros. Em verde, marque os nomes criados no corpo. Circule os outros nomes. Funções como `sum` e `length` também são procuradas fora do corpo. Para cada dado externo que restou, pergunte se outro estudante conseguiria reproduzir seu resultado em uma sessão limpa.
+:::
+
+## Entradas inválidas e resultados indisponíveis
+
+Considere duas chamadas. Na primeira, o lote tem somente dois tempos válidos e a meta é três. Na segunda, a meta é 2,5. No primeiro caso, entendemos a solicitação e sabemos por que falta o resultado. No segundo, a regra da oficina não define o que significa selecionar duas fichas e meia.
+
+Adotaremos `NA_real_` para uma média indisponível por insuficiência de dados e `stop()` para um pedido que viola o contrato. Uma mensagem de erro útil identifica o argumento problemático e informa a condição necessária para prosseguir.
+
+### Laboratório 9 — Proteger a entrada
+
+```{.webr}
+media_primeiras <- function(x, meta = 2, limite = 120) {
+  if (!is.numeric(x) || !is.null(dim(x))) {
+    stop("x deve ser um vetor numérico.")
+  }
+  if (!is.numeric(meta) || length(meta) != 1L ||
+      !is.null(dim(meta)) || !is.finite(meta) ||
+      meta <= 0 || meta != floor(meta)) {
+    stop("meta deve ser um inteiro positivo.")
+  }
+  if (!is.numeric(limite) || length(limite) != 1L ||
+      !is.null(dim(limite)) || !is.finite(limite) || limite <= 0) {
+    stop("limite deve ser um número positivo e finito.")
+  }
+  v <- x[is.finite(x) & x > 0 & x <= limite]
+  if (length(v) < meta) return(NA_real_)
+  mean(v[seq_len(meta)])
+}
+media_primeiras(c(15, 45))
+media_primeiras(c(15, 45), meta = 3)
+tryCatch(media_primeiras(c(15, 45), meta = 2.5),
+         error = conditionMessage)
+```
+
+O teste `is.numeric(x)` sozinho também aceita uma matriz numérica. Verificar se `dim(x)` é `NULL` exclui matrizes e arrays. A expressão `meta != floor(meta)` detecta a parte fracionária depois que já sabemos que a meta é um número finito e positivo. A entrada `2` é aceita tanto quanto `2L`. A regra exige um valor inteiro, independentemente de como foi armazenado.
+
+A ordem de `||` aproveita o curto-circuito estudado no capítulo 6. Se `meta` tiver comprimento dois, a verificação termina antes da comparação que produziria dois valores lógicos. Experimente `meta = numeric(0)`, `meta = NA_real_` e `meta = c(2, 3)` dentro de `tryCatch()`.
+
+`stop()` sinaliza um erro e interrompe o cálculo normal. Para observar um erro previsto no laboratório, `tryCatch(..., error = conditionMessage)` captura a condição e extrai a mensagem. Fora desse exercício, evite transformar automaticamente qualquer erro em `NA`. Uma coluna importada como texto passaria a parecer um lote sem respostas.
+
+::: {.callout-tip collapse="true"}
+## Um caso que parece numérico
+
+O vetor `c(NA, NA)` tem tipo lógico. Sob o contrato numérico estrito, ele gera erro. Para representar duas durações ausentes de tipo numérico, use `c(NA_real_, NA_real_)`. Essa entrada é aceita e a média solicitada fica ausente. No Console, compare `typeof()` nas duas versões.
+:::
+
+## Como testar uma função que você mesmo escreveu
+
+Pense em uma entrada que permita calcular a resposta sem depender da implementação. Em seguida, procure um exemplo que faça duas soluções aparentemente corretas discordarem. A tabela abaixo antecipa alguns testes para a média solicitada.
+
+| Entrada | Meta | Resultado esperado | O que o teste investiga |
+|:---|---:|:---|:---|
+| 10, 20, 90 | 2 | 15 | Respeito à ordem e à parada |
+| 0, 120, 121 | 1 | 120 | Inclusão dos limites corretos |
+| 10, `NA`, 30 | 2 | 20 | Seleção antes da contagem |
+| Vetor numérico vazio | 2 | `NA_real_` | Falta de denominador |
+| 10, 20 | 0 | Erro | Contrato da meta |
+
+### Laboratório 10 — Testes que podem ser repetidos
+
+Para concentrar a atenção nos testes, use uma função menor. Ela recebe um vetor numérico e devolve a amplitude dos números finitos. A amplitude é a diferença entre o maior e o menor valor.
+
+```{.webr}
+amplitude_finita <- function(x) {
+  if (!is.numeric(x) || !is.null(dim(x))) stop("Use um vetor numérico.")
+  v <- x[is.finite(x)]
+  if (!length(v)) return(NA_real_)
+  max(v) - min(v)
+}
+x <- c(2, 9, NA, 4)
+stopifnot(
+  amplitude_finita(x) == 7,
+  amplitude_finita(8) == 0,
+  identical(amplitude_finita(numeric(0)), NA_real_),
+  isTRUE(all.equal(amplitude_finita(x + 10), amplitude_finita(x))),
+  inherits(try(amplitude_finita("8"), silent = TRUE), "try-error")
+)
+amplitude_finita(x)
+```
+
+Uma única medida tem amplitude zero. Nenhuma medida finita torna a amplitude indisponível. O quarto teste usa uma propriedade matemática. Somar a mesma constante a todos os valores preserva a diferença entre máximo e mínimo. Esse teste pode ser reaproveitado com conjuntos maiores, mesmo sem saber previamente a amplitude.
+
+`stopifnot()` interrompe a execução quando uma verificação falha. Se todas passarem, ele não precisa imprimir uma mensagem. `identical()` compara estritamente, inclusive o tipo. Para valores decimais sujeitos a arredondamento, `isTRUE(all.equal(a, b))` permite comparar com tolerância. `try(..., silent = TRUE)` permite verificar se uma entrada deliberadamente incorreta provocou erro.
+
+**Experimento de depuração.** Troque a última linha da função por `max(v)`. Qual teste detecta a alteração? Experimente antes um conjunto com mínimo zero. Explique por que esse conjunto isolado seria uma escolha fraca para testar a amplitude.
+
+## Uma função pode receber outra função
+
+### Laboratório 11 — Uma seleção, vários resumos
+
+```{.webr}
+resumo_valido <- function(x, medida = mean) {
+  v <- x[is.finite(x) & x > 0 & x <= 120]
+  if (!length(v)) return(NA_real_)
+  medida(v)
+}
+x <- c(0, 15, 45, 120, NA)
+resumo_valido(x)
+resumo_valido(x, max)
+resumo_valido(x, function(v) max(v) - min(v))
+```
+
+O parâmetro `medida` recebe uma função que aceita um vetor numérico não vazio e devolve um número. Ao escrever `resumo_valido(x, max)`, passamos a função `max`. A chamada `medida(v)` só ocorre depois de selecionar os tempos. Se passássemos `max(x)`, o argumento seria o resultado de um cálculo, inadequado para ser chamado como função.
+
+A última chamada utiliza uma **função anônima**. Ela recebe `v` e calcula a amplitude sem que precisemos dar um nome permanente a essa operação. Como 15, 45 e 120 foram aceitos, o retorno é 105. A média é 60. Agora substitua a função anônima por `function(v) mean(v <= 30)` e interprete o denominador.
+
+A seleção é uma responsabilidade da função externa. A escolha do resumo é uma responsabilidade da função passada como argumento. Esse arranjo será útil quando quisermos aplicar o mesmo procedimento a muitos lotes no capítulo 9.
+
+## Recursão — uma chamada que depende de outra
+
+Uma função é **recursiva** quando chama a si mesma. Para acompanhar a ideia, vamos somar os três tempos de ida do capítulo 4. No capítulo 7, o laço começava em zero e acrescentava uma medida de cada vez. Agora descrevemos a tarefa por meio de uma versão menor da mesma pergunta.
+
+Quanto vale a soma das três primeiras medidas? Ela vale a soma das duas primeiras mais a terceira. E a soma das duas primeiras? A soma da primeira mais a segunda. Para encerrar essa sequência de perguntas, definimos a soma de zero medidas como zero.
+
+Se $S(k)$ representa a soma das primeiras $k$ posições, então
+
+$$
+S(0)=0, \qquad S(k)=S(k-1)+x_k \quad (k\geq 1).
+$$
+
+O **caso base** fornece uma resposta direta. O **passo recursivo** reduz a quantidade ainda a resolver. Se a quantidade começa como um inteiro não negativo e diminui exatamente uma unidade a cada chamada, o caso base será alcançado.
+
+### Laboratório 12 — De qual chamada veio o valor?
+
+Use somente vetores curtos, numéricos e sem ausências. O parâmetro `k` indica quantas posições iniciais somar.
+
+```{.webr}
+soma_inicio <- function(x, k = length(x)) {
+  if (!is.numeric(k) || length(k) != 1L || !is.finite(k) ||
+      k < 0 || k > length(x) || k != floor(k)) {
+    stop("k deve ser inteiro entre zero e o comprimento de x.")
+  }
+  if (k == 0) return(0)
+  parcial <- soma_inicio(x, k - 1)
+  parcial + x[k]
+}
+ida <- c(25, 40, 55)
+soma_inicio(numeric(0))
+soma_inicio(ida, 2)
+soma_inicio(ida)
+```
+
+Cada chamada guarda seu próprio `k` e espera que a chamada menor devolva `parcial`. Quando `k` chega a zero, a primeira resposta fica disponível. Os cálculos que estavam esperando podem então terminar, em ordem inversa à das chamadas.
+
+### Simulação — acompanhe a ida e a volta das chamadas
+
+Escolha o número de posições iniciais. Avance até encontrar a primeira resposta numérica. Antes de continuar, identifique qual parcela será acrescentada a ela. O quadro destacado indica a chamada em execução.
+
+```{=html}
+<div id="rec8" class="p8" role="group" aria-label="Chamadas e retornos da soma recursiva">
+<label>Posições iniciais <select><option>3</option><option>2</option><option>1</option><option>0</option></select></label>
+<div class="cards8"></div>
+<button type="button" data-ant>Voltar</button><button type="button" class="go8">Avançar</button><button type="button" data-fim>Completar</button><button type="button" data-zero>Reiniciar</button>
+<div class="msg8" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+const b=document.querySelector('#rec8'),f=s=>b.querySelector(s),sel=f('select'),x=[25,40,55],s=[0,25,65,120];let passo=0;
+function draw(){
+const n=Number(sel.value),k=Math.abs(n-passo),ret=passo>=n,div=f('.cards8');div.replaceChildren();
+for(let j=n;j>=k;j--){
+ const frame=document.createElement('div');frame.className='frame8'+(j===k?' now8':'');
+ frame.textContent='S('+j+') · '+(j>k?'aguarda S('+(j-1)+')':!ret?'chama S('+(k-1)+')':'devolve '+s[k]);div.append(frame);
+}
+const info=!ret?'Guardar a parcela '+x[k-1]+' e pedir S('+(k-1)+').':k===0?'Caso base. S(0) devolve 0.':'S('+k+') = '+s[k-1]+' + '+x[k-1]+' = '+s[k]+'.';
+f('.msg8').textContent=info+(passo===2*n?' Resultado final = '+s[n]+'.':'');
+f('[data-ant]').disabled=!passo;f('.go8').disabled=f('[data-fim]').disabled=passo===2*n;
+}
+sel.onchange=f('[data-zero]').onclick=()=>{passo=0;draw()};f('.go8').onclick=()=>{passo++;draw()};f('[data-ant]').onclick=()=>{passo--;draw()};f('[data-fim]').onclick=()=>{passo=2*Number(sel.value);draw()};draw();
+})();
+</script>
+```
+
+Com três medidas, são quatro chamadas, incluindo o caso base, e três adições. O resultado final é 120 minutos. Experimente o caso zero. Quantas chamadas há? Quantas adições?
+
+Este exemplo serve para enxergar as chamadas pendentes. Para somar um vetor longo em R, use `sum(x)`. A versão recursiva exige espaço para as chamadas ainda abertas e pode exceder os limites de execução. Não retire o caso base para experimentar uma falha. Descreva no papel o que aconteceria se `k` aumentasse, considerando também a validação do laboratório.
+
+## Exercícios interativos de fixação
+
+Em cada editor, substitua `NULL` pelo corpo da função e preserve o nome, os parâmetros e os valores padrão pedidos. A última linha mostra um exemplo de chamada. O corretor faz outras chamadas e compara os retornos. Use R base. Os vetores de teste não têm nomes. Quando o enunciado pedir uma ausência numérica, utilize `NA_real_`.
+
+Desenhe duas entradas antes de programar. Faça uma em que o resultado possa ser calculado mentalmente e outra que surpreenderia uma solução apressada. Se precisar, use **Show Hint** e, depois, **Next Hint**. Para os testes de erro, use `stop()` com uma mensagem que ajude quem chamou a função.
+
+### Exercício 1 — Variação com sinal
+
+Escreva `variacao(antes, depois)`. Para duas medidas numéricas conhecidas, devolva a segunda menos a primeira. Uma redução deve produzir valor negativo.
+
+```{.webr}
+#| exercise: cap8-ex1
+variacao <- function(antes, depois) {
+  NULL
+}
+variacao(25, 40)
+```
+
+::: {.hint exercise="cap8-ex1"}
+**Dica 1.** Teste uma viagem de 40 minutos que passou a durar 25.
+:::
+
+::: {.hint exercise="cap8-ex1"}
+**Dica 2.** Use a ordem dos parâmetros e confira uma chamada com os argumentos nomeados em outra ordem.
+:::
+
+```{.webr}
+#| exercise: cap8-ex1
+#| check: true
+avaliar <- function() {
+  nome <- "variacao"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(antes, depois) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(25, 40)),
+    quote(f(40, 25)),
+    quote(f(depois = 8, antes = 8)),
+    quote(f(2.5, 3)))
+  alvos <- list(15, -15, 0, 0.5)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (is.null(alvo)) {
+      if (!r$erro) return("Uma entrada inválida foi aceita. Verifique o contrato.")
+      next
+    }
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira o sinal da redução e a ordem dos argumentos.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O sinal preserva o sentido da mudança. Explique o que zero representa." else msg)
+```
+
+### Exercício 2 — Um limite que pode mudar
+
+Em `contar_validos(x, limite = 120)`, conte os elementos finitos de `x` maiores que zero e menores ou iguais ao limite positivo fornecido. Devolva uma contagem mesmo para o vetor vazio.
+
+```{.webr}
+#| exercise: cap8-ex2
+contar_validos <- function(x, limite = 120) {
+  NULL
+}
+contar_validos(c(0, 30, NA, 120, 121))
+```
+
+::: {.hint exercise="cap8-ex2"}
+**Dica 1.** Faça uma máscara com três condições.
+:::
+
+::: {.hint exercise="cap8-ex2"}
+**Dica 2.** Um valor exatamente igual ao limite conta. O valor zero fica de fora.
+:::
+
+```{.webr}
+#| exercise: cap8-ex2
+#| check: true
+avaliar <- function() {
+  nome <- "contar_validos"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, limite = 120) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(0, 30, NA, 120, 121))),
+    quote(f(c(10,20,30), limite=20)),
+    quote(f(numeric(0))),
+    quote(f(c(-1,0,Inf,NA_real_))),
+    quote(f(c(20,90,121), 25)))
+  alvos <- list(2, 2, 0, 0, 1)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (is.null(alvo)) {
+      if (!r$erro) return("Uma entrada inválida foi aceita. Verifique o contrato.")
+      next
+    }
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Teste o limite padrão, um limite novo, a igualdade e o vetor vazio.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O parâmetro de limite controla a seleção. Qual exemplo detecta um 120 fixo?" else msg)
+```
+
+### Exercício 3 — Amplitude com uma única medida
+
+Implemente `amplitude(x)` para um vetor numérico. Ignore os valores não finitos. Sem medida finita, devolva `NA_real_`.
+
+```{.webr}
+#| exercise: cap8-ex3
+amplitude <- function(x) {
+  NULL
+}
+amplitude(c(4, 10, NA, 7))
+```
+
+::: {.hint exercise="cap8-ex3"}
+**Dica 1.** A amplitude usa somente dois extremos.
+:::
+
+::: {.hint exercise="cap8-ex3"}
+**Dica 2.** Antes de consultar mínimo e máximo, confirme se sobrou alguma medida.
+:::
+
+```{.webr}
+#| exercise: cap8-ex3
+#| check: true
+avaliar <- function() {
+  nome <- "amplitude"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(4, 10, NA, 7))),
+    quote(f(c(-5,-2,Inf))),
+    quote(f(8)),
+    quote(f(numeric(0))),
+    quote(f(c(NaN,-Inf,NA_real_))))
+  alvos <- list(6, 3, 0, NA_real_, NA_real_)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (is.null(alvo)) {
+      if (!r$erro) return("Uma entrada inválida foi aceita. Verifique o contrato.")
+      next
+    }
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Separe uma única medida, extremos negativos e a ausência de dados finitos.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A amplitude de uma medida é zero. Explique por que o conjunto vazio é diferente." else msg)
+```
+
+### Exercício 4 — A média das primeiras medidas
+
+Em `primeiras(x, meta = 2)`, use os primeiros tempos válidos em (0, 120], na ordem original. Se não atingir a meta inteira positiva, devolva `NA_real_`.
+
+```{.webr}
+#| exercise: cap8-ex4
+primeiras <- function(x, meta = 2) {
+  NULL
+}
+primeiras(c(30, 0, 20, 120))
+```
+
+::: {.hint exercise="cap8-ex4"}
+**Dica 1.** Selecione os tempos válidos antes de contar as posições.
+:::
+
+::: {.hint exercise="cap8-ex4"}
+**Dica 2.** A média parcial não atende ao contrato. Verifique o comprimento do vetor filtrado.
+:::
+
+```{.webr}
+#| exercise: cap8-ex4
+#| check: true
+avaliar <- function() {
+  nome <- "primeiras"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, meta = 2) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(30, 0, 20, 120))),
+    quote(f(c(NA,15,45,121),3)),
+    quote(f(c(121,120,40),1)),
+    quote(f(numeric(0))),
+    quote(f(c(7,3,1,80),3)))
+  alvos <- list(25, NA_real_, 120, NA_real_, 11/3)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (is.null(alvo)) {
+      if (!r$erro) return("Uma entrada inválida foi aceita. Verifique o contrato.")
+      next
+    }
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Verifique a ordem, o descarte de inválidos e a quantidade mínima.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A média solicitada usa o início da sequência válida. Teste uma ficha acrescentada ao final." else msg)
+```
+
+### Exercício 5 — Um resumo que mantém os nomes
+
+Devolva em `resumo(x)` uma lista com componentes `n`, `soma` e `media`, nessa ordem, considerando todos os números finitos, inclusive zero e negativos. Se nenhum restar, use zero, zero e `NA_real_`.
+
+```{.webr}
+#| exercise: cap8-ex5
+resumo <- function(x) {
+  NULL
+}
+resumo(c(2, 8, NA))
+```
+
+::: {.hint exercise="cap8-ex5"}
+**Dica 1.** Determine quais observações entram antes de calcular os três componentes.
+:::
+
+::: {.hint exercise="cap8-ex5"}
+**Dica 2.** O consumidor da função usará o operador $ para extrair a média. Confira os nomes.
+:::
+
+```{.webr}
+#| exercise: cap8-ex5
+#| check: true
+avaliar <- function() {
+  nome <- "resumo"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(2, 8, NA))),
+    quote(f(c(-4,0,1,Inf))),
+    quote(f(numeric(0))),
+    quote(f(5)))
+  alvos <- list(list(n=2,soma=10,media=5), list(n=3,soma=-3,media=-1), list(n=0,soma=0,media=NA_real_), list(n=1,soma=5,media=5))
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (is.null(alvo)) {
+      if (!r$erro) return("Uma entrada inválida foi aceita. Verifique o contrato.")
+      next
+    }
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira a estrutura da lista, seus nomes e o caso sem números finitos.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O formato permanece estável. Como extrair somente a média?" else msg)
+```
+
+### Exercício 6 — Validar antes de dividir
+
+Implemente `taxa(k, n)` para contagens. Exija dois números escalares finitos, inteiros e não negativos, sem dimensões, com `k <= n`. Sinalize pedidos inválidos com `stop()`. Se ambos forem zero, devolva `NA_real_`. Nos demais casos, devolva a proporção.
+
+```{.webr}
+#| exercise: cap8-ex6
+taxa <- function(k, n) {
+  NULL
+}
+taxa(3, 6)
+```
+
+::: {.hint exercise="cap8-ex6"}
+**Dica 1.** Verifique cada argumento antes de compará-los. Teste também textos e vetores.
+:::
+
+::: {.hint exercise="cap8-ex6"}
+**Dica 2.** Valide a ordem entre k e n antes da saída antecipada para n igual a zero.
+:::
+
+```{.webr}
+#| exercise: cap8-ex6
+#| check: true
+avaliar <- function() {
+  nome <- "taxa"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(k, n) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(3, 6)),
+    quote(f(0,0)),
+    quote(f(0,7)),
+    quote(f(2,2)),
+    quote(f(4,3)),
+    quote(f(1,0)),
+    quote(f(-1,3)),
+    quote(f(1.5,3)),
+    quote(f(1,2.5)),
+    quote(f(NA_real_,2)),
+    quote(f(1,Inf)),
+    quote(f(c(1,2),3)),
+    quote(f("1",2)),
+    quote(f(1,matrix(3))),
+    quote(f(numeric(0),1)))
+  alvos <- list(0.5, NA_real_, 0, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (is.null(alvo)) {
+      if (!r$erro) return("Uma entrada inválida foi aceita. Verifique o contrato.")
+      next
+    }
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Confira o caso 0/0 e se pedidos inválidos realmente geram erro.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O contrato distingue ausência de denominador e erro de entrada." else msg)
+```
+
+### Exercício 7 — Quem escolhe a estatística?
+
+Crie `aplicar(x, medida = mean)`. Selecione os números finitos de `x` e aplique a função recebida ao vetor selecionado. Sem dados finitos, devolva `NA_real_` sem chamar a medida. A função fornecida devolve um número.
+
+```{.webr}
+#| exercise: cap8-ex7
+aplicar <- function(x, medida = mean) {
+  NULL
+}
+aplicar(c(2, 4, NA))
+```
+
+::: {.hint exercise="cap8-ex7"}
+**Dica 1.** Identifique o argumento cujo conteúdo pode ser chamado como uma função.
+:::
+
+::: {.hint exercise="cap8-ex7"}
+**Dica 2.** Depois de filtrar, use o nome do parâmetro seguido de parênteses.
+:::
+
+```{.webr}
+#| exercise: cap8-ex7
+#| check: true
+avaliar <- function() {
+  nome <- "aplicar"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, medida = mean) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(2, 4, NA))),
+    quote(f(c(-3,4,Inf),max)),
+    quote(f(c(NA_real_,Inf),function(z) stop("vazio"))),
+    quote(f(c(1,2,5),function(z) sum(z^2))),
+    quote(f(c(0,2),min)))
+  alvos <- list(3, 4, NA_real_, 30, 0)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (is.null(alvo)) {
+      if (!r$erro) return("Uma entrada inválida foi aceita. Verifique o contrato.")
+      next
+    }
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Verifique a função passada, a exclusão de infinitos e a saída sem dados.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A mesma seleção admite diferentes funções de resumo." else msg)
+```
+
+### Exercício 8 — Uma soma por chamadas menores
+
+Implemente `somar(x, k = length(x))` para os primeiros k valores de um vetor numérico curto, sem ausências. Use recursão na primeira tentativa. Considere k inteiro entre zero e o comprimento de x.
+
+```{.webr}
+#| exercise: cap8-ex8
+somar <- function(x, k = length(x)) {
+  NULL
+}
+somar(c(25, 40, 55))
+```
+
+::: {.hint exercise="cap8-ex8"}
+**Dica 1.** Descreva o resultado para k igual a zero antes de escrever outra chamada.
+:::
+
+::: {.hint exercise="cap8-ex8"}
+**Dica 2.** Reduza k em uma unidade e acrescente a parcela que ficou pendente ao resultado menor.
+:::
+
+```{.webr}
+#| exercise: cap8-ex8
+#| check: true
+avaliar <- function() {
+  nome <- "somar"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, k = length(x)) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(25, 40, 55))),
+    quote(f(c(2,4,8),2)),
+    quote(f(c(-1,5),0)),
+    quote(f(numeric(0))),
+    quote(f(c(-3,2,4),1)))
+  alvos <- list(120, 6, 0, 0, -3)
+  for (j in seq_along(chamadas)) {
+    alvo <- alvos[[j]]
+    r <- tryCatch(list(valor=eval(chamadas[[j]]), erro=FALSE),
+                  error=function(e) list(erro=TRUE))
+    if (is.null(alvo)) {
+      if (!r$erro) return("Uma entrada inválida foi aceita. Verifique o contrato.")
+      next
+    }
+    if (r$erro) return("Uma entrada permitida gerou erro. Teste os casos de fronteira.")
+    if (!isTRUE(all.equal(r$valor,alvo)) ||
+        !identical(is.nan(unlist(r$valor)),is.nan(unlist(alvo))))
+      return("Teste k igual a zero, um prefixo curto e o vetor inteiro.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o objeto devolvido em cada chamada.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Os prefixos estão corretos. Desenhe a sequência de chamadas da sua versão recursiva." else msg)
+```
+
+## Investigação e prática no RStudio
+
+Em cada questão, guarde no script uma chamada de teste que alguém possa repetir. Quando uma previsão falhar, escreva qual expressão explica o resultado. Consulte a ajuda do R pelo nome da função e registre em suas palavras o que a documentação esclareceu.
+
+### Leitura e construção
+
+1. Defina `dobro <- function(x) 2 * x`. Compare `dobro`, `dobro(4)`, `g <- dobro` e `g(c(2, 4))`. Quais objetos são funções? Qual expressão executa duas multiplicações em uma única chamada?
+2. Crie `custo(quantidade, preco, desconto = 0)` para devolver o custo total com desconto proporcional. Suponha entradas válidas e desconto entre zero e um. Faça duas chamadas que comprem três itens de R$ 20,00 com desconto de 10%, uma por posição e outra com nomes em ordem diferente.
+3. Retome `media_dupla`. Escreva uma versão que aceite somente duas medidas numéricas escalares e finitas. Prove com um teste que a versão original aceitava uma entrada que a nova recusa.
+4. Construa `total_completo(ida, volta)` para dois tempos escalares. Se um deles for ausente, devolva `NA_real_`. Compare com `sum(c(ida, volta), na.rm = TRUE)` quando a volta é desconhecida.
+
+### Escopo e retorno
+
+5. Com `a <- 10` e `f <- function(a) { a <- a + 1 }`, execute `b <- f(4)` e consulte `a` e `b`. Use `withVisible(f(4))` para investigar por que digitar apenas `f(4)` pode não mostrar o número.
+6. Defina `limite <- 30` e `dentro <- function(x) x <= limite`. Guarde o resultado de `dentro(40)`, mude o limite para 60 e repita. Reescreva a função de modo que o padrão continue sendo 30 mesmo se o ambiente mudar.
+7. Uma colega quer devolver contagem e média. Ela escreve `return(n)` e, na linha seguinte, `return(m)`. Reconstrua o exemplo com dois números e explique por que o segundo resultado não chega ao usuário. Faça uma versão que entregue ambos.
+8. Adapte o laboratório 6 para devolver também a proporção dos tempos válidos de até 30 minutos. Preserve os mesmos nomes de componentes quando o vetor for vazio. Teste um lote sem válidos e outro com dois tempos válidos acima de 30.
+
+### Testes, funções como argumentos e recursão
+
+9. Para `amplitude_finita`, construa um teste com dois números negativos, um com medidas iguais e outro com as mesmas medidas em ordem inversa. Mostre qual deles revela a troca da amplitude pelo máximo.
+10. Use `resumo_valido` do laboratório 11 com `x <- c(0, 15, 45, 120, NA)`. Passe uma função anônima que calcule a proporção acima de 30. Depois passe `length`. O que acontece com `resumo_valido(numeric(0), length)`? Essa resposta é apropriada se a tarefa for contar?
+11. Faça o teste de mesa de `soma_inicio(c(2, -1, 4), 2)`. Registre a ordem de entrada e a de retorno, incluindo a chamada base. Por que o número 4 não aparece nas adições?
+12. Escreva duas funções para o produto dos primeiros `k` elementos de um vetor curto. Use um laço em uma delas e recursão na outra. Suponha `k` inteiro entre zero e o comprimento do vetor. Compare com `prod(x[seq_len(k)])` quando `k` é zero, quando há um fator nulo e quando os fatores são negativos.
+
+## Desafio integrador — Uma função para cada lote
+
+O relatório da oficina cresceu. Agora outra equipe vai executá-lo em uma sessão nova do R. Ela precisa saber quantas fichas foram abertas e deseja distinguir a média parcial da média solicitada. O objetivo é entregar funções que a equipe consiga usar sem conhecer os nomes de objetos do seu ambiente.
+
+```r
+lotes <- list(
+  Norte = c(30, 0, 20, NA, 120, 121, 45, 25),
+  Sul   = c(NA, 15, 45, 121),
+  Leste = numeric(0),
+  Oeste = c(10, 30, 35, 90)
+)
+```
+
+### Etapa 1 — Escreva as chamadas antes do corpo
+
+No caderno, antecipe o resultado de `conferir_lote(lotes$Sul)` e de `conferir_lote(lotes$Sul, meta = 2)`. Neste desafio, a equipe pede **três** tempos por padrão. O limite padrão continua sendo 120 minutos. Os padrões escolhidos no laboratório 3 e no relatório atendem a pedidos diferentes.
+
+Desenhe a lista de saída. Indique quais componentes mudam quando a meta passa de três para dois, mesmo que os valores aceitos continuem 15 e 45. Registre também como decidir entre pilha vazia e pilha com fichas, mas sem medida válida.
+
+### Etapa 2 — Divida as responsabilidades
+
+Crie um arquivo `funcoes_oficina.R` com as seguintes definições.
+
+1. `validar_pedido(meta, limite)` verifica se a meta é um número inteiro positivo e o limite é um número positivo. Ambos devem ser escalares numéricos finitos, sem dimensões. Se o pedido for inválido, use `stop()`. Se for válido, devolva `TRUE`.
+2. `conferir_lote(x, meta = 3, limite = 120)` chama a validação, exige um vetor numérico sem dimensões e examina os tempos em ordem. Interrompa a leitura assim que a meta for atingida. Se a lista de tempos terminar antes, conserve o que foi observado.
+3. `relatar(lotes, meta = 3, limite = 120)` valida o pedido mesmo se não houver lotes. Recebe uma lista de vetores numéricos com nomes únicos, conhecidos e não vazios, ou `list()`. Use um laço para chamar `conferir_lote` em cada elemento. Devolva um data frame com a coluna `lote` seguida das colunas abaixo, na ordem dada. Preserve a ordem dos lotes. A lista vazia deve produzir zero linhas e todas as colunas.
+
+O resultado de `conferir_lote` será uma lista com os seguintes componentes.
+
+| Componente | Regra |
+|:---|:---|
+| `lidas` | Número de fichas abertas, incluindo a última consultada |
+| `ausentes` | Quantidade de `NA` ou `NaN` entre as abertas |
+| `revisar` | Infinitos e números fora de `(0, limite]` entre as abertas |
+| `validas` | Número de tempos aceitos |
+| `soma` | Soma dos aceitos, zero se nenhum foi aceito |
+| `parcial` | Média dos aceitos se houver ao menos um, senão `NA_real_` |
+| `solicitada` | Média somente se a meta foi atingida, senão `NA_real_` |
+| `estado` | `"vazio"` sem fichas, `"completo"` na meta ou `"incompleto"` nos demais casos |
+
+Use os nomes das entradas como parâmetros. Nenhuma função deve procurar um objeto externo chamado `norte`, `sul` ou `dados`. As funções podem chamar as demais definições do próprio arquivo.
+
+### Etapa 3 — Teste em uma sessão limpa
+
+Crie um segundo arquivo `testes_oficina.R`. Salve os dois arquivos na mesma pasta do projeto. Comece o segundo com `source("funcoes_oficina.R")` e recrie os dados do desafio nele. Reinicie a sessão do R e execute o segundo arquivo desde a primeira linha. Se a solução dependia de um objeto antigo, esse teste ajuda a encontrá-lo.
+
+Inclua as verificações a seguir e acrescente um teste original.
+
+- As contagens de ausências, revisões e medidas válidas somam a quantidade lida.
+- Mudar a última medida do Oeste para 500 não altera o relatório com a meta padrão.
+- O Sul tem média parcial disponível e média solicitada ausente com a meta três. Ao mudar para dois, a última ficha de Sul deixa de ser examinada.
+- Diminuir o limite para 60 no Norte altera as posições aceitas. Preveja a nova posição de parada.
+- O lote `c(NA_real_, NaN, Inf, -Inf, 0)` contém fichas e nenhuma medida válida.
+- Uma lista vazia conserva a estrutura do relatório. Uma meta zero deve provocar erro mesmo com essa lista.
+- A equipe deve conseguir executar a chamada `relatar(lotes, limite = 60, meta = 2)` sem alterar o código das funções.
+
+::: {.callout-tip collapse="true"}
+## Pista depois da primeira tentativa
+
+No Norte, a meta padrão é atingida na quinta leitura. Com limite 60 e meta três, 120 e 121 precisam de revisão e a sétima leitura completa a meta. Se sua função contar a última ficha mesmo quando a meta já foi atingida, verifique onde colocou o `break`.
+:::
+
+### Etapa 4 — Interprete o relatório e defenda a função
+
+A equipe deseja comparar duas estatísticas. A primeira é a média dos resultados parciais, dando peso igual a cada lote com pelo menos um tempo aceito. A segunda é a média dos resultados solicitados disponíveis, dando peso igual a cada lote completo. Indique quais lotes participam de cada cálculo e por que os resultados são diferentes. Se não houver lotes elegíveis, sinalize a ausência de uma média numérica.
+
+Troque apenas `funcoes_oficina.R` com um colega. Ele deve escrever uma chamada inédita e anunciar a saída que espera. Se houver divergência, identifiquem se o problema está na especificação, na previsão ou no programa. Guardem um teste que impeça o mesmo erro de passar despercebido depois.
+
+## Síntese e autoavaliação
+
+| Pergunta | Evidência que você pode apresentar |
+|:---|:---|
+| O que a função promete? | Um exemplo de entrada e saída e uma regra para casos extremos |
+| O que muda de uma execução para outra? | Parâmetros e valores padrão justificados |
+| O que fica disponível depois da chamada? | Um objeto de retorno que pode ser usado em outro cálculo |
+| De onde vem cada nome? | Um teste em sessão limpa e uma explicação do escopo |
+| Como sei que errei? | Um contraexemplo e um teste reproduzível |
+| A chamada recursiva termina? | Um caso base e uma quantidade que diminui |
+
+Feche o texto. Escreva uma função curta para responder a uma pergunta estatística de sua escolha. Entregue a um colega o nome, a lista de argumentos e dois exemplos, sem mostrar o corpo. Se ele conseguir prever o comportamento em um terceiro caso, vocês já têm uma boa base para discutir o contrato.
+
+No próximo capítulo, vamos retomar `relatar`. A tarefa de aplicar uma função a cada lote já está bem definida. Podemos expressar essa repetição de outras maneiras. Antes de escolher uma delas, precisaremos decidir se a resposta deve ser um vetor, uma lista ou uma tabela.
+
+## Leituras recomendadas
+
+- No RStudio, consulte `help("function")`, `help("return")`, `?formals`, `?body`, `?environment`, `?stopifnot` e `?tryCatch`. Compare `formals(media_primeiras)` e `body(media_primeiras)`.
+- [Manual de introdução ao R — escrever funções](https://cran.r-project.org/doc/manuals/r-release/R-intro.html#Writing-your-own-functions) e documentação sobre [definição e retorno](https://stat.ethz.ch/R-manual/R-devel/library/base/html/function.html), [ambientes](https://stat.ethz.ch/R-manual/R-devel/library/base/html/environment.html) e [condições](https://stat.ethz.ch/R-manual/R-devel/library/base/html/conditions.html).
+- Para aprofundar a criação de funções e o desenho de programas em R, consulte @matloff2011 e @jones2009.
+

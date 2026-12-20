@@ -66,3 +66,8 @@ table { width: 100%; }
  main :not(pre) > code {white-space:normal!important; overflow-wrap:anywhere!important;}
  main .math.display, main mjx-container[display="true"] {max-width:100%;overflow-x:auto;}
 }
+@media (max-width: 540px) {
+ nav.page-navigation {flex-wrap:wrap;gap:.6rem}
+ nav.page-navigation .nav-page {min-width:0;max-width:100%;flex:1 1 100%}
+ nav.page-navigation .pagination-link, nav.page-navigation .nav-page-text {min-width:0;overflow-wrap:anywhere}
+}

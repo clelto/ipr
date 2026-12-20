@@ -1,0 +1,1105 @@
+# Estruturas de repetição {#sec-repeticoes}
+
+## A quarta ficha ou a quarta medida válida?
+
+Na oficina do capítulo anterior, a equipe decidiu conferir as quatro primeiras durações válidas para testar o procedimento de leitura. As fichas estão em ordem de chegada. O protocolo continua o mesmo. Uma duração válida é um número de minutos maior que zero e menor ou igual a 120. Um tempo ausente não entra na média. Um tempo fora da faixa precisa de revisão.
+
+| Ficha | F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Minutos | 30 | 0 | 20 | `NA` | 120 | 121 | 45 | 25 |
+
+Um monitor separou as quatro primeiras fichas e obteve média de 25 minutos entre os tempos válidos. Outra monitora encontrou 53,75 minutos. Os dois fizeram as divisões corretamente.
+
+**Até qual ficha você precisaria ler para cumprir a tarefa?**
+
+::: {.callout-note}
+## Lápis e papel — uma ficha de cada vez
+
+Cubra a tabela com uma folha e revele uma coluna por vez. No caderno, reserve três espaços para o número de fichas lidas, a quantidade de tempos aceitos e a soma desses tempos. Comece com três zeros.
+
+Depois de cada leitura, anote os três valores. Assim que conseguir quatro tempos válidos, pare. Circule a última ficha examinada. Alguma das três quantidades precisou mudar em todas as leituras?
+
+Repita a experiência imaginando que a pilha terminasse em F6. Escreva o que você diria à equipe.
+:::
+
+No capítulo anterior, usamos uma condição para decidir o destino de uma ficha. Agora precisamos levar o resultado de uma decisão até a ficha seguinte. Essa é a ideia que vamos explorar antes de escrever o primeiro laço.
+
+## Objetivos de aprendizagem
+
+Ao final deste capítulo, você deverá conseguir
+
+- reconhecer quais informações precisam ser mantidas entre duas iterações,
+- prever a evolução de índices, contadores e acumuladores por meio de testes de mesa,
+- escolher entre `for`, `while` e `repeat` e explicar por que o laço termina,
+- usar `next` e `break` sem perder o controle da posição de leitura,
+- reservar espaço para resultados, percorrer uma matriz e processar vários lotes,
+- verificar um algoritmo por cálculo manual, por uma função do R e por casos que poderiam fazê-lo falhar.
+
+Abra um script chamado `capitulo-07.R`. Para cada laboratório, escreva primeiro a saída que espera obter. Depois compare sua previsão com a execução e procure a primeira passagem em que as duas divergem. Cada laboratório tem suas próprias entradas.
+
+## Antes do laço, a conta no papel
+
+Vamos começar com três tempos de ida já conhecidos do capítulo 4. Em minutos, eles valem 25, 40 e 55. Você provavelmente somaria os dois primeiros, guardaria 65 e acrescentaria o último. O número guardado entre duas adições é a informação que permite continuar a conta.
+
+### Laboratório 1 — Desenrole a repetição
+
+```{.webr}
+ida <- c(25, 40, 55)
+soma <- 0
+soma <- soma + ida[1]
+soma
+soma <- soma + ida[2]
+soma
+soma <- soma + ida[3]
+soma
+```
+
+Em `soma <- soma + ida[2]`, leia primeiro o que está à direita da seta. Naquele instante, `soma` vale 25. O R calcula 25 + 40 e associa o resultado 65 ao nome `soma`. A próxima instrução encontrará 65. Se interpretássemos a seta como uma igualdade algébrica, essa linha pareceria absurda.
+
+O valor que uma variável guarda em determinado momento faz parte do **estado** do programa. Chamamos `soma` de **acumulador** porque ela incorpora a contribuição de cada elemento já examinado. Para uma soma, zero é uma escolha natural de valor inicial. Para um produto, que valor desempenharia o mesmo papel?
+
+### O que se repete e o que varia?
+
+Copie as três linhas de atualização. Cubra os índices com o dedo. O que sobra é a instrução que queremos repetir. Os números cobertos dão a ordem em que ela deverá ser executada.
+
+```text
+Comece com a soma igual a zero
+Para cada posição i do vetor de idas
+    leia o valor da posição i
+    acrescente esse valor à soma guardada
+Ao terminar, informe a soma
+```
+
+Uma **iteração** é uma passagem pelo corpo da repetição. Um **laço** delimita as instruções que poderão ser executadas em cada passagem. Em R, o `for` recebe uma sequência de valores e associa cada um deles, na ordem, à variável indicada.
+
+### Laboratório 2 — O primeiro for
+
+```{.webr}
+ida <- c(25, 40, 55)
+soma <- 0
+for (i in seq_along(ida)) {
+  anterior <- soma
+  soma <- soma + ida[i]
+  print(c(i = i, antes = anterior, valor = ida[i], depois = soma))
+}
+soma
+```
+
+`seq_along(ida)` fornece as posições de `ida`. Na segunda passagem, `i` vale 2 e `ida[i]` vale 40. A posição e o valor desempenham papéis diferentes. O `print()` torna visível cada atualização dentro das chaves. A última linha, fora das chaves, consulta a soma uma única vez.
+
+| Passagem | `i` | `ida[i]` | Soma antes | Soma depois |
+|:---|---:|---:|---:|---:|
+| Inicialização | — | — | — | 0 |
+| Primeira | 1 | 25 | 0 | 25 |
+| Segunda | 2 | 40 | 25 | 65 |
+| Terceira | 3 | 55 | 65 | 120 |
+
+**Uma frase para conferir o programa.** Depois de processar as primeiras $k$ posições, o acumulador deve guardar exatamente a soma dessas $k$ medidas. Essa propriedade, que permanece verdadeira a cada passagem concluída, é um *invariante do laço*. Antes da primeira passagem, a soma de nenhuma medida vale zero. Cada atualização acrescenta precisamente a próxima medida. Ao esgotar as posições, teremos a soma de todas elas.
+
+### Simulação — o que ficou guardado?
+
+Avance uma vez e tente dizer em voz alta o cálculo da segunda passagem. Depois teste a opção que reinicia a soma dentro do laço. Identifique a primeira passagem em que o valor final de uma linha deixa de servir de ponto de partida à seguinte. Use os mesmos exemplos no laboratório 2.
+
+```{=html}
+<style>
+.p7{margin:1.3em 0;border:1px solid #a8c3bb;border-radius:10px;background:#f4f7f2;color:#163e37;padding:clamp(.55em,2vw,1.1em);font-size:clamp(16px,2vw,19px);line-height:1.45;overflow-wrap:anywhere}
+.p7 button,.p7 select{font:inherit;border:1px solid #53796f;border-radius:6px;padding:.28em .58em;background:#fffefa;color:#184e44;margin:.15em .12em .15em 0;max-width:100%}
+.p7 label{display:inline-block;margin:.15em .5em .3em 0}
+.p7 button{cursor:pointer}.p7 button[data-av]{background:#155347;color:white}.p7 button:disabled{opacity:.5;cursor:default}
+.p7 .linha7{display:flex;gap:.32em;flex-wrap:wrap;margin:.65em 0}
+.p7 .linha7 span{background:#fffefa;border:1px solid #9eb7ae;border-radius:5px;min-width:2.8em;padding:.25em;text-align:center;font-variant-numeric:tabular-nums}
+.p7 small{display:block;font-size:.76em}
+.p7 .linha7 .lido7{background:#cee6dc}
+.p7 .linha7 .agora7,.p7 .rastro7 .agora7{background:#fce6b5;color:#553500;box-shadow:inset 0 0 0 2px #a57625}
+.p7 .out7{border-left:4px solid #b17c33;background:#fffdf7;padding:.5em .7em;margin:.6em 0}
+.p7 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.84em;line-height:1.45;padding:.7em;background:#e9efec;color:#153e37}
+.p7 .rastro7{margin:.7em 0;overflow:auto}.p7 .rastro7 table{display:table!important;border-collapse:collapse;width:100%;font-size:.94em;margin:0}
+.p7 .rastro7 td,.p7 .rastro7 th{border:1px solid #b1c4be;padding:.25em;text-align:center;background:transparent;color:inherit;font-variant-numeric:tabular-nums}
+.p7 .rastro7 th{background:#dfece7}
+.p7 progress{display:block;accent-color:#14584a;width:100%;height:1em}
+</style>
+<div id="soma7" class="p7" role="group" aria-label="Teste de mesa do acumulador">
+<label>Vetor <select><option>Idas</option><option>Variações</option><option>Uma medida</option><option>Vazio</option></select></label>
+<label><input type="checkbox"> Zerar dentro do laço</label>
+<pre></pre><div class="linha7"></div>
+<button type="button" data-ant>Voltar</button><button type="button" data-av>Avançar</button><button type="button" data-fim>Completar</button><button type="button" data-zero>Reiniciar</button>
+<div class="out7" aria-live="polite"></div><div class="rastro7"></div>
+</div>
+<script>
+(()=>{
+ const b=document.querySelector('#soma7'),f=s=>b.querySelector(s),sel=f('select'),reset=f('input'),dados=[[25,40,55],[5,-2,0,7],[18],[]];let k=0;
+ function ver(){
+ const x=dados[sel.selectedIndex],z=reset.checked;
+ f('pre').textContent='soma <- 0\nfor (i in seq_along(x)) {\n'+(z?'  soma <- 0\n':'')+'  soma <- soma + x[i]\n}';
+ f('.linha7').innerHTML=x.map((v,j)=>'<span class="'+(j===k-1?'agora7':j<k?'lido7':'')+'"><small>i = '+(j+1)+'</small>'+v+'</span>').join('')||'numeric(0)';
+ let soma=0,txt='Soma inicial igual a 0.',html='\x3ctable aria-label="Atualizações da soma"><thead><tr><th>i</th><th>Antes</th><th>x[i]</th><th>Depois</th></tr></thead><tbody>';
+ for(let j=0;j<k;j++){if(z)soma=0;const a=soma;soma+=x[j];
+ txt=a+' + '+(x[j]<0?'('+x[j]+')':x[j])+' = '+soma;
+ html+='<tr class="'+(j===k-1?'agora7':'')+'"><td>'+(j+1)+'</td><td>'+a+'</td><td>'+x[j]+'</td><td>'+soma+'</td></tr>';}
+ f('.rastro7').innerHTML=k?html+'</tbody>\x3c/table>':'';
+ f('.out7').textContent=k+' de '+x.length+' · '+txt+(k===x.length?' Fim. Soma guardada = '+soma+'.':'');
+ f('[data-ant]').disabled=!k;f('[data-av]').disabled=f('[data-fim]').disabled=k===x.length;
+ }
+ sel.onchange=f('[data-zero]').onclick=()=>{k=0;ver()};reset.onchange=ver;f('[data-av]').onclick=()=>{k++;ver()};f('[data-ant]').onclick=()=>{k--;ver()};f('[data-fim]').onclick=()=>{k=dados[sel.selectedIndex].length;ver()};ver();
+})();
+</script>
+```
+
+A coluna “Antes” mostra o valor imediatamente antes da adição. Quando a soma é zerada dentro do laço, o erro fica invisível na primeira passagem. Um teste com um único número também não o revelaria. No vetor de variações, explique por que a soma pode diminuir e por que a terceira passagem continua necessária mesmo acrescentando zero.
+
+Agora faça a conferência independente. Para estes três tempos, `25 + 40 + 55`, a última soma do laço e `sum(ida)` devem coincidir. Se sua finalidade é obter somente esse total, `sum(ida)` comunica diretamente a intenção. O laço permitiu estudar cada parcela e guardar informações intermediárias.
+
+## Percorrer valores ou percorrer posições
+
+### Laboratório 3 — O mesmo valor em posições diferentes
+
+```{.webr}
+x <- c(30, 20, 30)
+total <- 0
+for (valor in x) {
+  total <- total + valor
+}
+acumuladas <- numeric(length(x))
+s <- 0
+for (i in seq_along(x)) {
+  s <- s + x[i]
+  acumuladas[i] <- s
+}
+total
+acumuladas
+```
+
+No primeiro laço, `valor` recebe 30, depois 20 e novamente 30. No segundo, `i` recebe 1, 2 e 3. Se trocássemos `acumuladas[i]` por `acumuladas[x[i]]`, em quais posições escreveríamos? As duas ocorrências de 30 disputariam a mesma posição e seriam criados lugares que não correspondem a observações.
+
+Reservar previamente as três posições com `numeric(length(x))` é **pré-alocar** o resultado. O vetor começa com zeros. Cada posição é preenchida na passagem correspondente. Quando algumas posições podem ficar sem resposta e zero é uma medida possível, prefira iniciar com `rep(NA_real_, length(x))`. Para rótulos, existe `NA_character_`.
+
+Compare o histórico com `cumsum(x)`. A soma final é 80, mas o histórico 30, 50, 80 também informa em qual posição o total chegou a 50 pela primeira vez. Pense em uma pergunta que não possa ser respondida apenas com o total.
+
+### Laboratório 4 — Quantas vezes percorremos um vetor vazio?
+
+```{.webr}
+x <- numeric(0)
+1:length(x)
+seq_along(x)
+seq_len(length(x))
+passagens <- 0L
+for (i in seq_along(x)) {
+  passagens <- passagens + 1L
+}
+passagens
+```
+
+`1:length(x)` torna-se `1:0`. O operador `:` produz uma sequência decrescente contendo 1 e 0. Um laço sobre essa sequência executaria o corpo duas vezes. A posição 1 de um vetor numérico vazio devolve `NA` e a posição 0 devolve um vetor vazio. Nenhuma representa uma ficha lida.
+
+Quando se dispõe do objeto, `seq_along(x)` expressa “percorra as posições existentes”. Quando se dispõe de uma contagem inteira não negativa `n`, `seq_len(n)` expressa “faça n passagens”. Ambos admitem zero passagens. O sufixo `L` em `0L` indica um inteiro.
+
+::: {.callout-note}
+## O valor devolvido pelo laço
+
+Experimente `res <- for (i in 1:3) { i^2 }` e depois `is.null(res)`. Em R, a expressão do laço devolve `NULL` invisivelmente. Para conservar os três quadrados, reserve um vetor antes das chaves e escreva em sua posição `i`. Qual será o resultado para um vetor de entrada vazio?
+:::
+
+## Fichas examinadas, fichas aceitas e minutos
+
+Voltemos ao problema da oficina. Um **contador** avança de uma unidade quando ocorre o evento de interesse. Um acumulador de minutos, por sua vez, recebe a duração da atividade aceita. No protocolo da oficina, abrir uma ficha acrescenta um à quantidade lida, mesmo quando ela não acrescenta nada à soma.
+
+### Laboratório 5 — O que o next deixa de executar?
+
+```{.webr}
+tempo <- c(30, 0, 20, NA, 120, 121, 45, 25)
+n <- 0L
+soma <- 0
+for (t in tempo) {
+  if (is.na(t) || t <= 0 || t > 120) next
+  n <- n + 1L
+  soma <- soma + t
+}
+media <- if (n > 0) soma / n else NA_real_
+c(validas = n, minutos = soma, media = media)
+```
+
+Ao encontrar `next`, o R abandona o restante da passagem atual e segue para a próxima. Na segunda ficha, o zero impede as duas atualizações. Na quarta, a ausência é detectada antes das comparações numéricas. O laço continua e ainda examina F8.
+
+Confronte o resultado com a expressão abaixo, depois de executar o laboratório. Escreva qual pergunta esses dois cálculos respondem e por que ela difere da pergunta de abertura.
+
+```r
+ok <- !is.na(tempo) & tempo > 0 & tempo <= 120
+tempo[ok]
+mean(tempo[ok])
+```
+
+Na entrada dada há cinco tempos válidos, somando 240 minutos. A média de todos eles é 48 minutos. Se nenhum tempo fosse válido, `mean(numeric(0))` devolveria `NaN`. Por convenção, o algoritmo do laboratório registra `NA_real_` para a média sem denominador.
+
+### Laboratório 6 — Parar assim que a meta for atingida
+
+```{.webr}
+tempo <- c(30, 0, 20, NA, 120, 121, 45, 25)
+meta <- 4L
+lidas <- n <- 0L
+soma <- 0
+for (t in tempo) {
+  lidas <- lidas + 1L
+  if (is.na(t) || t <= 0 || t > 120) next
+  n <- n + 1L
+  soma <- soma + t
+  if (n == meta) break
+}
+c(lidas = lidas, validas = n, soma = soma)
+```
+
+A instrução `lidas <- n <- 0L` inicializa os dois objetos com zero. `break` encerra o laço mais interno em execução. A posição dessa instrução importa. Se interrompêssemos logo após incrementar `n` e antes de somar `t`, anunciaríamos quatro medidas com apenas três contribuições na soma.
+
+Neste e nos próximos exemplos de coleta, `meta` é um inteiro positivo. Faça o teste de mesa antes de consultar a conferência.
+
+::: {.callout-tip collapse="true"}
+## Confira a pilha de fichas
+
+| Última ficha | Minutos | Lidas | Válidas | Soma |
+|:---|---:|---:|---:|---:|
+| Início | — | 0 | 0 | 0 |
+| F1 | 30 | 1 | 1 | 30 |
+| F2 | 0 | 2 | 1 | 30 |
+| F3 | 20 | 3 | 2 | 50 |
+| F4 | `NA` | 4 | 2 | 50 |
+| F5 | 120 | 5 | 3 | 170 |
+| F6 | 121 | 6 | 3 | 170 |
+| F7 | 45 | 7 | 4 | 215 |
+
+As quatro primeiras fichas fornecem dois tempos válidos, com média 50/2 = 25. As quatro primeiras medidas válidas exigem sete leituras, com média 215/4 = 53,75. F8 permanece fechada. Até F6, teríamos somente três medidas válidas. A média parcial de 170/3 não cumpre a meta de quatro.
+
+Uma interrupção antecipada permite responder sobre o início da pilha. Se a ordem de chegada estiver relacionada à duração, usar essa média como representação de toda a oficina pode levar a uma conclusão enganosa.
+:::
+
+## Enquanto houver trabalho — while
+
+Quando descrevemos a tarefa em voz alta, uma forma natural de enunciá-la é “continue enquanto ainda houver fichas **e** faltarem medidas válidas”. O `while` avalia essa condição antes de cada entrada no corpo. Se já for falsa de início, o corpo não será executado.
+
+### Laboratório 7 — Dois motivos para terminar
+
+```{.webr}
+tempo <- c(30, 0, 20, NA, 120, 121, 45, 25)
+meta <- 4L
+i <- 0L
+n <- 0L
+soma <- 0
+while (i < length(tempo) && n < meta) {
+  i <- i + 1L
+  t <- tempo[i]
+  if (is.na(t) || t <= 0 || t > 120) next
+  n <- n + 1L
+  soma <- soma + t
+}
+motivo <- if (n == meta) "meta atingida" else "fim da pilha"
+motivo
+c(lidas = i, validas = n, soma = soma)
+```
+
+Antes de entrar, `i` conta quantas posições já foram lidas. Ao incrementá-lo, obtemos a próxima posição a visitar. Assim, a primeira leitura é `tempo[1]`. Se `i` já fosse igual ao comprimento, não haveria posição seguinte.
+
+**Por que termina?** A quantidade `length(tempo) - i` começa finita e diminui em uma unidade por passagem, inclusive nas fichas que levam a `next`. Ela nunca precisa tornar-se negativa. A meta pode encerrar o processo ainda antes. Essa explicação continua válida se todas as medidas forem ausentes.
+
+Teste a entrada `c(30, 0, 20, NA, 120, 121, 45)`. A última leitura esgota a pilha e atinge a meta ao mesmo tempo. O código dá prioridade a informar a meta atingida. Registre essa convenção no seu roteiro de testes.
+
+::: {.callout-warning}
+## Investigue sem travar a sessão
+
+Imagine que `i <- i + 1L` fosse deslocado para depois do `next` e que a leitura passasse a usar `tempo[i + 1L]`. Na primeira ficha inválida, o índice deixaria de avançar. A condição continuaria verdadeira e a mesma ficha seria lida indefinidamente.
+
+Não execute essa versão sem proteção. No papel, limite a investigação a cinco passagens. Ao depurar um laço no RStudio, use Esc para interromper a execução se necessário. No navegador, se o editor parar de responder, recarregar a página pode apagar suas tentativas. Salve o script antes dos testes.
+:::
+
+## Repetir até encontrar a saída — repeat
+
+`repeat` entra diretamente no corpo. A decisão de parar fica dentro das chaves. Isso é útil quando queremos testar a saída em pontos distintos, por exemplo antes da leitura e logo depois de aceitar uma medida.
+
+### Laboratório 8 — Uma passagem pode não ler ficha alguma
+
+```{.webr}
+tempo <- c(30, 0, 20, NA, 120, 121)
+meta <- 4L
+i <- n <- entradas <- 0L
+soma <- 0
+repeat {
+  entradas <- entradas + 1L
+  if (i >= length(tempo)) break
+  i <- i + 1L
+  t <- tempo[i]
+  if (is.na(t) || t <= 0 || t > 120) next
+  n <- n + 1L
+  soma <- soma + t
+  if (n == meta) break
+}
+c(entradas = entradas, lidas = i, validas = n, soma = soma)
+```
+
+Neste lote, F6 contém 121. O `next` inicia uma nova passagem. O contador `entradas` chega a sete, a primeira condição encontra a pilha esgotada e o `break` encerra a execução antes de uma sétima leitura. Se o vetor fosse vazio, teríamos uma entrada no corpo e nenhuma leitura.
+
+O ponto de saída faz diferença. Com a meta alcançada na última ficha, o segundo `break` encerra a execução sem precisar de uma entrada adicional. Procure uma situação em que o primeiro `break` seja a única saída possível.
+
+### Simulação — três laços, uma pilha
+
+Escolha o lote de seis fichas e a meta quatro. Faça uma previsão para o número de entradas no corpo. Ao mudar apenas o laço, a simulação preserva o número de passos já realizados até onde for possível. O painel mostra o estado após cada entrada no corpo. A última verificação falsa do `while` ocorre fora dele.
+
+```{=html}
+<div id="pilha7" class="p7" role="group" aria-label="Percurso das fichas por três estruturas de repetição">
+<label>Laço <select><option>for</option><option>while</option><option>repeat</option></select></label>
+<label>Pilha <select><option>Oito fichas</option><option>Até F6</option><option>Vazia</option><option>Sem válidas</option></select></label>
+<label>Meta <select><option>4</option><option>1</option><option>3</option><option>5</option><option>6</option></select></label>
+<div class="linha7"></div>
+<button type="button" data-ant>Voltar</button><button type="button" data-av>Avançar</button><button type="button" data-fim>Completar</button><button type="button" data-zero>Reiniciar</button>
+<div class="out7" aria-live="polite"></div>
+<progress aria-label="Tempos válidos obtidos"></progress>
+<div class="rastro7"></div>
+</div>
+<script>
+(()=>{
+ const b=document.querySelector('#pilha7'),f=s=>b.querySelector(s),[modo,lote,alvo]=b.querySelectorAll('select'),v=[30,0,20,null,120,121,45,25];
+ let k=0,fim=0;
+ function ver(){
+ const x=[v,v.slice(0,6),[],[0,null,121]][lote.selectedIndex],meta=Number(alvo.value),tipo=modo.value;
+ let passos=[],n=0,s=0;
+ for(let j=0;j<x.length&&n<meta;j++){
+ const t=x[j],ok=t!==null&&t>0&&t<=120;
+ if(ok){n++;s+=t}
+ const acao=ok?'Aceitar '+t+' min.':(t===null?'Ausência. ':'Fora da faixa. ')+'Executar next.';
+ passos.push({i:j+1,n,s,acao});
+ }
+ if(tipo==='repeat'&&n<meta)passos.push({i:x.length,n,s,acao:'Pilha esgotada. Executar break sem nova leitura.',extra:true});
+ fim=passos.length;k=Math.min(fim,k);
+ const atual=k?passos[k-1]:{i:0,n:0,s:0,acao:'Estado inicial.'};
+ let msg=atual.acao;
+ if(k===fim){
+ if(atual.n===meta)msg+=tipo==='while'?' A condição n < meta ficou falsa.':' Meta atingida. Executar break.';
+ else if(tipo!=='repeat')msg+=tipo==='for'?' Fim da sequência.':' Não há posição seguinte.';
+ msg+=atual.n===meta?' Meta cumprida.':' Meta incompleta.';
+ }
+ f('.linha7').innerHTML=x.map((t,j)=>'<span class="'+(j===atual.i-1&&!atual.extra?'agora7':j<atual.i?'lido7':'')+'"><small>F'+(j+1)+'</small>'+(t===null?'NA':t)+'</span>').join('')||'Nenhuma ficha';
+ f('.out7').textContent=msg+' Entradas no corpo = '+k+'. Lidas = '+atual.i+'. Válidas = '+atual.n+'. Soma = '+atual.s+' min.';
+ f('progress').max=meta;f('progress').value=atual.n;
+ f('.rastro7').innerHTML=k?'\x3ctable aria-label="Histórico de leituras"><thead><tr><th>Passo</th><th>Ficha</th><th>Válidas</th><th>Soma</th></tr></thead><tbody>'+passos.slice(0,k).map((a,j)=>'<tr class="'+(j===k-1?'agora7':'')+'"><td>'+(j+1)+'</td><td>'+(a.extra?'—':'F'+a.i)+'</td><td>'+a.n+'</td><td>'+a.s+'</td></tr>').join('')+'</tbody>\x3c/table>':'';
+ f('[data-ant]').disabled=!k;f('[data-fim]').disabled=f('[data-av]').disabled=k===fim;
+ }
+ modo.onchange=ver;lote.onchange=alvo.onchange=f('[data-zero]').onclick=()=>{k=0;ver()};f('[data-ant]').onclick=()=>{k--;ver()};f('[data-av]').onclick=()=>{k++;ver()};f('[data-fim]').onclick=()=>{k=fim;ver()};ver();
+})();
+</script>
+```
+
+Experimente agora a pilha vazia. Observe separadamente a contagem de entradas e a de leituras. Por fim, escolha a pilha completa e a meta cinco. Qual instrução faz com que a última ficha seja lida nessa situação e permaneça fechada com a meta quatro?
+
+| Estrutura | O que controla a próxima passagem? | Como termina neste exemplo? |
+|:---|:---|:---|
+| `for` | A sequência de fichas | Esgotamento da sequência ou `break` |
+| `while` | A condição avaliada no início | Falta de fichas ou meta atingida |
+| `repeat` | Nova passagem após o corpo ou `next` | Um dos dois pontos com `break` |
+
+## Da soma de uma linha aos totais de uma matriz
+
+Retome as três fichas do capítulo 4. Os pares de ida e volta estão na ordem A, B, C. Cada linha deve permanecer associada à pessoa certa. Antes de recorrer à linguagem, calcule os três totais por pessoa e os dois totais por sentido.
+
+| Ficha | Ida | Volta | Total por pessoa |
+|:---:|---:|---:|---:|
+| A | 25 | 30 | 55 |
+| B | 40 | 35 | ? |
+| C | 55 | 60 | ? |
+| Total por sentido | ? | ? | ? |
+
+### Laboratório 9 — Comece com uma linha
+
+```{.webr}
+M <- matrix(c(25, 30, 40, 35, 55, 60), ncol = 2, byrow = TRUE)
+M[1, 1] + M[1, 2]
+sum(M[1, ])
+por_pessoa <- numeric(nrow(M))
+for (i in seq_len(nrow(M))) {
+  por_pessoa[i] <- sum(M[i, ])
+}
+por_pessoa
+```
+
+As duas primeiras contas respondem à mesma pergunta sobre A. A seleção `M[1, ]` inclui a linha inteira. Se houvesse um terceiro trecho, a soma escrita com apenas duas parcelas o ignoraria. A seleção da linha inteira passaria a incluí-lo. Essa mudança só é desejável se todas as colunas representarem parcelas do mesmo total.
+
+O laço substitui o 1 pelo índice `i` e grava a resposta na posição correspondente. Use `rowSums(M)` para conferir os três totais. Faça agora a pergunta por sentido. Quantas posições o vetor de saída deve ter? Qual dos dois índices precisa variar para percorrer uma coluna?
+
+### Laboratório 10 — Dois laços, dois índices
+
+```{.webr}
+M <- matrix(c(25, 30, 40, 35, 55, 60), ncol = 2, byrow = TRUE)
+pessoa <- numeric(nrow(M))
+sentido <- numeric(ncol(M))
+for (i in seq_len(nrow(M))) {
+  for (j in seq_len(ncol(M))) {
+    valor <- M[i, j]
+    pessoa[i] <- pessoa[i] + valor
+    sentido[j] <- sentido[j] + valor
+  }
+}
+pessoa
+sentido
+stopifnot(all(pessoa == rowSums(M)), all(sentido == colSums(M)))
+c(pessoa, sentido)
+```
+
+Enquanto `i` vale 1, o laço interno percorre as duas colunas. Quando `i` passa a 2, `j` recomeça na primeira coluna. O corpo interno é executado seis vezes. Em cada passagem, uma única medida contribui para dois totais distintos, o da pessoa e o do sentido.
+
+A primeira coluna totaliza 120 minutos e a segunda, 125. Somar esses totais produz 245, o mesmo que somar 55, 75 e 115. Não some os cinco resultados para encontrar o total geral. Cada medida já aparece uma vez em cada conjunto de totais.
+
+### Simulação — uma célula, dois destinos
+
+Escolha percorrer por linhas ou por colunas. A matriz já está montada. Aqui alteramos apenas a ordem de visita. No capítulo 4, alterar a ordem de **preenchimento** mudava a associação entre pessoas e medidas. Por que alterar a ordem de **leitura** desta matriz deve preservar os totais finais?
+
+```{=html}
+<div class="p7" id="mat7" role="group" aria-label="Somas por pessoa e sentido">
+<label>Visitar por <select><option>Linhas</option><option>Colunas</option></select></label>
+<div class="rastro7"></div>
+<button type="button" data-ant>Voltar</button><button type="button" data-av>Avançar</button><button type="button" data-fim>Completar</button><button type="button" data-zero>Reiniciar</button>
+<div class="out7" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+ const b=document.querySelector('#mat7'),f=s=>b.querySelector(s),m=[[25,30],[40,35],[55,60]];let k=0;
+ function ver(){
+ const col=f('select').selectedIndex===1,p=[0,0,0],s=[0,0],lidos=new Set();
+ let i=-1,j=-1,total=0,txt='Os acumuladores começam em zero.';
+ for(let h=0;h<k;h++){
+ i=col?h%3:Math.floor(h/2);j=col?Math.floor(h/3):h%2;
+ const v=m[i][j];lidos.add(2*i+j);total+=v;
+ txt='M['+(i+1)+', '+(j+1)+'] = '+v+'. Ficha '+'ABC'[i]+' → '+p[i]+' + '+v+' = '+(p[i]+v)+'. '+['Ida','Volta'][j]+' → '+s[j]+' + '+v+' = '+(s[j]+v)+'.';
+ p[i]+=v;s[j]+=v;
+ }
+ const cel=(v,on,lido=false)=>'<td class="'+(on?'agora7':'')+'" style="'+(lido&&!on?'background:#cee6dc':'')+'">'+v+'</td>';
+ f('.rastro7').innerHTML='\x3ctable aria-label="Totais parciais em minutos"><thead><tr><th>Ficha</th><th>Ida</th><th>Volta</th><th>Soma</th></tr></thead><tbody>'+m.map((row,a)=>'<tr><th scope="row">'+'ABC'[a]+'</th>'+row.map((v,c)=>cel(v,a===i&&c===j,lidos.has(2*a+c))).join('')+cel(p[a],a===i)+'</tr>').join('')+'<tr><th scope="row">Soma</th>'+cel(s[0],j===0)+cel(s[1],j===1)+cel(total,false)+'</tr></tbody>\x3c/table>';
+ f('.out7').textContent=k+' de 6 · '+txt;
+ f('[data-ant]').disabled=!k;f('[data-av]').disabled=f('[data-fim]').disabled=k===6;
+ }
+ f('select').onchange=ver;f('[data-av]').onclick=()=>{k++;ver()};f('[data-ant]').onclick=()=>{k--;ver()};f('[data-fim]').onclick=()=>{k=6;ver()};f('[data-zero]').onclick=()=>{k=0;ver()};ver();
+})();
+</script>
+```
+
+Após duas visitas por linhas, A já tem total 55. Após duas visitas por colunas, a ida tem soma parcial 65 e os dois primeiros estudantes têm somente um trecho contabilizado. Um zero nos acumuladores iniciais indica que ainda nada foi somado. As seis medidas originais continuam à vista.
+
+**Do algoritmo à função.** Para estes dados completos, `rowMeans(M)` equivale a dividir cada soma por pessoa pelo número de colunas. `colMeans(M)` divide cada soma por sentido pelo número de linhas. Troque `M[2, 2]` por `NA`. Se escolher ignorar ausências, precisará contar separadamente quantas medidas conhecidas contribuíram para cada média. O tempo de ida de B continua conhecido, mas o total diário completo de B permanece desconhecido.
+
+## Vários lotes e um erro que atravessa a fronteira
+
+### Laboratório 11 — Onde começar de novo?
+
+```{.webr}
+lotes <- list(A = c(30, 20), B = c(120, 45, 25), C = numeric(0))
+totais <- numeric(length(lotes))
+for (j in seq_along(lotes)) {
+  s <- 0
+  for (v in lotes[[j]]) {
+    s <- s + v
+  }
+  totais[j] <- s
+}
+names(totais) <- names(lotes)
+totais
+```
+
+No laço interno, a soma precisa sobreviver de um valor para o seguinte. No externo, cada lote deve começar com zero. Mova a instrução `s <- 0` para antes do primeiro `for`. Preveja o resultado de C, que não possui nenhuma medida. Qual é a primeira posição incorreta?
+
+Aqui, um lote vazio tem soma zero. Se a tarefa fosse calcular a média, o lote vazio deveria receber um marcador de ausência. O significado da saída determina o que devemos guardar.
+
+### Laboratório 12 — Duas médias, duas unidades
+
+```{.webr}
+lotes <- list(A = c(30, 20), B = c(120, 45, 25), C = numeric(0))
+medias <- rep(NA_real_, length(lotes))
+n <- integer(length(lotes))
+s <- numeric(length(lotes))
+for (j in seq_along(lotes)) {
+  x <- lotes[[j]]
+  n[j] <- length(x)
+  if (n[j] == 0L) next
+  s[j] <- sum(x)
+  medias[j] <- s[j] / n[j]
+}
+data.frame(lote = names(lotes), n, s, medias)
+por_atividade <- if (sum(n) > 0) sum(s) / sum(n) else NA_real_
+por_lote <- if (any(n > 0)) mean(medias[n > 0]) else NA_real_
+c(atividade = por_atividade, lote = por_lote)
+```
+
+Neste exemplo, todos os valores presentes são válidos. A tem média 25 e B tem média aproximada de 63,33. Se escolhermos uma das cinco atividades com a mesma chance, o tempo médio é 240/5 = 48 minutos. Se dermos o mesmo peso aos dois lotes com informação, obtemos cerca de 44,17 minutos. O lote B tem peso 3/5 na primeira conta e 1/2 na segunda. Nenhuma das duas inclui um tempo fictício de zero para C.
+
+A posição de um contador, o lugar da inicialização e a escolha do denominador são decisões sobre o problema estatístico. É possível escrever um laço que termina sem erro e mesmo assim responder a outra pergunta.
+
+## Exercícios interativos de fixação
+
+Mantenha as atribuições iniciais no começo do editor e na ordem indicada. Escreva sua solução em R base abaixo delas e deixe o resultado na última expressão. O corretor também testa outros dados. Para aprender a construir o algoritmo, faça a primeira tentativa com o laço proposto. Em seguida, confira o resultado por outro caminho. O corretor avalia a saída e aceita métodos equivalentes.
+
+Em cada problema, identifique no papel o estado inicial, o que muda em cada passagem e a razão pela qual o programa termina. Se precisar, use **Show Hint** e, depois, **Next Hint**. Ao utilizar `while` ou `repeat`, confirme que existe uma saída mesmo se todas as medidas forem inválidas.
+
+
+### Exercício 1 — O que ficou na soma?
+
+Some com `for` os valores de `x`, sem ausências. Devolva um único número, inclusive zero para um vetor vazio.
+
+```{.webr}
+#| exercise: cap7-ex1
+x <- c(25,40,55)
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap7-ex1"}
+**Dica 1.** Antes da primeira passagem, quanto já foi somado?
+:::
+
+::: {.hint exercise="cap7-ex1"}
+**Dica 2.** Inicialize antes do laço e consulte o acumulador fora das chaves.
+:::
+
+```{.webr}
+#| exercise: cap7-ex1
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(-3,2)), list(numeric(0)), list(0))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({s <- 0
+for (v in x) s <- s + v
+s}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!is.numeric(obtido) || !is.null(dim(obtido)) || !isTRUE(all.equal(obtido,alvo)) ||
+        !identical(is.nan(obtido),is.nan(alvo))) return("Confira a soma inicial, as parcelas negativas e a entrada vazia.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise a inicialização, o avanço e os casos de entrada vazia.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O total está correto. Qual seria o efeito de inicializar dentro do laço?" else msg)
+```
+
+### Exercício 2 — Guardar o percurso
+
+Produza um vetor com as somas parciais de `x`, sem ausências, na ordem original. Se a entrada for vazia, devolva um vetor numérico vazio.
+
+```{.webr}
+#| exercise: cap7-ex2
+x <- c(4,7,8)
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap7-ex2"}
+**Dica 1.** Reserve uma posição para cada soma intermediária.
+:::
+
+::: {.hint exercise="cap7-ex2"}
+**Dica 2.** Use seq_along(x) e grave o acumulador após cada adição.
+:::
+
+```{.webr}
+#| exercise: cap7-ex2
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(3,-1,0)), list(numeric(0)), list(5))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({s <- 0
+y <- numeric(length(x))
+for (i in seq_along(x)) {
+  s <- s + x[i]
+  y[i] <- s
+}
+y}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!is.numeric(obtido) || !is.null(dim(obtido)) || !isTRUE(all.equal(obtido,alvo)) ||
+        !identical(is.nan(obtido),is.nan(alvo))) return("Preserve a ordem e grave todas as somas, sem incluir o zero inicial.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise a inicialização, o avanço e os casos de entrada vazia.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O histórico foi preservado. Que informação o último valor isolado perderia?" else msg)
+```
+
+### Exercício 3 — Contar apenas as válidas
+
+Com um contador e `next`, conte os tempos conhecidos de `x` em (0, 120]. Devolva uma contagem.
+
+```{.webr}
+#| exercise: cap7-ex3
+x <- c(30,0,120,NA,121)
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap7-ex3"}
+**Dica 1.** Ausência, zero e excesso de duração pulam a atualização.
+:::
+
+::: {.hint exercise="cap7-ex3"}
+**Dica 2.** Conte um por vez somente depois de passar pelos testes.
+:::
+
+```{.webr}
+#| exercise: cap7-ex3
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(-1,0,NA)), list(numeric(0)), list(c(1,2,3)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({n <- 0L
+for (t in x) {
+  if (is.na(t) || t <= 0 || t > 120) next
+  n <- n + 1L
+}
+n}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!is.numeric(obtido) || !is.null(dim(obtido)) || !isTRUE(all.equal(obtido,alvo)) ||
+        !identical(is.nan(obtido),is.nan(alvo))) return("Revise o limite 120 e a exclusão de tempos nulos ou ausentes.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise a inicialização, o avanço e os casos de entrada vazia.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A contagem é de tempos aceitos. Quantas fichas foram abertas?" else msg)
+```
+
+### Exercício 4 — Onde a leitura parou?
+
+Use `while` para devolver quantas fichas foram lidas até obter `meta` tempos válidos em (0, 120]. Se faltarem válidas, devolva o comprimento de `x`. A meta é inteira e positiva.
+
+```{.webr}
+#| exercise: cap7-ex4
+x <- c(30,0,20,NA,120,121,45,25)
+meta <- 4
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap7-ex4"}
+**Dica 1.** Você precisa de dois contadores, um para leituras e outro para tempos aceitos.
+:::
+
+::: {.hint exercise="cap7-ex4"}
+**Dica 2.** Avance a posição em toda leitura. Pare quando a meta for atingida ou a pilha acabar.
+:::
+
+```{.webr}
+#| exercise: cap7-ex4
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x","meta")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(NA,0,10),2), list(numeric(0),1), list(c(5,9),1), list(c(0,120),1))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({i <- n <- 0L
+while (i < length(x) && n < meta) {
+  i <- i + 1L
+  if (!is.na(x[i]) && x[i] > 0 && x[i] <= 120) n <- n + 1L
+}
+i}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!is.numeric(obtido) || !is.null(dim(obtido)) || !isTRUE(all.equal(obtido,alvo)) ||
+        !identical(is.nan(obtido),is.nan(alvo))) return("A saída conta leituras, inclusive as rejeitadas, até o primeiro motivo de parada.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise a inicialização, o avanço e os casos de entrada vazia.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Você encontrou a posição de parada. A meta foi necessariamente atingida?" else msg)
+```
+
+### Exercício 5 — Primeiro excesso
+
+Com `repeat` e `break`, encontre a primeira posição onde `x` supera estritamente `limite`. Ignore NA. Se não existir tal posição, devolva `NA_integer_`.
+
+```{.webr}
+#| exercise: cap7-ex5
+x <- c(NA,30,31,50)
+limite <- 30
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap7-ex5"}
+**Dica 1.** Antes de consultar o próximo elemento, confira se a posição existe.
+:::
+
+::: {.hint exercise="cap7-ex5"}
+**Dica 2.** Inicialize a resposta como ausente e substitua-a apenas ao encontrar o primeiro excesso.
+:::
+
+```{.webr}
+#| exercise: cap7-ex5
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x","limite")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(12,12),12), list(numeric(0),5), list(c(7,9),5), list(c(NA_real_,NA_real_),0))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({i <- 0L
+pos <- NA_integer_
+repeat {
+  if (i >= length(x)) break
+  i <- i + 1L
+  if (!is.na(x[i]) && x[i] > limite) {
+    pos <- i
+    break
+  }
+}
+pos}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!is.numeric(obtido) || !is.null(dim(obtido)) || !isTRUE(all.equal(obtido,alvo)) ||
+        !identical(is.nan(obtido),is.nan(alvo))) return("Confira a igualdade e a saída quando não existe excesso. Devolva uma posição.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise a inicialização, o avanço e os casos de entrada vazia.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A busca parou no primeiro excesso. Explique a saída para a pilha vazia." else msg)
+```
+
+### Exercício 6 — Uma soma por coluna
+
+Percorra as colunas da matriz numérica `M`. Devolva um vetor de somas por coluna, sem nomes. Ignore ausências e devolva zero para uma coluna sem medidas conhecidas.
+
+```{.webr}
+#| exercise: cap7-ex6
+M <- matrix(c(25,40,55,30,35,60),3)
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap7-ex6"}
+**Dica 1.** O comprimento da saída acompanha o número de colunas.
+:::
+
+::: {.hint exercise="cap7-ex6"}
+**Dica 2.** Use seq_len(ncol(M)). A cada passagem some apenas a coluna selecionada.
+:::
+
+```{.webr}
+#| exercise: cap7-ex6
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("M")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(matrix(c(NA,NA,3,0),2)), list(matrix(numeric(0),0,2)), list(matrix(1:3,3,1)), list(matrix(numeric(0),2,0)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({y <- numeric(ncol(M))
+for (j in seq_len(ncol(M))) y[j] <- sum(M[,j], na.rm=TRUE)
+y}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!is.numeric(obtido) || !is.null(dim(obtido)) || !isTRUE(all.equal(obtido,alvo)) ||
+        !identical(is.nan(obtido),is.nan(alvo))) return("Confira o eixo, as colunas ausentes e dimensões iguais a zero.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise a inicialização, o avanço e os casos de entrada vazia.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Cada coluna tem seu total. O que zero informa sobre o número de respostas?" else msg)
+```
+
+### Exercício 7 — Reiniciar na hora certa
+
+Para cada vetor numérico de `lotes`, devolva a média dos tempos válidos em (0, 120]. Use `NA_real_` para um lote sem tempos válidos. A saída é um vetor numérico sem nomes, na ordem dos lotes.
+
+```{.webr}
+#| exercise: cap7-ex7
+lotes <- list(c(30,0,20),c(120,NA,121),numeric(0))
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap7-ex7"}
+**Dica 1.** Reserve uma posição por lote. Zere a contagem e a soma ao iniciar um novo lote.
+:::
+
+::: {.hint exercise="cap7-ex7"}
+**Dica 2.** Use dois laços e altere a posição da resposta somente se houver denominador.
+:::
+
+```{.webr}
+#| exercise: cap7-ex7
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("lotes")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(list(c(0,NA),c(10,30),45)), list(list()), list(list(c(1,2),c(3,4))))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({y <- rep(NA_real_,length(lotes))
+for (i in seq_along(lotes)) {
+  n <- s <- 0
+  for (v in lotes[[i]]) {
+    if (is.na(v) || v <= 0 || v > 120) next
+    n <- n + 1
+    s <- s + v
+  }
+  if (n > 0) y[i] <- s/n
+}
+y}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!is.numeric(obtido) || !is.null(dim(obtido)) || !isTRUE(all.equal(obtido,alvo)) ||
+        !identical(is.nan(obtido),is.nan(alvo))) return("Revise a inicialização por lote e a média ausente quando o denominador é zero.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise a inicialização, o avanço e os casos de entrada vazia.")
+list(correct=is.null(msg),message=if(is.null(msg)) "As médias são independentes entre lotes. O que mudaria ao concatenar tudo?" else msg)
+```
+
+### Exercício 8 — Sequência de atividades curtas
+
+Determine o maior número de tempos consecutivos em `x` que estejam em (0, 30]. Uma ausência ou um tempo fora dessa faixa interrompe a sequência. Devolva zero se nenhuma sequência existir.
+
+```{.webr}
+#| exercise: cap7-ex8
+x <- c(10,20,NA,30,31,12,13,14)
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap7-ex8"}
+**Dica 1.** Registre a sequência atual e a melhor encontrada até agora.
+:::
+
+::: {.hint exercise="cap7-ex8"}
+**Dica 2.** Zere apenas o contador atual quando houver uma interrupção. Confira o máximo dentro do laço.
+:::
+
+```{.webr}
+#| exercise: cap7-ex8
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(0,1,2,40,1)), list(numeric(0)), list(c(NA,0,-1)), list(c(30,30,0)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({atual <- melhor <- 0L
+for (t in x) {
+  if (!is.na(t) && t > 0 && t <= 30) {
+    atual <- atual + 1L
+    melhor <- max(melhor, atual)
+  } else atual <- 0L
+}
+melhor}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!is.numeric(obtido) || !is.null(dim(obtido)) || !isTRUE(all.equal(obtido,alvo)) ||
+        !identical(is.nan(obtido),is.nan(alvo))) return("Diferencie frequência e consecutividade. Teste uma sequência que termina na última posição.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise a inicialização, o avanço e os casos de entrada vazia.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Você preservou o melhor resultado mesmo depois de uma interrupção." else msg)
+```
+
+## Investigação e prática no RStudio
+
+Para cada questão, entregue uma previsão, o trecho de código usado para verificá-la e uma conclusão curta. Se precisar consultar uma fonte, registre a pergunta que levou à consulta. Feche o exemplo consultado e teste sua própria versão com outra entrada.
+
+### Reconstruir a execução
+
+1. Sem executar, escreva o histórico do acumulador de `x <- c(5, -2, 0, 7)`. Identifique a primeira divergência ao reiniciar a soma dentro do laço.
+2. Use `for` para calcular o produto de `c(2, 3, 4)`. Compare com `prod()`. Repita com um vetor vazio e com um vetor que contém zero. Justifique a inicialização.
+3. Preveja as posições geradas por `1:length(x)` e `seq_along(x)` quando `x` é vazio e quando tem um único elemento. Conte as passagens sem consultar `x[i]`.
+4. Construa uma tabela com posição, valor e média acumulada para `c(2, 8, 5, 9)`. Reserve o vetor das médias antes de começar. Confira com `cumsum(x) / seq_along(x)`.
+
+### Construir um caso que revela o erro
+
+5. Um colega usou a quantidade lida como denominador no laboratório 6. Dê um exemplo com três fichas em que isso altere a média e outro em que passe despercebido. Use meta dois.
+6. Faça o teste de mesa para `c(NA, 10)` com meta um. Compare os caminhos obtidos com `next` e com `break` ao detectar a ausência.
+7. Experimente as três estruturas com a pilha vazia e com a pilha `c(0, NA, 121)`. Use os pontos de parada dos laboratórios 6 a 8. Quantas entradas no corpo e quantas leituras há em cada caso?
+8. Investigue o seguinte programa curto. Ele inclui uma trava para que o defeito possa ser observado sem prender a sessão. Descubra o primeiro estado que se repete, corrija o avanço e demonstre que o laço termina mesmo sem a trava.
+
+```r
+x <- c(0, 15)
+i <- passos <- soma <- 0
+while (i < length(x) && passos < 5) {
+  passos <- passos + 1
+  if (x[i + 1] == 0) next
+  i <- i + 1
+  soma <- soma + x[i]
+}
+c(i = i, passos = passos, soma = soma)
+```
+
+### Investigar estruturas e denominadores
+
+9. Transcreva o laboratório 10 trocando a ordem dos dois laços. Registre as seis coordenadas visitadas e verifique os dois vetores finais.
+10. Substitua a volta de B por `NA` na matriz original. Calcule por laços a média dos trechos conhecidos por pessoa e o total completo por pessoa. Qual das duas medidas ainda pode ser calculada para B?
+11. Monte dois lotes não vazios, de tamanhos diferentes, para os quais a média das médias coincida com a média de todas as observações. Altere um único valor para desfazer a coincidência.
+12. Consulte `help("break")`. Faça um laço externo para três lotes e interrompa somente o laço interno ao encontrar o primeiro tempo válido de cada lote. Use `list(c(0, 15, 20), c(NA, 121), c(45, 30))` e preserve uma posição ausente para um lote sem medida válida.
+
+### Laboratório opcional em Shiny
+
+No projeto do livro, o arquivo `recursos/acumulador-07.R` permite experimentar um vetor próprio no RStudio. Com o pacote `shiny` instalado, abra o arquivo e execute o aplicativo. Para instalar o pacote se necessário, use `install.packages("shiny")` no Console. Separe os valores por vírgula e use ponto para os decimais. Experimente `2, 4, -6, 0` e compare com o vetor vazio da simulação de soma. O aplicativo local aceita de uma a doze medidas. As simulações incorporadas ao texto funcionam sem essa instalação.
+
+## Desafio integrador — A primeira conferência de cada lote
+
+A oficina recebeu quatro lotes independentes. A equipe quer uma conferência preliminar das primeiras três atividades válidas de cada lote, respeitando a ordem de chegada. Para cada lote, interrompa a leitura assim que atingir a meta ou esgotar as fichas. Use o mesmo intervalo de validade do capítulo.
+
+```r
+lotes <- list(
+  Norte = c(30, 0, 20, NA, 120, 121, 45, 25),
+  Sul   = c(NA, 15, 45, 121),
+  Leste = numeric(0),
+  Oeste = c(10, 30, 35, 90)
+)
+meta <- 3L
+```
+
+A equipe distingue três situações. Um lote sem fichas recebe o estado `"vazio"`. Um lote com fichas e menos de três tempos válidos recebe `"incompleto"`. Se a meta for atingida, o estado é `"completo"`. Se a meta mudar, use o novo valor para a classificação.
+
+### Etapa 1 — Defina a fronteira da leitura
+
+Desenhe as quatro pilhas. Risque apenas as fichas que precisou abrir e circule as aceitas. Um registro posterior ao ponto de parada pode alterar a quantidade de fichas em revisão **entre as lidas**? Compare essa pergunta com a de uma auditoria completa.
+
+Escreva o pseudocódigo com dois níveis. No primeiro, indique quais objetos receberão um resultado por lote. No segundo, indique o que deve ser reiniciado para cada pilha. Marque em qual laço o `break` atuará.
+
+### Etapa 2 — Construa o relatório
+
+Crie um `data.frame` chamado `relatorio` com uma linha por lote, na ordem original, e as seguintes colunas.
+
+| Coluna | Conteúdo |
+|:---|:---|
+| `lote` | Nome do lote |
+| `lidas` | Quantidade de fichas abertas |
+| `ausentes` | Ausências entre as abertas |
+| `revisar` | Durações conhecidas fora da faixa entre as abertas |
+| `validas` | Quantidade aceita antes da parada, incluindo a última leitura |
+| `soma` | Soma dos tempos aceitos |
+| `media` | Média dos aceitos, inclusive nos lotes incompletos, ou `NA_real_` se nenhum foi aceito |
+| `estado` | Vazio, incompleto ou completo, em letras minúsculas |
+
+Pré-aloque as colunas e preserve a lista de entrada. Verifique que, em cada linha, `lidas` coincide com `ausentes + revisar + validas`, que a quantidade válida não supera a meta e que nenhum lote foi lido além de seu comprimento. Mostre como essas verificações podem passar mesmo que uma média esteja errada.
+
+### Etapa 3 — Responda à equipe
+
+Calcule a média de todas as atividades aceitas e a média das médias dos lotes com pelo menos uma atividade aceita. Informe os dois denominadores. Se não houver observações, devolva uma ausência numérica para os dois resultados.
+
+Escreva duas frases explicando por que a equipe não pode usar esses registros para afirmar que todos os tempos da oficina foram conferidos. Indique ao menos uma ficha específica que o procedimento não examinou.
+
+### Etapa 4 — Teste a solução
+
+Antes de executar, antecipe o efeito de cada alteração independente.
+
+- Troque o último tempo de Oeste por 500. Depois altere o primeiro tempo desse lote para 500, partindo dos dados originais.
+- Use meta um. Verifique o primeiro tempo aceito de cada lote.
+- Substitua Sul por `c(0, NA, 121)`. Distinga um lote sem tempos válidos de um lote sem fichas.
+- Experimente uma lista sem lotes, `list()`. O relatório deve manter as oito colunas, com zero linhas.
+- Construa uma entrada em que o último tempo válido necessário seja exatamente a última ficha.
+
+::: {.callout-tip collapse="true"}
+## Conferência parcial depois da tentativa
+
+No Norte, a quinta ficha completa a meta com 120 minutos. O valor 121 que vem logo depois está fora da parte examinada. No Sul, abra todas as fichas. A média de Sul tem denominador dois, embora a meta seja três.
+:::
+
+### Defesa individual
+
+Mostre ao colega uma linha do seu relatório e peça que ele a reconstrua no papel. Depois troquem de papel. Quem escreveu o código deve escolher uma entrada capaz de revelar um defeito na solução do colega e justificar sua previsão antes de executá-la.
+
+## Síntese e autoavaliação
+
+| Pergunta para revisar o programa | O que procurar |
+|:---|:---|
+| O que já sei antes da primeira passagem? | Estado inicial e espaço para as saídas |
+| Qual é a próxima ficha? | Valor atual ou posição |
+| O que foi aceito? | Condição e contador |
+| O que permanece verdadeiro a cada passo? | Invariante do laço |
+| Posso pular esta passagem? | Atualizações obrigatórias antes de `next` |
+| Qual repetição precisa terminar? | Condição de saída e alcance de `break` |
+| O que deve recomeçar em cada lote? | Posição da inicialização |
+| Quem entra na média? | Denominador e regra de parada |
+
+Feche os exemplos e tente reconstruir o problema de abertura com quatro cartões de sua escolha. Faça a quarta ficha coincidir com a quarta medida válida. Depois mude um único cartão para que a coincidência desapareça. Explique por que o primeiro conjunto, sozinho, seria um teste fraco.
+
+Ao ler seu script, marque o trecho que recebe uma pilha e uma meta e produz uma linha de resultados. Se amanhã a equipe pedir a mesma análise para outros dados, como reaproveitar esse trecho sem depender de variáveis deixadas no ambiente? Essa pergunta nos levará à construção de funções.
+
+## Leituras recomendadas
+
+- No RStudio, consulte `help("for")`, `help("repeat")`, `?seq_along`, `?cumsum` e `?colSums`. Escolha um exemplo e acrescente um teste com entrada vazia.
+- Na documentação do R, consulte [controle de execução](https://stat.ethz.ch/R-manual/R-devel/library/base/html/Control.html), [sequências](https://stat.ethz.ch/R-manual/R-devel/library/base/html/seq.html) e [somas e médias por linha ou coluna](https://stat.ethz.ch/R-manual/R-devel/library/base/html/colSums.html).
+- Para aprofundar a programação com laços e o raciocínio algorítmico, consulte @matloff2011 e @jones2009.
+

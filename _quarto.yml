@@ -27,6 +27,8 @@ book:
     - part: "Parte III — Lógica e programação em R"
       chapters:
         - 06-condicionais.qmd
+        - 07-repeticoes.qmd
+        - 08-funcoes.qmd
     - referencias.qmd
   sidebar:
     style: docked
