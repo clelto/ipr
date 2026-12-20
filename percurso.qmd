@@ -17,7 +17,7 @@ O capítulo 16 será complementar à integração computacional e poderá ser de
 ## Parte I — Introdução ao ambiente R
 
 1. [Conhecendo a linguagem R e o RStudio](01-ambiente-r.qmd).
-2. Primeiros passos em R.
+2. [Primeiros passos em R](02-primeiros-passos.qmd).
 
 ## Parte II — Fundamentos da linguagem R
 

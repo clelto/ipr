@@ -30,9 +30,10 @@ A versão digital oferece laboratórios de código R executável no navegador. E
 - [Autonomia na era da IA](autonomia-ia.qmd): orientações para desenvolver independência.
 - [Percurso de aprendizagem](percurso.qmd): organização de todo o conteúdo previsto.
 - [Capítulo 1 — Conhecendo a linguagem R e o RStudio](01-ambiente-r.qmd): a primeira aula completa.
+- [Capítulo 2 — Primeiros passos em R](02-primeiros-passos.qmd): expressões, objetos, operadores e funções.
 
 ::: {.callout-note}
 ## Edição em desenvolvimento
 
-Esta é a primeira entrega do livro, com os elementos iniciais e o Capítulo 1 completo. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
+Esta edição reúne os elementos iniciais e os capítulos 1 e 2 completos (Parte I). Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
 :::

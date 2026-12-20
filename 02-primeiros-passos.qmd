@@ -1,0 +1,1350 @@
+# Primeiros passos em R {#sec-primeiros-passos}
+
+## Introdução
+
+No primeiro capítulo, você calculou a média de três tempos de deslocamento até a UFAM. Agora imagine duas turmas. Na primeira, dois estudantes levam, em média, 30 minutos. Na segunda, oito estudantes levam, em média, 60 minutos. Um colega soma as duas médias e divide por dois. Outra colega diz que o resultado deveria ficar mais perto de 60. Quem está respondendo à pergunta sobre o tempo médio **por estudante**?
+
+Guarde sua previsão. Para decidir, vamos estudar a ordem das operações, acompanhar mudanças nos objetos e testar condições nos seus limites. Voltaremos às duas turmas com uma maneira de conferir o cálculo no papel.
+
+Todos os dados deste capítulo são hipotéticos. Os exemplos usam valores individuais. No próximo capítulo, passaremos a trabalhar com vetores.
+
+## Objetivos de aprendizagem
+
+Ao final deste capítulo, você deverá ser capaz de:
+
+- distinguir constantes, objetos, expressões e instruções;
+- utilizar operadores aritméticos, relacionais e lógicos;
+- identificar a ordem de avaliação das operações;
+- atribuir valores a objetos e acompanhar suas alterações;
+- construir expressões matemáticas e condições lógicas a partir de problemas;
+- empregar funções elementares e investigar seus argumentos;
+- identificar erros de sintaxe, cálculo e precisão numérica;
+- documentar e testar um pequeno script usando o R base.
+
+## Expressões, valores e instruções
+
+Uma **expressão** é uma construção da linguagem que pode ser avaliada. Uma expressão elementar pode conter apenas um valor, como `8`, ou combinar valores e operações, como `8 + 4`. Ao avaliar a expressão, R produz um resultado.
+
+```r
+8
+8 + 4
+(8 + 4) / 3
+```
+
+Saídas esperadas, na ordem das expressões:
+
+```text
+[1] 8
+[1] 12
+[1] 4
+```
+
+O número entre colchetes indica a posição do primeiro valor exibido naquela linha, e não uma parte do resultado.
+
+Uma instrução também pode modificar o estado do ambiente, por exemplo, atribuindo um valor a um nome. Assim, nem toda linha de um programa precisa produzir uma saída visível. Algumas preparam informações que serão utilizadas posteriormente.
+
+### Valores escritos diretamente no código
+
+Chamaremos de **literal** a representação direta de um valor no código. Observe que números, textos e valores lógicos são escritos de maneiras diferentes.
+
+| Código | Interpretação |
+|---|---|
+| `25` | Número |
+| `3.75` | Número com parte decimal |
+| `"Manaus"` | Texto |
+| `TRUE` | Valor lógico verdadeiro |
+| `FALSE` | Valor lógico falso |
+
+R utiliza o ponto como separador decimal no código. Escreva `3.75`, e não `3,75`. Aspas delimitam textos: `"25"` representa caracteres, enquanto `25` representa um número. Os tipos de dados serão tratados sistematicamente no próximo capítulo.
+
+::: {.callout-note}
+## Pense antes de programar
+
+De que natureza deveria ser cada informação abaixo?
+
+- Idade em anos.
+- Nome do município.
+- Informação de que um estudante possui ou não determinado pré-requisito.
+
+Explique por que uma mesma representação não é adequada para todas as informações.
+:::
+
+## Operações aritméticas
+
+As operações aritméticas permitem construir expressões numéricas. Algumas aparecem frequentemente na matemática elementar; outras são úteis para resolver problemas de divisão em grupos e organização de dados.
+
+| Operador | Operação | Exemplo | Resultado |
+|---|---|---|---:|
+| `+` | Adição | `12 + 5` | 17 |
+| `-` | Subtração | `12 - 5` | 7 |
+| `*` | Multiplicação | `12 * 5` | 60 |
+| `/` | Divisão | `12 / 5` | 2,4 |
+| `^` | Potenciação | `2 ^ 3` | 8 |
+| `%/%` | Quociente da divisão inteira (para operandos inteiros positivos) | `12 %/% 5` | 2 |
+| `%%` | Resto da divisão (para operandos inteiros positivos) | `12 %% 5` | 2 |
+
+A multiplicação precisa ser indicada explicitamente: escreva `2 * 5`, e não `2(5)`. O símbolo `^` indica potenciação, não multiplicação.
+
+### Divisão inteira e resto
+
+Suponha que 53 estudantes participarão de uma atividade em grupos de 6. Quantos grupos completos poderão ser formados e quantos estudantes restarão?
+
+Podemos escrever a decomposição:
+
+$$
+53 = 6 \times 8 + 5.
+$$
+
+O quociente inteiro é 8, e o resto é 5. Em R:
+
+```r
+53 %/% 6
+53 %% 6
+```
+
+O primeiro comando retorna 8; o segundo, 5. A divisão comum `53 / 6` retorna aproximadamente 8,8333, um valor que não representa o número de grupos completos.
+
+Se o objetivo for acomodar todos os estudantes com no máximo seis por grupo, será necessário um nono grupo. Não confunda o número de grupos completos com a quantidade total de grupos necessários.
+
+### Laboratório 1 — Formando grupos
+
+Antes de executar, determine manualmente os resultados. Depois altere o total de estudantes para 48, 49 e 5, mantendo grupos de 6. Em quais casos o resto é zero? O que significa obter quociente zero com resto positivo? Confira cada linha usando `total == tamanho * (total %/% tamanho) + (total %% tamanho)`. O símbolo `==` pergunta se os dois lados têm o mesmo valor.
+
+```{.webr}
+#| caption: "Editor R — divisão comum, quociente e resto"
+total <- 53
+tamanho <- 6
+total / tamanho
+total %/% tamanho
+total %% tamanho
+```
+
+::: {.callout-tip}
+## Conexão com a Estatística
+
+Imagine a organização de 53 questionários em lotes de seis. Use o quociente e o resto para responder quantos lotes completos poderão ser organizados e quantos questionários ficarão no lote incompleto. Explique a diferença entre esse problema e o cálculo de uma média.
+:::
+
+## Ordem das operações
+
+Uma expressão pode conter várias operações. Precisamos conhecer a ordem em que elas são avaliadas, chamada **precedência**.
+
+Considere o cálculo
+
+$$
+2 + 3 \times 4.
+$$
+
+A multiplicação ocorre antes da adição. Assim, o resultado é 14. Para que a adição seja realizada primeiro, devemos utilizar parênteses:
+
+$$
+(2+3)\times 4=20.
+$$
+
+Em R:
+
+```r
+2 + 3 * 4
+(2 + 3) * 4
+```
+
+### Uma média de médias
+
+Retome as duas turmas. A média de 30 minutos em uma turma de dois estudantes representa 60 minutos somados. Na turma de oito, a média de 60 representa 480 minutos. Como os grupos não se sobrepõem e cada estudante forneceu um único tempo, podemos somar as duas quantidades.
+
+| Turma | Estudantes | Média em minutos | Soma em minutos |
+|---|---:|---:|---:|
+| A | 2 | 30 | 60 |
+| B | 8 | 60 | 480 |
+| Conjunto | 10 | ? | 540 |
+
+Compare duas perguntas.
+
+1. Se cada **turma** receber o mesmo peso, a média das médias será $(30+60)/2=45$ minutos.
+2. Se cada **estudante** receber o mesmo peso, dividiremos 540 por 10. A média será de 54 minutos.
+
+```r
+(2 * 30 + 8 * 60) / (2 + 8)
+```
+
+Os parênteses do numerador mantêm os dois totais juntos. Os do denominador garantem que a divisão use o número total de estudantes. Os pesos 2 e 8 representam contagens. A mesma ideia vale para dois grupos de tamanhos $n_1$ e $n_2$ com médias $\bar x_1$ e $\bar x_2$.
+
+$$
+\bar x = \frac{n_1\bar x_1 + n_2\bar x_2}{n_1+n_2}.
+$$
+
+Essa reconstrução supõe médias sem arredondamento e contagens referentes às observações usadas em cada média. Em uma pesquisa com dados ausentes, o número de matriculados pode ser diferente do número de respostas.
+
+::: {.callout-note}
+## Pense antes de programar
+
+Troque os tamanhos das turmas, mantendo as médias de cada uma. Qual média fica mais próxima do novo resultado? Em seguida, experimente duas turmas de cinco estudantes. Por que o segundo teste, isoladamente, é insuficiente para descobrir se a fórmula considera os tamanhos dos grupos?
+:::
+
+### Precedência dos operadores estudados
+
+A tabela resume a ordem relevante para este capítulo. Os parênteses permitem explicitar o agrupamento que desejamos.
+
+| Prioridade | Operadores |
+|---:|---|
+| 1 | Potenciação: `^` |
+| 2 | Sinais unários: `+`, `-` |
+| 3 | Operadores especiais: `%%`, `%/%` |
+| 4 | Multiplicação e divisão: `*`, `/` |
+| 5 | Adição e subtração: `+`, `-` |
+| 6 | Comparações: `<`, `<=`, `>`, `>=`, `==`, `!=` |
+| 7 | Negação lógica: `!` |
+| 8 | Conjunção: `&`, `&&` |
+| 9 | Disjunção: &#124;, &#124;&#124; |
+| 10 | Atribuição: `<-` |
+
+Essa tabela seleciona apenas operadores introduzidos neste capítulo. A ordem completa é descrita na documentação `?Syntax`. Em operações da mesma prioridade, a avaliação geralmente ocorre da esquerda para a direita; a potenciação e a atribuição à esquerda são associativas à direita.
+
+### O sinal negativo e a potência
+
+Considere duas expressões aparentemente semelhantes:
+
+```r
+-2 ^ 2
+(-2) ^ 2
+```
+
+Na primeira, a potência é avaliada antes do sinal negativo, produzindo -4. Na segunda, a base da potência é -2, produzindo 4.
+
+Outro exemplo é `2 ^ 3 ^ 2`, interpretado como `2 ^ (3 ^ 2)`. Seu resultado é 512. A expressão `(2 ^ 3) ^ 2` retorna 64.
+
+### Laboratório 2 — Prevendo a saída
+
+Registre o resultado de cada expressão antes de executar.
+
+```{.webr}
+#| caption: "Editor R — precedência e agrupamento"
+6 + 4 * 2
+(6 + 4) * 2
+12 / 3 * 2
+-3 ^ 2
+(-3) ^ 2
+2 ^ 3 ^ 2
+```
+
+Tente alterar apenas os parênteses da primeira expressão para obter 20. Depois explique por que `12 / 3 * 2` e `12 / (3 * 2)` não são equivalentes.
+
+::: {.callout-warning}
+## Caça ao erro
+
+Um estudante tentou calcular a média de 10, 20 e 30 com a expressão abaixo. Antes de executar, compare a soma dos dois primeiros termos com o maior valor observado.
+
+```r
+10 + 20 + 30 / 3
+```
+
+O código é válido e retorna um número. Entretanto, o procedimento é incorreto. Corrija-o sem utilizar uma função pronta e explique a origem do erro.
+
+Um programa que executa sem apresentar mensagens de erro não é, necessariamente, um programa correto.
+:::
+
+## Objetos e atribuições
+
+Até aqui, muitas expressões utilizaram diretamente os números envolvidos. Quando precisamos reutilizar informações, torna-se conveniente associar nomes a valores.
+
+### Criando um objeto
+
+Suponha que o tempo de deslocamento de um estudante seja 45 minutos.
+
+```r
+tempo_minutos <- 45
+tempo_minutos
+```
+
+A primeira instrução associa o nome `tempo_minutos` ao valor 45. A segunda avalia o nome, permitindo visualizar seu conteúdo no console.
+
+O símbolo `<-` representa o **operador de atribuição à esquerda**. Podemos lê-lo como “recebe”. A expressão à direita é avaliada antes que seu resultado seja associado ao nome à esquerda.
+
+O objeto pode participar de uma nova expressão:
+
+```r
+tempo_horas <- tempo_minutos / 60
+tempo_horas
+```
+
+A saída esperada é 0,75 hora. Observe a escolha dos nomes: indicar a unidade evita confundir resultados expressos em minutos com resultados expressos em horas.
+
+### Regras e convenções para nomes
+
+Em nossos scripts utilizaremos nomes simples, sem espaços ou acentos, preferencialmente em letras minúsculas e com palavras separadas por sublinhado.
+
+| Nome | Situação |
+|---|---|
+| `tempo` | Válido |
+| `tempo_minutos` | Válido e descritivo |
+| `nota1` | Válido |
+| `1nota` | Não é um nome sintático comum válido |
+| `tempo total` | Contém espaço; não utilize assim |
+| `media-notas` | Interpretado como expressão de subtração |
+| `TRUE` | Palavra reservada; não deve ser usada como nome |
+
+Um nome sintático pode começar com uma letra ou com um ponto, desde que o ponto inicial não seja seguido de um algarismo. Depois, pode conter letras, algarismos, pontos e sublinhados. Palavras reservadas ficam de fora. A convenção de evitar acentos facilita a troca de arquivos entre ambientes. Nomes fora dessas regras podem, em muitos casos, ser delimitados por crases. Consulte `?make.names` e `?Reserved` quando desejar conhecer as regras completas.
+
+R diferencia maiúsculas de minúsculas: `tempo`, `Tempo` e `TEMPO` são nomes diferentes. Evite também nomear objetos com palavras que dificultam a leitura, como `mean`, `sum` ou `c`, nomes de funções conhecidas.
+
+### Atribuição não é igualdade matemática
+
+A instrução `x <- x + 1` pressupõe que o nome `x` já tenha um valor numérico neste exemplo. Ela pode parecer estranha para quem está habituado à igualdade matemática. Em uma equação, $x=x+1$ não é verdadeira para números reais. Em programação, a situação é diferente: calculamos o valor presente à direita e associamos o novo resultado ao nome à esquerda.
+
+Se inicialmente `x` contém 10, a sequência
+
+```r
+x <- 10
+x <- x + 1
+x
+```
+
+produz 11. O objeto foi atualizado.
+
+### O estado do programa
+
+Um programa pode ser compreendido como uma sequência de estados. A cada instrução, os objetos podem ser criados, modificados ou consultados.
+
+Considere:
+
+```r
+a <- 5
+b <- a + 2
+a <- 10
+b
+```
+
+O valor de `b` continua sendo 7. A segunda instrução já havia calculado a expressão e armazenado seu resultado; modificar `a` posteriormente não recalcula `b` de forma automática.
+
+Para atualizar `b`, execute novamente `b <- a + 2`. Essa é a mesma razão pela qual editar um tempo no primeiro script não atualizou a média armazenada.
+
+### Teste de mesa passo a passo
+
+Um **teste de mesa** é o registro manual do que acontece depois de cada instrução. Antes de avançar, diga o que mudará em `a`, em `b` e na saída. Um traço indica que o objeto ainda não foi criado ou que a linha não exibe valor. A simulação abaixo percorre o exemplo fixo. No laboratório seguinte, você poderá modificar o código e executá-lo em R.
+
+```{=html}
+<div id="mesa-iee045" role="group" aria-label="Teste de mesa das atribuições" style="border:1px solid #bdcdd7;padding:1em;background:#fffefa;margin:1em 0">
+<p id="mesa-etapa" aria-live="polite">Início · Nenhuma linha executada</p>
+<table aria-label="Estado após a instrução"><thead><tr><th>Objeto a</th><th>Objeto b</th><th>Saída da linha</th></tr></thead>
+<tbody><tr><td>—</td><td>—</td><td>—</td></tr></tbody></table>
+<p id="mesa-nota">Preveja o efeito da primeira atribuição.</p>
+<p>Próxima linha · <code id="mesa-prox">a &lt;- 5</code></p>
+<div style="display:flex;flex-wrap:wrap;gap:.6em">
+<button type="button" disabled>Voltar</button><button type="button">Avançar</button><button type="button">Reiniciar</button>
+</div>
+<noscript>Leia o código acima e monte a tabela no caderno. Os botões precisam de JavaScript.</noscript>
+</div>
+<script>
+(function(){
+ const el=document.getElementById("mesa-iee045");
+ const linhas=["","a <- 5","b <- a + 2","a <- 10","b"];
+ const estados=[["—","—","—"],[5,"—","—"],[5,7,"—"],[10,7,"—"],[10,7,7]];
+ const notas=["Preveja o efeito da primeira atribuição.","A atribuição criou a. O console não imprimiu o valor.","A expressão usou o valor 5. O resultado foi guardado em b.","Só a recebeu outro valor. O cálculo de b não foi repetido.","Consultar b mostra o valor armazenado. Qual linha você repetiria para atualizá-lo?"];
+ const btn=el.querySelectorAll("button");
+ let i=0;
+ function exibir(n){
+ i=Math.max(0,Math.min(n,4));
+ el.querySelectorAll("td").forEach((t,j)=>t.textContent=estados[i][j]);
+ el.querySelector("#mesa-etapa").textContent=i?"Linha "+i+" de 4 · "+linhas[i]:"Início · Nenhuma linha executada";
+ el.querySelector("#mesa-nota").textContent=notas[i];
+ el.querySelector("#mesa-prox").textContent=linhas[i+1]||"Fim do programa";
+ btn[0].disabled=i===0;btn[1].disabled=i===4;
+ }
+ btn.forEach((b,j)=>{b.onclick=()=>exibir(j===0?i-1:j===1?i+1:0);b.style.cssText="font:inherit;padding:.25em .7em;border:1px solid #597992;background:#f0f5f8;border-radius:4px";});
+ exibir(0);
+})();
+</script>
+```
+
+### Laboratório 3 — Acompanhe os objetos
+
+Antes de utilizar o computador, complete no caderno uma tabela com o valor de cada objeto após cada linha. Use um traço para indicar um objeto ainda não criado.
+
+```{.webr}
+#| caption: "Editor R — rastreamento de atribuições"
+x <- 4
+y <- x + 3
+x <- x * 2
+z <- x + y
+x
+y
+z
+```
+
+| Após executar | x | y | z |
+|---|---:|---:|---:|
+| `x <- 4` | ? | — | — |
+| `y <- x + 3` | ? | ? | — |
+| `x <- x * 2` | ? | ? | — |
+| `z <- x + y` | ? | ? | ? |
+
+::: {.callout-note collapse="true"}
+## Confira depois de prever
+
+| Após a linha | x | y | z |
+|---|---:|---:|---:|
+| 1 | 4 | — | — |
+| 2 | 4 | 7 | — |
+| 3 | 8 | 7 | — |
+| 4 | 8 | 7 | 15 |
+
+Se você previu 19 para `z`, provavelmente atualizou `y` mentalmente quando `x` mudou. Insira uma nova linha `y <- x + 3` imediatamente antes da atribuição a `z`. Qual é a saída agora?
+:::
+
+### Nomes, atribuição e comparação
+
+R permite `=` como forma de atribuição em determinados contextos. No livro, adotaremos `<-` para atribuir valores e `=` para indicar argumentos nomeados de funções, como `round(x, digits = 2)`.
+
+Não confunda nenhuma dessas formas com `==`, que compara valores. Essa distinção será fundamental ao escrever condições e algoritmos.
+
+## Operadores relacionais
+
+Nem todos os resultados que desejamos obter são numéricos. Muitas vezes precisamos saber se uma afirmação é verdadeira ou falsa.
+
+Suponha uma atividade hipotética cujo critério de participação seja ter pelo menos 75% de frequência. Se um estudante possui 80%, queremos investigar se ele satisfaz esse critério.
+
+```r
+frequencia <- 80
+frequencia >= 75
+```
+
+A expressão retorna `TRUE`. R avaliou uma relação entre os valores.
+
+| Operador | Relação | Exemplo | Resultado |
+|---|---|---|---|
+| `>` | Maior que | `8 > 5` | TRUE |
+| `<` | Menor que | `8 < 5` | FALSE |
+| `>=` | Maior ou igual | `8 >= 8` | TRUE |
+| `<=` | Menor ou igual | `8 <= 7` | FALSE |
+| `==` | Igualdade | `8 == 8` | TRUE |
+| `!=` | Diferença | `8 != 8` | FALSE |
+
+### A importância dos valores-limite
+
+As expressões `frequencia > 75` e `frequencia >= 75` só diferem quando a frequência é exatamente 75. Mesmo assim, essa diferença pode alterar decisões. Portanto, leia cuidadosamente termos como “superior a”, “pelo menos”, “até” e “no máximo”.
+
+### Laboratório 4 — Experimente os limites
+
+Altere `frequencia` para 74.9, 75 e 75.1. Preveja o valor de cada comparação.
+
+```{.webr}
+#| caption: "Editor R — condições e valores-limite"
+frequencia <- 75
+frequencia > 75
+frequencia >= 75
+frequencia == 75
+frequencia != 75
+```
+
+::: {.callout-tip}
+## Pesquise por conta própria
+
+Leia a ajuda de operadores relacionais em R utilizando `?Comparison`. Localize a descrição de `==` e `!=`. Escreva um pequeno exemplo próprio para cada um deles.
+:::
+
+## Operadores lógicos
+
+Podemos combinar condições simples para formular critérios mais elaborados. A lógica permite expressar conjunções, disjunções e negações.
+
+### Conjunção: E
+
+A conjunção exige que ambas as condições sejam verdadeiras. Em R, utilizaremos `&` quando estivermos combinando os valores lógicos de forma elementar.
+
+Considere que uma atividade experimental exige nota de pelo menos 7 e frequência de pelo menos 75%. Esses critérios são apenas exemplos didáticos, não regras acadêmicas oficiais.
+
+```r
+nota <- 8
+frequencia <- 70
+(nota >= 7) & (frequencia >= 75)
+```
+
+A primeira comparação é verdadeira, mas a segunda é falsa. Como ambas deveriam ser verdadeiras, o resultado é `FALSE`.
+
+### Disjunção: OU
+
+A disjunção é verdadeira quando pelo menos uma das condições é verdadeira. Representaremos essa operação por `|`.
+
+```r
+participou_monitoria <- TRUE
+participou_oficina <- FALSE
+participou_monitoria | participou_oficina
+```
+
+O resultado é `TRUE`. Aqui o OU é inclusivo: também seria verdadeiro se o estudante tivesse participado das duas atividades.
+
+### Negação: NÃO
+
+O operador `!` inverte o valor lógico.
+
+```r
+inscrito <- TRUE
+!inscrito
+```
+
+O resultado é `FALSE`.
+
+### Tabelas-verdade
+
+Para valores lógicos conhecidos, podemos resumir as operações da seguinte forma:
+
+| A | B | A & B | A &#124; B | !A |
+|---|---|---|---|---|
+| TRUE | TRUE | TRUE | TRUE | FALSE |
+| TRUE | FALSE | FALSE | TRUE | FALSE |
+| FALSE | TRUE | FALSE | TRUE | TRUE |
+| FALSE | FALSE | FALSE | FALSE | TRUE |
+
+Nos capítulos seguintes estudaremos valores ausentes, representados por `NA`. Operações envolvendo `NA` podem produzir um resultado indeterminado e não obedecem diretamente a essa tabela de apenas dois valores.
+
+### Intervalos numéricos
+
+Suponha que o pesquisador queira identificar temperaturas entre 25 e 35 graus Celsius, incluindo os dois extremos. A condição matemática é
+
+$$
+25 \le t \le 35.
+$$
+
+A notação matemática encadeada não é uma expressão válida em R. Devemos formular duas comparações e combiná-las:
+
+```r
+t <- 32
+(t >= 25) & (t <= 35)
+```
+
+Se escrevermos `25 <= t <= 35`, obteremos um erro de sintaxe. Note a tradução do raciocínio matemático para duas perguntas que o computador pode avaliar separadamente.
+
+### Laboratório 5 — Investigando critérios
+
+Teste os pares (nota, frequência) dados por (8, 70), (8, 75), (6, 75) e (6, 70). Em cada uma, registre previamente os resultados da conjunção, da disjunção e da negação.
+
+```{.webr}
+#| caption: "Editor R — operadores lógicos"
+nota <- 8
+frequencia <- 70
+nota_suficiente <- nota >= 7
+frequencia_suficiente <- frequencia >= 75
+nota_suficiente & frequencia_suficiente
+nota_suficiente | frequencia_suficiente
+!(nota_suficiente & frequencia_suficiente)
+```
+
+### O que são && e ||?
+
+Além de `&` e `|`, existem as formas `&&` e `||`. As primeiras permitem operações elemento a elemento, o que será importante quando estudarmos vetores. As formas duplas são destinadas a condições escalares e utilizam avaliação de curto-circuito: o segundo operando só é avaliado quando necessário para decidir o resultado.
+
+Experimente um caso em que a segunda expressão só faz sentido se houver uma quantidade positiva de observações.
+
+```r
+n <- 0
+total <- 0
+(n > 0) && (total / n > 30)
+```
+
+O primeiro teste já é falso. Com `&&`, a divisão não é avaliada. Mude `n` para 2 e `total` para 80. Agora o segundo teste é necessário para decidir a resposta. Uma condição falsa por falta de observações não equivale a ter observado uma média de zero.
+
+::: {.callout-note}
+## Pense antes de programar
+
+Uma atividade aceita estudantes que tenham cursado Estatística Descritiva **ou** Probabilidade. Outra exige as duas disciplinas.
+
+Construa no papel uma tabela com as quatro situações possíveis. Em seguida, escreva expressões lógicas em R que representem cada critério. Justifique os operadores escolhidos.
+:::
+
+## Funções matemáticas elementares
+
+Uma função em R encapsula uma operação. Em vez de construir a operação a partir de instruções elementares toda vez que desejarmos utilizá-la, podemos chamar uma função que já a implemente.
+
+Na expressão `sqrt(81)`, o nome `sqrt` identifica a função e `81` é o argumento fornecido. A função retorna 9.
+
+| Função | Finalidade | Exemplo | Resultado |
+|---|---|---|---:|
+| `abs()` | Valor absoluto | `abs(-8)` | 8 |
+| `sqrt()` | Raiz quadrada | `sqrt(81)` | 9 |
+| `exp()` | Exponencial natural | `exp(0)` | 1 |
+| `log()` | Logaritmo natural por padrão | `log(1)` | 0 |
+| `log10()` | Logaritmo de base 10 | `log10(100)` | 2 |
+| `round()` | Arredondamento | `round(3.14159, digits = 2)` | 3,14 |
+| `floor()` | Maior inteiro não superior ao valor | `floor(3.7)` | 3 |
+| `ceiling()` | Menor inteiro não inferior ao valor | `ceiling(3.7)` | 4 |
+| `trunc()` | Truncamento em direção a zero | `trunc(-3.7)` | -3 |
+
+### Argumentos nomeados
+
+Algumas funções aceitam argumentos adicionais.
+
+```r
+log(8, base = 2)
+round(pi, digits = 3)
+```
+
+A primeira função calcula o logaritmo de 8 na base 2, retornando 3. A segunda apresenta uma aproximação de pi com três casas decimais. A constante `pi` faz parte do R base.
+
+O nome do argumento torna o código mais explícito. Consulte `?log` e `?round` para identificar os valores padrão e os argumentos disponíveis.
+
+### Arredondamento e valores negativos
+
+As funções `floor()`, `ceiling()` e `trunc()` não possuem a mesma finalidade. A diferença fica particularmente evidente com números negativos:
+
+```r
+floor(-3.7)
+ceiling(-3.7)
+trunc(-3.7)
+```
+
+Os resultados esperados são -4, -3 e -3. A função `round()` arredonda para o valor mais próximo. Nos empates exatos, em geral segue a regra do arredondamento para o par, por exemplo `round(2.5)` retorna 2 e `round(3.5)` retorna 4. A representação numérica pode afetar casos decimais aparentemente empatados.
+
+### Laboratório 6 — Escolha a função
+
+Considere 47 estudantes distribuídos em grupos de no máximo 8. Antes de executar, determine a quantidade de grupos completos e a quantidade mínima de grupos para acomodar todos.
+
+```{.webr}
+#| caption: "Editor R — funções de arredondamento"
+estudantes <- 47
+capacidade <- 8
+quociente <- estudantes / capacidade
+quociente
+floor(quociente)
+ceiling(quociente)
+round(quociente)
+```
+
+Agora altere o total de estudantes para 49. Qual função oferece uma resposta apropriada à quantidade mínima de grupos? Arredondar para o inteiro mais próximo sempre funciona? Explique utilizando os dois exemplos.
+
+::: {.callout-tip}
+## Conexão com a Estatística
+
+Se uma medida estatística apresenta várias casas decimais, podemos arredondá-la para facilitar sua comunicação. Entretanto, durante os cálculos intermediários, é preferível preservar a precisão disponível e arredondar somente na apresentação final.
+:::
+
+## Quando o resultado surpreende
+
+A execução de uma expressão pode produzir um valor numérico, lógico, uma mensagem de erro ou um aviso. Alguns resultados especiais merecem uma primeira observação.
+
+```r
+1 / 0
+0 / 0
+sqrt(-1)
+```
+
+Em R, os resultados, considerando os números reais, são `Inf`, `NaN` e `NaN` (com aviso no terceiro caso). Essas representações não significam que o cálculo deve ser aceito em uma análise estatística. Precisamos compreender o domínio das operações e a interpretação de cada resultado.
+
+Como exemplo, uma média calculada por uma divisão em que o número de observações é zero não constitui uma média definida. No próximo capítulo aprofundaremos os valores especiais.
+
+### Precisão numérica
+
+A representação de muitos números decimais no computador é aproximada. Considere:
+
+```r
+0.1 + 0.2
+0.1 + 0.2 == 0.3
+```
+
+Embora a primeira saída possa aparecer como 0.3, a segunda comparação normalmente retorna `FALSE`, porque os números internamente representados têm uma diferença muito pequena.
+
+Em vez de interpretar essa diferença como uma falha da matemática, devemos reconhecer a natureza da computação numérica. Para verificar igualdade aproximada, podemos usar:
+
+```r
+isTRUE(all.equal(0.1 + 0.2, 0.3))
+```
+
+O resultado é `TRUE`. A função `all.equal()` utiliza uma comparação aproximada para objetos numéricos; pode retornar uma descrição das diferenças quando os valores não são suficientemente próximos. Usar `isTRUE()` transforma a conclusão em um único valor lógico. A tolerância deve ser adequada ao problema, não aplicada indiscriminadamente.
+
+### O arredondamento pode mudar uma decisão?
+
+Um instrumento indicou 49,996 e a regra pede um valor de pelo menos 50. Admita que o protocolo mande comparar a medida original e arredondar apenas para o relatório.
+
+```r
+medida <- 49.996
+medida >= 50
+round(medida, 2) >= 50
+```
+
+A primeira comparação resulta em `FALSE` e a segunda em `TRUE`. O valor arredondado pode ser exibido como 50. Aqui a mudança decorre da etapa escolhida para arredondar. A comparação aproximada de cálculos decimais responde a outra pergunta. Ela não autoriza alterar um limite definido no protocolo.
+
+### Laboratório 7 — Investigando a precisão
+
+```{.webr}
+#| caption: "Editor R — igualdade numérica e precisão"
+x <- 0.1 + 0.2
+y <- 0.3
+x
+x == y
+x - y
+isTRUE(all.equal(x, y))
+```
+
+Altere os valores para `0.5 + 0.25` e `0.75`. Compare os resultados. Registre o que observou. Não precisamos estudar a representação binária detalhada neste momento, mas devemos saber que a igualdade exata nem sempre é um teste apropriado para resultados de ponto flutuante.
+
+## Comentários e organização de scripts
+
+Um código deve ser legível por quem o escreve e por quem precisará utilizá-lo posteriormente. Comentários iniciados por `#` permitem registrar a finalidade das instruções.
+
+Considere um estudo hipotético com três tempos, em minutos.
+
+```r
+# IEE045 — cálculo do tempo médio de deslocamento
+# Dados hipotéticos, em minutos
+
+tempo1 <- 30
+tempo2 <- 45
+tempo3 <- 75
+n <- 3
+
+tempo_medio <- (tempo1 + tempo2 + tempo3) / n
+tempo_medio_horas <- tempo_medio / 60
+
+print(tempo_medio)
+print(round(tempo_medio_horas, digits = 2))
+```
+
+A saída é 50 minutos e aproximadamente 0,83 hora. O script utiliza nomes descritivos, separa os dados da etapa de cálculo e só arredonda o resultado apresentado.
+
+Em nossas primeiras atividades, organize os scripts em três etapas: **entrada**, **processamento** e **saída**. Essa divisão ajuda a pensar no procedimento e facilita futuras alterações.
+
+### Laboratório 8 — Modifique um programa
+
+No editor abaixo, o programa calcula a média de três notas e verifica se ela é pelo menos 7. Não se trata de uma regra oficial da UFAM.
+
+```{.webr}
+#| caption: "Editor R — pequeno programa completo"
+# Entrada
+nota1 <- 6
+nota2 <- 8
+nota3 <- 7
+
+# Processamento
+media_notas <- (nota1 + nota2 + nota3) / 3
+atingiu_meta <- media_notas >= 7
+
+# Saída
+media_notas
+atingiu_meta
+```
+
+Antes de modificar o programa, preveja o efeito de substituir `nota2` por 5. Depois modifique somente esse valor e execute. Por fim, acrescente uma quarta nota e faça as mudanças necessárias no procedimento.
+
+::: {.callout-warning}
+## Caça ao erro
+
+Ao acrescentar uma quarta nota, um estudante alterou a expressão para somar os quatro valores, mas manteve o denominador igual a 3. O programa continua executando. Como você detectaria a inconsistência? Use quatro notas iguais a 8 como caso de teste.
+:::
+
+## Exercícios interativos de fixação
+
+Resolva cada problema inicialmente no papel. No editor, escreva uma solução própria, execute e observe o feedback. Use as dicas de forma progressiva se não conseguir avançar.
+
+Mantenha as atribuições de entrada no início do editor, uma por linha, na ordem indicada. Escreva seu cálculo abaixo delas e use os nomes fornecidos. O corretor repete o procedimento com outros valores. Ele avalia a saída e os objetos solicitados. Registre no diário por que escolheu sua estratégia e que caso poderia revelar um erro.
+
+### Exercício 1 — Expressão e precedência
+
+Duas turmas sem participantes em comum têm 3 e 7 participantes, respectivamente. Os tempos médios, em minutos, são 20 e 40. Calcule a média por participante usando os quatro objetos abaixo. Escreva uma expressão com os operadores aritméticos estudados. Deixe o resultado na última linha e confira se ficou mais próximo da média da turma maior.
+
+```{.webr}
+#| exercise: cap2-precedencia
+n_a <- 3
+media_a <- 20
+n_b <- 7
+media_b <- 40
+# Escreva sua expressão.
+```
+
+::: {.hint exercise="cap2-precedencia"}
+**Dica 1.** Quantos minutos, ao todo, foram registrados em cada turma?
+:::
+
+::: {.hint exercise="cap2-precedencia"}
+**Dica 2.** Some os dois totais e divida pelo número de participantes das duas turmas juntas. Revise os dois agrupamentos.
+:::
+
+```{.webr}
+#| exercise: cap2-precedencia
+#| check: true
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("n_a","media_a","n_b","media_b")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(7,20,3,40), list(4,25,4,45), list(2,30,8,60), list(1,40,2,40))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    
+    if (!igual(saida, eval(quote((n_a*media_a+n_b*media_b)/(n_a+n_b)), alvo))) {
+      if (igual(saida, (d$media_a + d$media_b)/2)) return("Você deu o mesmo peso às turmas. Que turma tem mais participantes?")
+      return("Confira se cada média foi multiplicada pelo tamanho da sua turma e se o divisor conta todos os participantes.")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A média por participante está correta. Explique como cada turma contribui para o total." else msg)
+```
+
+### Exercício 2 — Quociente e resto
+
+Em uma oficina, 83 alunos serão organizados em grupos de 7. Defina os objetos `grupos_completos` e `restantes` com os respectivos valores. Use os operadores de divisão inteira e resto. Apresente `restantes` na última linha.
+
+```{.webr}
+#| exercise: cap2-grupos
+total <- 83
+tamanho <- 7
+# Crie os dois objetos.
+# Apresente restantes.
+```
+
+::: {.hint exercise="cap2-grupos"}
+**Dica 1.** Qual operador permite obter a quantidade de grupos completos?
+:::
+
+::: {.hint exercise="cap2-grupos"}
+**Dica 2.** O outro operador representa o resto da divisão inteira. A relação total = tamanho × grupos_completos + restantes deve ser satisfeita.
+:::
+
+```{.webr}
+#| exercise: cap2-grupos
+#| check: true
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("total","tamanho")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(84,7), list(5,7), list(23,5), list(0,3))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    if (!igual(get0("grupos_completos", envir=e, inherits=FALSE), eval(quote(total %/% tamanho), alvo))) return("Confira o número de grupos completos, inclusive quando há menos estudantes que vagas em um grupo.")
+    alvo$grupos_completos <- get("grupos_completos", envir=e, inherits=FALSE)
+    if (!igual(get0("restantes", envir=e, inherits=FALSE), eval(quote(total %% tamanho), alvo))) return("Confira o resto. Em uma divisão exata, ninguém sobra.")
+    alvo$restantes <- get("restantes", envir=e, inherits=FALSE)
+    if (!igual(saida, eval(quote(restantes), alvo))) {
+      
+      return("A última linha deve exibir o resto da divisão.")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "O quociente e o resto estão corretos. Reconstrua o total com esses dois valores." else msg)
+```
+
+### Exercício 3 — Rastreie uma sequência
+
+Analise as duas primeiras instruções. Em seguida, atualize `saldo` acrescentando 12 ao valor que já possuía, sem recalcular `registro`. Crie `diferenca` com a diferença entre o novo saldo e o registro. Apresente `diferenca` na última linha.
+
+```{.webr}
+#| exercise: cap2-atribuicao
+saldo <- 25
+registro <- saldo
+# Atualize saldo e calcule a diferença.
+```
+
+::: {.hint exercise="cap2-atribuicao"}
+**Dica 1.** A atribuição modifica o objeto que está à esquerda, não os demais.
+:::
+
+::: {.hint exercise="cap2-atribuicao"}
+**Dica 2.** Use o valor anterior de saldo mais o incremento. O registro continua contendo o valor inicial.
+:::
+
+```{.webr}
+#| exercise: cap2-atribuicao
+#| check: true
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("saldo")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(0), list(18), list(80))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    if (!igual(get0("registro", envir=e, inherits=FALSE), eval(quote(saldo), alvo))) return("Preserve no registro o valor anterior à atualização.")
+    alvo$registro <- get("registro", envir=e, inherits=FALSE)
+    if (!igual(get0("saldo", envir=e, inherits=FALSE), eval(quote(saldo+12), alvo))) return("Atualize o saldo a partir do valor inicial, sem fixar o resultado.")
+    alvo$saldo <- get("saldo", envir=e, inherits=FALSE)
+    if (!igual(get0("diferenca", envir=e, inherits=FALSE), eval(quote(12), alvo))) return("Calcule a diferença entre o saldo atualizado e o registro.")
+    alvo$diferenca <- get("diferenca", envir=e, inherits=FALSE)
+    if (!igual(saida, eval(quote(diferenca), alvo))) {
+      
+      return("Exiba a diferença entre o saldo final e o valor registrado.")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "Você preservou o registro e atualizou o saldo. Explique por que a diferença não muda entre os testes." else msg)
+```
+
+### Exercício 4 — Comparações e igualdade
+
+Um sensor é considerado dentro do intervalo de operação quando a leitura é de pelo menos 15 e no máximo 40. Escreva a expressão lógica que testa esse intervalo incluindo os extremos. Use a variável `leitura` e deixe a condição como última expressão. Experimente também `14.9`, `40` e `40.1` na primeira linha. O corretor deve aceitar uma condição bem construída mesmo quando o resultado para a leitura em teste for `FALSE`.
+
+```{.webr}
+#| exercise: cap2-limite
+leitura <- 15
+# Escreva a condição.
+```
+
+::: {.hint exercise="cap2-limite"}
+**Dica 1.** Pelo menos 15 permite exatamente 15; no máximo 40 permite 40.
+:::
+
+::: {.hint exercise="cap2-limite"}
+**Dica 2.** Formule duas comparações, una-as com E e agrupe-as com parênteses.
+:::
+
+```{.webr}
+#| exercise: cap2-limite
+#| check: true
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("leitura")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(14.9), list(15), list(23), list(40), list(40.1), list(0), list(41))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    
+    if (!igual(saida, eval(quote(leitura>=15 & leitura<=40), alvo))) {
+      return(paste("Revise a condição para a leitura", d$leitura, "e verifique se os extremos estão incluídos."))
+      return("A condição falhou para uma leitura de teste. Revise os extremos e os valores externos.")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A condição funcionou dentro e fora do intervalo e nos dois extremos." else msg)
+```
+
+### Exercício 5 — Combine condições
+
+Há duas formas de aceitar uma inscrição hipotética. Pela via regular, a pessoa precisa ter pelo menos 18 anos e preencher o formulário completo. Pela via excepcional, basta ter autorização especial, independentemente da idade e do preenchimento do formulário. Escreva uma única expressão a partir dos três objetos; mantenha as três atribuições iniciais. A expressão será testada com novas combinações.
+
+```{.webr}
+#| exercise: cap2-logica
+idade <- 17
+formulario <- TRUE
+autorizacao <- FALSE
+# Escreva a condição.
+```
+
+::: {.hint exercise="cap2-logica"}
+**Dica 1.** Separe o caminho regular do caminho excepcional.
+:::
+
+::: {.hint exercise="cap2-logica"}
+**Dica 2.** O caminho regular exige duas condições simultâneas. Agrupe-o e combine o resultado com a autorização especial por OU.
+:::
+
+```{.webr}
+#| exercise: cap2-logica
+#| check: true
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("idade","formulario","autorizacao")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(17,TRUE,TRUE), list(17,TRUE,FALSE), list(17,FALSE,TRUE), list(17,FALSE,FALSE), list(18,TRUE,TRUE), list(18,TRUE,FALSE), list(18,FALSE,TRUE), list(18,FALSE,FALSE), list(20,TRUE,TRUE), list(20,TRUE,FALSE), list(20,FALSE,TRUE), list(20,FALSE,FALSE))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    
+    if (!igual(saida, eval(quote((idade>=18 & formulario) | autorizacao), alvo))) {
+      if (isTRUE(d$autorizacao)) return("Verifique o caso em que há autorização especial, mesmo sem formulário completo.")
+      return("Confira a idade mínima e o efeito da autorização quando falta um requisito regular.")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A expressão distinguiu a via regular da autorização especial." else msg)
+```
+
+### Exercício 6 — Função adequada ao problema
+
+Uma sala comporta até 18 estudantes e há 73 estudantes inscritos. Calcule o número mínimo de salas necessárias e armazene em `salas`. Use uma função matemática apropriada daquelas estudadas. Apresente `salas` na última linha.
+
+```{.webr}
+#| exercise: cap2-funcao
+inscritos <- 73
+capacidade <- 18
+# Calcule salas.
+```
+
+::: {.hint exercise="cap2-funcao"}
+**Dica 1.** A divisão comum não fornece necessariamente um número inteiro.
+:::
+
+::: {.hint exercise="cap2-funcao"}
+**Dica 2.** Escolha uma função que garanta capacidade suficiente mesmo quando resta apenas uma pessoa.
+:::
+
+```{.webr}
+#| exercise: cap2-funcao
+#| check: true
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("inscritos","capacidade")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(72,18), list(1,18), list(40,10), list(21,4), list(0,10))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    if (!igual(get0("salas", envir=e, inherits=FALSE), eval(quote(ceiling(inscritos/capacidade)), alvo))) return("Verifique se há lugares para todos e se não sobram salas inteiras nas divisões exatas.")
+    alvo$salas <- get("salas", envir=e, inherits=FALSE)
+    if (!igual(saida, eval(quote(salas), alvo))) {
+      
+      return("A última linha deve exibir o número de salas.")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A capacidade foi suficiente sem reservar salas extras." else msg)
+```
+
+### Exercício 7 — Igualdade aproximada
+
+Os valores 0.1 + 0.2 e 0.3 podem diferir internamente por causa da representação numérica. Escreva uma expressão que teste se `x` e `y` são numericamente próximos. Use o critério padrão de `all.equal()` e garanta que a saída seja sempre um único valor lógico. Mantenha as duas atribuições iniciais. O corretor também testará valores que não são próximos.
+
+```{.webr}
+#| exercise: cap2-precisao
+x <- 0.1 + 0.2
+y <- 0.3
+# Compare de forma aproximada.
+```
+
+::: {.hint exercise="cap2-precisao"}
+**Dica 1.** Revise o laboratório da precisão numérica e consulte a função de comparação aproximada.
+:::
+
+::: {.hint exercise="cap2-precisao"}
+**Dica 2.** O teste deve retornar TRUE ou FALSE mesmo quando a função de comparação informa diferenças.
+:::
+
+```{.webr}
+#| exercise: cap2-precisao
+#| check: true
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x","y")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(0.75,0.75), list(0.3,0.4), list(0.4,0.3), list(0.3,0.3000000001), list(0.3,0.3001), list(1000000,1000000.001))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    
+    if (!igual(saida, eval(quote(isTRUE(all.equal(x,y))), alvo))) {
+      
+      return("Verifique se sua expressão devolve um lógico mesmo quando os números diferem. Use a tolerância padrão de all.equal().")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A comparação devolveu um único valor lógico em todos os pares testados." else msg)
+```
+
+### Exercício 8 — Construa uma sequência de instruções
+
+Três temperaturas hipotéticas são 28, 31 e 34 graus. Crie `media_temp` com a média aritmética, sem usar `mean()`. Depois crie `desvio` com o valor absoluto da diferença entre a média e a referência de 30 graus. Por fim, crie `dentro_limite` indicando se o desvio é no máximo 1 grau. Exiba `dentro_limite` na última linha.
+
+```{.webr}
+#| exercise: cap2-programa
+temp1 <- 28
+temp2 <- 31
+temp3 <- 34
+referencia <- 30
+# Construa o processamento e apresente a condição.
+```
+
+::: {.hint exercise="cap2-programa"}
+**Dica 1.** Calcule primeiro a média sem arredondar valores intermediários.
+:::
+
+::: {.hint exercise="cap2-programa"}
+**Dica 2.** Use o valor absoluto da diferença e uma comparação que inclua a igualdade ao limite.
+:::
+
+```{.webr}
+#| exercise: cap2-programa
+#| check: true
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("temp1","temp2","temp3","referencia")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  if ("mean" %in% all.names(corpo)) return("Nesta atividade, escreva a soma e a divisão sem recorrer a mean().")
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(28,29,30,30), list(25,26,27,30), list(31,29,30,30), list(32,34,36,32), list(28,30,33,30))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    if (!igual(get0("media_temp", envir=e, inherits=FALSE), eval(quote((temp1+temp2+temp3)/3), alvo))) return("Confira a soma e o divisor usados na média.")
+    alvo$media_temp <- get("media_temp", envir=e, inherits=FALSE)
+    if (!igual(get0("desvio", envir=e, inherits=FALSE), eval(quote(abs(media_temp-referencia)), alvo))) return("O desvio deve ser não negativo, mesmo com média abaixo da referência.")
+    alvo$desvio <- get("desvio", envir=e, inherits=FALSE)
+    if (!igual(get0("dentro_limite", envir=e, inherits=FALSE), eval(quote(desvio<=1), alvo))) return("A condição deve incluir a igualdade e excluir desvios maiores que um.")
+    alvo$dentro_limite <- get("dentro_limite", envir=e, inherits=FALSE)
+    if (!igual(saida, eval(quote(dentro_limite), alvo))) {
+      
+      return("A saída final deve indicar se o desvio é de no máximo um grau.")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A média, o desvio absoluto e a condição funcionaram nos cenários testados." else msg)
+```
+
+## Exercícios de investigação e prática local
+
+Para estas atividades, utilize o RStudio e registre suas tentativas no diário de programação. Em cada atividade, registre uma previsão e um teste que possa contrariá-la.
+
+1. **Reconhecer.** Identifique, nas expressões `a <- 4`, `a == 4`, `"4"`, `abs(-4)` e `a + 1`, quais símbolos representam atribuição, comparação, literal textual, função e operação aritmética.
+2. **Interpretar.** Sem executar, preveja `8 + 2 * 5`, `(8 + 2) * 5`, `20 / 5 / 2`, `20 / (5 / 2)`, `-4 ^ 2` e `(-4) ^ 2`. Confira e explique eventuais divergências.
+3. **Aplicar.** Uma equipe tabulou 137 questionários em lotes de 12. Calcule o número de lotes completos, a quantidade que resta e o número mínimo de lotes necessários. Use objetos para representar as entradas.
+4. **Investigar.** Analise `a <- 10; b <- a * 2; a <- 3; c_valor <- a + b`. No caderno, faça uma tabela de rastreamento e informe o valor de cada objeto após cada instrução. Em seguida execute linha por linha.
+5. **Corrigir.** Um script contém `nota <- 8`, seguido de `Nota + 2`. Outro contém `5 = nota` e outro, `20 <= idade <= 30`. Explique as dificuldades de cada trecho e proponha correções coerentes com a intenção: somar 2 à nota, atribuir 5 à nota e testar idade entre 20 e 30.
+6. **Compreender.** Construa uma expressão lógica para identificar um tempo superior a 60 minutos ou inferior a 15 minutos. Teste 14, 15, 30, 60 e 61. Compare com uma expressão que negue a condição de estar no intervalo fechado de 15 a 60.
+7. **Pesquisar.** Consulte a documentação de `log()` e descubra como calcular um logaritmo de base 5. Teste com 125 e 25. Registre a função e o argumento que você encontrou na ajuda.
+8. **Investigar.** Consulte `?round`, explique a saída de `round(2.5)` e compare `floor(-2.5)`, `ceiling(-2.5)` e `trunc(-2.5)`. Registre o comportamento observado.
+9. **Adaptar.** Um estudante calculou `(7 + 9 + 6) / 3`. Desenvolva um script para quatro notas hipotéticas (7, 9, 6 e 10), atribua a média a um objeto e verifique se ela é pelo menos 8. Depois modifique a quarta nota para 9.
+10. **Criar casos de teste.** Uma condição deve retornar TRUE apenas para pesos entre 50 e 80 kg, inclusive. Elabore cinco casos de teste que contemplem os limites, valores internos e externos. Não utilize dados pessoais; crie números hipotéticos.
+
+## Desafio computacional — Analisando uma pequena coleta
+
+Uma turma registrou quatro tempos hipotéticos de deslocamento até a UFAM: 25, 40, 55 e 80 minutos. A atividade pretende investigar se o tempo médio atende a uma meta de até 50 minutos e se o maior dos quatro tempos é superior a 75 minutos. Identifique o maior tempo no papel. Depois consulte `?max` no RStudio e procure uma forma de obter o maior entre quatro valores separados por vírgulas. Assim, o programa continuará funcionando se a maior observação mudar de posição.
+
+Prepare um script em R, utilizando os conceitos deste capítulo, que:
+
+1. represente cada tempo em um objeto e armazene a quantidade de observações;
+2. calcule a média em minutos sem utilizar `mean()`;
+3. converta a média para horas;
+4. determine se a média atende à meta de até 50 minutos;
+5. calcule e apresente o maior tempo a partir dos quatro objetos e verifique se ele supera 75 minutos;
+6. combine as duas condições utilizando E e OU;
+7. apresente as medidas e os valores lógicos de forma legível, arredondando somente a média em horas para duas casas decimais.
+
+### Verificação
+
+Antes da execução, escreva as respostas esperadas. Após executar, altere o primeiro tempo para 45 e preserve o maior tempo informado como 80. Compare os resultados dos dois cenários. O que muda? Qual condição passa a não ser satisfeita?
+
+Por fim, comece novamente com os quatro tempos originais e troque apenas o último, de 80 para 35. Em qual posição está agora o maior tempo? Qual condição mudou em relação ao cenário original? Esse teste distingue um programa que encontra o maior tempo de um programa que simplesmente lê o quarto valor.
+
+| Cenário | Média (min) | Maior tempo (min) | Atende à meta? | Supera 75? | E | OU |
+|---|---:|---:|---|---|---|---|
+| Original | | | | | | |
+| Primeiro tempo igual a 45 | | | | | | |
+| Último tempo igual a 35, partindo do original | | | | | | |
+
+Salve seu código em um arquivo com extensão `.R`, reinicie a sessão e execute-o novamente. Registre no diário uma decisão de programação que precisou rever.
+
+::: {.callout-important}
+## Explique sua solução
+
+Na aula, o professor poderá pedir que você altere uma entrada, adapte uma condição ou explique a diferença entre atribuição e igualdade. O objetivo não é apenas mostrar um valor final, mas demonstrar que você compreendeu o procedimento.
+:::
+
+## Síntese do capítulo
+
+| Conceito | O que aprendemos |
+|---|---|
+| Expressão | Construção avaliada pelo R |
+| Atribuição | Associação de um resultado a um nome |
+| Precedência | Ordem de avaliação dos operadores |
+| Operadores aritméticos | Realização de cálculos |
+| Operadores relacionais | Comparações entre valores |
+| Operadores lógicos | Combinação e negação de condições |
+| Funções | Operações reutilizáveis com argumentos |
+| Precisão | Diferença entre igualdade exata e aproximada |
+| Scripts | Organização de entradas, processamento e saídas |
+
+Ao final deste capítulo, tente responder sem consultar o computador:
+
+- Qual é a diferença entre `<-` e `==`?
+- Por que a expressão `-2 ^ 2` não produz o mesmo resultado que `(-2) ^ 2`?
+- Quando utilizar `%/%` e `%%`?
+- Quando utilizar E e quando utilizar OU?
+- Por que modificar um objeto não recalcula automaticamente as expressões armazenadas anteriormente?
+- Como verificar uma condição nos seus valores-limite?
+- Por que um código que executa sem erros pode estar errado?
+
+No próximo capítulo estudaremos sistematicamente os tipos de dados e os vetores, ampliando a capacidade de trabalhar com vários valores ao mesmo tempo.
+
+## Leituras recomendadas
+
+- [An Introduction to R](https://cran.r-project.org/doc/manuals/r-release/R-intro.html) — expressões, objetos e operações.
+- [Precedência dos operadores](https://stat.ethz.ch/R-manual/R-devel/library/base/html/Syntax.html) e [comparação aproximada](https://stat.ethz.ch/R-manual/R-devel/library/base/html/all.equal.html).
+- Documentação R base: `?Arithmetic`, `?Syntax`, `?Comparison`, `?Logic`, `?assignOps`, `?sqrt`, `?log`, `?abs`, `?Round` e `?all.equal`.
+- @grolemund2014 — fundamentos da programação em R.
+- @jones2009 — programação científica e simulação.

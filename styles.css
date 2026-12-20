@@ -54,3 +54,15 @@ table { width: 100%; }
 .book-pane strong { display: block; font-size: 19px; color: #305b87; margin-bottom: .4rem; }
 .book-pane p { text-align: left; margin-bottom: 0; }
 @media (max-width: 500px) { .book-figure { grid-template-columns: 1fr; } .book-pane { padding: .7rem; } }
+@media (max-width: 768px) {
+ main.content, .exercise-cell, .cell-output, .sourceCode, .cm-editor, .cm-scroller { min-width:0; max-width:100%; }
+ main table:not(.gt_table) { display:block; overflow-x:auto; max-width:100%; font-size:16px; }
+ main table td,main table th { overflow-wrap:normal; word-break:normal; }
+ main .exercise-cell {overflow-x:auto;}
+ main .exercise-cell .btn-group {flex-wrap:wrap;}
+ .exercise-loading-indicator {max-width:94vw; font-size:14px;overflow-wrap:anywhere;}
+}
+@media(max-width:768px) {
+ main :not(pre) > code {white-space:normal!important; overflow-wrap:anywhere!important;}
+ main .math.display, main mjx-container[display="true"] {max-width:100%;overflow-x:auto;}
+}

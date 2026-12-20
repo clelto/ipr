@@ -18,6 +18,7 @@ book:
     - part: "Parte I — Introdução ao ambiente R"
       chapters:
         - 01-ambiente-r.qmd
+        - 02-primeiros-passos.qmd
     - referencias.qmd
   sidebar:
     style: docked

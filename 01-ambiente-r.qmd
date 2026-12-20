@@ -6,7 +6,9 @@ Imagine que o Departamento de Estatística queira investigar o tempo de deslocam
 
 Um programa pode descrever o procedimento que utilizaremos para responder a essas perguntas. Ao receber novos dados, o mesmo procedimento poderá ser executado novamente. A automatização, contudo, exige que saibamos identificar as operações necessárias e avaliar os resultados.
 
-Este primeiro capítulo apresenta o ambiente em que aprenderemos a programar. Seu objetivo não é ensinar muitas funções, mas permitir que você comece a utilizar R com segurança, compreenda o funcionamento de uma sessão de trabalho e saiba buscar ajuda quando necessário.
+Ao final da primeira aula, você terá um programa que calcula uma média, guardado em um arquivo que poderá executar novamente. O teste será simples. Um colega vai alterar um dos tempos e você deverá explicar o que muda antes de executar o arquivo.
+
+**Como usar este capítulo.** Comece com papel e lápis. Nos laboratórios, aguarde o carregamento do R e use **Run Code** para testar a sua previsão. No RStudio, guarde o trabalho em um arquivo. Os objetos criados no navegador ficam em uma sessão diferente da sessão do seu computador. Se o carregamento demorar, digite o código no RStudio e faça a mesma investigação.
 
 ## Objetivos de aprendizagem
 
@@ -31,7 +33,20 @@ Considere três tempos de deslocamento, em minutos: 20, 35 e 50. Para determinar
 3. dividir a soma pela quantidade de valores;
 4. apresentar o resultado.
 
-Matematicamente,
+Antes de fazer a conta, observe que 20 e 50 estão à mesma distância de 35. Se transferirmos 15 minutos do maior tempo para o menor, os três ficarão iguais e o total será preservado. Qual valor cada estudante teria nessa divisão em partes iguais?
+
+### Do raciocínio ao algoritmo
+
+Um **algoritmo** descreve uma sequência finita de passos que transforma entradas em uma resposta. Podemos registrar esses passos em **pseudocódigo**, uma descrição que lemos no papel. O trecho abaixo usa palavras em português e não deve ser digitado no console.
+
+```text
+Ler três tempos medidos em minutos
+Somar os três tempos e guardar o total
+Dividir o total por três e guardar a média
+Informar a média em minutos
+```
+
+Usamos a mesma unidade nas três observações e atribuímos o mesmo peso a cada estudante. Com os valores do exemplo, obtemos
 
 $$
 \bar{x} = \frac{20+35+50}{3} = \frac{105}{3} = 35.
@@ -48,6 +63,8 @@ Saída esperada:
 ```text
 [1] 35
 ```
+
+Leia a saída no contexto do levantamento. A média dos três tempos observados foi de **35 minutos**. Só conhecemos os dados desses três estudantes. Para estender a conclusão a toda a UFAM, precisaríamos saber como os participantes foram selecionados.
 
 O R avaliou a expressão e apresentou o resultado. O texto `[1]` sinaliza a posição do primeiro elemento exibido; não faz parte do valor numérico. Voltaremos a essa notação quando estudarmos vetores.
 
@@ -100,7 +117,7 @@ O RStudio necessita de uma instalação de R para executar programas R localment
 ::: {.callout-note}
 ## Verifique sua compreensão
 
-Se você instalou apenas o RStudio Desktop e ele não encontra R, qual componente ainda será necessário instalar? Se o RStudio estiver fechado, a linguagem R deixa de existir?
+O R funciona no seu computador, mas o RStudio não abre. Você ainda consegue testar uma conta no console do próprio R? Agora inverta a situação. O RStudio está instalado e não encontra o R. Que instalação você verificaria primeiro?
 :::
 
 ## Instalação do ambiente local
@@ -209,6 +226,8 @@ Saída esperada:
 [1] 17
 ```
 
+Se o painel **Source** ainda não estiver visível, ele aparecerá ao abrir ou criar um script. Por enquanto, trabalhe no **Console**.
+
 O console também realiza multiplicações e divisões. Quando uma expressão é concluída, normalmente sua avaliação ocorre ao pressionar Enter.
 
 ### Laboratório 1 — Experimente no navegador
@@ -245,7 +264,13 @@ Sem executar, calcule mentalmente o resultado se removermos os parênteses:
 Agora modifique a expressão no editor e verifique sua previsão. Explique por que os cálculos não são equivalentes.
 :::
 
-Essa diferença evidencia a necessidade de exprimir o procedimento correto, e não simplesmente digitar números e operações.
+::: {.callout-tip collapse="true"}
+## Confira com uma estimativa
+
+Uma média aritmética simples fica entre o menor e o maior valor observado. Sem os parênteses, o R calcula primeiro `50 / 3`. Só os dois termos restantes já somam 55, acima do maior tempo observado. A expressão está errada para este problema.
+
+Um resultado entre 20 e 50 também pode estar errado. Por exemplo, 36 está nesse intervalo, mas três parcelas de 36 somam 108 e o total registrado foi 105. Use esses dois testes ao revisar sua conta.
+:::
 
 ## Primeiro contato com objetos e funções
 
@@ -270,7 +295,7 @@ Em uma sessão local, o objeto aparece normalmente no painel Environment. Atribu
 
 ### Funções
 
-Funções representam operações que recebem informações — os argumentos — e realizam um procedimento. Por exemplo, `sqrt()` calcula uma raiz quadrada.
+Ao chamar uma função, pedimos ao R que execute um procedimento. Os valores ou expressões fornecidos na chamada são seus **argumentos**. Há também funções que podemos chamar sem fornecer argumentos, como `getwd()`, que usaremos adiante. Por exemplo, `sqrt()` calcula uma raiz quadrada.
 
 ```r
 sqrt(81)
@@ -309,54 +334,6 @@ Antes de executar, faça a seguinte tabela em seu caderno:
 Depois, mude o incremento de 10 para 5. Explique a diferença entre modificar o objeto e apenas calcular `tempo + 5`.
 :::
 
-## Scripts e reprodutibilidade
-
-O console é útil para explorar comandos. Entretanto, uma sequência digitada apenas no console não constitui necessariamente um programa bem documentado e facilmente reproduzível.
-
-Um **script R** é um arquivo de texto com extensão `.R` que contém instruções. Ele pode ser salvo, editado e executado novamente.
-
-### Construindo o primeiro script
-
-No RStudio:
-
-1. Escolha **File > New File > R Script**.
-2. Digite o programa abaixo no editor.
-3. Salve-o com o nome `primeiro_script.R`.
-4. Posicione o cursor na primeira linha e use **Run**, ou Ctrl+Enter no Windows/Linux (Cmd+Enter no macOS), para enviar a instrução. Repita para as próximas linhas.
-5. Compare os resultados no Console e os objetos no Environment.
-
-```r
-# IEE045 - Meu primeiro script
-# Tempos de deslocamento em minutos
-
-tempo1 <- 20
-tempo2 <- 35
-tempo3 <- 50
-
-media_tempo <- (tempo1 + tempo2 + tempo3) / 3
-print(media_tempo)
-```
-
-O símbolo `#` inicia um comentário até o fim da linha. O R ignora os comentários ao executar o programa. Eles ajudam a registrar o propósito da atividade e as unidades de medida. A função `print()` solicita explicitamente a exibição do valor, inclusive quando executamos o script completo usando `source()` ou o botão **Source**.
-
-Saída esperada:
-
-```text
-[1] 35
-```
-
-::: {.callout-tip}
-## Mão na massa
-
-Altere o segundo tempo de 35 para 44 minutos. Primeiro, calcule a nova média manualmente. Em seguida, altere apenas a linha correspondente no script e execute todo o arquivo. Você consegue obter o mesmo resultado se abrir uma nova sessão?
-:::
-
-### O que permanece após encerrar R?
-
-O arquivo de script salvo permanece no armazenamento do computador. Os objetos criados durante a sessão existem em memória e não devem ser tratados como se fossem parte do script. RStudio pode oferecer opções para salvar ou restaurar o workspace, mas recomendamos não depender de restauração automática durante a disciplina: a análise deve ser reconstruída pelas instruções salvas.
-
-Para testar a reprodutibilidade do primeiro script, escolha **Session > Restart R** (ou opção equivalente) e execute o script inteiro novamente. O objeto `media_tempo` deverá ser recriado. Confirme antes de reiniciar que salvou seu trabalho.
-
 ## Diretórios e projetos
 
 R possui um diretório de trabalho: a pasta de referência usada para localizar arquivos com caminhos relativos.
@@ -385,9 +362,74 @@ IEE045-programacao-r/
 └── diario-programacao.md
 ```
 
-Crie as pastas usando o explorador de arquivos ou a aba Files do RStudio. Salve o primeiro script na pasta scripts. Evite misturar dados originais, programas e resultados sem identificação.
+Crie as pastas usando o explorador de arquivos ou a aba Files do RStudio. Dentro de `scripts/`, você salvará o programa da próxima seção. O arquivo `diario-programacao.md` pode ser um texto simples com suas previsões e tentativas. Evite misturar dados originais, programas e resultados sem identificação.
 
-Quando abrir o arquivo `.Rproj`, o projeto passa a fornecer o contexto do trabalho. Confira novamente com `getwd()`.
+Ao abrir o arquivo `.Rproj`, confira com `getwd()` se a pasta atual é `IEE045-programacao-r`. Essa pasta principal é chamada de **raiz do projeto**.
+
+## Scripts e reprodutibilidade
+
+O console é útil para explorar comandos. Entretanto, uma sequência digitada apenas no console não constitui necessariamente um programa bem documentado e facilmente reproduzível.
+
+Um **script R** é um arquivo de texto com extensão `.R` que contém instruções. Ele pode ser salvo, editado e executado novamente.
+
+### Construindo o primeiro script
+
+No RStudio:
+
+1. Escolha **File > New File > R Script**.
+2. Digite o programa abaixo no editor.
+3. Salve-o na pasta `scripts/` com o nome `primeiro_script.R`. Confira se a extensão não ficou `.R.txt`.
+4. Posicione o cursor na linha `tempo1 <- 20` e use **Run**, ou Ctrl+Enter no Windows/Linux (Cmd+Enter no macOS), para enviar a instrução. Repita para as próximas linhas.
+5. Compare os resultados no Console e os objetos no Environment.
+
+```r
+# IEE045 - Meu primeiro script
+# Tempos de deslocamento em minutos
+
+tempo1 <- 20
+tempo2 <- 35
+tempo3 <- 50
+
+media_tempo <- (tempo1 + tempo2 + tempo3) / 3
+print(media_tempo)
+```
+
+Fora de um texto entre aspas, o símbolo `#` inicia um comentário até o fim da linha. O R ignora os comentários ao executar o programa. Eles ajudam a registrar o propósito da atividade e as unidades de medida. A função `print()` solicita explicitamente a exibição do valor, inclusive quando executamos o script completo usando `source()` ou o botão **Source**.
+
+Saída esperada:
+
+```text
+[1] 35
+```
+
+::: {.callout-tip}
+## Mão na massa
+
+Altere o segundo tempo de 35 para 44 minutos. Primeiro, calcule a nova média manualmente. Em seguida, altere apenas a linha correspondente no script e execute todo o arquivo. Você consegue obter o mesmo resultado se abrir uma nova sessão?
+:::
+
+### O que muda quando você edita uma linha?
+
+Com o segundo tempo já alterado para 44 e o script executado por inteiro, troque 44 por 35 no editor. Faça uma pausa depois de cada ação e consulte os objetos no painel **Environment**.
+
+| Ação | O que verificar |
+|---|---|
+| Salvar o arquivo, sem executar | O valor de `tempo2` na sessão já mudou? |
+| Executar apenas `tempo2 <- 35` | O que aconteceu com `media_tempo`? |
+| Executar apenas `print(media_tempo)` | O R calculou novamente a média? |
+| Executar o arquivo inteiro | A saída corresponde aos dados salvos? |
+
+::: {.callout-note collapse="true"}
+## Compare com o que você observou
+
+Ao salvar, o arquivo muda no disco. Na sessão, `tempo2` ainda vale 44 e a média vale 38. Depois da atribuição isolada, `tempo2` vale 35 e a média continua em 38. A chamada a `print()` mostra esse valor armazenado. A média volta a 35 quando a expressão que a calcula é executada outra vez.
+:::
+
+### O que permanece após encerrar o R?
+
+O arquivo de script salvo permanece no armazenamento do computador. Os objetos criados durante a sessão existem em memória e não devem ser tratados como se fossem parte do script. RStudio pode oferecer opções para salvar ou restaurar o workspace, mas recomendamos não depender de restauração automática durante a disciplina: a análise deve ser reconstruída pelas instruções salvas.
+
+Para testar a reprodutibilidade do primeiro script, escolha **Session > Restart R** (ou opção equivalente) e execute o script inteiro novamente. O objeto `media_tempo` deverá ser recriado. Confirme antes de reiniciar que salvou seu trabalho.
 
 ### Executando um script salvo
 
@@ -397,7 +439,7 @@ Estando na raiz do projeto, podemos solicitar ao R que execute as instruções d
 source("scripts/primeiro_script.R")
 ```
 
-A função utiliza um caminho relativo à pasta atual. Se o arquivo estiver em outro local, se você tiver criado a pasta com outro nome ou se não estiver no projeto correto, o comando não encontrará o arquivo.
+Com os dados originais, confira se a saída é `[1] 35`. Ao executar um arquivo com `source()` nas configurações usuais, use `print()` para mostrar explicitamente os resultados de interesse. A função utiliza um caminho relativo à pasta atual. Se o arquivo estiver em outro local, se você tiver criado a pasta com outro nome ou se não estiver no projeto correto, o comando não encontrará o arquivo.
 
 ::: {.callout-warning}
 ## Caça ao erro
@@ -416,7 +458,7 @@ Use `file.exists("scripts/primeiro_script.R")` para testar se R consegue localiz
 
 Uma instalação de R já contém funções para inúmeras operações matemáticas, estatísticas e gráficas. Pacotes adicionais estendem a linguagem. Eles também podem reunir exemplos de dados e documentação.
 
-A instalação normalmente é realizada uma vez por ambiente de R; o carregamento é realizado nas sessões em que o pacote será utilizado.
+A instalação guarda o pacote em uma pasta chamada biblioteca. Uma nova sessão pode usar o que já está instalado nessa biblioteca. Para chamar funções pelo nome simples, use `library()` na sessão em que vai trabalhar. Para acessar uma função exportada específica, você também pode usar `pacote::funcao()`.
 
 | Operação | Exemplo | Finalidade |
 |---|---|---|
@@ -468,19 +510,26 @@ Ao consultar uma função, não é suficiente copiar o primeiro exemplo encontra
 ::: {.callout-tip}
 ## Pesquise por conta própria
 
-Descubra, sem solicitar código a IA, uma função de R para calcular o valor absoluto de um número.
+Descubra, consultando a documentação do R, uma função de R para calcular o valor absoluto de um número.
 
-1. Utilize `help.search("absolute value")` e abra um tópico relevante.
+1. Consulte `?sqrt`, que reúne funções matemáticas relacionadas. Leia a seção **Description** e procure a expressão em inglês *absolute value*. Se necessário, procure o tópico com `help.search("Miscellaneous Mathematical Functions")`.
 2. Registre o nome da função e sua finalidade.
 3. Teste-a com um número positivo, um negativo e zero.
 4. Explique por que considerou os resultados corretos.
 
-Não procure ainda uma resposta no gabarito. O objetivo do exercício é aprender a localizar a informação.
+Ao pedir ajuda, mostre sua consulta e explique qual trecho da documentação ficou difícil de interpretar.
 :::
 
 ## Erros fazem parte da aprendizagem
 
 Quando o R não consegue avaliar uma instrução, pode apresentar uma mensagem de erro. Há também avisos, que sinalizam situações relevantes mesmo quando a execução produz um resultado. Um terceiro tipo de dificuldade é o erro lógico: o programa executa, mas a expressão não corresponde ao procedimento desejado.
+
+| O que você observa | Primeira providência |
+|---|---|
+| O console mostra `+` e espera | Procure um parêntese ou uma aspa que ficou aberta. |
+| O R diz que não encontrou um objeto | Confira a grafia e se executou a atribuição. |
+| Um resultado aparece junto com um aviso | Leia o aviso antes de usar o valor. |
+| A saída contraria sua previsão | Teste o cálculo com dados simples e reveja a pergunta. |
 
 ### Um nome não encontrado
 
@@ -505,7 +554,7 @@ R pode apresentar o prompt de continuação `+`, aguardando a conclusão da expr
 
 ### Uma expressão mal planejada
 
-A expressão `20 + 35 + 50 / 3` não calcula a média das três observações. O R executa a divisão antes das adições. Não existe necessariamente uma mensagem de erro, porque a instrução é válida; a dificuldade está na maneira como formulamos a operação.
+Considere `(20 + 35 + 50) / 4`. A saída, 26,25, está entre os tempos observados. O que o divisor representa? Quantas observações o pesquisador registrou? Explique por que o R aceita essa expressão mesmo com o divisor inadequado.
 
 ### Laboratório 4 — Investigue uma mensagem
 
@@ -534,14 +583,18 @@ Não trate toda mensagem como sinal de que R está mal instalado. Na maioria das
 
 ## Exercícios interativos de fixação
 
-Resolva antes no papel. Apenas depois escreva o código no editor. Use as dicas quando não conseguir avançar. A correção é formativa: ela verifica resultados ou objetos esperados, mas não substitui a explicação de como você chegou à solução.
+Resolva antes no papel. Depois escreva o código no editor. Mantenha as linhas de entrada e use os nomes fornecidos. O corretor repete o cálculo com outros dados. Use **Show Hint** para a primeira dica e **Next Hint** para a segunda. Use as dicas quando não conseguir avançar. A correção é formativa: ela verifica resultados ou objetos esperados, mas não substitui a explicação de como você chegou à solução.
 
-### Exercício 1 — Expressar uma operação
+### Exercício 1 — Calcule a média de quatro tempos
 
 Quatro estudantes demoram 20, 35, 50 e 55 minutos para chegar à universidade. Escreva uma expressão R que calcule a média aritmética, sem utilizar a função `mean()`. Deixe o resultado numérico como última expressão.
 
 ```{.webr}
 #| exercise: cap1-media
+t1 <- 20
+t2 <- 35
+t3 <- 50
+t4 <- 55
 # Escreva sua expressão aqui.
 ```
 
@@ -556,11 +609,46 @@ Quatro estudantes demoram 20, 35, 50 e 55 minutos para chegar à universidade. E
 ```{.webr}
 #| exercise: cap1-media
 #| check: true
-ok <- is.numeric(.result) && length(.result) == 1L &&
-  isTRUE(all.equal(as.numeric(.result), 40))
-list(correct = ok, message = if (ok)
-  "Resultado correto. Agora explique por que os parênteses são importantes."
-else "Revise a soma dos quatro valores, a quantidade e a ordem das operações.")
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("t1","t2","t3","t4")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  if ("mean" %in% all.names(corpo)) return("Nesta atividade, escreva a soma e a divisão sem recorrer a mean().")
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(10,10,10,10), list(8,15,31,42), list(20,35,50,59))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    
+    if (!igual(saida, eval(quote(sum(t1,t2,t3,t4)/4), alvo))) {
+      
+      return("Confira se somou os quatro tempos antes de dividir e se usou os quatro nomes.")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "A média acompanhou as mudanças dos tempos. Explique o efeito de acrescentar quatro minutos a um único tempo." else msg)
 ```
 
 ### Exercício 2 — Encontre o erro
@@ -584,11 +672,46 @@ Temperatura
 ```{.webr}
 #| exercise: cap1-nomes
 #| check: true
-ok <- is.numeric(.result) && length(.result) == 1L &&
-  isTRUE(all.equal(as.numeric(.result), 32))
-list(correct = ok, message = if (ok)
-  "Resultado correto! Explique qual característica da linguagem produzia o erro."
-else "Confira o nome que foi criado na primeira linha e o valor que você exibiu.")
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("temperatura")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(18), list(0), list(-2))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    
+    if (!igual(saida, eval(quote(temperatura), alvo))) {
+      
+      return("Use na última linha o nome da primeira, respeitando as maiúsculas e minúsculas.")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "Você consultou o objeto com a grafia correta." else msg)
 ```
 
 ### Exercício 3 — Crie e apresente um objeto
@@ -597,6 +720,9 @@ Três valores de temperatura hipotéticos, em graus Celsius, são 29, 31 e 33. C
 
 ```{.webr}
 #| exercise: cap1-objeto
+t1 <- 29
+t2 <- 31
+t3 <- 33
 # Calcule a média e associe o resultado ao nome solicitado.
 ```
 
@@ -611,14 +737,47 @@ Três valores de temperatura hipotéticos, em graus Celsius, são 29, 31 e 33. C
 ```{.webr}
 #| exercise: cap1-objeto
 #| check: true
-v <- get0("media_temp", envir = .envir_result, inherits = FALSE,
-          ifnotfound = NULL)
-igual <- function(x) is.numeric(x) && length(x) == 1L &&
-  isTRUE(all.equal(as.numeric(x), 31))
-ok <- igual(v) && igual(.result)
-list(correct = ok, message = if (ok)
-  "O objeto e o resultado estão corretos. Mostre como você calculou a média."
-else "Crie o objeto media_temp com a média e apresente seu valor na última linha.")
+conferir <- function() {
+  codigo <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("t1","t2","t3")
+  n <- length(nomes)
+  if (length(codigo) <= n) return("Complete o cálculo abaixo das entradas.")
+  for (i in seq_len(n)) {
+    linha <- codigo[[i]]
+    if (!is.call(linha) || !(as.character(linha[[1]])[1] %in% c("<-", "=")) ||
+        !identical(linha[[2]], as.name(nomes[i])))
+      return("Mantenha as linhas de entrada no início e na ordem indicada. Escreva sua solução abaixo delas.")
+  }
+  corpo <- codigo[-seq_len(n)]
+  
+  igual <- function(a,b) {
+    if (is.logical(b)) return(is.logical(a) && identical(unname(a), b))
+    is.numeric(a) && length(a)==1L && isTRUE(all.equal(as.numeric(a),as.numeric(b)))
+  }
+  entradas <- new.env(parent=baseenv())
+  for (i in seq_len(n)) eval(codigo[[i]], entradas)
+  casos <- list(mget(nomes, entradas), list(28,29,30), list(22,24,32), list(31,31,31))
+  for (j in seq_along(casos)) {
+    d <- stats::setNames(as.list(casos[[j]]), nomes)
+    e <- list2env(d, parent=baseenv())
+    if (j==1L) {
+      e <- .envir_result
+      saida <- .result
+    } else {
+      saida <- eval(corpo, envir=e)
+    }
+    alvo <- list2env(d, parent=baseenv())
+    if (!igual(get0("media_temp", envir=e, inherits=FALSE), eval(quote((t1+t2+t3)/3), alvo))) return("Crie media_temp com a média das três temperaturas. Usar somente a temperatura central pode coincidir por acaso.")
+    alvo$media_temp <- get("media_temp", envir=e, inherits=FALSE)
+    if (!igual(saida, eval(quote(media_temp), alvo))) {
+      
+      return("Confira se a média usa as três temperaturas e se a última linha a apresenta.")
+    }
+  }
+  NULL
+}
+msg <- tryCatch(conferir(),error=function(e) "Confira as entradas e use apenas os nomes definidos neste editor. Teste também com outros valores.")
+list(correct=is.null(msg),message=if (is.null(msg)) "O objeto e a saída estão corretos. Explique por que o divisor é três." else msg)
 ```
 
 ## Exercícios de investigação e prática local
@@ -640,9 +799,13 @@ Um pesquisador anotou quatro temperaturas em um dia em Manaus: 27, 30, 33 e 30 g
 No diário de programação, registre o resultado previsto para os dois cenários, o código, o resultado obtido e o motivo da diferença. Não use funções prontas para calcular a média nesta atividade. Os valores são hipotéticos, utilizados exclusivamente para o exercício.
 :::
 
+## Um teste de autonomia
+
+Feche o exemplo resolvido. Em uma nova sessão, abra seu projeto e execute o arquivo salvo. Peça a um colega que escolha qual tempo alterar. Antes de tocar no teclado, diga se a média vai aumentar ou diminuir e estime a diferença. Teste sua previsão e explique qual linha precisou executar novamente. Se estiver estudando sozinho, faça o mesmo com um valor escolhido por você.
+
 ## Síntese do capítulo
 
-Neste capítulo conhecemos R como linguagem de programação e RStudio como ambiente de desenvolvimento; aprendemos a executar expressões, reconhecer objetos e funções, salvar scripts, organizar projetos, consultar documentação e investigar dificuldades.
+O arquivo guarda as instruções, a sessão mantém os objetos em uso e o console mostra o resultado das instruções executadas. Um teste de reprodutibilidade consiste em abrir o projeto em uma sessão limpa e obter novamente a saída a partir do script salvo.
 
 Retome estas perguntas antes de avançar:
 
@@ -658,6 +821,7 @@ No próximo capítulo estudaremos de maneira sistemática operadores, atribuiç�
 
 - [R Project — What is R?](https://www.r-project.org/about.html): visão geral da linguagem.
 - [An Introduction to R](https://cran.r-project.org/doc/manuals/r-release/R-intro.html): ambiente e introdução à linguagem.
+- [Execução de código no RStudio](https://docs.posit.co/ide/user/ide/guide/code/execution.html) e [ajuda de source()](https://stat.ethz.ch/R-manual/R-devel/library/base/html/source.html).
 - [RStudio User Guide](https://docs.posit.co/ide/user/): interface, scripts, projetos e utilização do ambiente.
 - @grolemund2014: aprendizagem de programação em R por meio de exemplos.
 - @jones2009: programação científica e simulação com R.
