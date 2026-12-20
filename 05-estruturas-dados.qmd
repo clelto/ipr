@@ -1,0 +1,902 @@
+# Listas, fatores e data frames {#sec-estruturas-dados}
+
+## Três estudantes ou nove observações?
+
+Uma estudante escreveu no relatório que **66,7%** dos participantes iam à UFAM de ônibus. Um colega conferiu a planilha, retirou as linhas com algum tempo ausente e encontrou **71,4%**. Os dois usaram os mesmos dados. Qual percentual você publicaria?
+
+Vamos retomar as fichas do capítulo anterior. Neste exemplo fictício, cada participante declarou um único meio de transporte habitual no início da pesquisa. A equipe registrou os tempos de ida e volta, em minutos, durante três dias. O símbolo `NA` indica uma medida desconhecida.
+
+| Pessoa | Transporte habitual | Segunda | Terça | Quarta |
+|:---:|:---|:---:|:---:|:---:|
+| A | Bicicleta | 25 / 30 | 30 / 35 | 25 / NA |
+| B | Ônibus | 40 / 35 | 45 / NA | 45 / 40 |
+| C | Ônibus | 55 / 60 | 50 / 65 | 55 / 65 |
+
+::: {.callout-note}
+## Antes de abrir o R
+
+Desenhe nove cartões, um para cada combinação de pessoa e dia. Escreva o meio de transporte no verso. Separe os cartões em que faltou um tempo. Conte quantas vezes cada letra aparece entre os que ficaram. Agora responda à pergunta sobre os participantes usando apenas uma ficha por pessoa.
+
+Guarde as duas frações. Em qual delas a pessoa C tem mais influência que a pessoa B?
+:::
+
+No capítulo anterior, três índices localizavam um número. Agora queremos guardar também o curso, o turno, uma categoria de transporte e uma avaliação do trajeto. Cada informação tem um significado próprio. Se juntarmos tudo em uma matriz de texto, até a operação de calcular uma média precisará de cuidados adicionais.
+
+## Objetivos de aprendizagem
+
+Ao concluir este capítulo, você deverá conseguir
+
+- decidir o que representa cada linha e testar se a identificação escolhida é suficiente,
+- organizar objetos de tipos e comprimentos diferentes em uma lista,
+- distinguir uma sublista do conteúdo de um componente,
+- representar categorias nominais e ordinais e investigar perdas na recodificação,
+- construir, examinar e selecionar dados em um `data.frame` e reconhecer diferenças de seleção em um `tibble`,
+- justificar uma proporção indicando quem entrou no numerador e no denominador.
+
+Cada laboratório contém seus próprios dados. No livro interativo, execute um bloco por vez. Se estiver no RStudio, crie o arquivo `capitulo-05.R`. Antes de cada tentativa, registre em um comentário a classe e o tamanho que espera obter. Ao errar, mantenha a previsão no arquivo e explique a diferença.
+
+## O que uma matriz de texto esconde
+
+Imagine uma folha de papel com as colunas pessoa e ida. No papel, podemos escrever uma letra ao lado de um número sem qualquer dificuldade. Em uma matriz atômica do R, todos os elementos compartilham um tipo. O que acontecerá quando as duas colunas forem combinadas?
+
+### Laboratório 1 — Um número entre aspas
+
+```{.webr}
+id <- c("A", "B", "C")
+ida <- c(25, 40, 55)
+m <- cbind(id, ida)
+m
+typeof(ida)
+typeof(m)
+is.numeric(m[, "ida"])
+```
+
+O vetor original `ida` permanece numérico. Ao construir `m`, o R representou também os tempos como texto. A expressão `m[1, "ida"]` devolve `"25"`. A aparência dos algarismos pode enganar, sobretudo quando uma tabela é impressa sem aspas.
+
+Experimente acrescentar `mean(m[, "ida"])`. Leia o aviso e verifique o valor devolvido. Em seguida, calcule `mean(ida)`. O que você precisaria saber antes de usar `as.numeric()` em uma coluna que também contém `"25 min"`?
+
+Uma primeira saída é reservar um componente para cada informação e permitir que os componentes tenham estruturas diferentes.
+
+## Listas e níveis de acesso
+
+Um vetor atômico reúne elementos de um mesmo tipo. Uma **lista** é um vetor cujos elementos podem ser objetos distintos, inclusive outras listas. Na ficha de A, uma identificação ocupa uma posição, três tempos de ida ocupam outra e as informações acadêmicas ficam juntas em uma terceira.
+
+### Laboratório 2 — Quantos componentes há na ficha?
+
+```{.webr}
+ficha <- list(
+  id = "A",
+  ida = c(25, 30, 25),
+  cadastro = list(curso = "Estatística", turno = "tarde")
+)
+names(ficha)
+length(ficha)
+str(ficha)
+length(ficha[["ida"]])
+```
+
+Aqui as duas chamadas de `length()` produzem 3 por razões diferentes. Acrescente uma quarta ida de 35 minutos dentro de `c()`. Qual delas muda? Troque a ordem de `id` e `ida`. A segunda posição ainda contém os tempos? E o nome `"ida"`?
+
+Ao ler `str()`, acompanhe os recuos. O primeiro nível mostra os três componentes da ficha. O curso e o turno estão um nível abaixo de `cadastro`. Contar todas as linhas da impressão levaria a uma resposta errada sobre o comprimento da lista.
+
+### Laboratório 3 — Guardar o recipiente ou retirar o conteúdo?
+
+```{.webr}
+ficha <- list(id = "A", ida = c(25, 30, 25),
+              cadastro = list(curso = "Estatística", turno = "tarde"))
+str(ficha["ida"])
+str(ficha[["ida"]])
+ficha$cadastro$turno
+campo <- "ida"
+ficha$campo
+mean(ficha[[campo]])
+```
+
+`ficha["ida"]` conserva uma lista de comprimento um. O único elemento dessa lista é o vetor de tempos. Com `ficha[["ida"]]` chegamos ao vetor, que pode ser passado a `mean()`. Use `[` também para obter vários componentes, como em `ficha[c("id", "ida")]`.
+
+Depois de `$`, o R procura o nome escrito literalmente. Assim, `ficha$campo` procura um componente chamado `campo` e devolve `NULL` neste exemplo. Os colchetes duplos em `ficha[[campo]]` avaliam o objeto `campo`. Como ele contém `"ida"`, o resultado é o vetor desejado. Para procurar um nome exato, prefira `[[` com uma cadeia de caracteres. Em listas comuns, `$` pode aceitar uma abreviação que só tenha uma correspondência.
+
+### Experimente — Desmonte uma ficha
+
+Escolha o componente e o operador. Antes de conferir, diga se será possível calcular uma média diretamente sobre o resultado. Para chegar ao curso, quantos níveis será preciso percorrer?
+
+```{=html}
+<style>
+.sim5{background:#f2f6f1;color:#183c38;border:1px solid #99b9ae;border-radius:12px;padding:1em;margin:1.2em 0;line-height:1.45;overflow-wrap:anywhere}
+.sim5 label{display:inline-block;margin:0 .7em .6em 0}
+.sim5 select,.sim5 button{max-width:100%;background:white;border:1px solid #48796c;color:#184942;padding:.3em .55em;border-radius:6px;font:inherit;font-size:.9em}
+.sim5 button{background:#17554e;color:white;margin:.2em 0;cursor:pointer}
+.sim5 .saida5{border-left:4px solid #b67937;padding:.6em;background:#fffdf7;margin:.6em 0}
+.sim5 code{white-space:normal;color:#234a49}
+.sim5 .cards5{display:flex;gap:.35em;flex-wrap:wrap;margin:.6em 0}
+.sim5 .cards5 span{min-width:2.5em;text-align:center;padding:.3em;border:1px solid #437667;border-radius:5px;background:white}
+.sim5 .cards5 .bus5{color:white;background:#245f56}
+</style>
+<div class="sim5" id="ficha5" role="group" aria-label="Operadores de seleção">
+<label>Componente <select><option>ida</option><option>id</option><option>cadastro</option></select></label>
+<label>Operador <select><option>[ ]</option><option>[[ ]]</option><option>$</option></select></label>
+<div><code></code></div><button type="button">Conferir previsão</button>
+<div class="saida5" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+ const box=document.querySelector('#ficha5'),[campo,op]=box.querySelectorAll('select'),out=box.querySelector('.saida5');
+ function preparar(){
+ const n=campo.value;
+ box.querySelector('code').textContent=['ficha["'+n+'"]','ficha[["'+n+'"]]','ficha$'+n][op.selectedIndex];
+ out.textContent='Qual será a classe? E o comprimento?';
+ }
+ campo.onchange=op.onchange=preparar;preparar();
+ box.querySelector('button').onclick=()=>{
+ const valores=['numeric · comprimento 3 · 25, 30, 25. A média é 26,67 min, aproximadamente.','character · comprimento 1 · "A". A letra identifica a pessoa.','list · comprimento 2 · curso e turno. Use ficha$cadastro$curso para ler o curso.'];
+ out.textContent=op.selectedIndex===0?'list · comprimento 1 · sublista com o componente '+campo.value+'. Extraia o conteúdo antes de tentar um cálculo.':valores[campo.selectedIndex];
+ };
+})();
+</script>
+```
+
+Há uma sutileza ao abrir `cadastro`. O conteúdo já é uma lista. Por isso, observar somente `class()` pode ser insuficiente para distinguir os dois resultados. Confira também `names()` e `length()`.
+
+### Laboratório 4 — Ausência de uma medida ou de um campo?
+
+```{.webr}
+ficha <- list(id = "A", volta = c(30, 35, NA))
+is.na(ficha$volta)
+is.null(ficha$bairro)
+ficha["bairro"] <- list(NULL)
+names(ficha)
+ficha$bairro <- NULL
+names(ficha)
+```
+
+Na quarta-feira, havia uma posição reservada para a volta de A. O valor era desconhecido, mas o dia continuava presente. `NA` guarda esse lugar. O componente `bairro` inicialmente nem existia. Durante o laboratório, ele passou a existir com conteúdo `NULL` e depois foi removido.
+
+Como tanto um nome inexistente quanto um componente com conteúdo `NULL` podem devolver `NULL`, investigue a presença do campo com `"bairro" %in% names(ficha)`. Insira esse teste em três pontos do programa e antecipe a sequência de respostas.
+
+## Fatores e significado das categorias
+
+Uma equipe prepara um questionário. Para o transporte habitual, oferece bicicleta, ônibus e carro. Para a dificuldade do percurso, oferece baixa, média e alta. Nas duas questões, o participante escolhe uma categoria. Só na segunda existe uma ordem de intensidade definida pelo enunciado.
+
+Um **fator** associa a cada observação um código inteiro e mantém um vetor de rótulos possíveis, os **níveis**. O primeiro nível recebe o código 1, o segundo recebe 2 e assim por diante. A ordem em que as pessoas responderam é outra informação. Alterar a ordem dos níveis pode mudar os códigos mesmo quando cada pessoa conserva a mesma resposta.
+
+### Laboratório 5 — O carro que ninguém usou
+
+```{.webr}
+x <- c("Bicicleta", "Ônibus", "Ônibus")
+opcoes <- c("Ônibus", "Bicicleta", "Carro")
+meio <- factor(x, levels = opcoes)
+levels(meio)
+as.integer(meio)
+as.character(meio)
+table(meio, useNA = "ifany")
+```
+
+A tabela traz uma frequência zero para carro. Isso informa que a opção estava disponível e ninguém a indicou. Compare com `table(x)`. Seria possível reconstruir as três alternativas do formulário olhando apenas a segunda tabela?
+
+Inverta a ordem dos níveis usando `rev(opcoes)` dentro de `factor()`. Os códigos mudam. O número de pessoas que declararam ônibus continua igual. Uma estatística construída com a média desses códigos dependeria de uma decisão de apresentação.
+
+::: {.callout-warning}
+## O caso dos números que viraram categorias
+
+Considere `f <- factor(c("10", "20", "10"), levels = c("10", "20"))`. A conversão `as.numeric(f)` devolve os códigos 1, 2 e 1. Se os rótulos de fato representam medidas, examine-os e use `as.numeric(as.character(f))`. Se forem códigos de cursos ou bairros, preserve a identificação original, inclusive eventuais zeros à esquerda.
+:::
+
+### Laboratório 6 — Um espaço em branco pode mudar uma frequência
+
+```{.webr}
+bruto <- c("Ônibus", "Ônibus ", NA, "A pé", "Carro")
+opcoes <- c("Ônibus", "Bicicleta", "Carro")
+direto <- factor(bruto, levels = opcoes)
+table(direto, useNA = "always")
+limpo <- trimws(bruto)
+revisar <- !is.na(limpo) & !(limpo %in% opcoes)
+which(is.na(direto) & !is.na(bruto))
+limpo[revisar]
+```
+
+A segunda resposta contém um espaço no fim. A terceira já estava ausente. A quarta é uma resposta inteligível fora das opções previstas. Ao aplicar `factor()` diretamente, as três terminam como `NA`. Se descartarmos `bruto`, perdemos a possibilidade de distinguir as origens do problema.
+
+`trimws()` remove espaços nas extremidades. Depois dessa limpeza, `%in%` verifica a pertinência ao conjunto de opções. O sinal `!` nega uma condição e `&` exige as duas condições na mesma posição. Leia `revisar` em voz alta. “Existe resposta e ela está fora da lista de alternativas.”
+
+Antes de acrescentar “A pé” ao formulário, consulte o protocolo de coleta. Se a pesquisa aceitava respostas livres, pode ser apropriado ampliar as opções. Se a pergunta era sobre o veículo utilizado em um trecho específico, a equipe precisa entender o que foi respondido. Guarde o texto original e documente a decisão.
+
+### Laboratório 7 — Uma escala com ordem
+
+```{.webr}
+graus <- c("baixa", "média", "alta")
+dificuldade <- ordered(c("alta", "baixa", NA, "média"),
+                       levels = graus)
+is.ordered(dificuldade)
+dificuldade >= "média"
+table(dificuldade, useNA = "ifany")
+which(dificuldade >= "média")
+```
+
+A primeira e a quarta pessoas declararam dificuldade pelo menos média. A situação da terceira é desconhecida. `which()` devolve as posições verdadeiras. Por isso, listar as posições selecionadas não permite saber quantas respostas faltaram.
+
+A ordem baixa, média, alta permite comparações. Ela não especifica o tamanho do salto de baixa para média nem de média para alta. Pergunte a dois colegas quantos minutos a mais caracterizariam um percurso difícil. Uma escala ordenada pode fazer sentido mesmo que as respostas sejam diferentes.
+
+::: {.callout-tip collapse="true"}
+## Que fração declarou dificuldade pelo menos média?
+
+Entre as três respostas conhecidas, duas satisfazem a condição. A proporção entre respondentes é 2/3. Das quatro pessoas consultadas, duas confirmaram a condição e uma não respondeu. Se a pergunta for sobre as quatro, a fração real pode ser 2/4 ou 3/4. Identifique a população de referência antes de arredondar o percentual.
+:::
+
+## Data frames e a unidade de observação
+
+No cadastro, uma linha descreve uma pessoa. No diário de viagens, uma linha descreve o percurso de uma pessoa em um dia. Essa diferença orienta a construção de cada tabela.
+
+Um `data.frame` é uma lista com organização retangular. Nos exemplos deste capítulo, cada coluna é um vetor ou fator e todas as colunas têm o mesmo comprimento depois da construção. O R pode conservar texto em uma coluna, números em outra e categorias em uma terceira. A relação entre os elementos vem da posição na linha. Cabe a quem programa garantir que os registros estejam alinhados.
+
+### Laboratório 8 — Uma linha por participante
+
+```{.webr}
+pessoas <- data.frame(
+  id = c("A", "B", "C"),
+  curso = c("Estatística", "Matemática", "Estatística"),
+  turno = c("tarde", "noite", "tarde"),
+  meio = factor(c("Bicicleta", "Ônibus", "Ônibus"),
+                levels = c("Ônibus", "Bicicleta", "Carro")),
+  ida_seg = c(25, 40, 55),
+  stringsAsFactors = FALSE
+)
+str(pessoas)
+is.list(pessoas)
+dim(pessoas)
+length(pessoas)
+anyDuplicated(pessoas$id)
+mean(pessoas$ida_seg)
+```
+
+`dim(pessoas)` devolve 3 e 5. Por que `length(pessoas)` devolve 5? Volte à definição de lista e conte seus componentes. Para dizer quantas pessoas foram cadastradas, use `nrow(pessoas)` depois de conferir a identificação.
+
+Uma **chave** é uma coluna ou combinação de colunas que identifica cada registro de maneira única. Nesta tabela esperamos uma linha por pessoa. `anyDuplicated(pessoas$id)` devolve zero se não houver repetição. Se houver, devolve a posição da primeira ocorrência repetida. Examine também `anyNA(pessoas$id)`. Um identificador ausente pode passar pelo teste de duplicidade.
+
+::: {.callout-warning}
+## Uma tabela pode ter o tamanho certo e estar errada
+
+Execute `data.frame(id = 1:4, turno = c("tarde", "noite"))`. O vetor de dois turnos se repete para preencher as quatro linhas. Se a equipe só conhecia os dois primeiros turnos, a tabela fabricou duas informações. Confira os comprimentos **antes** de combinar as colunas. Para registrar dois turnos desconhecidos, escreva explicitamente `c("tarde", "noite", NA, NA)`.
+:::
+
+### Laboratório 9 — O que volta de uma seleção?
+
+Antes de executar, classifique cada resultado como tabela ou vetor. No último comando, preveja a quantidade de linhas selecionadas.
+
+```{.webr}
+d <- data.frame(id = c("A", "B", "C"), ida = c(25, 40, 55))
+str(d["ida"])
+str(d[, "ida"])
+str(d[, "ida", drop = FALSE])
+str(d[["ida"]])
+d[d$ida >= 40, c("id", "ida"), drop = FALSE]
+```
+
+Com um índice em `d["ida"]`, tratamos a tabela como uma lista de colunas. Com dois índices, a vírgula separa linhas de colunas. Se selecionarmos uma única coluna com `d[, "ida"]`, o R simplifica o resultado por padrão. A expressão `d[["ida"]]` pede explicitamente o conteúdo da coluna.
+
+| Intenção | Expressão para um data frame comum |
+|:---|:---|
+| Usar os tempos num cálculo | `d[["ida"]]` |
+| Manter somente a coluna de tempos em uma tabela | `d["ida"]` |
+| Recuperar a segunda linha inteira | `d[2, , drop = FALSE]` |
+| Obter o tempo da segunda pessoa | `d[2, "ida"]` |
+| Selecionar a coluna indicada pelo objeto `nome` | `d[[nome]]` |
+
+Troque `>= 40` por `> 55`. A tabela resultante deve ter zero linhas e ainda informar quais são suas colunas. Em que situação seria útil conservar essa estrutura?
+
+### Laboratório 10 — Quando o filtro cria uma linha desconhecida
+
+```{.webr}
+d <- data.frame(id = c("A", "B", "C"), volta = c(35, NA, 65))
+longo <- d$volta >= 35
+longo
+d[longo, , drop = FALSE]
+d[is.na(d$volta), , drop = FALSE]
+ok <- !is.na(d$volta) & longo
+d[ok, , drop = FALSE]
+```
+
+O vetor `longo` contém `TRUE`, `NA` e `TRUE`. Na seleção direta, a posição desconhecida produz uma linha de valores ausentes, inclusive na coluna `id`. A ficha de B continua intacta em `d`. A incerteza está em decidir se B deve entrar na seleção.
+
+Para relacionar pessoas com volta conhecida de pelo menos 35 minutos, podemos usar `ok` ou `which(longo)`. Para procurar quem precisa ser consultado novamente, selecionamos `is.na(d$volta)`. São duas listas de trabalho distintas. Tratar o silêncio de B como uma volta curta mudaria a pergunta.
+
+## Da ficha individual ao diário de viagens
+
+A equipe entregou o cadastro na ordem C, A, B. O diário, por sua vez, começa com A, B, C. Se associarmos as colunas pela posição, A passa a ter o transporte de C. Os totais por transporte podem continuar corretos, como ocorreu com a soma dos tempos no capítulo anterior.
+
+### Laboratório 11 — A ordem de chegada das fichas
+
+```{.webr}
+cad <- data.frame(id = c("C", "A", "B"),
+                  meio = c("Ônibus", "Bicicleta", "Ônibus"),
+                  stringsAsFactors = FALSE)
+dia <- data.frame(id = c("A", "B", "C"), ida = c(25, 40, 55))
+pos <- match(dia$id, cad$id)
+pos
+stopifnot(!anyNA(cad$id), !anyDuplicated(cad$id), !anyNA(pos))
+dia$meio <- cad$meio[pos]
+dia
+identical(dia$id, cad$id[pos])
+```
+
+`match(x, tabela)` procura cada elemento de `x` em `tabela` e devolve a posição da primeira correspondência. Para A, B e C, leia as posições 2, 3 e 1 no cadastro. Se uma letra estiver ausente, sua posição será `NA`. Se estiver repetida, o primeiro resultado pode esconder uma segunda ficha conflitante.
+
+`stopifnot()` interrompe a execução se alguma condição não for verdadeira. A expressão `!anyDuplicated(cad$id)` funciona porque o inteiro zero é interpretado como falso e sua negação é verdadeira. Se preferir explicitar a comparação, use `anyDuplicated(cad$id) == 0L`.
+
+**Tente provocar uma falha.** Substitua C por D apenas no diário. Preveja o valor de `pos` e a verificação que interromperá o programa. Depois restaure C, repita A no cadastro e investigue o que a função `match()` sozinha deixaria passar.
+
+### Laboratório 12 — Uma linha por pessoa e por dia
+
+Os registros de quarta-feira foram reorganizados por identificação. Leia os nove valores da coluna `volta` em grupos de três e confira cada grupo com a tabela inicial.
+
+```{.webr}
+cad <- data.frame(id = c("A", "B", "C"),
+                  meio = c("Bicicleta", "Ônibus", "Ônibus"))
+diario <- data.frame(
+  id = rep(c("A", "B", "C"), times = 3),
+  dia = rep(c("seg", "ter", "qua"), each = 3),
+  ida = c(25, 40, 55, 30, 45, 50, 25, 45, 55),
+  volta = c(30, 35, 60, 35, NA, 65, NA, 40, 65)
+)
+stopifnot(anyDuplicated(diario[c("id", "dia")]) == 0L)
+diario$meio <- cad$meio[match(diario$id, cad$id)]
+diario$total <- diario$ida + diario$volta
+completos <- diario[!is.na(diario$total), , drop = FALSE]
+table(completos$id)
+mean(cad$meio == "Ônibus")
+mean(completos$meio == "Ônibus")
+```
+
+Em `rep()`, `times = 3` repete a sequência inteira três vezes. Com `each = 3`, cada elemento é repetido três vezes antes de passar ao seguinte. Faça o teste de trocar `each` por `times` em `dia`. As duas colunas continuam com nove posições. Quais pares se repetem?
+
+A soma `ida + volta` só produz um total diário conhecido quando conhecemos ambos os trechos. Se usássemos `rowSums(diario[c("ida", "volta")], na.rm = TRUE)`, qual seria o suposto total de A na quarta-feira? Explique por que 25 minutos é uma informação útil sobre a ida e insuficiente para o dia inteiro.
+
+### Experimente — Quem entra na conta?
+
+Em cada cartão, a letra identifica o estudante. Os cartões escuros representam pessoas que declararam ônibus. Escolha uma unidade e preveja a fração. Depois simule a recuperação de uma ficha. Para este cálculo, basta saber que a ficha ficou completa.
+
+```{=html}
+<div class="sim5" id="conta5" role="group" aria-label="Contagem de pessoas e de registros">
+<label>Contar <select><option>Pessoas do cadastro</option><option>Todos os registros</option><option>Registros completos</option></select></label>
+<div><label><input type="checkbox"> Recuperar B na terça</label><label><input type="checkbox"> Recuperar A na quarta</label></div>
+<div class="cards5"></div><div class="saida5" aria-live="polite"></div>
+<button type="button">Recomeçar</button>
+</div>
+<script>
+(()=>{
+ const b=document.querySelector('#conta5'),s=b.querySelector('select'),[ter,qua]=b.querySelectorAll('input');
+ function atualizar(){
+ const cards=b.querySelector('.cards5');cards.replaceChildren();
+ let n=0,k=0,f=[0,0,0];
+ for(let j=0;j<(s.selectedIndex===0?1:3);j++)for(let i=0;i<3;i++){
+ if(s.selectedIndex===2&&((j===1&&i===1&&!ter.checked)||(j===2&&i===0&&!qua.checked)))continue;
+ let el=document.createElement('span');
+ el.textContent='ABC'[i]+(s.selectedIndex?' · '+['seg','ter','qua'][j]:'');
+ if(i){el.className='bus5';k++}
+ cards.append(el);n++;f[i]++;
+ }
+ b.querySelector('.saida5').textContent='Ônibus habitual em '+k+' de '+n+' ('+(100*k/n).toFixed(1).replace('.',',')+'%). Participações de A, B e C, respectivamente, '+f.join(', ')+'.';
+ }
+ b.onchange=atualizar;b.querySelector('button').onclick=()=>{s.selectedIndex=0;ter.checked=qua.checked=false;atualizar()};atualizar();
+})();
+</script>
+```
+
+::: {.callout-note collapse="true"}
+## Qual percentual cabe no relatório?
+
+O cadastro contém duas pessoas que declararam ônibus entre três participantes. Para a pergunta inicial, publique **2 de 3 participantes (66,7%)**. Entre os sete registros com ambos os tempos, cinco pertencem a pessoas que declararam ônibus. Os **71,4%** descrevem esses registros.
+
+Os nove registros dão 6/9, que coincide com 2/3 porque cada participante aparece três vezes. A coincidência desaparece quando filtramos os tempos. Entre os registros completos, A e B contribuem duas vezes cada, enquanto C contribui três vezes.
+
+Recuperar apenas B aumenta a fração para 6/8. Recuperar apenas A reduz a fração para 5/8. Ninguém alterou o transporte habitual. Além disso, a pergunta sobre hábito não nos diz qual foi o veículo efetivamente utilizado em cada dia.
+:::
+
+## Uma primeira comparação com tibbles
+
+Um *tibble* é uma forma de `data.frame` com regras próprias de impressão e seleção. Reconhecer essas diferenças ajuda a interpretar exemplos de livros que utilizam pacotes diferentes. Os laboratórios e corretores deste capítulo usam R base.
+
+**Atividade opcional no RStudio.** Se necessário, execute `install.packages("tibble")` uma vez no Console com acesso à internet. O operador `::` permite chamar uma função de um pacote instalado sem anexá-lo à sessão.
+
+```r
+d <- data.frame(id = c("A", "B", "C"), ida = c(25, 40, 55))
+tb <- tibble::as_tibble(d)
+class(tb)
+is.data.frame(tb)
+str(d[, "ida"])
+str(tb[, "ida"])
+identical(d[["ida"]], tb[["ida"]])
+```
+
+Com `tb[, "ida"]`, o resultado padrão continua sendo uma tabela de uma coluna. Para pedir o vetor em ambos os casos, use `[["ida"]]`. Para pedir uma tabela em ambos, use `["ida"]`. Se uma função exigir um vetor, antecipe qual objeto chegará a ela antes de interpretar um aviso.
+
+## Exercícios interativos de fixação
+
+Mantenha as atribuições iniciais no começo do editor e na ordem indicada. Escreva a solução abaixo das entradas e deixe o resultado pedido na última expressão. O corretor também testa outros dados. Use R base. Nomes, classes e níveis importam quando fazem parte da resposta.
+
+Esboce a saída no papel. Se precisar, use **Show Hint** e, depois, **Next Hint**. Quando acertar, altere um dado no seu script e explique a nova saída a um colega.
+
+
+### Exercício 1 — Uma ficha menor
+
+Devolva uma sublista de `f` com os componentes indicados em `campos`, na ordem pedida e com os nomes originais.
+
+```{.webr}
+#| exercise: cap5-ex1
+f <- list(id="A",ida=25,dia="seg")
+campos <- c("dia","id")
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap5-ex1"}
+**Dica 1.** Qual operador permite escolher mais de um componente?
+:::
+
+::: {.hint exercise="cap5-ex1"}
+**Dica 2.** Use campos como índice de nomes, mesmo se houver um só nome.
+:::
+
+```{.webr}
+#| exercise: cap5-ex1
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("f","campos")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(list(id="B",dia="ter"),"id"), list(list(a=1,b=2),c("b","a")), list(list(x=3),character(0)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({f[campos]}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo))) return("Confira os nomes, a ordem e se a saída ainda é uma lista.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A sublista conserva a ordem solicitada. Teste agora uma seleção vazia." else msg)
+```
+
+### Exercício 2 — Consultar um campo pelo nome
+
+Extraia o vetor de tempos cujo nome está em `campo` dentro da lista `f$tempos`.
+
+```{.webr}
+#| exercise: cap5-ex2
+f <- list(tempos=list(ida=c(25,30),volta=c(30,35)))
+campo <-  "ida"
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap5-ex2"}
+**Dica 1.** Abra primeiro a lista interna.
+:::
+
+::: {.hint exercise="cap5-ex2"}
+**Dica 2.** Use colchetes duplos com o objeto que contém o nome.
+:::
+
+```{.webr}
+#| exercise: cap5-ex2
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("f","campo")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(list(tempos=list(ida=1,volta=NA_real_)),"volta"), list(list(tempos=list(a=1:3)),"a"))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({f$tempos[[campo]]}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo))) return("Verifique os dois níveis de acesso e o uso do nome guardado em campo.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Você obteve o vetor interno. Explique a diferença entre campo e \"campo\"." else msg)
+```
+
+### Exercício 3 — Opções sem respostas
+
+Construa um fator nominal com as respostas `x` e todos os níveis em `opcoes`, na ordem fornecida. Preserve ausências.
+
+```{.webr}
+#| exercise: cap5-ex3
+x <- c("B","A","A")
+opcoes <- c("B","A","C")
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap5-ex3"}
+**Dica 1.** Os níveis vêm do formulário.
+:::
+
+::: {.hint exercise="cap5-ex3"}
+**Dica 2.** Informe levels explicitamente ao construir o fator.
+:::
+
+```{.webr}
+#| exercise: cap5-ex3
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x","opcoes")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c("x",NA),c("z","x")), list(character(0),c("d","a")))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({factor(x, levels = opcoes)}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo))) return("Confira se o fator é nominal e se inclui os níveis não observados na ordem original.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "O formulário foi preservado. Qual alternativa teve frequência zero?" else msg)
+```
+
+### Exercício 4 — Investigar antes de converter
+
+Devolva as posições das respostas de `x` que, depois de retirar espaços nas extremidades, estão fora de `opcoes`. Ignore os NA originais. Uma cadeia vazia conta como inválida.
+
+```{.webr}
+#| exercise: cap5-ex4
+x <- c("A ","B",NA,"D")
+opcoes <- c("A","B")
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap5-ex4"}
+**Dica 1.** Limpe o texto sem sobrescrever a entrada.
+:::
+
+::: {.hint exercise="cap5-ex4"}
+**Dica 2.** Combine !is.na(), %in% e which().
+:::
+
+```{.webr}
+#| exercise: cap5-ex4
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x","opcoes")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c(NA," X ","","x"),"X"), list(c("a"," a"),"a"))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({which(!is.na(x) & !(trimws(x) %in% opcoes))}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo))) return("Revise espaços, ausências originais e posições das respostas inválidas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "Você isolou os registros para revisão sem perder o texto bruto." else msg)
+```
+
+### Exercício 5 — Construir uma escala
+
+Use as respostas `x` e a ordem crescente em `graus` para criar um fator ordinal.
+
+```{.webr}
+#| exercise: cap5-ex5
+x <- c("alta","baixa",NA)
+graus <- c("baixa","média","alta")
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap5-ex5"}
+**Dica 1.** A ordem conceitual pode diferir da alfabética.
+:::
+
+::: {.hint exercise="cap5-ex5"}
+**Dica 2.** Procure ordered() ou o argumento ordered de factor().
+:::
+
+```{.webr}
+#| exercise: cap5-ex5
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("x","graus")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(c("bom","bom"),c("ruim","bom")), list(character(0),c("a","b")))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({ordered(x, levels = graus)}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo))) return("Confira a classe ordinal e a ordem de todos os graus previstos.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A escala está ordenada. Que comparação passou a ter significado?" else msg)
+```
+
+### Exercício 6 — Um filtro sem linhas desconhecidas
+
+Devolva um data frame com todas as colunas de `d` e apenas as linhas com ida conhecida maior ou igual a `limite`. Preserve ordem e nomes das linhas.
+
+```{.webr}
+#| exercise: cap5-ex6
+d <- data.frame(id=1:4,ida=c(30,NA,40,50))
+limite <- 40
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap5-ex6"}
+**Dica 1.** Inclua a igualdade e teste um valor ausente.
+:::
+
+::: {.hint exercise="cap5-ex6"}
+**Dica 2.** Use which() ou uma condição que descarte os NA antes de selecionar linhas.
+:::
+
+```{.webr}
+#| exercise: cap5-ex6
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("d","limite")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(data.frame(ida=c(NA,20)),30), list(data.frame(ida=c(4,2),x=3:4),4))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({d[which(d$ida >= limite), , drop = FALSE]}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo))) return("Observe a igualdade, os NA e a forma da tabela quando nada é selecionado.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "As linhas atendem ao critério. Explique por que uma tabela vazia pode ser válida." else msg)
+```
+
+### Exercício 7 — Recuperar a ordem
+
+Devolva o vetor de meios do cadastro `cad` na ordem de `ids`. O cadastro tem identificadores únicos. Preserve repetições e use NA para quem não estiver cadastrado.
+
+```{.webr}
+#| exercise: cap5-ex7
+cad <- data.frame(id=c("C","A","B"),meio=c("O","B","O"))
+ids <- c("A","B","C")
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap5-ex7"}
+**Dica 1.** Qual é a posição de cada elemento de ids no cadastro?
+:::
+
+::: {.hint exercise="cap5-ex7"}
+**Dica 2.** Use o resultado de match() para indexar a coluna de transporte.
+:::
+
+```{.webr}
+#| exercise: cap5-ex7
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("cad","ids")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(data.frame(id=c("X","Y"),meio=c("a","b")),c("Y","Y","Z")), list(data.frame(id="A",meio="B"),character(0)))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({cad$meio[match(ids, cad$id)]}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo))) return("Confira a direção da busca e preserve repetições e posições sem cadastro.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A correspondência está correta. O que aconteceria com uma chave duplicada?" else msg)
+```
+
+### Exercício 8 — Uma pessoa, um voto
+
+Em `d`, cada pessoa tem um único meio habitual conhecido, repetido em um ou mais dias. Devolva a proporção de pessoas com meio igual a `alvo`, entre 0 e 1. Há pelo menos uma pessoa.
+
+```{.webr}
+#| exercise: cap5-ex8
+d <- data.frame(id=c("A","B","C","C"),meio=c("B","O","O","O"))
+alvo <- "O"
+# Escreva sua solução aqui.
+```
+
+::: {.hint exercise="cap5-ex8"}
+**Dica 1.** Descubra quais linhas representam a primeira ocorrência de cada pessoa.
+:::
+
+::: {.hint exercise="cap5-ex8"}
+**Dica 2.** Use !duplicated(d$id) ou remova as duplicatas dos pares id e meio antes da média lógica.
+:::
+
+```{.webr}
+#| exercise: cap5-ex8
+#| check: true
+avaliar <- function() {
+  programa <- parse(text = paste(.user_code, collapse = "\n"))
+  nomes <- c("d","alvo")
+  n <- length(nomes)
+  if (length(programa) <= n) return("Acrescente sua solução abaixo dos dados.")
+  for (i in seq_len(n)) {
+    a <- programa[[i]]
+    if (!is.call(a) || !(as.character(a[[1]])[1] %in% c("<-", "=")) ||
+        !identical(a[[2]], as.name(nomes[i]))) return("Preserve os nomes e a ordem das linhas de entrada.")
+  }
+  corpo <- programa[-seq_len(n)]
+  ini <- new.env(parent = baseenv())
+  for (i in seq_len(n)) eval(programa[[i]], ini)
+  casos <- list(mget(nomes, ini), list(data.frame(id=c(2,1,2),meio=c("X","Y","X")),"Y"), list(data.frame(id=1,meio="X"),"Z"))
+  for (j in seq_along(casos)) {
+    d <- casos[[j]]
+    names(d) <- nomes
+    alvo <- eval(quote({mean(d$meio[!duplicated(d$id)] == alvo)}), list2env(d, parent=baseenv()))
+    obtido <- if (j == 1L) .result else eval(corpo, list2env(d, parent=baseenv()))
+    if (!isTRUE(all.equal(obtido,alvo))) return("Conte cada pessoa uma vez e mantenha pessoas distintas com o mesmo meio.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as entradas e confira se o cálculo funciona com outros dados.")
+list(correct=is.null(msg),message=if(is.null(msg)) "A proporção dá o mesmo peso a cada participante. E se o hábito variasse entre dias?" else msg)
+```
+
+## Investigação e prática no RStudio
+
+Crie um script separado. Em cada questão, registre a previsão, o comando mínimo que a testa e uma frase de interpretação. Consulte a ajuda do R antes de procurar uma solução pronta. Se recorrer a um colega ou fórum, registre qual dúvida a consulta resolveu e refaça a solução com dados diferentes.
+
+### Leitura de estruturas
+
+1. Crie `a <- list(c(2, 4), list(x = 7), NULL)`. Preveja `length(a)`, `length(a[3])` e `length(a[[3]])`. Escreva dois caminhos até o número 7.
+2. Em `b <- list(tempo = 20, turma = "A")`, compare `b$tem` e `b[["tem"]]`. Acrescente `b$temperatura <- 30` e repita. Que risco você percebe em um programa que usa abreviações?
+3. A lista `list(id = c("A", "B"), ida = c(10, 20, 30))` é válida. Tente transformá-la em um data frame. Leia a mensagem e indique que informação precisaria solicitar à equipe.
+4. Guarde em uma lista o cadastro do laboratório 8 e a data de coleta como texto. Obtenha a média das idas de segunda sem criar uma cópia da tabela.
+
+### Categorias e dados ausentes
+
+5. Com `x <- c("b", "a", "b")`, produza dois fatores com os mesmos rótulos e códigos diferentes. Compare as frequências pelo nome da categoria.
+6. Em `factor(c("A", "A", NA), levels = c("A", "B"))`, compare as tabelas antes e depois de `droplevels()`. Consulte `?droplevels`. Quando você preservaria B?
+7. Uma escala de satisfação contém “ruim”, “regular”, “bom” e “sem resposta”. Proponha uma codificação para comparar avaliações sem atribuir uma classificação à ausência. Preserve a resposta bruta.
+8. No laboratório 6, substitua a resposta “A pé” por uma cadeia formada apenas por espaços. O que `trimws()` devolve? Verifique se `is.na()` reconhece o resultado como ausente.
+
+### Conferência de tabelas
+
+9. Refaça a seleção do laboratório 9 para uma única coluna e nenhuma linha. Demonstre com `dim()` que a tabela ainda tem uma coluna.
+10. Construa um cadastro com duas linhas de mesmo identificador e transportes diferentes. Inverta as linhas. Compare o retorno de `match()` e o valor extraído em cada caso.
+11. No laboratório 12, repita a primeira linha com `rbind(diario, diario[1, ])`. Descubra a posição da repetição usando a chave composta. Por que testar apenas `id` daria um alerta antes dessa posição?
+12. Reproduza no papel e em R os quatro cenários da simulação de fichas. Sem inventar tempos, marque somente se o registro passou a estar completo. Explique por que uma taxa calculada sobre pessoas permanece constante.
+
+## Desafio integrador — A oficina de programação
+
+Uma oficina fictícia recebeu quatro inscrições. Cada pessoa escolheu um turno preferido e registrou, em dois encontros, o tempo gasto em uma atividade. A equipe quer saber **qual fração dos inscritos preferiu a tarde** e **qual foi o tempo médio das atividades com duração conhecida**.
+
+```r
+cad <- data.frame(
+  id = c("03", "01", "04", "02"),
+  turno = c("tarde", "manhã ", "manhã", "tarde"),
+  stringsAsFactors = FALSE
+)
+log_oficina <- data.frame(
+  id = c("01", "02", "03", "04", "03", "01", "04", "02"),
+  encontro = rep(1:2, each = 4),
+  minutos = c(20, 30, 40, NA, 50, NA, 30, 40),
+  stringsAsFactors = FALSE
+)
+```
+
+### Planeje antes de programar
+
+Faça duas tabelas no caderno. Sublinhe a chave de cada uma. Marque os registros com tempo conhecido e conte quantas vezes cada inscrito aparece depois da seleção. Indique qual tabela usará para cada pergunta. Escreva as duas frações antes de abrir o editor.
+
+### Construa e confira
+
+1. Preserve os dados brutos. Confirme que os identificadores do cadastro são únicos e conhecidos, que os pares pessoa–encontro são únicos e conhecidos e que todos os registros encontram um cadastro.
+2. Remova espaços nas extremidades dos turnos. O formulário ofereceu manhã, tarde e noite, nessa ordem. Interrompa a análise se houver uma resposta ausente ou fora dessas opções. Construa o fator e mostre a tabela incluindo os turnos sem inscrições.
+3. Anexe o turno correto a cada linha do registro de atividades sem alterar a ordem. Guarde os totais de registros conhecidos e ausentes.
+4. Calcule os dois indicadores. Calcule ainda a fração de atividades com duração conhecida associadas a inscritos que preferiram a tarde. Explique por que ela responde a outra pergunta.
+5. Entregue uma lista chamada `relatorio` com os componentes `cadastro`, `atividades` e `resumo`. Dentro de `resumo`, guarde as contagens e os três indicadores com nomes informativos. Extraia apenas a média em minutos e apresente uma conclusão de duas frases.
+
+### Tente derrubar sua própria solução
+
+Recomece com os dados originais antes de cada teste. Inverta a ordem das linhas do cadastro. Depois substitua o primeiro identificador do diário por `"09"`. Por fim, duplique a primeira linha do diário. Preveja qual alteração deve preservar os indicadores e quais devem interromper a análise. Documente a primeira verificação que falhou.
+
+::: {.callout-tip collapse="true"}
+## Pista para a conferência manual
+
+Os dois inscritos da tarde têm tempos conhecidos nos dois encontros. Os outros dois têm uma medida conhecida cada. Se sua tabela de inscritos mudou de tamanho após a retirada de tempos ausentes, reveja qual objeto foi filtrado.
+:::
+
+**Extensão para discussão.** Calcule a média de cada inscrito com os tempos disponíveis e depois a média desses quatro resultados. Que peso cada pessoa tinha no cálculo anterior? Explique em que situação daria preferência a cada medida.
+
+## Síntese e autoavaliação
+
+| Pergunta que orienta a decisão | Recurso a investigar |
+|:---|:---|
+| Os componentes têm estruturas distintas? | `list()` e `str()` |
+| Preciso do conteúdo ou de um subconjunto da lista? | `[[` e `[` |
+| Quais categorias eram permitidas? | `factor()`, `levels()` e `table()` |
+| Existe uma ordem substantiva? | `ordered()` |
+| Qual combinação identifica a linha? | `anyNA()` e `anyDuplicated()` |
+| Os dados vêm na mesma ordem? | `match()` e conferência das chaves |
+| Qual é a unidade do denominador? | Cadastro, diário ou subconjunto justificado |
+
+Feche os exemplos e tente explicar a um colega como os percentuais de 66,7% e 71,4% podem estar aritmeticamente corretos. Desenhe um conjunto com duas pessoas em que a diferença seja ainda maior. Depois construa os dados em R e teste sua explicação.
+
+Se você consegue resolver o problema quando os nomes, a ordem das fichas e o número de dias mudam, já dispõe de um bom teste de autonomia. Se o código ainda depende de uma posição decorada, volte ao menor exemplo em que ele falha.
+
+Com este capítulo encerramos os fundamentos da linguagem. Na próxima parte, vamos transformar decisões como “se a chave estiver repetida, interrompa a análise e indique o registro” em algoritmos com caminhos diferentes para cada situação.
+
+## Leituras recomendadas
+
+- No RStudio, consulte `?list`, `?factor`, `?data.frame`, `?match` e `?duplicated`. Escolha um exemplo da ajuda, modifique uma entrada e explique o efeito.
+- [Manual de introdução ao R — listas e data frames](https://cran.r-project.org/doc/manuals/r-release/R-intro.html#Lists-and-data-frames) e [documentação de fatores](https://stat.ethz.ch/R-manual/R-devel/library/base/html/factor.html).
+- [Seleção em tibbles](https://tibble.tidyverse.org/reference/subsetting.html). Compare os exemplos com o laboratório 9.
+- Para aprofundar o estudo das estruturas de dados, consulte @matloff2011 e @jones2009.
+

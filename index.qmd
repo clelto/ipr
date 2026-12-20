@@ -33,9 +33,10 @@ A versão digital oferece laboratórios de código R executável no navegador. E
 - [Capítulo 2 — Primeiros passos em R](02-primeiros-passos.qmd): expressões, objetos, operadores e funções.
 - [Capítulo 3 — Tipos de dados e vetores](03-vetores.qmd): seleção, operações vetorizadas e interpretação de dados ausentes.
 - [Capítulo 4 — Matrizes e arrays](04-matrizes-arrays.qmd): dimensões, produtos, sistemas lineares e medidas repetidas.
+- [Capítulo 5 — Listas, fatores e data frames](05-estruturas-dados.qmd). Como organizar fichas, conferir categorias e identificar a unidade de observação.
 
 ::: {.callout-note}
 ## Edição em desenvolvimento
 
-Esta edição reúne os elementos iniciais, a Parte I completa e os dois primeiros capítulos da Parte II. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
+Esta edição reúne os elementos iniciais, as Partes I e II completas. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
 :::

@@ -1,11 +1,8 @@
-# Validação da Entrega 04 · IEE045
+# Validação da Entrega 05 · IEE045
 
-- Quarto 1.8.27 compilou as onze páginas do livro. Os destinos dos links locais e das âncoras foram conferidos nas onze páginas e no HTML de leitura separado.
-- R 4.6.2 executou 198 casos de teste dos corretores dos capítulos 1 a 4, respectivamente 19, 51, 64 e 64. Para o capítulo 4 também foram verificados os 12 laboratórios e os quatro cenários do desafio. Consulte scripts/validar-capitulo-04.R.
-- No Chromium, por HTTP local, foram conferidos os 20 editores do capítulo 4, os 12 laboratórios, as duas dicas do primeiro exercício e uma resposta correta e uma incorreta em cada um dos oito exercícios. As duas simulações foram testadas, incluindo os dois preenchimentos e as quatro células do produto.
-- Na página do livro, a fonte do texto mediu 21 px com entrelinha de 31,5 px. A largura de tela simulada de 390 px não provocou rolagem horizontal da página.
-- No HTML separado, aberto diretamente no Chromium, foram verificadas a abertura de uma dica, as duas simulações e a largura de 390 px. Essa versão exibe os códigos para leitura. A execução de R e a correção automática pertencem à versão do livro servida por HTTP.
-
-## Limites
-
-Não houve publicação no GitHub Pages, execução no RStudio em Windows, teste em telefone físico ou verificação de todos os links externos. Os testes do navegador usaram um ambiente local. As versões anteriores têm registros na pasta professor.
+- Quarto 1.8.27 compilou 12 páginas. Os links locais e as âncoras dessas páginas e do HTML separado foram verificados.
+- Em R 4.6.2, os cinco scripts de validação concluíram 19, 51, 64, 64 e 64 testes dos corretores, totalizando 262. O quinto também conferiu as saídas finais de 12 laboratórios e o desafio com ordem invertida, ID sem correspondência, duplicidade e turno imprevisto.
+- No Chromium servido por HTTP local, foram executados os 12 laboratórios e uma tentativa correta e uma incorreta em cada um dos oito exercícios novos. Foram abertas as duas dicas do primeiro exercício.
+- A simulação da ficha foi verificada nas nove combinações. A contagem foi conferida nas três unidades, nas quatro combinações de fichas completas e no reinício, tanto no livro quanto no HTML de leitura.
+- A página do livro apresentou Source Serif 4 a 21 px com entrelinha de 31,5 px. A largura simulada de 390 px não gerou rolagem horizontal da página nas duas versões.
+- Não foram testados a atividade opcional com o pacote tibble, RStudio no Windows, aparelho móvel físico ou publicação no GitHub Pages. A verificação de links não abrangeu todos os destinos externos. Os testes do capítulo 5 não substituem a avaliação pedagógica em turma.

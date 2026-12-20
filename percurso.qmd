@@ -23,7 +23,7 @@ O capítulo 16 será complementar à integração computacional e poderá ser de
 
 3. [Tipos de dados e vetores](03-vetores.qmd).
 4. [Matrizes e arrays](04-matrizes-arrays.qmd).
-5. Listas, fatores e data frames.
+5. [Listas, fatores e data frames](05-estruturas-dados.qmd).
 
 ## Parte III — Lógica e programação em R
 

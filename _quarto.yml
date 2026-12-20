@@ -23,6 +23,7 @@ book:
       chapters:
         - 03-vetores.qmd
         - 04-matrizes-arrays.qmd
+        - 05-estruturas-dados.qmd
     - referencias.qmd
   sidebar:
     style: docked
