@@ -48,11 +48,11 @@ Reserve uma hora para a leitura orientada e a atividade individual do capítulo 
 15. [Interação com outras linguagens de programação](15-integracao.qmd).
 16. [Programação assistida por inteligência artificial](16-ia.qmd).
 
-## Apêndices planejados
+## Apêndices
 
-- A — Principais funções do R.
-- B — Mensagens de erro e estratégias de depuração.
-- C — Boas práticas de programação.
-- D — Projetos computacionais.
+- [A — Principais funções do R](apendice-a-funcoes.qmd).
+- [B — Mensagens de erro e estratégias de depuração](apendice-b-depuracao.qmd).
+- [C — Boas práticas de programação](apendice-c-boas-praticas.qmd).
+- [D — Projetos computacionais](apendice-d-projetos.qmd).
 
-Os 16 capítulos estão disponíveis no menu lateral. Os apêndices fazem parte do planejamento de uma edição futura.
+Os 16 capítulos e os quatro apêndices estão disponíveis no menu lateral.

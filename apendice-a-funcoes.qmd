@@ -1,0 +1,363 @@
+# Principais funções do R {#sec-apendice-a}
+
+Você tem uma tabela de viagens e precisa descobrir **quantas duraram pelo menos 40 minutos**. Se consultar `which()`, receberá posições. Se usar `sum()` sobre a mesma comparação, receberá uma contagem. Ambas as funções podem estar certas. Qual é o resultado que você precisa levar para a próxima linha do programa?
+
+## Como consultar este guia
+
+Comece pelo que deseja fazer. Pesquise, por exemplo, *somar*, *ausentes*, *quartis*, *matriz* ou *sortear*. Se já conhece o nome, procure `mean` ou `colSums`. Abra uma ficha, cubra a saída e tente prevê-la. Depois mude um valor no exemplo e confira sua previsão no R.
+
+As 113 fichas usam funções disponíveis na instalação padrão do R. Os capítulos indicados oferecem contexto para a tarefa. Os exemplos são independentes. Nos seis gráficos, a figura ocupa o lugar da saída textual. A aparência de gráficos e a impressão de números podem variar entre instalações.
+
+[Baixar os 113 exemplos em um script R](dados/apendice-a/exemplos-a.R)
+
+No RStudio, abra o script e execute uma expressão por vez com **Ctrl + Enter**. No console, digite `?mean` para consultar a documentação ou `args(mean)` para examinar os argumentos. A ajuda em `?mean` também explica o método padrão e o uso de `na.rm`.
+
+## Catálogo por tarefa
+
+```{=html}
+<style>
+#guiaA{font-size:.94em;color:#213d40}
+#guiaA .buscaA{padding:1em;background:#e9f2ed;border:1px solid #aac5bd;border-radius:10px;margin-bottom:1em}
+#guiaA label{display:block;font-weight:600;margin-bottom:.55em}
+#guiaA input,#guiaA select,#guiaA button{font:inherit;box-sizing:border-box;color:inherit;background:#fffefa;border:1px solid #59847e;border-radius:5px;padding:.36em .65em;max-width:100%}
+#guiaA input,#guiaA select{display:block;width:100%;font-weight:400}
+#guiaA button{cursor:pointer}
+#guiaA output{display:block;margin-top:.5em}
+#guiaA details{margin:0;border-bottom:1px solid #c6d6cf;padding:.35em 0}
+#guiaA summary{cursor:pointer;padding:.35em 0;color:#235653}
+#guiaA summary code{font-size:.85em;font-weight:bold;background:transparent;color:#154e4d}
+#guiaA details[open]{background:#fffefa;padding:.6em;border-left:3px solid #24685f}
+#guiaA details p{margin:.45em 0}
+#guiaA pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f4ef;color:#243d42;padding:.8em;font-size:.82em;margin:.5em 0}
+#guiaA pre code{white-space:inherit;overflow-wrap:anywhere;color:inherit}
+#guiaA img{max-width:100%;height:auto}
+#guiaA .temaA{font-weight:700;font-size:1.12em;margin:1.4em 0 .35em;color:#204e4d}
+#guiaA [hidden]{display:none!important}
+</style>
+<div id="guiaA">
+<div class="buscaA" hidden>
+<label>O que você quer fazer?<input type="search" placeholder="Ex.: média, coluna, which()" autocomplete="off"></label>
+<label>Assunto<select><option value="">Todos os assuntos</option><option>Ambiente e primeiros cálculos</option><option>Vetores, tipos e valores ausentes</option><option>Seleção, ordenação e decisões</option><option>Matrizes, tabelas e listas</option><option>Estatística e resumos por grupo</option><option>Simulação e reprodutibilidade</option><option>Importação e preparação</option><option>Verificação e depuração</option><option>Gráficos em R base</option></select></label>
+<button type="button">Limpar busca</button><output aria-live="polite"></output>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Ambiente e primeiros cálculos</div>
+<details id="ficha-a-getwd"><summary><code>getwd()</code> · Descobrir em qual pasta o R procura arquivos</summary><p>Exemplo</p><pre><code>is.character(getwd())</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>A chamada getwd() mostra o caminho. O teste retorna um lógico para não depender do computador.</p><small>Para retomar o assunto · Capítulo 1</small></details>
+<details id="ficha-a-ls"><summary><code>ls()</code> · Listar os objetos disponíveis</summary><p>Exemplo</p><pre><code>local({tempo &lt;- 40; ls()})</code></pre><p>Resultado</p><pre><code>[1] &quot;tempo&quot;</code></pre><p>Aqui a consulta fica restrita ao ambiente criado por local().</p><small>Para retomar o assunto · Capítulo 1</small></details>
+<details id="ficha-a-args"><summary><code>args()</code> · Consultar os argumentos de uma função</summary><p>Exemplo</p><pre><code>args(round)</code></pre><p>Resultado</p><pre><code>function (x, digits = 0, ...) 
+NULL</code></pre><p>Passe o nome da função sem executá-la. Para a documentação completa, digite ?round.</p><small>Para retomar o assunto · Capítulo 1</small></details>
+<details id="ficha-a-print"><summary><code>print()</code> · Exibir um resultado explicitamente</summary><p>Exemplo</p><pre><code>print(25 + 15)</code></pre><p>Resultado</p><pre><code>[1] 40</code></pre><p>Útil dentro de laços, onde uma expressão isolada pode não ser exibida.</p><small>Para retomar o assunto · Capítulo 1</small></details>
+<details id="ficha-a-sqrt"><summary><code>sqrt()</code> · Calcular a raiz quadrada</summary><p>Exemplo</p><pre><code>sqrt(c(4, 9, 16))</code></pre><p>Resultado</p><pre><code>[1] 2 3 4</code></pre><p>Cada elemento produz uma raiz. Com números reais negativos, investigue o aviso e o NaN.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-abs"><summary><code>abs()</code> · Medir uma diferença em valor absoluto</summary><p>Exemplo</p><pre><code>abs(c(25, 40, 60) - 40)</code></pre><p>Resultado</p><pre><code>[1] 15  0 20</code></pre><p>A distância perde o sinal. Para saber se houve aumento, preserve a diferença original.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-round"><summary><code>round()</code> · Arredondar ao número de casas escolhido</summary><p>Exemplo</p><pre><code>round(100 * 2/3, digits = 2)</code></pre><p>Resultado</p><pre><code>[1] 66.67</code></pre><p>Arredonde para apresentar. Arredondar durações antes de classificar pode mudar o grupo.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-log"><summary><code>log()</code> · Calcular logaritmos</summary><p>Exemplo</p><pre><code>log(c(1, 10, 100), base = 10)</code></pre><p>Resultado</p><pre><code>[1] 0 1 2</code></pre><p>O padrão é o logaritmo natural. Informe a base quando necessário.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-exp"><summary><code>exp()</code> · Calcular a exponencial</summary><p>Exemplo</p><pre><code>exp(log(40))</code></pre><p>Resultado</p><pre><code>[1] 40</code></pre><p>Para comparar resultados de ponto flutuante, consulte all.equal().</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-paste"><summary><code>paste()</code> · Juntar textos usando um separador</summary><p>Exemplo</p><pre><code>paste(&quot;Ficha&quot;, c(&quot;003&quot;,&quot;006&quot;))</code></pre><p>Resultado</p><pre><code>[1] &quot;Ficha 003&quot; &quot;Ficha 006&quot;</code></pre><p>sep separa argumentos. collapse reúne os elementos do resultado em uma única string.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-paste0"><summary><code>paste0()</code> · Juntar textos sem espaço automático</summary><p>Exemplo</p><pre><code>paste0(c(25, 50), &quot;%&quot;)</code></pre><p>Resultado</p><pre><code>[1] &quot;25%&quot; &quot;50%&quot;</code></pre><p>A saída é texto. Guarde os valores numéricos para cálculos.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-sprintf"><summary><code>sprintf()</code> · Formatar códigos com zeros à esquerda</summary><p>Exemplo</p><pre><code>sprintf(&quot;%03d&quot;, c(1, 30, 120))</code></pre><p>Resultado</p><pre><code>[1] &quot;001&quot; &quot;030&quot; &quot;120&quot;</code></pre><p>Use apenas se a largura da chave for conhecida. Na leitura, prefira preservar o texto original.</p><small>Para retomar o assunto · Capítulo 15</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Vetores, tipos e valores ausentes</div>
+<details id="ficha-a-c"><summary><code>c()</code> · Construir um vetor de tempos</summary><p>Exemplo</p><pre><code>c(25.5, 40, 35)</code></pre><p>Resultado</p><pre><code>[1] 25.5 40.0 35.0</code></pre><p>Ao misturar números e texto, os números podem virar texto.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-seq"><summary><code>seq()</code> · Criar uma sequência com passo escolhido</summary><p>Exemplo</p><pre><code>seq(0, 60, by = 15)</code></pre><p>Resultado</p><pre><code>[1]  0 15 30 45 60</code></pre><p>Use length.out para escolher quantos valores gerar, incluindo as pontas quando possível.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-seq_len"><summary><code>seq_len()</code> · Gerar índices para uma quantidade de repetições</summary><p>Exemplo</p><pre><code>seq_len(0)</code></pre><p>Resultado</p><pre><code>integer(0)</code></pre><p>Para zero repetições a saída é vazia. Compare com 1:0.</p><small>Para retomar o assunto · Capítulo 7</small></details>
+<details id="ficha-a-seq_along"><summary><code>seq_along()</code> · Percorrer posições de um vetor</summary><p>Exemplo</p><pre><code>seq_along(c(25, 30, 40))</code></pre><p>Resultado</p><pre><code>[1] 1 2 3</code></pre><p>Os índices começam em 1. Um vetor vazio produz uma sequência vazia.</p><small>Para retomar o assunto · Capítulo 7</small></details>
+<details id="ficha-a-rep"><summary><code>rep()</code> · Repetir valores ou grupos</summary><p>Exemplo</p><pre><code>rep(c(&quot;Ida&quot;,&quot;Volta&quot;), each = 2)</code></pre><p>Resultado</p><pre><code>[1] &quot;Ida&quot;   &quot;Ida&quot;   &quot;Volta&quot; &quot;Volta&quot;</code></pre><p>each repete cada elemento. times repete o vetor completo quando recebe um único número.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-numeric"><summary><code>numeric()</code> · Reservar espaço para resultados numéricos</summary><p>Exemplo</p><pre><code>numeric(3)</code></pre><p>Resultado</p><pre><code>[1] 0 0 0</code></pre><p>As posições começam com zero. Use rep(NA_real_, 3) para marcar valores ainda desconhecidos.</p><small>Para retomar o assunto · Capítulo 7</small></details>
+<details id="ficha-a-length"><summary><code>length()</code> · Contar elementos, inclusive ausências</summary><p>Exemplo</p><pre><code>length(c(25, NA, 40))</code></pre><p>Resultado</p><pre><code>[1] 3</code></pre><p>Em um data frame, length conta colunas. Para linhas, use nrow().</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-typeof"><summary><code>typeof()</code> · Inspecionar o tipo de armazenamento</summary><p>Exemplo</p><pre><code>typeof(3L)</code></pre><p>Resultado</p><pre><code>[1] &quot;integer&quot;</code></pre><p>Compare com typeof(3). Um fator pode ter armazenamento inteiro e classe factor.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-class"><summary><code>class()</code> · Identificar a classe de um objeto</summary><p>Exemplo</p><pre><code>class(as.Date(&quot;2027-04-03&quot;))</code></pre><p>Resultado</p><pre><code>[1] &quot;Date&quot;</code></pre><p>A classe orienta o comportamento de várias funções, inclusive print().</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-is.numeric"><summary><code>is.numeric()</code> · Verificar se um vetor é numérico</summary><p>Exemplo</p><pre><code>is.numeric(c(&quot;25&quot;,&quot;40&quot;))</code></pre><p>Resultado</p><pre><code>[1] FALSE</code></pre><p>Dígitos entre aspas são texto. A função apenas testa o objeto.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-as.numeric"><summary><code>as.numeric()</code> · Converter texto em número</summary><p>Exemplo</p><pre><code>as.numeric(c(&quot;25.5&quot;,&quot;40&quot;))</code></pre><p>Resultado</p><pre><code>[1] 25.5 40.0</code></pre><p>Em fatores, passe antes por as.character(). A vírgula decimal exige tratamento.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-as.character"><summary><code>as.character()</code> · Recuperar os rótulos de um fator</summary><p>Exemplo</p><pre><code>as.character(factor(c(&quot;40&quot;,&quot;25&quot;)))</code></pre><p>Resultado</p><pre><code>[1] &quot;40&quot; &quot;25&quot;</code></pre><p>Preserve identificadores como texto para manter zeros à esquerda.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-is.na"><summary><code>is.na()</code> · Localizar dados ausentes</summary><p>Exemplo</p><pre><code>is.na(c(0, NA, NaN, 40))</code></pre><p>Resultado</p><pre><code>[1] FALSE  TRUE  TRUE FALSE</code></pre><p>Use is.na(x) em vez de x == NA. NaN também é identificado.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-is.nan"><summary><code>is.nan()</code> · Distinguir resultado numérico indefinido</summary><p>Exemplo</p><pre><code>is.nan(c(NA_real_, NaN, 0))</code></pre><p>Resultado</p><pre><code>[1] FALSE  TRUE FALSE</code></pre><p>Compare com is.na(). A média de um vetor numérico vazio é NaN.</p><small>Para retomar o assunto · Capítulo 6</small></details>
+<details id="ficha-a-is.finite"><summary><code>is.finite()</code> · Reter números finitos</summary><p>Exemplo</p><pre><code>is.finite(c(0, Inf, -Inf, NA, NaN))</code></pre><p>Resultado</p><pre><code>[1]  TRUE FALSE FALSE FALSE FALSE</code></pre><p>Zero é finito. Exigir duração positiva é outra condição.</p><small>Para retomar o assunto · Capítulo 8</small></details>
+<details id="ficha-a-is.null"><summary><code>is.null()</code> · Testar se um objeto é NULL</summary><p>Exemplo</p><pre><code>is.null(numeric(0))</code></pre><p>Resultado</p><pre><code>[1] FALSE</code></pre><p>Um vetor vazio tem tipo e comprimento zero. NULL representa outra situação.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-anyNA"><summary><code>anyNA()</code> · Verificar se existe alguma ausência</summary><p>Exemplo</p><pre><code>anyNA(c(25, NA, 40))</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>Para saber quantas existem, use sum(is.na(x)).</p><small>Para retomar o assunto · Capítulo 3</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Seleção, ordenação e decisões</div>
+<details id="ficha-a-which"><summary><code>which()</code> · Localizar posições que satisfazem uma condição</summary><p>Exemplo</p><pre><code>which(c(25, 40, NA, 50) &gt;= 40)</code></pre><p>Resultado</p><pre><code>[1] 2 4</code></pre><p>A saída contém posições verdadeiras. Para obter os tempos, use x[which(x >= 40)].</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-which.max"><summary><code>which.max()</code> · Localizar a posição do primeiro máximo</summary><p>Exemplo</p><pre><code>which.max(c(20, 50, 50))</code></pre><p>Resultado</p><pre><code>[1] 2</code></pre><p>Para recuperar todos os empates em um vetor sem ausências, use which(x == max(x)).</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-which.min"><summary><code>which.min()</code> · Localizar a posição do primeiro mínimo</summary><p>Exemplo</p><pre><code>which.min(c(25, 10, 10))</code></pre><p>Resultado</p><pre><code>[1] 2</code></pre><p>A posição pode mudar ao ordenar os registros.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-sort"><summary><code>sort()</code> · Ordenar os próprios valores</summary><p>Exemplo</p><pre><code>sort(c(40, NA, 25), na.last = TRUE)</code></pre><p>Resultado</p><pre><code>[1] 25 40 NA</code></pre><p>Por padrão sort remove ausências. Defina na.last se precisar preservá-las.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-order"><summary><code>order()</code> · Obter a ordem para reorganizar linhas</summary><p>Exemplo</p><pre><code>order(c(40, 25, 30))</code></pre><p>Resultado</p><pre><code>[1] 2 3 1</code></pre><p>Em uma tabela, use d[order(d$minutos), ] para manter os campos de cada ficha juntos.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-unique"><summary><code>unique()</code> · Listar valores distintos</summary><p>Exemplo</p><pre><code>unique(c(&quot;Sul&quot;,&quot;Norte&quot;,&quot;Sul&quot;))</code></pre><p>Resultado</p><pre><code>[1] &quot;Sul&quot;   &quot;Norte&quot;</code></pre><p>A primeira ocorrência é preservada. Investigue repetições antes de removê-las.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-duplicated"><summary><code>duplicated()</code> · Marcar ocorrências repetidas</summary><p>Exemplo</p><pre><code>duplicated(c(&quot;003&quot;,&quot;006&quot;,&quot;003&quot;))</code></pre><p>Resultado</p><pre><code>[1] FALSE FALSE  TRUE</code></pre><p>A primeira ocorrência não é marcada na busca padrão.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-match"><summary><code>match()</code> · Localizar uma chave em outra sequência</summary><p>Exemplo</p><pre><code>match(c(&quot;006&quot;,&quot;012&quot;), c(&quot;003&quot;,&quot;006&quot;))</code></pre><p>Resultado</p><pre><code>[1]  2 NA</code></pre><p>Devolve a primeira posição encontrada e NA para uma chave ausente.</p><small>Para retomar o assunto · Capítulo 15</small></details>
+<details id="ficha-a-setequal"><summary><code>setequal()</code> · Comparar conjuntos ignorando ordem e repetições</summary><p>Exemplo</p><pre><code>setequal(c(1,2), c(2,1,1))</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>Se a quantidade de repetições importa, compare vetores ordenados.</p><small>Para retomar o assunto · Capítulo 15</small></details>
+<details id="ficha-a-any"><summary><code>any()</code> · Saber se pelo menos uma condição é verdadeira</summary><p>Exemplo</p><pre><code>any(c(25, 50, 30) &gt;= 40)</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>Sem valores verdadeiros, uma ausência pode deixar a resposta indefinida.</p><small>Para retomar o assunto · Capítulo 6</small></details>
+<details id="ficha-a-all"><summary><code>all()</code> · Saber se todas as condições são verdadeiras</summary><p>Exemplo</p><pre><code>all(c(25, 50, 30) &gt; 0)</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>all(logical(0)) é TRUE. Teste o comprimento se exigir observações.</p><small>Para retomar o assunto · Capítulo 6</small></details>
+<details id="ficha-a-ifelse"><summary><code>ifelse()</code> · Classificar cada elemento de um vetor</summary><p>Exemplo</p><pre><code>ifelse(c(25, 40, NA) &gt;= 40, &quot;longa&quot;, &quot;curta&quot;)</code></pre><p>Resultado</p><pre><code>[1] &quot;curta&quot; &quot;longa&quot; NA</code></pre><p>Um teste ausente gera resultado ausente. Para uma decisão única de fluxo, use if.</p><small>Para retomar o assunto · Capítulo 6</small></details>
+<details id="ficha-a-isTRUE"><summary><code>isTRUE()</code> · Exigir uma única resposta verdadeira</summary><p>Exemplo</p><pre><code>isTRUE(NA)</code></pre><p>Resultado</p><pre><code>[1] FALSE</code></pre><p>Uma condição desconhecida não confirma a hipótese. Registre ausências quando necessário.</p><small>Para retomar o assunto · Capítulo 6</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Matrizes, tabelas e listas</div>
+<details id="ficha-a-matrix"><summary><code>matrix()</code> · Distribuir valores em linhas e colunas</summary><p>Exemplo</p><pre><code>matrix(c(25,30,40,35,55,60), nrow = 3)</code></pre><p>Resultado</p><pre><code>[,1] [,2]
+[1,]   25   35
+[2,]   30   55
+[3,]   40   60</code></pre><p>O preenchimento padrão avança pelas linhas de cada coluna. Use byrow = TRUE para preencher por linha.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-array"><summary><code>array()</code> · Organizar valores em várias dimensões</summary><p>Exemplo</p><pre><code>dim(array(1:12, dim = c(3,2,2)))</code></pre><p>Resultado</p><pre><code>[1] 3 2 2</code></pre><p>A terceira dimensão pode indicar o dia da medição.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-dim"><summary><code>dim()</code> · Consultar dimensões</summary><p>Exemplo</p><pre><code>dim(matrix(1:6, nrow = 3))</code></pre><p>Resultado</p><pre><code>[1] 3 2</code></pre><p>A primeira dimensão é o número de linhas. Vetores simples normalmente têm dim igual a NULL.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-nrow"><summary><code>nrow()</code> · Contar linhas</summary><p>Exemplo</p><pre><code>nrow(data.frame(id = 1:3, tempo = c(25,40,50)))</code></pre><p>Resultado</p><pre><code>[1] 3</code></pre><p>Conte linhas válidas separadamente quando houver critérios de inclusão.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-ncol"><summary><code>ncol()</code> · Contar colunas</summary><p>Exemplo</p><pre><code>ncol(matrix(1:6, nrow = 3))</code></pre><p>Resultado</p><pre><code>[1] 2</code></pre><p>O número de variáveis pode diferir do número de observações.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-cbind"><summary><code>cbind()</code> · Juntar colunas lado a lado</summary><p>Exemplo</p><pre><code>cbind(ida = c(25,30), volta = c(35,55))</code></pre><p>Resultado</p><pre><code>ida volta
+[1,]  25    35
+[2,]  30    55</code></pre><p>A união é por posição. Confira a ordem das fichas.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-rbind"><summary><code>rbind()</code> · Empilhar linhas</summary><p>Exemplo</p><pre><code>rbind(c(25,35), c(30,55))</code></pre><p>Resultado</p><pre><code>[,1] [,2]
+[1,]   25   35
+[2,]   30   55</code></pre><p>Em data frames, confira nomes e tipos das colunas.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-t"><summary><code>t()</code> · Transpor linhas e colunas</summary><p>Exemplo</p><pre><code>t(matrix(1:6, nrow = 3))</code></pre><p>Resultado</p><pre><code>[,1] [,2] [,3]
+[1,]    1    2    3
+[2,]    4    5    6</code></pre><p>Transpor uma matriz pronta e alterar byrow na construção são operações diferentes.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-rowSums"><summary><code>rowSums()</code> · Somar ida e volta por ficha</summary><p>Exemplo</p><pre><code>rowSums(cbind(c(25,30,40), c(35,55,60)))</code></pre><p>Resultado</p><pre><code>[1]  60  85 100</code></pre><p>Cada linha produz um total. Com na.rm = TRUE, uma linha toda ausente pode virar zero.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-colSums"><summary><code>colSums()</code> · Somar tempos por sentido</summary><p>Exemplo</p><pre><code>colSums(cbind(ida=c(25,30,40), volta=c(35,55,60)))</code></pre><p>Resultado</p><pre><code>ida volta 
+   95   150</code></pre><p>Cada coluna produz um total. Verifique se as colunas representam os grupos desejados.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-rowMeans"><summary><code>rowMeans()</code> · Calcular médias por linha</summary><p>Exemplo</p><pre><code>rowMeans(cbind(c(25,30), c(35,55)))</code></pre><p>Resultado</p><pre><code>[1] 30.0 42.5</code></pre><p>Cada ficha recebe uma média. Confirme se as medidas têm a mesma unidade.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-colMeans"><summary><code>colMeans()</code> · Calcular médias por coluna</summary><p>Exemplo</p><pre><code>colMeans(cbind(ida=c(25,30), volta=c(35,55)))</code></pre><p>Resultado</p><pre><code>ida volta 
+ 27.5  45.0</code></pre><p>Cada sentido recebe uma média. O denominador pode variar com na.rm = TRUE.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-data.frame"><summary><code>data.frame()</code> · Construir uma tabela com colunas de tipos diferentes</summary><p>Exemplo</p><pre><code>data.frame(ficha=c(&quot;001&quot;,&quot;003&quot;), minutos=c(25.5,40))</code></pre><p>Resultado</p><pre><code>ficha minutos
+1   001    25.5
+2   003    40.0</code></pre><p>Cada linha deve representar a mesma unidade de observação.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-list"><summary><code>list()</code> · Reunir objetos de comprimentos diferentes</summary><p>Exemplo</p><pre><code>list(rota = &quot;Sul&quot;, tempos = c(35,50))</code></pre><p>Resultado</p><pre><code>$rota
+[1] &quot;Sul&quot;
+
+$tempos
+[1] 35 50</code></pre><p>Use [[ ]] para extrair o conteúdo de um elemento e [ ] para manter uma sublista.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-names"><summary><code>names()</code> · Consultar nomes de componentes</summary><p>Exemplo</p><pre><code>names(list(rota = &quot;Sul&quot;, tempos = c(35,50)))</code></pre><p>Resultado</p><pre><code>[1] &quot;rota&quot;   &quot;tempos&quot;</code></pre><p>Consulte os nomes reais antes de escrever um acesso com $.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-str"><summary><code>str()</code> · Examinar estrutura, tipos e exemplos de valores</summary><p>Exemplo</p><pre><code>str(data.frame(id=&quot;003&quot;, minutos=40))</code></pre><p>Resultado</p><pre><code>&#x27;data.frame&#x27;:	1 obs. of  2 variables:
+ $ id     : chr &quot;003&quot;
+ $ minutos: num 40</code></pre><p>É uma boa primeira inspeção depois de importar um arquivo.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-factor"><summary><code>factor()</code> · Definir categorias e sua ordem de apresentação</summary><p>Exemplo</p><pre><code>factor(c(&quot;tarde&quot;,&quot;manha&quot;), levels=c(&quot;manha&quot;,&quot;tarde&quot;))</code></pre><p>Resultado</p><pre><code>[1] tarde manha
+Levels: manha tarde</code></pre><p>Níveis não observados podem ser importantes para mostrar categorias vazias.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-levels"><summary><code>levels()</code> · Consultar níveis possíveis de uma variável categórica</summary><p>Exemplo</p><pre><code>levels(factor(&quot;Sul&quot;, levels=c(&quot;Norte&quot;,&quot;Sul&quot;)))</code></pre><p>Resultado</p><pre><code>[1] &quot;Norte&quot; &quot;Sul&quot;</code></pre><p>Um nível pode existir mesmo sem ter sido observado.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-unlist"><summary><code>unlist()</code> · Simplificar uma lista para um vetor</summary><p>Exemplo</p><pre><code>unlist(list(40, NULL, 50))</code></pre><p>Resultado</p><pre><code>[1] 40 50</code></pre><p>O elemento NULL desaparece. Confira se isso afeta a posição das fichas.</p><small>Para retomar o assunto · Capítulo 9</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Estatística e resumos por grupo</div>
+<details id="ficha-a-sum"><summary><code>sum()</code> · Somar valores ou contar condições verdadeiras</summary><p>Exemplo</p><pre><code>sum(c(25,40,NA,50) &gt;= 40, na.rm = TRUE)</code></pre><p>Resultado</p><pre><code>[1] 2</code></pre><p>TRUE contribui com 1. Se quiser a proporção, confira também o denominador.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-mean"><summary><code>mean()</code> · Calcular a média aritmética</summary><p>Exemplo</p><pre><code>mean(c(25,40,NA,55), na.rm = TRUE)</code></pre><p>Resultado</p><pre><code>[1] 40</code></pre><p>A exclusão das ausências muda a base da média. Informe quantos dados entraram.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-median"><summary><code>median()</code> · Calcular a mediana</summary><p>Exemplo</p><pre><code>median(c(25,40,35,120))</code></pre><p>Resultado</p><pre><code>[1] 37.5</code></pre><p>Com quatro valores, a mediana é a média dos dois valores centrais após ordenar.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-min"><summary><code>min()</code> · Obter o menor valor</summary><p>Exemplo</p><pre><code>min(c(25,40,35))</code></pre><p>Resultado</p><pre><code>[1] 25</code></pre><p>Para localizar a posição, consulte which.min().</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-max"><summary><code>max()</code> · Obter o maior valor</summary><p>Exemplo</p><pre><code>max(c(25,40,35))</code></pre><p>Resultado</p><pre><code>[1] 40</code></pre><p>Verifique se há dados observados antes de remover ausências.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-range"><summary><code>range()</code> · Obter mínimo e máximo</summary><p>Exemplo</p><pre><code>range(c(25,40,35,120))</code></pre><p>Resultado</p><pre><code>[1]  25 120</code></pre><p>A amplitude total é a diferença entre os extremos.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-diff"><summary><code>diff()</code> · Calcular diferenças consecutivas</summary><p>Exemplo</p><pre><code>diff(c(25,40,35))</code></pre><p>Resultado</p><pre><code>[1] 15 -5</code></pre><p>A ordem importa. Para amplitude total, use diff(range(x)).</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-cumsum"><summary><code>cumsum()</code> · Calcular totais acumulados</summary><p>Exemplo</p><pre><code>cumsum(c(25,30,40))</code></pre><p>Resultado</p><pre><code>[1] 25 55 95</code></pre><p>Cada posição soma os valores até ela. Uma ausência afeta os acumulados seguintes.</p><small>Para retomar o assunto · Capítulo 7</small></details>
+<details id="ficha-a-sd"><summary><code>sd()</code> · Calcular o desvio padrão amostral</summary><p>Exemplo</p><pre><code>sd(c(20,30,40))</code></pre><p>Resultado</p><pre><code>[1] 10</code></pre><p>O cálculo usa n menos 1 no denominador da variância. Uma observação é insuficiente.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-var"><summary><code>var()</code> · Calcular a variância amostral</summary><p>Exemplo</p><pre><code>var(c(20,30,40))</code></pre><p>Resultado</p><pre><code>[1] 100</code></pre><p>Se a duração é medida em minutos, a variância é medida em minutos quadrados.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-quantile"><summary><code>quantile()</code> · Calcular quartis e percentis</summary><p>Exemplo</p><pre><code>quantile(c(10,20,30,40,50), probs=c(.25,.5,.75))</code></pre><p>Resultado</p><pre><code>25% 50% 75% 
+ 20  30  40</code></pre><p>O método padrão é type = 7. Compare convenções antes de confrontar resultados de livros.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-summary"><summary><code>summary()</code> · Obter um resumo inicial</summary><p>Exemplo</p><pre><code>summary(c(10,20,30,40,50,NA))</code></pre><p>Resultado</p><pre><code>Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA&#x27;s 
+     10      20      30      30      40      50       1</code></pre><p>O resumo depende da classe do objeto. Examine str() quando a saída surpreender.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-table"><summary><code>table()</code> · Contar frequências por categoria</summary><p>Exemplo</p><pre><code>table(c(&quot;Sul&quot;,&quot;Norte&quot;,&quot;Sul&quot;,NA), useNA=&quot;ifany&quot;)</code></pre><p>Resultado</p><pre><code>Norte   Sul  &lt;NA&gt; 
+    1     2     1</code></pre><p>Por padrão as ausências ficam fora. Explique a base da tabela.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-prop.table"><summary><code>prop.table()</code> · Converter contagens em proporções</summary><p>Exemplo</p><pre><code>prop.table(table(c(&quot;Sul&quot;,&quot;Norte&quot;,&quot;Sul&quot;,&quot;Norte&quot;)))</code></pre><p>Resultado</p><pre><code>Norte   Sul 
+  0.5   0.5</code></pre><p>Em tabelas de duas entradas, margin = 1 usa totais de linha e margin = 2 usa totais de coluna.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-tapply"><summary><code>tapply()</code> · Resumir um vetor por grupo</summary><p>Exemplo</p><pre><code>tapply(c(25,40,35), c(&quot;Norte&quot;,&quot;Norte&quot;,&quot;Sul&quot;), mean)</code></pre><p>Resultado</p><pre><code>Norte   Sul 
+ 32.5  35.0</code></pre><p>O segundo argumento indica os grupos. Confira seus tamanhos antes de combinar médias.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-aggregate"><summary><code>aggregate()</code> · Construir tabela de resumos por grupo</summary><p>Exemplo</p><pre><code>aggregate(minutos ~ rota, data.frame(minutos=c(25,40,35), rota=c(&quot;N&quot;,&quot;N&quot;,&quot;S&quot;)), mean)</code></pre><p>Resultado</p><pre><code>rota minutos
+1    N    32.5
+2    S    35.0</code></pre><p>A interface de fórmula pode excluir linhas incompletas antes do cálculo.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-apply"><summary><code>apply()</code> · Aplicar uma função por linha ou coluna</summary><p>Exemplo</p><pre><code>apply(matrix(1:6, nrow=3), 2, max)</code></pre><p>Resultado</p><pre><code>[1] 3 6</code></pre><p>Use 1 para linhas e 2 para colunas. Uma tabela mista pode ser convertida em matriz de texto.</p><small>Para retomar o assunto · Capítulo 9</small></details>
+<details id="ficha-a-lapply"><summary><code>lapply()</code> · Aplicar uma função e manter uma lista</summary><p>Exemplo</p><pre><code>lapply(list(c(25,35), c(40,50)), mean)</code></pre><p>Resultado</p><pre><code>[[1]]
+[1] 30
+
+[[2]]
+[1] 45</code></pre><p>Preserva um elemento de saída por entrada, inclusive com resultados de tamanhos diferentes.</p><small>Para retomar o assunto · Capítulo 9</small></details>
+<details id="ficha-a-sapply"><summary><code>sapply()</code> · Aplicar e simplificar quando possível</summary><p>Exemplo</p><pre><code>sapply(list(c(25,35), c(40,50)), mean)</code></pre><p>Resultado</p><pre><code>[1] 30 45</code></pre><p>A estrutura pode mudar conforme a saída. Para exigir um formato, use vapply().</p><small>Para retomar o assunto · Capítulo 9</small></details>
+<details id="ficha-a-vapply"><summary><code>vapply()</code> · Exigir um resultado com formato previsto</summary><p>Exemplo</p><pre><code>vapply(list(c(25,35),c(40,50)), mean, numeric(1))</code></pre><p>Resultado</p><pre><code>[1] 30 45</code></pre><p>numeric(1) especifica um número por grupo. Um resultado de tamanho errado gera erro.</p><small>Para retomar o assunto · Capítulo 9</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Simulação e reprodutibilidade</div>
+<details id="ficha-a-set.seed"><summary><code>set.seed()</code> · Reproduzir uma sequência pseudoaleatória</summary><p>Exemplo</p><pre><code>local({set.seed(45); a &lt;- runif(3); set.seed(45); identical(a, runif(3))})</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>Fixe a semente antes da simulação. Repeti-la dentro de cada rodada pode gerar cópias da mesma amostra.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-sample"><summary><code>sample()</code> · Sortear elementos com ou sem reposição</summary><p>Exemplo</p><pre><code>local({set.seed(45); sample(1:6, size=8, replace=TRUE)})</code></pre><p>Resultado</p><pre><code>[1] 5 3 6 2 3 3 3 5</code></pre><p>Para simular oito lançamentos de dado, permita repetições. Um único número positivo como entrada pode indicar o limite do sorteio.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-runif"><summary><code>runif()</code> · Gerar números uniformes</summary><p>Exemplo</p><pre><code>local({set.seed(45); round(runif(3, min=0, max=10), 2)})</code></pre><p>Resultado</p><pre><code>[1] 6.33 3.18 2.41</code></pre><p>O primeiro argumento determina quantos valores gerar. min e max fixam os extremos.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-rnorm"><summary><code>rnorm()</code> · Simular valores de uma distribuição normal</summary><p>Exemplo</p><pre><code>local({set.seed(45); round(rnorm(3, mean=40, sd=5), 2)})</code></pre><p>Resultado</p><pre><code>[1] 41.70 36.48 38.10</code></pre><p>sd recebe o desvio padrão. A distribuição admite valores negativos.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-rbinom"><summary><code>rbinom()</code> · Simular contagens de sucessos</summary><p>Exemplo</p><pre><code>local({set.seed(45); rbinom(4, size=10, prob=0.3)})</code></pre><p>Resultado</p><pre><code>[1] 3 2 2 2</code></pre><p>Aqui são quatro experimentos com dez tentativas cada e probabilidade 0,3 por tentativa.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-replicate"><summary><code>replicate()</code> · Repetir um experimento aleatório</summary><p>Exemplo</p><pre><code>local({set.seed(45); replicate(4, sum(sample(1:6, 2, replace=TRUE)))})</code></pre><p>Resultado</p><pre><code>[1] 8 8 6 8</code></pre><p>A expressão é avaliada novamente a cada rodada. rep repetiria o resultado já calculado.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Importação e preparação</div>
+<details id="ficha-a-read.csv2"><summary><code>read.csv2()</code> · Ler tabela com ponto e vírgula e vírgula decimal</summary><p>Exemplo</p><pre><code>read.csv2(text=&quot;ficha;minutos\n001;25,5&quot;, colClasses=c(&quot;character&quot;,&quot;numeric&quot;))</code></pre><p>Resultado</p><pre><code>ficha minutos
+1   001    25.5</code></pre><p>Substitua text pela indicação file com o caminho do arquivo real. Preserve o código como texto.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-read.csv"><summary><code>read.csv()</code> · Ler tabela com vírgula e ponto decimal</summary><p>Exemplo</p><pre><code>read.csv(text=&quot;rota,minutos\nSul,25.5&quot;)</code></pre><p>Resultado</p><pre><code>rota minutos
+1  Sul    25.5</code></pre><p>Compare com read.csv2(). Observe os separadores no arquivo bruto antes de escolher.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-read.table"><summary><code>read.table()</code> · Escolher separador e tratamento de ausências</summary><p>Exemplo</p><pre><code>read.table(text=&quot;id/min\nA/25\nB/ND&quot;, header=TRUE, sep=&quot;/&quot;, na.strings=&quot;ND&quot;)</code></pre><p>Resultado</p><pre><code>id min
+1  A  25
+2  B  NA</code></pre><p>Defina explicitamente cabeçalho, separador, decimal e códigos de ausência.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-write.csv2"><summary><code>write.csv2()</code> · Exportar tabela com vírgula decimal</summary><p>Exemplo</p><pre><code>write.csv2(data.frame(ficha=&quot;001&quot;, minutos=25.5), file=&quot;&quot;, row.names=FALSE)</code></pre><p>Resultado</p><pre><code>&quot;ficha&quot;;&quot;minutos&quot;
+&quot;001&quot;;25,5</code></pre><p>file vazio mostra o conteúdo no console. Para gravar, informe um caminho novo e confira antes de sobrescrever.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-head"><summary><code>head()</code> · Inspecionar as primeiras linhas ou posições</summary><p>Exemplo</p><pre><code>head(c(25,40,35,120), 2)</code></pre><p>Resultado</p><pre><code>[1] 25 40</code></pre><p>Uma amostra do início ajuda a conferir a leitura, mas pode esconder problemas mais adiante.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-tail"><summary><code>tail()</code> · Inspecionar o fim de uma sequência</summary><p>Exemplo</p><pre><code>tail(c(25,40,35,120), 2)</code></pre><p>Resultado</p><pre><code>[1]  35 120</code></pre><p>Útil para localizar rodapés em arquivos importados.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-trimws"><summary><code>trimws()</code> · Remover espaços nas extremidades</summary><p>Exemplo</p><pre><code>trimws(c(&quot; Norte&quot;, &quot;Sul &quot;))</code></pre><p>Resultado</p><pre><code>[1] &quot;Norte&quot; &quot;Sul&quot;</code></pre><p>Não elimina espaços internos. Revise as categorias depois da limpeza.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-tolower"><summary><code>tolower()</code> · Padronizar texto em minúsculas</summary><p>Exemplo</p><pre><code>tolower(c(&quot;NORTE&quot;,&quot;Sul&quot;))</code></pre><p>Resultado</p><pre><code>[1] &quot;norte&quot; &quot;sul&quot;</code></pre><p>Preserve a coluna original para conferir recodificações.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-sub"><summary><code>sub()</code> · Substituir a primeira ocorrência de um padrão</summary><p>Exemplo</p><pre><code>as.numeric(sub(&quot;,&quot;, &quot;.&quot;, c(&quot;25,5&quot;,&quot;40&quot;), fixed=TRUE))</code></pre><p>Resultado</p><pre><code>[1] 25.5 40.0</code></pre><p>Exemplo sem separador de milhares. Prefira configurar dec na leitura do arquivo.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-as.Date"><summary><code>as.Date()</code> · Converter texto em data</summary><p>Exemplo</p><pre><code>as.Date(&quot;03/04/2027&quot;, format=&quot;%d/%m/%Y&quot;)</code></pre><p>Resultado</p><pre><code>[1] &quot;2027-04-03&quot;</code></pre><p>Confira dia e mês em datas ambíguas. A exibição usual segue ano, mês e dia.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-format"><summary><code>format()</code> · Exibir uma data em outro formato</summary><p>Exemplo</p><pre><code>format(as.Date(&quot;2027-04-03&quot;), &quot;%d/%m/%Y&quot;)</code></pre><p>Resultado</p><pre><code>[1] &quot;03/04/2027&quot;</code></pre><p>O resultado é texto. Preserve a data original para calcular intervalos.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-file.path"><summary><code>file.path()</code> · Montar caminhos com os componentes da pasta</summary><p>Exemplo</p><pre><code>file.path(&quot;dados&quot;, &quot;cap16&quot;, &quot;viagens.csv&quot;)</code></pre><p>Resultado</p><pre><code>[1] &quot;dados/cap16/viagens.csv&quot;</code></pre><p>Construir o caminho não garante que o arquivo exista. Confira com file.exists().</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-subset"><summary><code>subset()</code> · Filtrar linhas e escolher colunas</summary><p>Exemplo</p><pre><code>subset(data.frame(id=1:3, x=c(25,40,50)), x&gt;=40, select=id)</code></pre><p>Resultado</p><pre><code>id
+2  2
+3  3</code></pre><p>Para funções com nomes de colunas dinâmicos, considere a indexação com colchetes.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-merge"><summary><code>merge()</code> · Cruzar tabelas por chave</summary><p>Exemplo</p><pre><code>merge(data.frame(id=c(1,2)), data.frame(id=2, rota=&quot;Sul&quot;), by=&quot;id&quot;, all.x=TRUE)</code></pre><p>Resultado</p><pre><code>id rota
+1  1 &lt;NA&gt;
+2  2  Sul</code></pre><p>all.x mantém as chaves da primeira tabela. Chaves repetidas podem multiplicar linhas.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-complete.cases"><summary><code>complete.cases()</code> · Identificar linhas sem ausências</summary><p>Exemplo</p><pre><code>complete.cases(data.frame(x=c(1,NA), y=c(2,3)))</code></pre><p>Resultado</p><pre><code>[1]  TRUE FALSE</code></pre><p>Restrinja o teste às colunas exigidas pela análise para evitar exclusões desnecessárias.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Verificação e depuração</div>
+<details id="ficha-a-formals"><summary><code>formals()</code> · Examinar parâmetros e valores padrão</summary><p>Exemplo</p><pre><code>formals(function(x, corte=40) x &gt;= corte)</code></pre><p>Resultado</p><pre><code>$x
+
+
+$corte
+[1] 40</code></pre><p>Mostra a declaração dos argumentos. Para entender o cálculo, examine o corpo.</p><small>Para retomar o assunto · Capítulo 8</small></details>
+<details id="ficha-a-body"><summary><code>body()</code> · Inspecionar o corpo de uma função</summary><p>Exemplo</p><pre><code>body(function(x) sum(x) / length(x))</code></pre><p>Resultado</p><pre><code>sum(x)/length(x)</code></pre><p>Uma função curta ainda pode precisar tratar entradas vazias.</p><small>Para retomar o assunto · Capítulo 8</small></details>
+<details id="ficha-a-stopifnot"><summary><code>stopifnot()</code> · Interromper ao detectar uma condição falsa</summary><p>Exemplo</p><pre><code>local({x &lt;- c(25,40); stopifnot(all(x&gt;0)); sum(x)})</code></pre><p>Resultado</p><pre><code>[1] 65</code></pre><p>Troque 25 por zero e antecipe onde a execução será interrompida.</p><small>Para retomar o assunto · Capítulo 8</small></details>
+<details id="ficha-a-identical"><summary><code>identical()</code> · Comparar objetos de modo estrito</summary><p>Exemplo</p><pre><code>identical(1L, 1)</code></pre><p>Resultado</p><pre><code>[1] FALSE</code></pre><p>A classe de armazenamento importa. Um inteiro e um double podem ter o mesmo valor.</p><small>Para retomar o assunto · Capítulo 15</small></details>
+<details id="ficha-a-all.equal"><summary><code>all.equal()</code> · Comparar resultados numéricos com tolerância</summary><p>Exemplo</p><pre><code>isTRUE(all.equal(0.1 + 0.2, 0.3))</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>Quando encontra diferenças, all.equal pode devolver texto explicativo. Envolva com isTRUE em decisões.</p><small>Para retomar o assunto · Capítulo 16</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Gráficos em R base</div>
+<details id="ficha-a-plot"><summary><code>plot()</code> · Relacionar duas variáveis quantitativas</summary><p>Exemplo</p><pre><code>plot(c(5,10,5,20,15,0), c(25.5,40,35,120,50,30), xlab=&quot;Espera (min)&quot;, ylab=&quot;Total (min)&quot;, pch=19, col=&quot;#16635f&quot;)</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/plot.png" alt="Relacionar duas variáveis quantitativas. Cada ponto é uma viagem. O tempo total já inclui a espera, o que importa para a interpretação." width="880" height="520"><p>Cada ponto é uma viagem. O tempo total já inclui a espera, o que importa para a interpretação.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-barplot"><summary><code>barplot()</code> · Comparar contagens por categoria</summary><p>Exemplo</p><pre><code>barplot(c(Norte=4,Sul=2), ylab=&quot;Viagens&quot;, col=&quot;#16635f&quot;)</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/barplot.png" alt="Comparar contagens por categoria. As alturas são fornecidas à função. Para dados individuais, obtenha as contagens com table()." width="880" height="520"><p>As alturas são fornecidas à função. Para dados individuais, obtenha as contagens com table().</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-hist"><summary><code>hist()</code> · Examinar a distribuição de tempos</summary><p>Exemplo</p><pre><code>hist(c(25.5,40,35,120,50,30), breaks=seq(0,120,20), main=&quot;Duração&quot;, xlab=&quot;Minutos&quot;, ylab=&quot;Frequência&quot;, col=&quot;#87bcb0&quot;)</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/hist.png" alt="Examinar a distribuição de tempos. Por padrão, os intervalos são fechados à direita. Confira onde o valor 40 entra." width="880" height="520"><p>Por padrão, os intervalos são fechados à direita. Confira onde o valor 40 entra.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-boxplot"><summary><code>boxplot()</code> · Comparar distribuições de dois grupos</summary><p>Exemplo</p><pre><code>boxplot(list(Norte=c(25.5,40,120,30), Sul=c(35,50)), ylab=&quot;Minutos&quot;, col=&quot;#87bcb0&quot;)</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/boxplot.png" alt="Comparar distribuições de dois grupos. Com poucos registros, confira também os valores individuais. Um ponto isolado merece investigação." width="880" height="520"><p>Com poucos registros, confira também os valores individuais. Um ponto isolado merece investigação.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-points"><summary><code>points()</code> · Acrescentar pontos a um gráfico aberto</summary><p>Exemplo</p><pre><code>{plot(1:4, c(25,40,35,120), xlab=&quot;Viagem&quot;, ylab=&quot;Minutos&quot;); points(4,120,pch=19,col=&quot;#a85419&quot;,cex=2)}</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/points.png" alt="Acrescentar pontos a um gráfico aberto. Use o mesmo sistema de coordenadas. A área de desenho não se amplia automaticamente." width="880" height="520"><p>Use o mesmo sistema de coordenadas. A área de desenho não se amplia automaticamente.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-abline"><summary><code>abline()</code> · Marcar um corte horizontal no gráfico</summary><p>Exemplo</p><pre><code>{plot(1:4, c(25,40,35,120), xlab=&quot;Viagem&quot;, ylab=&quot;Minutos&quot;); abline(h=40,col=&quot;#a85419&quot;,lwd=2,lty=2)}</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/abline.png" alt="Marcar um corte horizontal no gráfico. h indica uma altura no eixo vertical. Para uma linha vertical, informe v." width="880" height="520"><p>h indica uma altura no eixo vertical. Para uma linha vertical, informe v.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+</div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('guiaA'),busca=root.querySelector('.buscaA'),campo=busca.querySelector('input'),tema=busca.querySelector('select'),saida=busca.querySelector('output');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const lista=[...root.querySelectorAll('.blocoA')].map(b=>({b,g:b.firstElementChild.textContent,items:[...b.querySelectorAll('details')].map(el=>({el,text:norm(el.querySelector('summary').textContent+' '+el.querySelectorAll('p')[2].textContent),nome:norm(el.querySelector('code').textContent)}))}));
+function atualizar(){
+let n=0,query=norm(campo.value),palavras=query.split(/\s+/).filter(s=>!['as','a','de','os','o','por','da','do','em','uma','um'].includes(s));
+let exata=lista.some(({items})=>items.some(i=>i.nome===query||i.nome===query+'()'));
+lista.forEach(({b,g,items})=>{
+let k=0;items.forEach(({el,text,nome})=>{
+let mostra=(!tema.value||tema.value===g)&&(exata?(nome===query||nome===query+'()'):palavras.every(w=>text.includes(w)||norm(g).includes(w)));
+el.hidden=!mostra;if(mostra)k++;
+});b.hidden=k===0;n+=k;});
+saida.textContent=n===0?'Nenhuma ficha encontrada. Tente uma palavra ou limpe o filtro.':n===1?'1 função encontrada':n+' funções encontradas';
+}
+campo.oninput=atualizar;tema.onchange=atualizar;
+busca.querySelector('button').onclick=()=>{campo.value='';tema.value='';atualizar();campo.focus()};
+busca.hidden=false;atualizar();
+})();
+</script>
+```
+
+## Quando duas funções parecem resolver a mesma tarefa
+
+Use estes seis laboratórios para comparar resultados. Os exemplos usam tempos fictícios de viagem em minutos. Cada editor da edição interativa pode ser executado separadamente. Para reproduzir os exemplos em seu computador, [baixe os seis laboratórios](dados/apendice-a/laboratorios-a.R).
+
+### Quantas viagens ou quais viagens?
+
+Antes de executar, escreva no papel uma contagem, um conjunto de posições e um conjunto de durações. Relacione cada um deles a uma linha do programa.
+
+```{.webr}
+x <- c(25, 40, NA, 50)
+ok <- x >= 40
+sum(ok, na.rm = TRUE)
+which(ok)
+x[which(ok)]
+```
+
+Há duas viagens que confirmam a condição, nas posições 2 e 4, com durações 40 e 50. Troque a última linha por `x[ok]` e investigue o elemento ausente que aparece. A comparação com um valor desconhecido não produz uma decisão definitiva.
+
+### O que fica em cada coluna?
+
+Desenhe duas matrizes com três linhas e duas colunas. Na primeira, coloque 30 abaixo de 25. Na segunda, coloque 30 à direita de 25. Complete as células antes de executar.
+
+```{.webr}
+tempos <- c(25, 30, 40, 35, 55, 60)
+a <- matrix(tempos, nrow = 3, ncol = 2)
+b <- matrix(tempos, nrow = 3, ncol = 2, byrow = TRUE)
+a
+b
+c(sum(a), sum(b))
+rbind(por_coluna = colSums(a), por_linha = colSums(b))
+rbind(por_coluna = rowSums(a), por_linha = rowSums(b))
+```
+
+A soma geral é 245 nas duas matrizes. As somas das colunas são 95 e 150 na primeira, 120 e 125 na segunda. Se cada linha representa uma ficha, use `rowSums()` para somar ida e volta de cada ficha. Se cada coluna representa um sentido, use `colSums()` para obter o total por sentido. **O modo de preenchimento depende da ordem de registro dos dados.** Examine essa ordem antes de atribuir nomes às colunas.
+
+### Como ordenar sem separar o tempo da ficha?
+
+```{.webr}
+d <- data.frame(ficha = c("003", "001", "005"),
+                minutos = c(40, 25.5, 35))
+sort(d$minutos)
+i <- order(d$minutos)
+i
+d[i, ]
+```
+
+O menor tempo pertence à ficha 001. Se você substituísse apenas a coluna de tempos pelo vetor ordenado, qual ficha receberia indevidamente 25,5? Compare a primeira linha da tabela original com a primeira linha da tabela reordenada.
+
+### A coluna contém números ou rótulos?
+
+```{.webr}
+tempo <- factor(c("40", "25", "40"), levels = c("25", "40"))
+levels(tempo)
+as.numeric(tempo)
+as.numeric(as.character(tempo))
+```
+
+Os códigos internos 2, 1 e 2 indicam as posições dos níveis. A conversão intermediária em texto recupera as durações escritas nos rótulos. Se os níveis fossem nomes de rotas, a conversão para números perderia o sentido.
+
+### Percentual de viagens ou média dos percentuais?
+
+```{.webr}
+rota <- c("Norte","Norte","Sul","Norte","Sul","Norte")
+x <- c(25.5, 40, 35, 120, 50, 30)
+p <- tapply(x >= 50, rota, mean)
+table(rota)
+100 * p
+c(rotas = 100 * mean(p), viagens = 100 * mean(x >= 50))
+```
+
+Cada rota recebe o mesmo peso no primeiro cálculo, que resulta em 37,5%. Cada viagem recebe o mesmo peso no segundo, que resulta em aproximadamente 33,33%. Para responder a uma pergunta sobre o conjunto das viagens, use a segunda conta. A diferença reaparece no desafio do Capítulo 16.
+
+### O que significa dizer que dois resultados são iguais?
+
+```{.webr}
+a <- c("003","006","008")
+b <- c("008","006","003","003")
+setequal(a, b)
+identical(sort(a), sort(b))
+isTRUE(all.equal(0.1 + 0.2, 0.3))
+```
+
+A primeira comparação ignora a duplicação da ficha 003. A segunda a detecta. A terceira admite tolerância para diferenças de representação numérica. Antes de escrever um teste, decida se a ordem, o tipo, as repetições e a precisão fazem parte da resposta esperada.
+
+## Operadores e estruturas que acompanham as funções
+
+| Escrita | Leitura no contexto do problema |
+|:--|:--|
+| `x <- c(25, 40)` | Guarde o vetor com o nome `x`. |
+| `x == 40` | Compare cada valor com 40. |
+| `x != 40` | Identifique valores diferentes de 40. |
+| `x > 0 & x <= 120` | Exija as duas condições em cada posição. |
+| `x <= 0 \| x > 120` | Verifique se pelo menos uma das condições ocorre em cada posição. |
+| `!is.na(x)` | Inverta a indicação de ausência. |
+| `x %in% c(25, 40)` | Verifique se cada elemento pertence ao conjunto informado. |
+| `d[2, ]` e `d[, 2]` | Selecione a segunda linha ou a segunda coluna. |
+| `d$minutos` | Extraia a coluna pelo nome. |
+| `obj[[1]]` | Extraia o conteúdo do primeiro elemento de uma lista. |
+| `if (length(x) > 0) mean(x)` | Tome uma decisão única antes do cálculo. |
+| `for (i in seq_along(x)) print(x[i])` | Percorra as posições do vetor. |
+| `dobro <- function(x) 2 * x` | Defina uma função e experimente `dobro(5)`. |
+
+Em uma decisão única, `&&` e `||` avaliam condições escalares e podem encerrar a avaliação assim que o resultado for conhecido. Para condições sobre todas as observações de uma tabela, use os operadores vetoriais `&` e `|`.
+
+## Quando a função pertence a outro pacote
+
+A escrita `pacote::funcao` identifica a origem de uma função exportada. Para consultar a ajuda no RStudio, experimente `help("geom_col", package = "ggplot2")` com o pacote instalado.
+
+| Tarefa | Onde retomar |
+|:--|:--|
+| Construir camadas com `ggplot()` e `aes()` | [Capítulo 14](14-ggplot2.qmd) |
+| Contar registros com `geom_bar()` ou representar alturas prontas com `geom_col()` | [Capítulo 14](14-ggplot2.qmd) |
+| Consultar uma tabela com `DBI::dbGetQuery()` e `RSQLite::SQLite()` | [Capítulo 15](15-integracao.qmd) |
+| Carregar uma função Python com `reticulate::source_python()` | [Capítulo 15](15-integracao.qmd) |
+| Compilar uma função C++ com `Rcpp::sourceCpp()` | [Capítulo 15](15-integracao.qmd) |
+
+## Uma última consulta sem conhecer o nome
+
+No console do RStudio, experimente `help.search("weighted mean")`. Localize a documentação de `weighted.mean()`. Para as rotas do quinto laboratório, use `weighted.mean(c(25, 50), w = c(4, 2))`. Que valor você espera obter? Por que os pesos são 4 e 2?
+
+Se conseguiu encontrar a função, justificar os pesos e conferir o resultado com a conta direta das seis viagens, você já praticou a habilidade central deste apêndice. **Parta da pergunta, escolha a ferramenta e confira o que voltou.**
+

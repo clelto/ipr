@@ -8,6 +8,10 @@ project:
     - dados/cap13/
     - dados/cap15/
     - dados/cap16/
+    - dados/apendice-a/
+    - dados/apendice-b/
+    - dados/apendice-c/
+    - dados/apendice-d/
     - figuras/cap13/
     - figuras/cap14/
 
@@ -51,6 +55,11 @@ book:
         - 15-integracao.qmd
         - 16-ia.qmd
     - referencias.qmd
+  appendices:
+    - apendice-a-funcoes.qmd
+    - apendice-b-depuracao.qmd
+    - apendice-c-boas-praticas.qmd
+    - apendice-d-projetos.qmd
   sidebar:
     style: docked
     collapse-level: 2

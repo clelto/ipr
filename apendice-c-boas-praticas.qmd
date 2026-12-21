@@ -1,0 +1,556 @@
+# Boas práticas de programação {#sec-apendice-c}
+
+## Você consegue explicar esses quatro atendimentos?
+
+É sexta-feira. Faltam dez minutos para terminar a aula. Sua dupla entrega um script que calcula o percentual de atendimentos iniciados em até dez minutos. Na segunda-feira, outra dupla recebe o arquivo e faz uma pergunta simples.
+
+> Quais foram os quatro atendimentos que começaram dentro do prazo?
+
+A resposta parece fácil até você abrir o script.
+
+```r
+d=read.csv2("dados/apendice-c/atendimentos.csv")
+x=d[,3]
+p=100*mean(x<10,na.rm=TRUE)
+print(p)
+```
+
+O programa executa e imprime `57.14286`. A segunda dupla fez a conta à mão e encontrou cerca de 66,67%. As duas equipes afirmam ter contado quatro atendimentos no prazo.
+
+Antes de modificar qualquer linha, examine os dados fictícios da oficina. Cada ficha corresponde a um atendimento. A espera é medida em minutos, desde a chegada até o início do atendimento.
+
+| Ficha | Turno | Espera em minutos |
+|:--:|:--|--:|
+| 001 | Manhã | 0 |
+| 002 | Manhã | 5 |
+| 003 | Manhã | 10 |
+| 004 | Manhã | 15 |
+| 005 | Tarde | Ausente |
+| 006 | Tarde | −2 |
+| 007 | Tarde | 10,5 |
+| 008 | Tarde | 8 |
+
+A equipe responsável pelo registro esclareceu três pontos. Uma espera de zero indica atendimento imediato. Uma duração negativa precisa de conferência e fica fora do indicador. O prazo inclui o instante em que se completam dez minutos. A ausência de registro também fica fora do cálculo.
+
+Desenhe três colunas no caderno. Na primeira, anote as fichas que entram na conta. Na segunda, as que atendem ao prazo. Na terceira, as que precisam de conferência. Guarde essa previsão para avaliar a revisão.
+
+::: {.callout-note}
+## O que você vai praticar
+
+Você vai separar escolhas de escrita de decisões estatísticas, transformar um cálculo em uma função, testar limites e entregar uma análise que outra pessoa possa reproduzir em uma sessão limpa de R. Os seis laboratórios usam R base e podem ser executados em qualquer ordem.
+:::
+
+## Revise o significado antes da aparência
+
+### Laboratório 1 — Três versões do mesmo cálculo
+
+```{.webr}
+espera_min <- c(0, 5, 10, 15, NA, -2, 10.5, 8)
+
+rascunho <- 100 * mean(espera_min < 10, na.rm = TRUE)
+
+limite_min <- 10
+legivel <- 100 * mean(espera_min < limite_min, na.rm = TRUE)
+
+valida <- is.finite(espera_min) & espera_min >= 0
+revisada <- 100 * mean(espera_min[valida] <= limite_min)
+
+c(rascunho = rascunho, legivel = legivel, revisada = revisada)
+```
+
+A segunda versão torna visíveis a unidade de medida e o limite de tempo. Ela preserva o cálculo inicial, inclusive os seus defeitos. Quando alteramos a organização interna de um programa e preservamos o comportamento esperado, fazemos uma **refatoração**. Quando mudamos a condição para incluir o décimo minuto e excluímos os tempos negativos, corrigimos a regra implementada.
+
+Separar essas mudanças ajuda a localizar a origem de uma diferença. Se você alterar nomes, filtro e arredondamento ao mesmo tempo, qual alteração explicará uma mudança no percentual?
+
+### Simulação — O que mudou de uma versão para outra?
+
+Comece com as duas opções desmarcadas. Marque primeiro a opção que inclui o limite. Depois volte ao início e marque apenas a que exclui os tempos negativos. Tente antecipar o numerador e o denominador antes de combinar as duas correções.
+
+```{=html}
+<style>
+.c19{background:#fffefa;border:1px solid #a1bbb4;border-radius:10px;margin:1em 0;padding:1em;color:#213e40;line-height:1.5}
+.c19 label{display:block;margin:.4em 0}.c19 input{accent-color:#145f5d}
+.c19 button,.c19 select,.c19 textarea{background:#f3f7f4;color:#184e4d;border:1px solid #638d87;padding:.38em .65em;font:inherit;border-radius:6px;max-width:100%;box-sizing:border-box}
+.c19 button{cursor:pointer;margin:.35em .2em .35em 0}
+.c19 output{display:block;background:#eaf3ee;padding:.8em;margin-top:.65em;border-left:4px solid #1c6863;overflow-wrap:anywhere}
+.c19 .fichas{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:.35em;margin:.65em 0}
+.c19 .fichas span{padding:.5em .1em;text-align:center;border-radius:4px;background:#efece6;font-size:.84em}
+.c19 span.dentro{background:#155b58;color:white}.c19 span.fora{background:#f9e5c6;color:#633c13}
+.c19 textarea{width:100%;display:block;background:white;color:#243536}
+.c19 fieldset{border:0;padding:0;margin:.7em 0;min-width:0}
+.c19 legend{font-weight:bold;font-size:1em;color:#1a5b58}
+</style>
+<div class="c19" id="filtroC">
+<label><input type="checkbox"> Incluir exatamente 10 minutos</label>
+<label><input type="checkbox"> Excluir esperas negativas</label>
+<div class="fichas"></div>
+<output aria-live="polite"></output><button type="button">Voltar ao rascunho</button></div>
+<script>
+(()=>{
+const p=document.getElementById('filtroC'),[lim,neg]=p.querySelectorAll('input');
+function ver(){
+let n=0,ids=[],x=[0,5,10,15,null,-2,10.5,8];
+p.querySelector('.fichas').innerHTML=x.map((t,i)=>{
+let id='00'+(i+1),ok=t!==null&&(!neg.checked||t>=0),atende=ok&&(lim.checked?t<=10:t<10);
+if(ok)n++;if(atende)ids.push(id);
+return '<span class="'+(atende?'dentro':ok?'fora':'')+'"><b>'+id+'</b><br>'+(t===null?'NA':t.toLocaleString('pt-BR')+' min')+'<br>'+(atende?'No prazo':ok?'Em atraso':'Excluída')+'</span>'}).join('');
+p.querySelector('output').textContent=ids.length+' de '+n+' · '+(100*ids.length/n).toLocaleString('pt-BR',{maximumFractionDigits:2})+'% · Fichas no prazo '+ids.join(', ');
+}
+p.onchange=ver;p.querySelector('button').onclick=()=>{lim.checked=neg.checked=false;ver()};ver();
+})();
+</script>
+```
+
+A versão inicial incluiu a ficha 006 e deixou a 003 fora do numerador. A versão revisada faz a troca. O numerador continua em quatro e o denominador passa de sete para seis. A ficha 007 permanece válida e em atraso. Arredondar 10,5 antes de comparar poderia alterar essa decisão.
+
+### Laboratório 2 — Registre quais linhas participaram
+
+```{.webr}
+ficha <- sprintf("%03d", 1:8)
+espera_min <- c(0, 5, 10, 15, NA, -2, 10.5, 8)
+antes <- ficha[which(espera_min < 10)]
+valida <- is.finite(espera_min) & espera_min >= 0
+depois <- ficha[valida & espera_min <= 10]
+
+list(nao_deveria_entrar = setdiff(antes, depois),
+     deveria_entrar = setdiff(depois, antes),
+     conferir = ficha[!valida])
+```
+
+`setdiff(a, b)` procura elementos de `a` que faltam em `b`. Para identificar a troca, precisamos comparar nos dois sentidos. Esse procedimento pressupõe que cada ficha identifica um único registro. Se houver códigos repetidos, investigue o motivo antes de comparar conjuntos.
+
+## Escreva para quem vai ler amanhã
+
+### Escolha nomes que revelem o que está sendo medido
+
+| Nome recebido | Nome escolhido | Informação recuperada |
+|:--|:--|:--|
+| `d` | `atendimentos` | Unidade de observação da tabela |
+| `x` | `espera_min` | Grandeza e unidade de medida |
+| `l` | `limite_min` | Regra que pode mudar |
+| `n` | `total_valido` | Denominador do percentual |
+| `p` | `percentual_no_prazo` | Significado e escala do resultado |
+
+Um nome curto pode ser suficiente em uma expressão de duas linhas. Quando um objeto reaparece depois de várias etapas, procure um nome que dispense a volta ao começo do script. Nesta apostila adotamos letras minúsculas e sublinhados para separar palavras. Trata-se de uma convenção de escrita. O R também aceita outros estilos.
+
+Na oficina, `espera_min` é uma coluna e `resumir_espera()` é uma ação. O verbo ajuda a reconhecer a função. Escrever `min` como nome de um vetor, por exemplo, pode confundir quem espera encontrar a função `min()` naquele trecho.
+
+### Use espaços, recuos e comentários com intenção
+
+Compare as duas escritas e tente identificar o que deve acontecer com o zero.
+
+```r
+# Filtra os dados
+y=x[is.finite(x)&x>=0]
+```
+
+```r
+# O início imediato é válido. Uma espera negativa exige conferência.
+valida <- is.finite(espera_min) & espera_min >= 0
+espera_valida <- espera_min[valida]
+```
+
+A primeira anotação repete uma operação que o leitor pode observar. A segunda registra uma decisão que depende do significado do dado. Se a regra mudar, revise também o comentário. Um comentário desatualizado pode levar outra pessoa a confiar em um cálculo incorreto.
+
+Neste guia usamos `<-` nas atribuições, `=` ao nomear argumentos, espaços ao redor de operadores e dois espaços de recuo dentro de blocos. Evite alinhar dezenas de instruções manualmente. Prefira uma operação por linha e linhas em branco entre etapas que tenham objetivos diferentes.
+
+### Laboratório 3 — Quem depende da terceira coluna?
+
+```{.webr}
+d <- data.frame(ficha = c("001", "002"), turno = c("manha", "tarde"),
+                espera_min = c(0, 5))
+outra_ordem <- d[c("ficha", "espera_min", "turno")]
+outra_ordem[, 3]
+identical(d[["espera_min"]], outra_ordem[["espera_min"]])
+```
+
+As duas tabelas guardam a mesma informação. Depois da mudança, `[, 3]` devolve o turno. O acesso pelo nome conserva as durações. A seleção por posição continua útil quando a posição faz parte do problema, como na extração da primeira linha de uma tabela já ordenada.
+
+Para uma função que recebe tabelas de outras pessoas, verifique a existência do campo antes de usá-lo. Uma coluna inexistente acessada por nome com `[[` pode produzir `NULL` e passar despercebida em operações como `length()`.
+
+```r
+stopifnot("espera_min" %in% names(d))
+espera_min <- d[["espera_min"]]
+```
+
+## Dê à função um compromisso verificável
+
+Antes de escrever uma função, faça três perguntas. O que ela recebe? O que devolve? O que acontece quando falta informação para calcular a resposta?
+
+Para a nossa função, o vetor de esperas é numérico. O limite é um único número finito e não negativo. A função deve devolver as contagens de registros recebidos, válidos, excluídos e atendidos no prazo, além do percentual. Uma base sem registros válidos terá percentual indisponível.
+
+### Laboratório 4 — Torne o limite visível na chamada
+
+```{.webr}
+resumir_espera <- function(espera_min, limite_min = 10) {
+  stopifnot(is.numeric(espera_min), is.null(dim(espera_min)),
+            is.numeric(limite_min), length(limite_min) == 1L,
+            is.finite(limite_min), limite_min >= 0)
+  valida <- is.finite(espera_min) & espera_min >= 0
+  total <- sum(valida)
+  no_prazo <- sum(espera_min[valida] <= limite_min)
+  percentual <- if (total == 0) NA_real_ else 100 * no_prazo / total
+  data.frame(recebidas = length(espera_min), validas = total,
+             excluidas = length(espera_min) - total,
+             no_prazo = no_prazo, percentual = percentual)
+}
+
+x <- c(0, 5, 10, 15, NA, -2, 10.5, 8)
+resumir_espera(x)
+resumir_espera(x, limite_min = 5)
+resumir_espera(c(NA_real_, -2))
+```
+
+Altere o limite para zero. A ficha 001 permanece no prazo. Agora experimente `resumir_espera(x, -1)`. Um parâmetro inválido deve interromper o cálculo. Uma base sem observações elegíveis é uma situação prevista e recebe uma saída definida. São decisões diferentes.
+
+A função não procura um objeto chamado `x` no ambiente global. Ela trabalha com o argumento recebido. Você pode aproveitar a mesma função com o arquivo completo, com um turno ou com duas observações inventadas para testar uma fronteira.
+
+### Laboratório 5 — Registre o que você não quer perder
+
+```{.webr}
+contar <- function(x, limite = 10) {
+  valida <- is.finite(x) & x >= 0
+  sum(valida & x <= limite)
+}
+
+stopifnot(contar(c(0, 10, 10.5)) == 2)
+stopifnot(contar(c(NA_real_, -2)) == 0)
+stopifnot(contar(c(5, 10), limite = 5) == 1)
+"Três verificações concluídas"
+```
+
+Troque `<=` por `<`. Qual teste falha primeiro? Restaure a função e troque `>= 0` por `> 0`. O primeiro teste também detecta essa alteração. Para descobrir qual fronteira falhou, escreva dois testes menores, um com `0` e outro com `10`. Um teste que falha deve ajudar você a decidir onde investigar.
+
+Separe os testes da regra, que usam dados construídos à mão, das verificações do arquivo atual. Quando chegarem novas fichas, a resposta geral poderá mudar mesmo que a função continue correta.
+
+## Cuide dos arquivos e da sessão de trabalho
+
+### Uma pasta que pode mudar de computador
+
+O projeto da oficina usa a seguinte organização. Você encontrará os mesmos arquivos no livro completo.
+
+| Arquivo | Responsabilidade |
+|:--|:--|
+| `dados/apendice-c/atendimentos.csv` | Preservar as oito fichas fictícias recebidas. |
+| `dados/apendice-c/rascunho.R` | Reproduzir a primeira tentativa, com seus defeitos. |
+| `dados/apendice-c/analise.R` | Ler, conferir as colunas, calcular e mostrar a tabela. |
+| `dados/apendice-c/testes.R` | Reexecutar a análise e comparar resultados com previsões. |
+| `LEIA-ME.md`, na oficina avulsa | Explicar por onde começar e o que conferir. |
+
+Um caminho que começa na pasta pessoal do autor depende da estrutura daquele computador. Com um projeto aberto na raiz, `file.path("dados", "apendice-c", "atendimentos.csv")` descreve o caminho que todos compartilham. Se a leitura falhar, confira `getwd()` e `file.exists()` antes de editar o endereço.
+
+Preserve o arquivo recebido. Para corrigir uma ficha real, registre a origem da correção e produza uma nova versão, mantendo o original protegido. Se a equipe autorizar a exportação, grave a tabela resultante em uma pasta própria. Nunca use o mesmo caminho para a entrada e para a saída.
+
+### Uma sessão limpa é um teste de entrega
+
+Salve o script, reinicie a sessão de R sem restaurar objetos salvos e execute o arquivo desde a primeira linha. Se uma variável estiver faltando, procure onde deveria ter sido criada. Uma instrução executada ontem no console pode ter sustentado o programa sem nunca ter sido salva no arquivo.
+
+Ao usar pacotes adicionais, registre os nomes e deixe a instalação em instruções de preparação. Não coloque a instalação automática no começo de toda execução. Quando necessário, `sessionInfo()` registra informações da sessão. Revise os dados desse registro antes de compartilhá-lo. A oficina usa apenas funções da instalação padrão do R.
+
+### Laboratório 6 — O que uma semente consegue reproduzir?
+
+```{.webr}
+simular <- function() sample(1:6, size = 5, replace = TRUE)
+set.seed(45)
+primeira <- simular()
+segunda <- simular()
+
+set.seed(45)
+repetida <- simular()
+rbind(primeira, segunda, repetida)
+identical(primeira, repetida)
+```
+
+Reiniciar a sequência antes da terceira chamada permite repetir a primeira amostra no mesmo ambiente. Mova agora `set.seed(45)` para dentro de `simular()`, imediatamente antes de `sample()`. O que acontece com as três linhas? Se a intenção é obter repetições variadas de um experimento, fixe a semente antes do conjunto de repetições. Guarde também o código, a ordem das operações e as versões relevantes. Uma semente isolada não documenta o experimento.
+
+## Oficina — Entregue a análise a outra dupla
+
+[Baixar a oficina completa para o RStudio](dados/apendice-c/oficina-c.zip) · [Baixar os seis laboratórios](dados/apendice-c/laboratorios-c.R)
+
+1. Extraia o ZIP e abra `Oficina-C.Rproj`. Se já estiver no projeto completo do livro, permaneça na raiz dele.
+2. Escreva a conta manual. Execute `source("dados/apendice-c/rascunho.R")` e explique de onde veio cada uma das sete observações usadas.
+3. Crie uma cópia de trabalho do rascunho. Corrija a leitura da ficha, a escolha da coluna, a seleção e o limite. Preserve o CSV e a primeira versão.
+4. Troque o script com outra dupla. Cada dupla deve executar o que recebeu desde o início e anotar a primeira dificuldade, sem pedir instruções ao autor.
+5. Só depois da tentativa, examine `analise.R`. Execute os testes de referência a partir da raiz.
+
+```r
+source("dados/apendice-c/testes.R", encoding = "UTF-8")
+```
+
+O arquivo de testes carrega a implementação de referência. Para testar sua própria versão, faça uma cópia de `testes.R` e altere a primeira chamada de `source()`. Se usou nomes ou formatos diferentes, adapte a forma de consultar os resultados, preservando as previsões manuais.
+
+::: {.callout-note collapse="true"}
+## Conferência da equipe revisora
+
+| Grupo | Recebidas | Válidas | Excluídas | No prazo | Percentual |
+|:--|--:|--:|--:|--:|--:|
+| Geral | 8 | 6 | 2 | 4 | 66,67% |
+| Manhã | 4 | 4 | 0 | 3 | 75,00% |
+| Tarde | 4 | 2 | 2 | 1 | 50,00% |
+
+As fichas 005 e 006 precisam de conferência por motivos diferentes. Uma não tem duração registrada e a outra apresenta duração negativa. O percentual geral usa quatro sucessos entre seis atendimentos válidos. A média simples dos percentuais dos turnos daria 62,5%, dando a cada turno o mesmo peso.
+
+Mantivemos a precisão interna e arredondamos apenas para exibir a tabela. Com apenas oito fichas fictícias, o exercício não sustenta conclusões sobre a qualidade de um serviço real.
+:::
+
+### Como escrever uma observação útil ao colega
+
+Compare *“seu código está errado”* com o seguinte registro.
+
+> Quando usei apenas as esperas 0, 10 e 10,5, esperava dois atendimentos no prazo. O script devolveu um. A linha que usa `< 10` exclui o limite. Sugiro repetir o teste com uma única espera de dez minutos.
+
+O registro inclui entrada, previsão, resultado observado e uma hipótese verificável. Faça a mesma coisa ao pedir ajuda. Se consultou uma fonte externa ou uma ferramenta de IA autorizada, indique a contribuição, o que decidiu alterar e o teste que fundamentou sua decisão. Evite compartilhar registros pessoais. Para revisar a comparação, três números fictícios são suficientes.
+
+## Exercícios de revisão
+
+Cada editor contém uma função que merece revisão. Mantenha os parâmetros na ordem apresentada. Escreva um contraexemplo antes de consultar as dicas. Os corretores verificam resultados em casos selecionados. A clareza dos nomes e a qualidade da justificativa serão avaliadas na troca com a dupla.
+
+
+### Revisão 1 — Uma coluna mudou de lugar
+
+Extraia o vetor numérico da coluna `espera_min`, independentemente da posição. O campo sempre existe nas entradas do exercício.
+
+```{.webr}
+#| exercise: apc-ex1
+extrair <- function(d) {
+  d[, 1]
+}
+extrair(data.frame(ficha="001", espera_min=5))
+```
+
+::: {.hint exercise="apc-ex1"}
+**Dica 1.** Teste uma tabela com a ficha na primeira coluna.
+:::
+
+::: {.hint exercise="apc-ex1"}
+**Dica 2.** Experimente usar o nome dentro de colchetes duplos.
+:::
+
+```{.webr}
+#| exercise: apc-ex1
+#| check: true
+avaliar <- function() {
+  nome <- "extrair"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(d) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(data.frame(ficha="001", espera_min=5))),
+    quote(f(data.frame(espera_min=c(0,10), outra=1))),
+    quote(f(data.frame(a=1,b=2,espera_min=3))))
+  alvos <- list(5, c(0,10), 3)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Localize o campo pelo nome e devolva um vetor.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Revisão 2 — Uma regra copiada de outro projeto
+
+Marque com TRUE as esperas finitas e não negativas. Cada elemento deve receber TRUE ou FALSE.
+
+```{.webr}
+#| exercise: apc-ex2
+elegivel <- function(x) {
+  x > 0
+}
+elegivel(c(0,-1,NA,10))
+```
+
+::: {.hint exercise="apc-ex2"}
+**Dica 1.** A duração de uma viagem e o tempo de espera têm regras diferentes.
+:::
+
+::: {.hint exercise="apc-ex2"}
+**Dica 2.** Verifique simultaneamente a finitude e a inclusão do zero.
+:::
+
+```{.webr}
+#| exercise: apc-ex2
+#| check: true
+avaliar <- function() {
+  nome <- "elegivel"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(0,-1,NA,10))),
+    quote(f(c(Inf,-Inf,0.5))),
+    quote(f(numeric())))
+  alvos <- list(c(TRUE,FALSE,FALSE,TRUE), c(FALSE,FALSE,TRUE), logical())
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Confira o atendimento imediato e as ausências.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Revisão 3 — Um parâmetro ignorado
+
+Devolva dois números sem nomes. Primeiro, a quantidade de esperas válidas até o limite informado. Depois, a quantidade total de esperas válidas. O limite é finito e não negativo.
+
+```{.webr}
+#| exercise: apc-ex3
+contagens <- function(x, limite) {
+  c(sum(x <= 10, na.rm = TRUE), length(x))
+}
+contagens(c(0,5,10),5)
+```
+
+::: {.hint exercise="apc-ex3"}
+**Dica 1.** Use os mesmos dados com dois limites diferentes.
+:::
+
+::: {.hint exercise="apc-ex3"}
+**Dica 2.** As duas contagens dependem da mesma regra de validade.
+:::
+
+```{.webr}
+#| exercise: apc-ex3
+#| check: true
+avaliar <- function() {
+  nome <- "contagens"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, limite) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(0,5,10),5)),
+    quote(f(c(-2,NA,0,10),10)),
+    quote(f(c(Inf,NA),2)),
+    quote(f(c(0,5),0)))
+  alvos <- list(c(2,3), c(2,2), c(0,0), c(1,2))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Aplique o limite recebido e conte só esperas válidas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Revisão 4 — Uma saída pronta cedo demais
+
+Receba contagens escalares válidas, com `0 <= k <= n`. Devolva um percentual numérico sem arredondar. Para total zero devolva `NA_real_`.
+
+```{.webr}
+#| exercise: apc-ex4
+percentual <- function(k, n) {
+  paste0(round(100 * k / n, 1), "%")
+}
+percentual(4,6)
+```
+
+::: {.hint exercise="apc-ex4"}
+**Dica 1.** Confira o tipo com typeof().
+:::
+
+::: {.hint exercise="apc-ex4"}
+**Dica 2.** Reserve o símbolo de percentual para o relatório.
+:::
+
+```{.webr}
+#| exercise: apc-ex4
+#| check: true
+avaliar <- function() {
+  nome <- "percentual"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(k, n) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(4,6)),
+    quote(f(0,0)),
+    quote(f(0,2)),
+    quote(f(1,1)))
+  alvos <- list(400/6, NA_real_, 0, 100)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Preserve o número sem arredondar e trate o total zero.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+## Lista de revisão para entregar com o script
+
+Marque um item somente depois de verificá-lo. Registre no campo de observações uma decisão estatística e um teste que tenha realizado. A lista funciona no navegador e não avalia o código. Baixe o registro antes de sair. Recarregar a página apaga as marcações e o texto.
+
+```{=html}
+<div class="c19" id="listaC">
+<fieldset><legend>Pergunta e dados</legend>
+<label><input type="checkbox"> Identifiquei a unidade de observação, a medida e sua unidade.</label>
+<label><input type="checkbox"> Preservei os dados originais e conferi os códigos das fichas.</label>
+<label><input type="checkbox"> Expliquei a inclusão do zero e o tratamento das ausências.</label>
+<label><input type="checkbox"> Identifiquei os registros que saíram do denominador e o motivo.</label>
+</fieldset>
+<fieldset><legend>Leitura e execução</legend>
+<label><input type="checkbox"> Os nomes dos objetos ajudam a interpretar o cálculo.</label>
+<label><input type="checkbox"> Os comentários explicam decisões que dependem do contexto.</label>
+<label><input type="checkbox"> A função recebe o limite como argumento e trata a base vazia.</label>
+<label><input type="checkbox"> O script roda desde a primeira linha em uma sessão limpa.</label>
+</fieldset>
+<fieldset><legend>Verificação e entrega</legend>
+<label><input type="checkbox"> Comparei uma saída com uma conta feita à mão.</label>
+<label><input type="checkbox"> Testei a fronteira, a mudança do limite e a ordem dos registros.</label>
+<label><input type="checkbox"> Outra pessoa conseguiu reproduzir a análise com os arquivos entregues.</label>
+<label><input type="checkbox"> Registrei as fontes consultadas e conferi se os arquivos podem ser compartilhados.</label>
+</fieldset>
+<label>Decisão, teste realizado e pendências
+<textarea rows="4" placeholder="Exemplo: usei os tempos 0 e 10 para conferir as duas fronteiras."></textarea></label>
+<output aria-live="polite"></output>
+<button type="button">Baixar registro em texto</button>
+</div>
+<script>
+(()=>{
+const p=document.getElementById('listaC'),itens=[...p.querySelectorAll('input')],o=p.querySelector('output');
+function atualizar(){let n=itens.filter(t=>t.checked).length;o.textContent=n+' de '+itens.length+' itens verificados · '+(itens.length-n)+' pendentes'}
+p.onchange=atualizar;atualizar();
+p.querySelector('button').onclick=()=>{
+let linhas=['IEE045 · Apêndice C · Revisão do script',o.textContent,'',...itens.map(t=>(t.checked?'[x] ':'[ ] ')+t.parentElement.textContent.trim()),'','Observações',p.querySelector('textarea').value];
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([linhas.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='revisao-script.txt';p.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+})();
+</script>
+```
+
+## Desafio de autonomia — Mudou a pergunta
+
+Uma semana depois, a equipe pede uma nova análise. O prazo da manhã permanecerá em dez minutos. O da tarde passará para oito minutos. Os atendimentos devem ser avaliados de acordo com o prazo do próprio turno.
+
+Antes de programar, identifique a ficha da tarde que está exatamente no novo limite. Calcule as duas contagens por turno. Depois escreva uma função que receba os dois limites e devolva os resultados dos turnos e o percentual geral. No total geral, indique que os limites variam por turno.
+
+Crie um teste que revele a diferença entre aplicar dez minutos a todos e usar os limites específicos. O arquivo original consegue fazer essa distinção? Se precisar, crie uma cópia em memória e modifique uma única observação. Não altere o CSV.
+
+::: {.callout-note collapse="true"}
+## Pista para construir o teste
+
+A ficha 008 tem espera de oito minutos e continua no prazo. A 007, com 10,5, continua em atraso. As duas regras produzem a mesma resposta no arquivo original. Procure um tempo maior que oito e menor ou igual a dez. A que turno ele precisa pertencer para expor o erro?
+:::
+
+## Antes de fechar o projeto
+
+Imagine que o monitor tenha recebido sua pasta sem nenhuma explicação verbal. Ele consegue localizar os dados, executar o script, descobrir por que uma ficha foi excluída e conferir os números do relatório? Escolha uma dessas perguntas e mostre o trecho exato que permite respondê-la.
+
+Se precisar rever uma função, consulte o [Apêndice A](apendice-a-funcoes.qmd). Se o resultado divergir da sua previsão, use o [Apêndice B](apendice-b-depuracao.qmd) para localizar a primeira operação em que a diferença aparece.
+

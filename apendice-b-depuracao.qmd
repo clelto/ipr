@@ -1,0 +1,617 @@
+# Mensagens de erro e estratégias de depuração {#sec-apendice-b}
+
+## A média que continuou na tela
+
+Imagine que você calculou o tempo médio de duas viagens. Depois chegou uma terceira ficha. Você alterou o vetor e tentou atualizar a média. O console mostrou uma mensagem em vermelho. Ao consultar o objeto da média, porém, você encontrou um número perfeitamente razoável.
+
+```r
+tempos <- c(20, 40)
+media <- mean(tempos)
+tempos <- c(20, 40, 90)
+media <- mean(Tempos)
+```
+
+Antes de continuar, escreva no caderno quanto deveria valer a nova média. Em uma sessão limpa, execute as quatro linhas separadamente no RStudio. Depois do erro, digite `media` no console. **A que conjunto de viagens pertence o valor que apareceu?**
+
+O R distingue `tempos` de `Tempos`. Quando a expressão à direita de `<-` falha, a nova atribuição não se completa. O valor anterior, 30, continua disponível. A média correta das três viagens é 50. Há ainda uma possibilidade mais difícil de perceber. Se um objeto chamado `Tempos` já existisse, a quarta linha poderia calcular a média de outros dados sem mostrar erro algum.
+
+Depurar um programa é investigar a diferença entre o que se esperava e o que ocorreu. Neste guia, você vai aprender a localizar a primeira diferença, explicar sua causa e comprovar que a alteração resolveu o problema.
+
+::: {.callout-tip}
+## Se você está com o console aberto agora
+
+Guarde a mensagem completa e a chamada que a produziu. Se apareceu apenas um `+` no começo da linha, confira aspas, parênteses e chaves. No console interativo do RStudio, a tecla **Esc** cancela uma expressão incompleta. Corrija-a no script e execute de novo. Se apareceu uma mensagem, procure no catálogo um trecho curto, como `not found` ou `length zero`.
+:::
+
+## Antes de alterar o programa
+
+| O que você observou | Primeira investigação |
+|:--|:--|
+| A expressão parou com um erro | Descubra qual operação falhou. Verifique se o resultado que está vendo veio de uma execução anterior. |
+| O R exibiu um aviso e devolveu um resultado | Localize os elementos afetados. Procure ausências novas, valores reciclados ou conversões inesperadas. |
+| O console mostrou uma mensagem informativa | Leia o conteúdo. Uma mensagem de carregamento de pacote, por exemplo, pode informar que uma função tem o mesmo nome de outra. |
+| O resultado parece errado sem qualquer aviso | Faça uma conta pequena, compare as fichas utilizadas e teste os limites da regra. |
+
+A cor do texto depende do ambiente. Use o conteúdo para decidir o que fazer. Um aviso como `NAs introduced by coercion` pode ser mais importante para uma análise do que um erro de digitação fácil de corrigir.
+
+### Como ler uma mensagem
+
+Considere uma tentativa de extrair a quarta linha de uma matriz com três linhas.
+
+```r
+m <- matrix(1:6, nrow = 3)
+m[4, 2]
+```
+
+Em uma sessão com mensagens em inglês, você poderá ler `Error in m[4, 2] : subscript out of bounds`. A expressão `m[4, 2]` indica onde o problema apareceu. O trecho final informa que um índice está fora dos limites. Ainda falta descobrir **qual índice**.
+
+Experimente `dim(m)`. A resposta `3 2` permite comparar cada pedido com seu limite. A coluna 2 existe. A linha 4 não existe. Se a intenção era recuperar o último valor, `m[nrow(m), 2]` resolve a tarefa. Se deveriam existir quatro linhas, volte à construção da matriz. Alterar o índice esconderia a ausência de dados.
+
+### Um roteiro para o caderno
+
+1. **Preveja.** Escreva o valor, o tipo e o tamanho que espera obter em um exemplo pequeno.
+2. **Reproduza.** Execute o menor trecho que ainda apresenta o problema. Use dados fictícios quando for compartilhar a dúvida.
+3. **Inspecione.** Examine os objetos imediatamente antes da linha suspeita. Compare `str()`, `length()`, `dim()` e `names()` com sua previsão.
+4. **Altere uma coisa.** Anote a hipótese e mude apenas o necessário para testá-la.
+5. **Confira.** Repita o caso original e acrescente um caso diferente que pudesse revelar a mesma falha.
+
+## Catálogo de investigação
+
+As 41 fichas incluem 25 erros, sete avisos e nove resultados silenciosos. A classificação indica o principal comportamento do exemplo. Um erro de leitura de arquivo pode vir acompanhado de um aviso. As mensagens foram capturadas em inglês no R 4.5.0. A tradução, a indicação da linha e alguns detalhes variam conforme a versão e o ambiente. Na ficha de arquivo, o caminho temporário foi abreviado.
+
+Procure um trecho da mensagem ou uma palavra em português. Abra a ficha e tente formular uma hipótese antes de consultar as duas pistas. A correção fica em uma terceira etapa. Para investigar sem o navegador, use [o script de casos](dados/apendice-b/investigar.R) e [a ficha de registro](dados/apendice-b/registro.md).
+
+
+```{=html}
+<style>
+#guiaB{color:#233c3d;font-size:.96em}
+#guiaB .busca{padding:1em;background:#e9f2ed;border:1px solid #aac5bd;border-radius:10px;margin-bottom:1em}
+#guiaB label{display:block;font-weight:600;margin-bottom:.55em}
+#guiaB input,#guiaB select,#guiaB button{font:inherit;box-sizing:border-box;color:inherit;background:#fffefa;border:1px solid #59847e;border-radius:5px;padding:.36em .65em;max-width:100%}
+#guiaB input,#guiaB select{display:block;width:100%;font-weight:400}
+#guiaB button{cursor:pointer}#guiaB output{display:block;margin-top:.6em}
+#guiaB details{border-bottom:1px solid #c6d6cf;padding:.35em 0;margin:0}
+#guiaB summary{cursor:pointer;padding:.35em 0;color:#185951;overflow-wrap:anywhere}
+#guiaB summary small{display:block;color:#4a5351;font-size:.8em;font-family:'JetBrains Mono',monospace;line-height:1.45;margin-top:.25em}
+#guiaB details[open]{background:#fffefa;padding:.6em;border-left:3px solid #24685f}
+#guiaB details p{margin:.45em 0}
+#guiaB pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f4ef;color:#243d42;padding:.8em;font-size:.82em;margin:.5em 0}
+#guiaB pre code{white-space:inherit;overflow-wrap:anywhere;color:inherit}
+#guiaB .tema{font-weight:700;font-size:1.12em;margin:1.4em 0 .35em;color:#204e4d}
+#guiaB [hidden]{display:none!important}
+#guiaB .E{color:#8d372c}#guiaB .A{color:#84500f}#guiaB .S{color:#315474}
+</style>
+<div id="guiaB">
+<div class="busca" hidden>
+<label>Mensagem ou assunto<input type="search" placeholder="Ex.: not found, fator, matriz, arquivo"></label>
+<label>O que aconteceu?<select><option value="">Todos os casos</option><option value="E">Erro</option><option value="A">Aviso</option><option value="S">Resultado silencioso</option></select></label>
+<button type="button">Limpar busca</button><output aria-live="polite"></output></div>
+<div class="grupo"><div class="tema" role="heading" aria-level="3">Escrita e nomes</div>
+<details data-tipo="E" id="caso-b-1"><summary><strong class="E">01 · Erro</strong> · Somar três tempos<small>&lt;text&gt;:2:0: unexpected end of input</small></summary><p>Trecho para investigar</p><pre><code>sum(c(25, 30, 40)</code></pre><p>O que o R apresentou</p><pre><code>&lt;text&gt;:2:0: unexpected end of input
+1: sum(c(25, 30, 40)
+   ^</code></pre><details><summary>Pista 1 · Observe</summary><p>Conte as aberturas e os fechamentos.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A função externa também precisa terminar.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Faltou fechar sum(). No console, o sinal + à esquerda pode indicar que o R espera a continuação. Em um arquivo, o analisador chega ao fim sem completar a expressão.</p><pre><code>sum(c(25, 30, 40))</code></pre><p>Resultado da correção</p><pre><code>[1] 95</code></pre></details></details>
+<details data-tipo="E" id="caso-b-2"><summary><strong class="E">02 · Erro</strong> · Criar um vetor com duas durações<small>&lt;text&gt;:1:6: unexpected numeric constant</small></summary><p>Trecho para investigar</p><pre><code>c(25 40)</code></pre><p>O que o R apresentou</p><pre><code>&lt;text&gt;:1:6: unexpected numeric constant
+1: c(25 40
+         ^</code></pre><details><summary>Pista 1 · Observe</summary><p>Leia os dois números em voz alta.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>O que separa os argumentos de uma função?</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Há dois números consecutivos sem separador. Uma vírgula separa argumentos. Para escrever vinte e cinco e quatro décimos, use 25.4.</p><pre><code>c(25, 40)</code></pre><p>Resultado da correção</p><pre><code>[1] 25 40</code></pre></details></details>
+<details data-tipo="E" id="caso-b-3"><summary><strong class="E">03 · Erro</strong> · Fechar uma expressão de média<small>&lt;text&gt;:1:16: unexpected &#x27;)&#x27;</small></summary><p>Trecho para investigar</p><pre><code>mean(c(20, 40)))</code></pre><p>O que o R apresentou</p><pre><code>&lt;text&gt;:1:16: unexpected &#x27;)&#x27;
+1: mean(c(20, 40)))
+                   ^</code></pre><details><summary>Pista 1 · Observe</summary><p>Comece pelo último símbolo.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Associe cada fechamento a uma abertura.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Há um parêntese de fechamento a mais. O erro de sintaxe ocorre antes do cálculo.</p><pre><code>mean(c(20, 40))</code></pre><p>Resultado da correção</p><pre><code>[1] 30</code></pre></details></details>
+<details data-tipo="E" id="caso-b-4"><summary><strong class="E">04 · Erro</strong> · Usar um nome com espaço<small>&lt;text&gt;:1:7: unexpected symbol</small></summary><p>Trecho para investigar</p><pre><code>tempo total &lt;- 45</code></pre><p>O que o R apresentou</p><pre><code>&lt;text&gt;:1:7: unexpected symbol
+1: tempo total
+          ^</code></pre><details><summary>Pista 1 · Observe</summary><p>Observe em que palavra o R interrompe a leitura.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Experimente ligar as palavras com um sublinhado.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O espaço separou dois nomes. Escolha um identificador simples e use a mesma escrita nas linhas seguintes.</p><pre><code>tempo_total &lt;- 45
+tempo_total</code></pre><p>Resultado da correção</p><pre><code>[1] 45</code></pre></details></details>
+<details data-tipo="E" id="caso-b-5"><summary><strong class="E">05 · Erro</strong> · Calcular a média do objeto criado<small>object &#x27;Tempos&#x27; not found</small></summary><p>Trecho para investigar</p><pre><code>tempos &lt;- c(20,40)
+mean(Tempos)</code></pre><p>O que o R apresentou</p><pre><code>object &#x27;Tempos&#x27; not found</code></pre><details><summary>Pista 1 · Observe</summary><p>Qual objeto aparece no ambiente?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Compare a primeira letra das duas ocorrências.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Objeto não encontrado. O R distingue maiúsculas de minúsculas. Confira também se a linha de criação foi executada.</p><pre><code>tempos &lt;- c(20,40)
+mean(tempos)</code></pre><p>Resultado da correção</p><pre><code>[1] 30</code></pre></details></details>
+<details data-tipo="E" id="caso-b-6"><summary><strong class="E">06 · Erro</strong> · Localizar a função de média<small>could not find function &quot;media&quot;</small></summary><p>Trecho para investigar</p><pre><code>media(c(20,40))</code></pre><p>O que o R apresentou</p><pre><code>could not find function &quot;media&quot;</code></pre><details><summary>Pista 1 · Observe</summary><p>A mensagem se refere a um objeto ou a uma função?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Consulte a ajuda de mean no RStudio.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>A função media não está definida nesta sessão. Procure a grafia e a origem da função antes de instalar um pacote.</p><pre><code>mean(c(20,40))</code></pre><p>Resultado da correção</p><pre><code>[1] 30</code></pre></details></details>
+</div>
+<div class="grupo"><div class="tema" role="heading" aria-level="3">Argumentos e funções</div>
+<details data-tipo="E" id="caso-b-7"><summary><strong class="E">07 · Erro</strong> · Informar a precisão do arredondamento<small>unused argument (casas = 1)</small></summary><p>Trecho para investigar</p><pre><code>round(25.56, casas=1)</code></pre><p>O que o R apresentou</p><pre><code>unused argument (casas = 1)</code></pre><details><summary>Pista 1 · Observe</summary><p>A função foi encontrada. Que parte foi recusada?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Confira args(round).</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Argumento não utilizado. O nome formal é digits. O número de casas deve ser informado pelo nome reconhecido.</p><pre><code>round(25.56, digits=1)</code></pre><p>Resultado da correção</p><pre><code>[1] 25.6</code></pre></details></details>
+<details data-tipo="E" id="caso-b-8"><summary><strong class="E">08 · Erro</strong> · Fornecer um limite para a função<small>argument &quot;limite&quot; is missing, with no default</small></summary><p>Trecho para investigar</p><pre><code>acima &lt;- function(x, limite) x &gt;= limite
+acima(50)</code></pre><p>O que o R apresentou</p><pre><code>argument &quot;limite&quot; is missing, with no default</code></pre><details><summary>Pista 1 · Observe</summary><p>Quantos parâmetros estão na definição?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Procure um valor padrão para limite.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O argumento obrigatório ficou sem valor. Passe 40 na chamada se esse for o corte do problema.</p><pre><code>acima &lt;- function(x, limite) x &gt;= limite
+acima(50, 40)</code></pre><p>Resultado da correção</p><pre><code>[1] TRUE</code></pre></details></details>
+<details data-tipo="E" id="caso-b-9"><summary><strong class="E">09 · Erro</strong> · Definir uma única precisão<small>formal argument &quot;digits&quot; matched by multiple actual arguments</small></summary><p>Trecho para investigar</p><pre><code>round(35.678, digits=1, digits=2)</code></pre><p>O que o R apresentou</p><pre><code>formal argument &quot;digits&quot; matched by multiple actual arguments</code></pre><details><summary>Pista 1 · Observe</summary><p>Leia os nomes dos argumentos.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Qual parâmetro foi associado duas vezes?</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Dois argumentos tentam preencher o mesmo parâmetro. A tarefa pede duas casas decimais.</p><pre><code>round(35.678, digits=2)</code></pre><p>Resultado da correção</p><pre><code>[1] 35.68</code></pre></details></details>
+<details data-tipo="E" id="caso-b-10"><summary><strong class="E">10 · Erro</strong> · Extrair o primeiro tempo<small>object of type &#x27;closure&#x27; is not subsettable</small></summary><p>Trecho para investigar</p><pre><code>mean[1]</code></pre><p>O que o R apresentou</p><pre><code>object of type &#x27;closure&#x27; is not subsettable</code></pre><details><summary>Pista 1 · Observe</summary><p>Que tipo de objeto está antes do colchete?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Compare typeof(mean) com typeof(c(20,40)).</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Uma função foi indexada como vetor. Para extrair um tempo, selecione o vetor. Para calcular a média, chame mean() com parênteses.</p><pre><code>x &lt;- c(20,40)
+x[1]</code></pre><p>Resultado da correção</p><pre><code>[1] 20</code></pre></details></details>
+<details data-tipo="E" id="caso-b-11"><summary><strong class="E">11 · Erro</strong> · Somar durações recebidas como texto<small>non-numeric argument to binary operator</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- c(&quot;20&quot;,&quot;40&quot;)
+x + 5</code></pre><p>O que o R apresentou</p><pre><code>non-numeric argument to binary operator</code></pre><details><summary>Pista 1 · Observe</summary><p>Examine str(x).</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Os caracteres representam números válidos?</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O argumento da operação aritmética é textual. Depois de conferir os rótulos, converta os valores antes de somar.</p><pre><code>x &lt;- c(&quot;20&quot;,&quot;40&quot;)
+as.numeric(x) + 5</code></pre><p>Resultado da correção</p><pre><code>[1] 25 45</code></pre></details></details>
+</div>
+<div class="grupo"><div class="tema" role="heading" aria-level="3">Condições e repetições</div>
+<details data-tipo="E" id="caso-b-12"><summary><strong class="E">12 · Erro</strong> · Classificar cada duração<small>the condition has length &gt; 1</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- c(25,50)
+if (x &gt;= 40) &quot;longa&quot; else &quot;curta&quot;</code></pre><p>O que o R apresentou</p><pre><code>the condition has length &gt; 1</code></pre><details><summary>Pista 1 · Observe</summary><p>Quantas respostas a comparação produz?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A tarefa pede uma decisão para o grupo ou para cada elemento?</p></details><details><summary>Conferir a explicação e uma correção</summary><p>A condição de if precisa de um único lógico. Para classificar cada elemento, produza um vetor. Para uma decisão coletiva, considere any() ou all().</p><pre><code>x &lt;- c(25,50)
+ifelse(x &gt;= 40, &quot;longa&quot;, &quot;curta&quot;)</code></pre><p>Resultado da correção</p><pre><code>[1] &quot;curta&quot; &quot;longa&quot;</code></pre></details></details>
+<details data-tipo="E" id="caso-b-13"><summary><strong class="E">13 · Erro</strong> · Tratar uma duração desconhecida<small>missing value where TRUE/FALSE needed</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- NA_real_
+if (x &gt;= 40) &quot;longa&quot; else &quot;curta&quot;</code></pre><p>O que o R apresentou</p><pre><code>missing value where TRUE/FALSE needed</code></pre><details><summary>Pista 1 · Observe</summary><p>Calcule somente x &gt;= 40.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Decida o que escrever quando a duração faltar.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O if recebeu um valor ausente onde precisava de verdadeiro ou falso. Verifique a ausência antes da comparação.</p><pre><code>x &lt;- NA_real_
+if (is.na(x)) &quot;sem dado&quot; else if (x &gt;= 40) &quot;longa&quot; else &quot;curta&quot;</code></pre><p>Resultado da correção</p><pre><code>[1] &quot;sem dado&quot;</code></pre></details></details>
+<details data-tipo="E" id="caso-b-14"><summary><strong class="E">14 · Erro</strong> · Verificar se uma seleção tem elementos<small>argument is of length zero</small></summary><p>Trecho para investigar</p><pre><code>i &lt;- which(c(10,20) &gt; 50)
+if (i &gt; 0) &quot;sim&quot; else &quot;não&quot;</code></pre><p>O que o R apresentou</p><pre><code>argument is of length zero</code></pre><details><summary>Pista 1 · Observe</summary><p>Examine o comprimento de i.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A pergunta é sobre a existência de posições.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O teste tem comprimento zero. Teste a quantidade de posições, que é sempre um único número.</p><pre><code>i &lt;- which(c(10,20) &gt; 50)
+if (length(i) &gt; 0) &quot;sim&quot; else &quot;não&quot;</code></pre><p>Resultado da correção</p><pre><code>[1] &quot;não&quot;</code></pre></details></details>
+<details data-tipo="E" id="caso-b-15"><summary><strong class="E">15 · Erro</strong> · Encerrar um laço no primeiro sucesso<small>no loop for break/next, jumping to top level</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- 50
+if (x &gt;= 40) break</code></pre><p>O que o R apresentou</p><pre><code>no loop for break/next, jumping to top level</code></pre><details><summary>Pista 1 · Observe</summary><p>Qual estrutura está em execução?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>break precisa estar dentro de um laço ativo.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>A instrução de saída foi usada fora de uma repetição. Aqui queremos o primeiro tempo que alcança 40.</p><pre><code>for (x in c(20,50,60)) { if (x &gt;= 40) break }
+x</code></pre><p>Resultado da correção</p><pre><code>[1] 50</code></pre></details></details>
+</div>
+<div class="grupo"><div class="tema" role="heading" aria-level="3">Índices e tabelas</div>
+<details data-tipo="E" id="caso-b-16"><summary><strong class="E">16 · Erro</strong> · Acessar a última linha da matriz<small>subscript out of bounds</small></summary><p>Trecho para investigar</p><pre><code>m &lt;- matrix(1:6, nrow=3)
+m[4,2]</code></pre><p>O que o R apresentou</p><pre><code>subscript out of bounds</code></pre><details><summary>Pista 1 · Observe</summary><p>Inspecione dim(m).</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A primeira posição entre colchetes indica a linha.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Índice fora dos limites. Use nrow(m) para localizar a última linha de uma matriz não vazia.</p><pre><code>m &lt;- matrix(1:6, nrow=3)
+m[nrow(m),2]</code></pre><p>Resultado da correção</p><pre><code>[1] 6</code></pre></details></details>
+<details data-tipo="E" id="caso-b-17"><summary><strong class="E">17 · Erro</strong> · Extrair o segundo elemento do vetor<small>incorrect number of dimensions</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- c(25,40,50)
+x[2,1]</code></pre><p>O que o R apresentou</p><pre><code>incorrect number of dimensions</code></pre><details><summary>Pista 1 · Observe</summary><p>O objeto possui dimensão de coluna?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Verifique dim(x) e length(x).</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Número incorreto de dimensões. Um vetor simples usa um único índice.</p><pre><code>x &lt;- c(25,40,50)
+x[2]</code></pre><p>Resultado da correção</p><pre><code>[1] 40</code></pre></details></details>
+<details data-tipo="E" id="caso-b-18"><summary><strong class="E">18 · Erro</strong> · Selecionar a coluna de duração<small>undefined columns selected</small></summary><p>Trecho para investigar</p><pre><code>d &lt;- data.frame(minutos=c(20,40))
+d[, &quot;tempo&quot;]</code></pre><p>O que o R apresentou</p><pre><code>undefined columns selected</code></pre><details><summary>Pista 1 · Observe</summary><p>Consulte names(d).</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Compare o nome procurado com o nome que existe.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Coluna indefinida selecionada. A tabela tem minutos, e a busca pede tempo.</p><pre><code>d &lt;- data.frame(minutos=c(20,40))
+d[, &quot;minutos&quot;]</code></pre><p>Resultado da correção</p><pre><code>[1] 20 40</code></pre></details></details>
+<details data-tipo="E" id="caso-b-19"><summary><strong class="E">19 · Erro</strong> · Manter a primeira e a terceira posições<small>only 0&#x27;s may be mixed with negative subscripts</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- c(10,20,30)
+x[c(1,-2)]</code></pre><p>O que o R apresentou</p><pre><code>only 0&#x27;s may be mixed with negative subscripts</code></pre><details><summary>Pista 1 · Observe</summary><p>Qual sinal significa excluir?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Escolha entre listar posições incluídas e excluir a segunda.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Índices positivos e negativos foram misturados. Neste vetor, x[-2] também resolveria.</p><pre><code>x &lt;- c(10,20,30)
+x[c(1,3)]</code></pre><p>Resultado da correção</p><pre><code>[1] 10 30</code></pre></details></details>
+<details data-tipo="E" id="caso-b-20"><summary><strong class="E">20 · Erro</strong> · Montar uma tabela com três fichas<small>arguments imply differing number of rows: 3, 2</small></summary><p>Trecho para investigar</p><pre><code>data.frame(id=1:3, tempo=c(25,40))</code></pre><p>O que o R apresentou</p><pre><code>arguments imply differing number of rows: 3, 2</code></pre><details><summary>Pista 1 · Observe</summary><p>Conte quantos valores existem em cada coluna.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A terceira ficha foi observada sem duração registrada.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Os comprimentos são incompatíveis. A terceira duração é desconhecida, portanto registre NA na posição correta sem inventar uma medição.</p><pre><code>d &lt;- data.frame(id=1:3, tempo=c(25,40,NA))
+d$tempo</code></pre><p>Resultado da correção</p><pre><code>[1] 25 40 NA</code></pre></details></details>
+<details data-tipo="E" id="caso-b-21"><summary><strong class="E">21 · Erro</strong> · Calcular médias de uma coluna da matriz<small>&#x27;x&#x27; must be an array of at least two dimensions</small></summary><p>Trecho para investigar</p><pre><code>m &lt;- matrix(1:6,3)
+colMeans(m[,1])</code></pre><p>O que o R apresentou</p><pre><code>&#x27;x&#x27; must be an array of at least two dimensions</code></pre><details><summary>Pista 1 · Observe</summary><p>Examine a classe de m[,1].</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Como preservar duas dimensões após a seleção?</p></details><details><summary>Conferir a explicação e uma correção</summary><p>A extração simplificou a matriz para vetor. Preserve a dimensão com drop ou use mean() quando quiser um único número.</p><pre><code>m &lt;- matrix(1:6,3)
+colMeans(m[,1,drop=FALSE])</code></pre><p>Resultado da correção</p><pre><code>[1] 2</code></pre></details></details>
+</div>
+<div class="grupo"><div class="tema" role="heading" aria-level="3">Conversão, cálculos e importação</div>
+<details data-tipo="A" id="caso-b-22"><summary><strong class="A">22 · Aviso</strong> · Ler uma vírgula decimal<small>NAs introduced by coercion</small></summary><p>Trecho para investigar</p><pre><code>as.numeric(c(&quot;25,5&quot;,&quot;40&quot;))</code></pre><p>O que o R apresentou</p><pre><code>NAs introduced by coercion
+[1] NA 40</code></pre><details><summary>Pista 1 · Observe</summary><p>Qual posição virou NA?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Compare a escrita de decimais no arquivo e no código R.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>A conversão introduziu um valor ausente. Aqui a vírgula é decimal e não há separadores de milhares. Em arquivo, prefira configurar dec na leitura.</p><pre><code>x &lt;- c(&quot;25,5&quot;,&quot;40&quot;)
+as.numeric(sub(&quot;,&quot;, &quot;.&quot;, x, fixed=TRUE))</code></pre><p>Resultado da correção</p><pre><code>[1] 25.5 40.0</code></pre></details></details>
+<details data-tipo="A" id="caso-b-23"><summary><strong class="A">23 · Aviso</strong> · Calcular média de números textuais<small>argument is not numeric or logical: returning NA</small></summary><p>Trecho para investigar</p><pre><code>mean(c(&quot;25&quot;,&quot;35&quot;))</code></pre><p>O que o R apresentou</p><pre><code>argument is not numeric or logical: returning NA
+[1] NA</code></pre><details><summary>Pista 1 · Observe</summary><p>A saída NA veio dos dados ou da operação?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Examine a classe do vetor inteiro.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O argumento não é numérico nem lógico. Remover ausências não converte texto em número.</p><pre><code>mean(as.numeric(c(&quot;25&quot;,&quot;35&quot;)))</code></pre><p>Resultado da correção</p><pre><code>[1] 30</code></pre></details></details>
+<details data-tipo="A" id="caso-b-24"><summary><strong class="A">24 · Aviso</strong> · Somar tempos aos respectivos acréscimos<small>longer object length is not a multiple of shorter object length</small></summary><p>Trecho para investigar</p><pre><code>c(25,30,40) + c(5,10)</code></pre><p>O que o R apresentou</p><pre><code>longer object length is not a multiple of shorter object length
+[1] 30 40 45</code></pre><details><summary>Pista 1 · Observe</summary><p>Compare os comprimentos dos vetores.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>O terceiro acréscimo, segundo a ficha original, é 15.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O R reciclou valores de um vetor cujo tamanho não divide o outro. Recupere o dado correto e confira os pares antes de somar.</p><pre><code>x &lt;- c(25,30,40)
+a &lt;- c(5,10,15)
+stopifnot(length(x)==length(a))
+x+a</code></pre><p>Resultado da correção</p><pre><code>[1] 30 40 55</code></pre></details></details>
+<details data-tipo="A" id="caso-b-25"><summary><strong class="A">25 · Aviso</strong> · Calcular raiz de uma medida não negativa<small>NaNs produced</small></summary><p>Trecho para investigar</p><pre><code>sqrt(c(4,-9,16))</code></pre><p>O que o R apresentou</p><pre><code>NaNs produced
+[1]   2 NaN   4</code></pre><details><summary>Pista 1 · Observe</summary><p>Em qual posição apareceu NaN?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A segunda medida viola o domínio real. Ela ainda precisa de conferência.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Foram produzidos valores indefinidos. Preserve os dados originais, registre o índice inválido e deixe o resultado dessa posição ausente até revisar a medição.</p><pre><code>x &lt;- c(4,-9,16)
+invalido &lt;- which(x&lt;0)
+y &lt;- x
+y[invalido] &lt;- NA_real_
+sqrt(y)</code></pre><p>Resultado da correção</p><pre><code>[1]  2 NA  4</code></pre></details></details>
+<details data-tipo="A" id="caso-b-26"><summary><strong class="A">26 · Aviso</strong> · Obter máximo sem observações disponíveis<small>no non-missing arguments to max; returning -Inf</small></summary><p>Trecho para investigar</p><pre><code>max(c(NA_real_,NA_real_), na.rm=TRUE)</code></pre><p>O que o R apresentou</p><pre><code>no non-missing arguments to max; returning -Inf
+[1] -Inf</code></pre><details><summary>Pista 1 · Observe</summary><p>Quantos valores sobraram?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>O relatório exige NA quando a base estiver vazia.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Sem argumentos observados, max devolve menos infinito com aviso. Teste a base antes de procurar o máximo.</p><pre><code>x &lt;- c(NA_real_,NA_real_)
+if (all(is.na(x))) NA_real_ else max(x,na.rm=TRUE)</code></pre><p>Resultado da correção</p><pre><code>[1] NA</code></pre></details></details>
+<details data-tipo="A" id="caso-b-27"><summary><strong class="A">27 · Aviso</strong> · Acrescentar uma nova rota ao fator<small>invalid factor level, NA generated</small></summary><p>Trecho para investigar</p><pre><code>r &lt;- factor(c(&quot;Sul&quot;,&quot;Sul&quot;))
+r[2] &lt;- &quot;Norte&quot;
+r</code></pre><p>O que o R apresentou</p><pre><code>invalid factor level, NA generated
+[1] Sul  &lt;NA&gt;
+Levels: Sul</code></pre><details><summary>Pista 1 · Observe</summary><p>Observe levels(r) antes da troca.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A rota Norte está entre os níveis permitidos?</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Nível de fator inválido. A atribuição introduziu NA. Se a nova categoria for legítima, defina os níveis antes da troca.</p><pre><code>r &lt;- factor(c(&quot;Sul&quot;,&quot;Sul&quot;), levels=c(&quot;Sul&quot;,&quot;Norte&quot;))
+r[2] &lt;- &quot;Norte&quot;
+as.character(r)</code></pre><p>Resultado da correção</p><pre><code>[1] &quot;Sul&quot;   &quot;Norte&quot;</code></pre></details></details>
+<details data-tipo="A" id="caso-b-28"><summary><strong class="A">28 · Aviso</strong> · Distribuir tempos em três linhas<small>data length [5] is not a sub-multiple or multiple of the number of rows [3]</small></summary><p>Trecho para investigar</p><pre><code>matrix(1:5, nrow=3)</code></pre><p>O que o R apresentou</p><pre><code>data length [5] is not a sub-multiple or multiple of the number of rows [3]
+     [,1] [,2]
+[1,]    1    4
+[2,]    2    5
+[3,]    3    1</code></pre><details><summary>Pista 1 · Observe</summary><p>A matriz possui quantas células?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Falta a última observação da segunda coluna.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>A quantidade de dados não completa as linhas e colunas. O R reaproveitou o primeiro valor. Registre a ausência conhecida explicitamente.</p><pre><code>matrix(c(1:5,NA), nrow=3)</code></pre><p>Resultado da correção</p><pre><code>[,1] [,2]
+[1,]    1    4
+[2,]    2    5
+[3,]    3   NA</code></pre></details></details>
+<details data-tipo="E" id="caso-b-29"><summary><strong class="E">29 · Erro</strong> · Importar um arquivo com cabeçalho incompleto<small>more columns than column names</small></summary><p>Trecho para investigar</p><pre><code>read.table(text=&quot;id\n1 25 30&quot;, header=TRUE)</code></pre><p>O que o R apresentou</p><pre><code>more columns than column names</code></pre><details><summary>Pista 1 · Observe</summary><p>Compare o número de campos do cabeçalho e da linha.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A linha contém identificador, ida e volta.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Há mais colunas que nomes. Confira também o separador antes de alterar qualquer cabeçalho. Aqui os três campos são conhecidos.</p><pre><code>d &lt;- read.table(text=&quot;id ida volta\n1 25 30&quot;, header=TRUE)
+names(d)</code></pre><p>Resultado da correção</p><pre><code>[1] &quot;id&quot;    &quot;ida&quot;   &quot;volta&quot;</code></pre></details></details>
+</div>
+<div class="grupo"><div class="tema" role="heading" aria-level="3">Resultados silenciosos</div>
+<details data-tipo="S" id="caso-b-30"><summary><strong class="S">30 · Sem aviso</strong> · Contar os registros ausentes<small>Confira o resultado com uma previsão manual.</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- c(25,NA,40)
+sum(x == NA)</code></pre><p>O que o R apresentou</p><pre><code>[1] NA</code></pre><details><summary>Pista 1 · Observe</summary><p>Observe cada resultado de x == NA.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Uma ausência precisa de um teste específico.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Comparar com NA produz valores desconhecidos. Conte os resultados de is.na().</p><pre><code>x &lt;- c(25,NA,40)
+sum(is.na(x))</code></pre><p>Resultado da correção</p><pre><code>[1] 1</code></pre></details></details>
+<details data-tipo="S" id="caso-b-31"><summary><strong class="S">31 · Sem aviso</strong> · Recuperar os tempos de um fator<small>Confira o resultado com uma previsão manual.</small></summary><p>Trecho para investigar</p><pre><code>as.numeric(factor(c(&quot;40&quot;,&quot;25&quot;,&quot;40&quot;)))</code></pre><p>O que o R apresentou</p><pre><code>[1] 2 1 2</code></pre><details><summary>Pista 1 · Observe</summary><p>Compare os códigos internos com os rótulos.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Faça uma conversão intermediária para texto.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O resultado traz posições dos níveis em vez de minutos. A conversão em duas etapas recupera os rótulos numéricos.</p><pre><code>x &lt;- factor(c(&quot;40&quot;,&quot;25&quot;,&quot;40&quot;))
+as.numeric(as.character(x))</code></pre><p>Resultado da correção</p><pre><code>[1] 40 25 40</code></pre></details></details>
+<details data-tipo="S" id="caso-b-32"><summary><strong class="S">32 · Sem aviso</strong> · Contar iterações de um vetor vazio<small>Confira o resultado com uma previsão manual.</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- numeric(0)
+length(1:length(x))</code></pre><p>O que o R apresentou</p><pre><code>[1] 2</code></pre><details><summary>Pista 1 · Observe</summary><p>Escreva a sequência 1:0 no console.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Uma sequência decrescente ainda contém elementos.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O intervalo 1:0 contém 1 e 0. Use um gerador de posições que respeite o comprimento zero.</p><pre><code>x &lt;- numeric(0)
+length(seq_along(x))</code></pre><p>Resultado da correção</p><pre><code>[1] 0</code></pre></details></details>
+<details data-tipo="S" id="caso-b-33"><summary><strong class="S">33 · Sem aviso</strong> · Preservar zeros à esquerda da ficha<small>Confira o resultado com uma previsão manual.</small></summary><p>Trecho para investigar</p><pre><code>d &lt;- read.csv2(text=&quot;id;min\n003;40&quot;)
+d$id</code></pre><p>O que o R apresentou</p><pre><code>[1] 3</code></pre><details><summary>Pista 1 · Observe</summary><p>Confira o tipo da primeira coluna.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>O código representa uma quantidade ou uma identidade?</p></details><details><summary>Conferir a explicação e uma correção</summary><p>A leitura automática converteu o identificador em inteiro. Defina o tipo na importação para preservar a chave.</p><pre><code>d &lt;- read.csv2(text=&quot;id;min\n003;40&quot;, colClasses=c(&quot;character&quot;,&quot;numeric&quot;))
+d$id</code></pre><p>Resultado da correção</p><pre><code>[1] &quot;003&quot;</code></pre></details></details>
+<details data-tipo="S" id="caso-b-34"><summary><strong class="S">34 · Sem aviso</strong> · Somar por sentido quando os dados vêm em pares<small>Confira o resultado com uma previsão manual.</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- c(25,35,30,55,40,60)
+colSums(matrix(x,3))</code></pre><p>O que o R apresentou</p><pre><code>[1]  90 155</code></pre><details><summary>Pista 1 · Observe</summary><p>Desenhe uma linha por viagem.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Os dois primeiros tempos pertencem à mesma ficha.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O preenchimento padrão é por coluna. Para pares consecutivos de ida e volta, preencha por linha. A soma geral não detecta o engano.</p><pre><code>x &lt;- c(25,35,30,55,40,60)
+colSums(matrix(x,3,byrow=TRUE))</code></pre><p>Resultado da correção</p><pre><code>[1]  95 150</code></pre></details></details>
+<details data-tipo="S" id="caso-b-35"><summary><strong class="S">35 · Sem aviso</strong> · Obter tempos de pelo menos 40 minutos<small>Confira o resultado com uma previsão manual.</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- c(25,NA,40,50)
+x[x &gt;= 40]</code></pre><p>O que o R apresentou</p><pre><code>[1] NA 40 50</code></pre><details><summary>Pista 1 · Observe</summary><p>Examine a máscara lógica.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A seleção deve conter apenas condições confirmadas.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>O índice lógico desconhecido introduz NA na resposta. Selecione as posições verdadeiras e registre as ausências separadamente.</p><pre><code>x &lt;- c(25,NA,40,50)
+x[which(x &gt;= 40)]</code></pre><p>Resultado da correção</p><pre><code>[1] 40 50</code></pre></details></details>
+<details data-tipo="S" id="caso-b-36"><summary><strong class="S">36 · Sem aviso</strong> · Calcular percentual apenas sobre viagens válidas<small>Confira o resultado com uma previsão manual.</small></summary><p>Trecho para investigar</p><pre><code>x &lt;- c(40,0,121,30)
+c(sum(x&gt;=40),length(x))</code></pre><p>O que o R apresentou</p><pre><code>[1] 2 4</code></pre><details><summary>Pista 1 · Observe</summary><p>O resultado percentual é 50%. Quantas viagens foram contadas?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Apenas tempos positivos de até 120 são elegíveis.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Dois sucessos em quatro e um em dois dão o mesmo percentual. O contrato pede a segunda fração. Inspecione o numerador e o denominador.</p><pre><code>x &lt;- c(40,0,121,30)
+y &lt;- x[x&gt;0 &amp; x&lt;=120]
+c(sum(y&gt;=40),length(y))</code></pre><p>Resultado da correção</p><pre><code>[1] 1 2</code></pre></details></details>
+<details data-tipo="S" id="caso-b-37"><summary><strong class="S">37 · Sem aviso</strong> · Comparar valores decimais calculados<small>Confira o resultado com uma previsão manual.</small></summary><p>Trecho para investigar</p><pre><code>0.1 + 0.2 == 0.3</code></pre><p>O que o R apresentou</p><pre><code>[1] FALSE</code></pre><details><summary>Pista 1 · Observe</summary><p>Observe a diferença entre os lados com mais dígitos.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A tarefa aceita pequena tolerância numérica.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>A representação em ponto flutuante pode produzir uma diferença minúscula. Use tolerância para cálculos aproximados e comparação exata para identificadores.</p><pre><code>isTRUE(all.equal(0.1 + 0.2, 0.3))</code></pre><p>Resultado da correção</p><pre><code>[1] TRUE</code></pre></details></details>
+</div>
+<div class="grupo"><div class="tema" role="heading" aria-level="3">Arquivos, simulação e gráficos</div>
+<details data-tipo="E" id="caso-b-38"><summary><strong class="E">38 · Erro</strong> · Abrir um arquivo que não está na pasta indicada<small>cannot open the connection</small></summary><p>Trecho para investigar</p><pre><code>read.csv2(file.path(tempdir(),&quot;pasta_ausente_iee045&quot;,&quot;viagens.csv&quot;))</code></pre><p>O que o R apresentou</p><pre><code>cannot open the connection
+cannot open file &#x27;&lt;pasta temporária&gt;/pasta_ausente_iee045/viagens.csv&#x27;: No such file or directory</code></pre><details><summary>Pista 1 · Observe</summary><p>O caminho é relativo a qual pasta? Confira getwd().</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Antes de importar, verifique file.exists(caminho) e list.files() na pasta esperada.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Não foi possível abrir a conexão. O aviso associado ajuda a distinguir arquivo inexistente e falta de permissão. A correção abaixo cria um arquivo didático temporário conhecido e verifica o caminho antes da leitura.</p><pre><code>p &lt;- tempfile()
+writeLines(c(&quot;id;min&quot;,&quot;A;25&quot;),p)
+stopifnot(file.exists(p))
+d &lt;- read.csv2(p)
+d$min</code></pre><p>Resultado da correção</p><pre><code>[1] 25</code></pre></details></details>
+<details data-tipo="E" id="caso-b-39"><summary><strong class="E">39 · Erro</strong> · Simular oito lançamentos de um dado<small>cannot take a sample larger than the population when &#x27;replace = FALSE&#x27;</small></summary><p>Trecho para investigar</p><pre><code>sample(1:6, size=8)</code></pre><p>O que o R apresentou</p><pre><code>cannot take a sample larger than the population when &#x27;replace = FALSE&#x27;</code></pre><details><summary>Pista 1 · Observe</summary><p>Quantas faces existem? É possível repetir uma face?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Consulte o argumento replace.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>A amostra sem reposição é maior que a população. Em lançamentos independentes, a mesma face pode aparecer várias vezes. O exemplo confere a quantidade sorteada.</p><pre><code>set.seed(45)
+faces &lt;- sample(1:6,8,replace=TRUE)
+length(faces)</code></pre><p>Resultado da correção</p><pre><code>[1] 8</code></pre></details></details>
+<details data-tipo="E" id="caso-b-40"><summary><strong class="E">40 · Erro</strong> · Desenhar um ponto por viagem<small>&#x27;x&#x27; and &#x27;y&#x27; lengths differ</small></summary><p>Trecho para investigar</p><pre><code>plot(c(5,10,15),c(25,40))</code></pre><p>O que o R apresentou</p><pre><code>&#x27;x&#x27; and &#x27;y&#x27; lengths differ</code></pre><details><summary>Pista 1 · Observe</summary><p>Conte os valores dos dois eixos.</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>A terceira viagem teve 50 minutos de duração segundo a ficha.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Os vetores dos eixos têm comprimentos diferentes. Reconstitua os pares verificados antes de desenhar. A saída abaixo confirma o número de pares.</p><pre><code>x &lt;- c(5,10,15)
+y &lt;- c(25,40,50)
+plot(x,y)
+length(y)</code></pre><p>Resultado da correção</p><pre><code>[1] 3</code></pre></details></details>
+<details data-tipo="S" id="caso-b-41"><summary><strong class="S">41 · Sem aviso</strong> · Preservar a ligação entre ficha e tempo<small>Confira o resultado com uma previsão manual.</small></summary><p>Trecho para investigar</p><pre><code>d &lt;- data.frame(id=c(&quot;003&quot;,&quot;001&quot;),x=c(40,25))
+d$x &lt;- sort(d$x)
+d$id[1]</code></pre><p>O que o R apresentou</p><pre><code>[1] &quot;003&quot;</code></pre><details><summary>Pista 1 · Observe</summary><p>Qual ficha tinha o menor tempo?</p></details><details><summary>Pista 2 · Teste uma hipótese</summary><p>Aplique a permutação a todas as colunas.</p></details><details><summary>Conferir a explicação e uma correção</summary><p>Ordenar apenas os tempos desloca as medições para outras fichas. A saída deve identificar a viagem mais curta.</p><pre><code>d &lt;- data.frame(id=c(&quot;003&quot;,&quot;001&quot;),x=c(40,25))
+d &lt;- d[order(d$x), ]
+d$id[1]</code></pre><p>Resultado da correção</p><pre><code>[1] &quot;001&quot;</code></pre></details></details>
+</div>
+</div>
+<script>
+(()=>{
+const p=document.getElementById('guiaB'),campo=p.querySelector('input'),tipo=p.querySelector('select'),saida=p.querySelector('output');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['"‘’“”]/g,'').trim();
+const grupos=[...p.querySelectorAll('.grupo')].map(g=>({g,fichas:[...g.querySelectorAll('[data-tipo]')].map(el=>({el,txt:norm(g.firstChild.textContent+' '+el.textContent)}))}));
+function filtrar(){let n=0;const termos=norm(campo.value).split(/\s+/);
+grupos.forEach(({g,fichas})=>{let j=0;
+fichas.forEach(({el,txt})=>{el.hidden=!!((tipo.value&&tipo.value!==el.dataset.tipo)||!termos.every(t=>txt.includes(t)));if(!el.hidden)j++});g.hidden=!j;n+=j});
+saida.textContent=n===0?'Nenhum caso. Retire o nome do objeto da mensagem ou limpe a busca.':n===1?'1 caso encontrado':n+' casos encontrados';}
+campo.oninput=filtrar;tipo.onchange=filtrar;p.querySelector('button').onclick=()=>{campo.value='';tipo.value='';filtrar();campo.focus()};
+p.querySelector('.busca').hidden=false;filtrar()
+})();
+</script>
+```
+
+## Oficina de depuração no RStudio
+
+Abra um projeto e salve nele o arquivo `investigar.R`. No projeto completo do livro, o arquivo já está em `dados/apendice-b/`. O script reproduz a tentativa inicial de cada ficha. As correções permanecem no catálogo para consulta depois da sua tentativa.
+
+```r
+source("dados/apendice-b/investigar.R")
+investigar(5)
+```
+
+Se salvou o arquivo diretamente na raiz de outro projeto, use `source("investigar.R")`. O resultado contém o tipo de ocorrência, a mensagem de erro, os avisos e o valor obtido. A letra `S` indica que o trecho terminou sem erro ou aviso. A correção estatística continua sob sua responsabilidade.
+
+Escreva uma versão própria e passe-a como texto no segundo argumento. O script executa o texto na sua sessão de R. Use apenas instruções que tenha lido e compreendido.
+
+```r
+tentativa <- "tempos <- c(20, 40); mean(tempos)"
+teste <- investigar(5, tentativa)
+teste$valor
+stopifnot(teste$tipo == "S", teste$valor == 30)
+```
+
+O código da tentativa acima calcula a média de duas observações. Se você trocar 40 por 60, a última verificação deve falhar. Recalcule a média no papel antes de alterar o valor esperado. Essa pequena experiência mostra como uma verificação também depende de uma previsão bem fundamentada.
+
+### Como voltar da mensagem até a origem
+
+Suponha que você receba o seguinte script. A equipe pediu a média da segunda coluna de uma matriz. Execute no console do RStudio as linhas até a chamada de `relatorio()`.
+
+```r
+resumo <- function(m) colMeans(m)
+relatorio <- function(dados) resumo(dados[, 2])
+viagens <- matrix(c(25, 30, 40, 35, 55, 60), nrow = 3)
+relatorio(viagens)
+```
+
+Logo depois desse erro, digite `traceback()` no console. Faça isso antes de provocar outro erro. Uma falha capturada por `tryCatch()`, como as do script de investigação, não produz a mesma trilha de um erro não tratado. A lista de chamadas pode variar entre ambientes.
+
+A mensagem aparece em `colMeans()`. A perda da segunda dimensão aconteceu antes, em `dados[, 2]`. Compare as duas extrações.
+
+```r
+str(viagens[, 2])
+str(viagens[, 2, drop = FALSE])
+relatorio <- function(dados) resumo(dados[, 2, drop = FALSE])
+relatorio(viagens)
+```
+
+A segunda coluna contém 35, 55 e 60. Sua média é 50. Se `resumo()` precisa aceitar várias colunas, preservar a estrutura é uma escolha útil. Se o objetivo fosse somente obter a média de um vetor, `mean(dados[, 2])` também resolveria.
+
+### Ferramentas para investigar sem adivinhar
+
+| Pergunta | Comando e ocasião de uso |
+|:--|:--|
+| O objeto foi criado? | `ls()` lista os objetos do ambiente atual. `exists("tempos", inherits = FALSE)` verifica um nome ali. |
+| O tipo mudou? | Compare `str(x)` antes e depois da operação suspeita. |
+| Que argumentos posso usar? | Examine `args(round)` e consulte `?round` no RStudio. |
+| Quais avisos foram registrados? | Sob a configuração padrão, consulte `warnings()` logo após a execução que gerou avisos. |
+| Por onde passou a execução? | Use `traceback()` após um erro não tratado. |
+| Onde o objeto muda dentro da função? | No RStudio, execute `debugonce(relatorio)` e chame `relatorio(viagens)` novamente. |
+| A correção se mantém? | Registre uma condição verificável com `stopifnot()` e repita o teste com outra entrada. |
+
+Quando aparecer `Browse[1]>` no console, inspecione `str(dados)`. Use `n` para avançar, `c` para continuar ou `Q` para sair da depuração. Se precisar examinar o valor recebido por `resumo()`, aplique `debugonce(resumo)` e repita a chamada. Reserve essa experiência para a sessão interativa local.
+
+## Seis laboratórios de investigação
+
+Na edição interativa, cada editor executa R de forma independente. Também é possível [baixar os laboratórios para o RStudio](dados/apendice-b/laboratorios-b.R). Em alguns trechos, `tryCatch()` transforma a mensagem em texto para permitir a continuação da experiência. Isso não corrige a causa.
+
+### O objeto antigo continua disponível
+
+```{.webr}
+tempos <- c(20, 40)
+media <- mean(tempos)
+tempos <- c(20, 40, 90)
+tryCatch(media <- mean(Tempos), error = conditionMessage)
+c(guardada = media, recalculada = mean(tempos))
+```
+
+Agora acrescente `Tempos <- c(10, 20)` imediatamente antes da tentativa. A mensagem desaparece. Qual valor a variável `media` passa a guardar? Explique por que executar o script em uma sessão limpa ajuda a descobrir esse problema.
+
+### O aviso que mudou a média
+
+```{.webr}
+bruto <- c("25,5", "40", "35")
+x <- as.numeric(bruto)
+which(is.na(x) & !is.na(bruto))
+y <- as.numeric(sub(",", ".", bruto, fixed = TRUE))
+c(antes = mean(x, na.rm = TRUE), depois = mean(y))
+```
+
+O aviso é intencional. Antes da correção, a média de 37,5 usa apenas duas viagens. Depois, 33,5 usa as três. Em uma planilha com milhares de linhas, como você recuperaria os códigos das fichas afetadas? Aplique os índices encontrados à coluna de identificação.
+
+### O caso que só falha quando uma linha sobra
+
+```{.webr}
+m <- matrix(c(25, 30, 40, 35, 55, 60), nrow = 3)
+dim(m[1:2, ])
+dim(m[1, ])
+tryCatch(colSums(m[1, ]), error = conditionMessage)
+colSums(m[1, , drop = FALSE])
+```
+
+Com duas linhas, o cálculo funciona. Com uma, o R simplifica a extração. Modifique a última expressão para selecionar `integer(0)` no lugar de 1. A soma de um conjunto vazio é zero. Que diferença existe entre uma viagem com tempo zero e um grupo sem viagens?
+
+### Um laço que executa duas vezes a mais
+
+```{.webr}
+x <- numeric(0)
+1:length(x)
+seq_along(x)
+contagem <- 0L
+for (i in 1:length(x)) contagem <- contagem + 1L
+contagem
+```
+
+O vetor vazio faz o intervalo começar em 1 e terminar em 0. Substitua a sequência do laço por `seq_along(x)` e execute o bloco completo. Depois teste um vetor com três elementos. Uma correção que funcionasse apenas para o vazio ainda seria insuficiente.
+
+### Uma matriz correta pode responder à pergunta errada
+
+As fichas foram digitadas aos pares. Cada par traz uma ida e uma volta. Desenhe no caderno a matriz que respeita essa ordem.
+
+```{.webr}
+x <- c(25, 35, 30, 55, 40, 60)
+a <- matrix(x, nrow = 3)
+b <- matrix(x, nrow = 3, byrow = TRUE)
+c(sum(a), sum(b))
+rbind(a = colSums(a), b = colSums(b))
+```
+
+As duas somas gerais são 245. A primeira matriz distribui 90 e 155 pelas colunas. A segunda distribui 95 e 150. Se a equipe comparar apenas o total, a falha passará despercebida. Confira a primeira linha e a primeira coluna com o registro original.
+
+### Uma verificação que precisa falhar
+
+```{.webr}
+selecionar <- function(x) which(x > 40 & x <= 120)
+x <- c(39.9, 40, 120, 121, NA)
+esperado <- c(2L, 3L)
+obtido <- selecionar(x)
+obtido
+tryCatch({
+  stopifnot(identical(obtido, esperado))
+  "Teste aprovado"
+}, error = conditionMessage)
+```
+
+A especificação pede o intervalo fechado de 40 a 120. Altere somente a comparação responsável pelo erro. Depois use `x <- c(0, NA, 121)` e ajuste a previsão para `integer(0)`. Um teste útil deve rejeitar a versão errada e aceitar a versão que atende ao enunciado.
+
+## Agora é sua vez de depurar
+
+Cada função a seguir contém um defeito intencional. Primeiro execute a versão recebida. Registre um caso que exponha a falha, corrija a função e confira novamente. Mantenha os nomes dos parâmetros. Na edição interativa, as dicas aparecem em **Show Hint** e **Next Hint**. A aceitação pelo corretor é uma verificação parcial.
+
+
+### Caso prático 1 — A contagem ausente
+
+Conte os valores ausentes de um vetor numérico. Inclua NaN.
+
+```{.webr}
+#| exercise: apb-ex1
+faltas <- function(x) {
+  sum(x == NA)
+}
+faltas(c(25,NA,40))
+```
+
+::: {.hint exercise="apb-ex1"}
+**Dica 1.** Quanto vale a comparação de 25 com NA?
+:::
+
+::: {.hint exercise="apb-ex1"}
+**Dica 2.** Construa primeiro um vetor lógico sem ausências.
+:::
+
+```{.webr}
+#| exercise: apb-ex1
+#| check: true
+avaliar <- function() {
+  nome <- "faltas"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(25,NA,40))),
+    quote(f(numeric())),
+    quote(f(c(NA,NaN,0))),
+    quote(f(1:5)))
+  alvos <- list(1, 0, 2, 0)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Use um teste de ausência antes de contar.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Caso prático 2 — A primeira ficha
+
+Devolva as posições de todas as durações finitas no intervalo fechado de 40 a 120 minutos.
+
+```{.webr}
+#| exercise: apb-ex2
+posicoes <- function(x) {
+  which(x > 40 & x <= 120)
+}
+posicoes(c(40,50,121))
+```
+
+::: {.hint exercise="apb-ex2"}
+**Dica 1.** Use somente o valor 40 como entrada.
+:::
+
+::: {.hint exercise="apb-ex2"}
+**Dica 2.** Uma extremidade fechada inclui o próprio limite.
+:::
+
+```{.webr}
+#| exercise: apb-ex2
+#| check: true
+avaliar <- function() {
+  nome <- "posicoes"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(40,50,121))),
+    quote(f(c(NA,30))),
+    quote(f(c(120,40,Inf))),
+    quote(f(numeric())))
+  alvos <- list(c(1,2), integer(), c(1,2), integer())
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Confira as duas extremidades e as posições.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Caso prático 3 — O laço vazio
+
+Devolva o número de iterações necessárias para visitar cada elemento uma vez. Tente primeiro preservar o laço.
+
+```{.webr}
+#| exercise: apb-ex3
+visitas <- function(x) {
+  n <- 0L
+  for(i in 1:length(x)) n <- n + 1L
+  n
+}
+visitas(numeric())
+```
+
+::: {.hint exercise="apb-ex3"}
+**Dica 1.** Escreva no caderno os valores de 1:0.
+:::
+
+::: {.hint exercise="apb-ex3"}
+**Dica 2.** Compare seq_len(length(x)) e seq_along(x).
+:::
+
+```{.webr}
+#| exercise: apb-ex3
+#| check: true
+avaliar <- function() {
+  nome <- "visitas"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(numeric())),
+    quote(f(c(2,4,6))),
+    quote(f(NA_real_)),
+    quote(f(1:7)))
+  alvos <- list(0, 3, 1, 7)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("O vetor vazio exige zero visitas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Caso prático 4 — A viagem sem registro
+
+Calcule a média dos tempos finitos estritamente positivos de até 120 minutos. Devolva NA_real_ se nenhum tempo for válido.
+
+```{.webr}
+#| exercise: apb-ex4
+media_valida <- function(x) {
+  mean(x, na.rm = TRUE)
+}
+media_valida(c(0,40,120,121))
+```
+
+::: {.hint exercise="apb-ex4"}
+**Dica 1.** O zero é um número observado. Ele deve entrar na média?
+:::
+
+::: {.hint exercise="apb-ex4"}
+**Dica 2.** Filtre antes de calcular e examine o comprimento do que sobrou.
+:::
+
+```{.webr}
+#| exercise: apb-ex4
+#| check: true
+avaliar <- function() {
+  nome <- "media_valida"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(0,40,120,121))),
+    quote(f(c(NA,0,Inf))),
+    quote(f(numeric())),
+    quote(f(c(25.5,40,NA))))
+  alvos <- list(80, NA_real_, NA_real_, 32.75)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Revise os limites e o retorno sem dados.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+## Quando ainda precisar de ajuda
+
+Compare duas maneiras de levar uma dúvida ao professor, ao monitor ou a um fórum autorizado.
+
+> Meu código não funciona. O que faço?
+
+> Espero obter os totais de duas colunas. Com duas linhas selecionadas, o cálculo funciona. Com uma linha, recebo uma mensagem sobre dimensões. Testei `dim(m[1, ])` e obtive `NULL`. Por que essa extração muda a estrutura?
+
+A segunda pergunta informa o objetivo, reduz o problema e registra uma descoberta. Antes de compartilhar, substitua dados pessoais por valores fictícios, confira caminhos locais e retire informações privadas. Se necessário, acrescente a saída de `R.version.string` e o nome dos pacotes envolvidos. Respeite as orientações da disciplina sobre consultas externas.
+
+## Desafio de autonomia — A primeira linha que desviou do esperado
+
+Uma colega informa que a viagem mais curta é a da ficha 003. O script termina sem avisos.
+
+```r
+d <- data.frame(ficha = c("003","001","005"),
+                minutos = c(40,25.5,35))
+d$minutos <- sort(d$minutos)
+d[1, ]
+```
+
+1. Registre os três pares originais de ficha e tempo.
+2. Aponte a primeira linha em que um par fica incorreto. A linha que exibe o resultado é também a que produz o erro?
+3. Proponha uma correção que mova as linhas inteiras. Teste com a tabela original e com a mesma tabela em ordem inversa.
+4. Crie um segundo teste com duas fichas empatadas no menor tempo. Decida se o pedido é mostrar a primeira ou listar todas. Documente sua escolha.
+
+Se precisar revisar as ferramentas, consulte o [Apêndice A](apendice-a-funcoes.qmd) e procure `sort`, `order` e `which`. Para comparar dois resultados com o mesmo total, volte ao [Capítulo 16](16-ia.qmd).
+
+Guarde um caso resolvido em seu caderno. Na próxima vez que encontrar uma mensagem parecida, tente identificar o que os exemplos têm em comum. A explicação que você registrou hoje pode ser mais útil do que a linha de código que copiou.

@@ -1,0 +1,384 @@
+# Projetos computacionais {#sec-apendice-d}
+
+## O que você consegue demonstrar?
+
+Uma equipe mediu a espera de seis pessoas em um balcão. O atendimento deveria começar em até oito minutos. Ao fim do dia, a dupla que analisou os dados escreveu no relatório que a meta havia sido cumprida em 75% dos casos.
+
+Uma colega fez uma pergunta que o gráfico não respondia.
+
+> Setenta e cinco por cento de quantos atendimentos? E o que aconteceu com os demais?
+
+| Ficha | Espera em minutos | Decisão a tomar |
+|:--:|--:|:--|
+| 001 | 8 | A fronteira entra no prazo? |
+| 002 | 4 | Qual é a unidade da medida? |
+| 003 | Ausente | Podemos afirmar que a meta falhou? |
+| 004 | 9 | Estar fora do prazo invalida a medição? |
+| 005 | −1 | O registro é possível como tempo de espera? |
+| 006 | 6,4 | É preciso arredondar antes de comparar? |
+
+Abra o caderno antes de abrir o R. Desenhe duas colunas, uma para quem entra no denominador e outra para quem atinge a meta. Registre os códigos em cada coluna. Se você chegou a três sucessos em quatro observações válidas, já consegue explicar o 75%. Ainda precisa informar que recebeu seis fichas e justificar as duas exclusões.
+
+Esses seis registros integram o projeto D01. Os outros 54 podem alterar a conclusão. O trabalho começa quando a equipe transforma essa primeira conta em um procedimento que também funciona com o arquivo completo.
+
+## Como usar o banco de projetos
+
+Há vinte propostas para uma turma de quarenta estudantes organizados em duplas. Cada proposta inclui um arquivo com 60 registros, um projeto do RStudio, um script inicial, o enunciado e uma ficha individual. Todos os dados são **fictícios**, inclusive os exemplos que mencionam Manaus. Os limites usados nos enunciados são convenções didáticas.
+
+O trabalho avança em três etapas de dificuldade crescente.
+
+| Etapa | Pergunta que orienta a investigação | Evidência |
+|:--|:--|:--|
+| 1. Reconstruir | Consigo chegar ao resultado sem executar o código? | Conta das seis primeiras linhas e justificativa das inclusões. |
+| 2. Programar | A regra continua correta quando o arquivo muda? | Função, testes, tabela por grupo e gráfico. |
+| 3. Simular e defender | Quanto o indicador varia quando sorteamos outros registros? | Experimento reproduzível, interpretação e uma alteração individual. |
+
+Os códigos D01 a D08 tratam de percentuais, D09 a D16 de médias ou medianas e D17 a D20 de medições pareadas. Cada dupla percorre as três etapas. As extensões são opcionais e permitem aprofundar o problema sem mudar a tarefa comum.
+
+## Escolha o problema
+
+Filtre por método ou pesquise um assunto. Abra a proposta e baixe o ZIP correspondente. Se o professor já distribuiu os códigos, procure diretamente o da sua dupla. Extraia a pasta antes de abrir `Projeto.Rproj`.
+
+
+```{=html}
+<style>
+.d20{color:#233f40;line-height:1.5}
+.d20 .controles,.d20 .painel{padding:1em;background:#edf4ef;border:1px solid #abc5bd;border-radius:10px;margin:1em 0}
+.d20 label{display:block;font-weight:600;margin-bottom:.6em}
+.d20 button,.d20 select,.d20 input,.d20 textarea{background:#fffefa;color:#204849;font:inherit;padding:.4em .6em;border:1px solid #618884;border-radius:6px;box-sizing:border-box;max-width:100%}
+.d20 input,.d20 select,.d20 textarea{display:block;width:100%;font-weight:400}
+.d20 button{cursor:pointer}
+.d20 details{padding:.6em 0;border-bottom:1px solid #c9d6d2}
+.d20 summary{color:#175853;font-weight:600;cursor:pointer}
+.d20 summary small{display:block;font-size:.85em;color:#515e5d;font-weight:400}
+.d20 details[open]{padding:.7em;background:#fffefa;border-left:3px solid #17605e}
+.d20 details p{margin:.6em 0}
+.d20 output{display:block;margin:.7em 0}
+.d20 a.baixar{display:inline-block;padding:.3em .8em;background:#175a59;color:white;border-radius:6px;text-decoration:none}
+.d20 [hidden]{display:none!important}
+</style>
+<div class="d20" id="catalogoD">
+<div class="controles" hidden>
+<label>Código ou assunto<input type="search" placeholder="Ex.: D08, chuva, biblioteca"></label>
+<label>Método<select><option value="">Todos os métodos</option><option value="0">Percentual até o limite</option><option value="1">Percentual a partir do limite</option><option value="2">Média</option><option value="3">Mediana</option><option value="4">Variação média pareada</option></select></label>
+<button type="button">Limpar busca</button><output aria-live="polite"></output></div>
+<details data-metodo="0" id="projeto-D01"><summary>D01 · Biblioteca universitária<small>Percentual até o limite</small></summary>
+<p><strong>Em qual turno foi maior a porcentagem de esperas de até oito minutos?</strong></p>
+<p>Cada linha representa um registro de empréstimo no balcão. Compare <code>manha</code> e <code>tarde</code>. A medida é espera em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores menores ou iguais a 8.</p>
+<p><b>Para discutir em dupla</b> — O atendimento imediato entra no indicador?</p>
+<p><b>Extensão opcional</b> — Troque ≤ por < e identifique as fichas afetadas.</p>
+<a class="baixar" download="D01.zip" href="dados/apendice-d/D01.zip">Baixar D01.zip</a></details>
+<details data-metodo="0" id="projeto-D02"><summary>D02 · Transporte no campus<small>Percentual até o limite</small></summary>
+<p><strong>Que rota teve maior porcentagem de viagens de até 35 minutos?</strong></p>
+<p>Cada linha representa um registro de viagem concluída. Compare <code>norte</code> e <code>sul</code>. A medida é duração em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores menores ou iguais a 35.</p>
+<p><b>Para discutir em dupla</b> — Uma rota mais curta também seria mais rápida por quilômetro?</p>
+<p><b>Extensão opcional</b> — Troque ≤ por < e identifique as fichas afetadas.</p>
+<a class="baixar" download="D02.zip" href="dados/apendice-d/D02.zip">Baixar D02.zip</a></details>
+<details data-metodo="0" id="projeto-D03"><summary>D03 · Restaurante universitário<small>Percentual até o limite</small></summary>
+<p><strong>Em qual fila mais refeições, em termos percentuais, foram servidas em até 12 minutos de espera?</strong></p>
+<p>Cada linha representa um registro de refeição servida. Compare <code>fila_A</code> e <code>fila_B</code>. A medida é espera na fila em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores menores ou iguais a 12.</p>
+<p><b>Para discutir em dupla</b> — O tamanho da fila foi registrado?</p>
+<p><b>Extensão opcional</b> — Troque ≤ por < e identifique as fichas afetadas.</p>
+<a class="baixar" download="D03.zip" href="dados/apendice-d/D03.zip">Baixar D03.zip</a></details>
+<details data-metodo="0" id="projeto-D04"><summary>D04 · Central de impressão<small>Percentual até o limite</small></summary>
+<p><strong>Qual modalidade teve maior percentual de entregas em até 24 horas?</strong></p>
+<p>Cada linha representa um registro de pedido de impressão. Compare <code>simples</code> e <code>colorida</code>. A medida é prazo de entrega em horas.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores menores ou iguais a 24.</p>
+<p><b>Para discutir em dupla</b> — O número de páginas pode influenciar a comparação?</p>
+<p><b>Extensão opcional</b> — Troque ≤ por < e identifique as fichas afetadas.</p>
+<a class="baixar" download="D04.zip" href="dados/apendice-d/D04.zip">Baixar D04.zip</a></details>
+<details data-metodo="1" id="projeto-D05"><summary>D05 · Chuva em Manaus<small>Percentual a partir do limite</small></summary>
+<p><strong>Em qual estação foi maior a fração de dias com pelo menos 20 mm de chuva?</strong></p>
+<p>Cada linha representa um registro de dia de registro em uma estação. Compare <code>estacao_A</code> e <code>estacao_B</code>. A medida é chuva em milímetros.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores maiores ou iguais a 20.</p>
+<p><b>Para discutir em dupla</b> — Um registro ausente representa um dia sem chuva?</p>
+<p><b>Extensão opcional</b> — Troque ≥ por > e identifique as fichas afetadas.</p>
+<a class="baixar" download="D05.zip" href="dados/apendice-d/D05.zip">Baixar D05.zip</a></details>
+<details data-metodo="1" id="projeto-D06"><summary>D06 · Monitoria<small>Percentual a partir do limite</small></summary>
+<p><strong>Em qual modalidade foi maior a proporção de sessões com pelo menos 45 minutos?</strong></p>
+<p>Cada linha representa um registro de sessão de estudo. Compare <code>presencial</code> e <code>remota</code>. A medida é duração em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores maiores ou iguais a 45.</p>
+<p><b>Para discutir em dupla</b> — A duração mede o que foi aprendido?</p>
+<p><b>Extensão opcional</b> — Troque ≥ por > e identifique as fichas afetadas.</p>
+<a class="baixar" download="D06.zip" href="dados/apendice-d/D06.zip">Baixar D06.zip</a></details>
+<details data-metodo="1" id="projeto-D07"><summary>D07 · Coleta seletiva<small>Percentual a partir do limite</small></summary>
+<p><strong>Em qual ponto foi maior o percentual de coletas com pelo menos 15 kg?</strong></p>
+<p>Cada linha representa um registro de coleta em um ponto. Compare <code>ponto_A</code> e <code>ponto_B</code>. A medida é massa em quilogramas.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores maiores ou iguais a 15.</p>
+<p><b>Para discutir em dupla</b> — Uma coleta muito pesada altera a frequência de vezes em que se atinge a meta?</p>
+<p><b>Extensão opcional</b> — Troque ≥ por > e identifique as fichas afetadas.</p>
+<a class="baixar" download="D07.zip" href="dados/apendice-d/D07.zip">Baixar D07.zip</a></details>
+<details data-metodo="1" id="projeto-D08"><summary>D08 · Leitura semanal<small>Percentual a partir do limite</small></summary>
+<p><strong>Qual turma teve maior porcentagem de participantes com pelo menos 90 minutos de leitura?</strong></p>
+<p>Cada linha representa um registro de participante observado por uma semana. Compare <code>turma_A</code> e <code>turma_B</code>. A medida é leitura em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores maiores ou iguais a 90.</p>
+<p><b>Para discutir em dupla</b> — O tempo foi observado ou declarado? Há informação suficiente para saber?</p>
+<p><b>Extensão opcional</b> — Troque ≥ por > e identifique as fichas afetadas.</p>
+<a class="baixar" download="D08.zip" href="dados/apendice-d/D08.zip">Baixar D08.zip</a></details>
+<details data-metodo="2" id="projeto-D09"><summary>D09 · Feira de frutas<small>Média</small></summary>
+<p><strong>Em qual banca a massa média por caixa foi maior?</strong></p>
+<p>Cada linha representa um registro de caixa de frutas. Compare <code>banca_A</code> e <code>banca_B</code>. A medida é massa em quilogramas.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média aritmética dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — Uma média maior implica maior massa total comercializada?</p>
+<p><b>Extensão opcional</b> — Compare a média com a mediana após acrescentar uma observação igual ao triplo do maior valor válido.</p>
+<a class="baixar" download="D09.zip" href="dados/apendice-d/D09.zip">Baixar D09.zip</a></details>
+<details data-metodo="2" id="projeto-D10"><summary>D10 · Laboratórios de informática<small>Média</small></summary>
+<p><strong>Qual laboratório apresentou maior tempo médio por sessão?</strong></p>
+<p>Cada linha representa um registro de sessão em um computador. Compare <code>lab_A</code> e <code>lab_B</code>. A medida é tempo de uso em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média aritmética dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — Podemos inferir a ocupação sem conhecer a quantidade de computadores disponíveis?</p>
+<p><b>Extensão opcional</b> — Compare a média com a mediana após acrescentar uma observação igual ao triplo do maior valor válido.</p>
+<a class="baixar" download="D10.zip" href="dados/apendice-d/D10.zip">Baixar D10.zip</a></details>
+<details data-metodo="2" id="projeto-D11"><summary>D11 · Consumo de água<small>Média</small></summary>
+<p><strong>Qual setor registrou maior consumo médio diário?</strong></p>
+<p>Cada linha representa um registro de dia de funcionamento em um setor. Compare <code>setor_A</code> e <code>setor_B</code>. A medida é volume em litros.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média aritmética dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — Falta alguma informação para comparar o consumo por usuário?</p>
+<p><b>Extensão opcional</b> — Compare a média com a mediana após acrescentar uma observação igual ao triplo do maior valor válido.</p>
+<a class="baixar" download="D11.zip" href="dados/apendice-d/D11.zip">Baixar D11.zip</a></details>
+<details data-metodo="2" id="projeto-D12"><summary>D12 · Deslocamento fluvial<small>Média</small></summary>
+<p><strong>Qual trecho apresentou a maior duração média das viagens?</strong></p>
+<p>Cada linha representa um registro de viagem de barco. Compare <code>trecho_A</code> e <code>trecho_B</code>. A medida é duração em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média aritmética dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — O sentido da corrente foi observado?</p>
+<p><b>Extensão opcional</b> — Compare a média com a mediana após acrescentar uma observação igual ao triplo do maior valor válido.</p>
+<a class="baixar" download="D12.zip" href="dados/apendice-d/D12.zip">Baixar D12.zip</a></details>
+<details data-metodo="3" id="projeto-D13"><summary>D13 · Acesso a materiais<small>Mediana</small></summary>
+<p><strong>Em qual rede a duração mediana das transferências foi menor?</strong></p>
+<p>Cada linha representa um registro de transferência de arquivo. Compare <code>rede_A</code> e <code>rede_B</code>. A medida é duração em segundos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Mediana dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — Seria possível comparar velocidade sem conhecer o tamanho dos arquivos?</p>
+<p><b>Extensão opcional</b> — Duplique o maior valor válido em uma cópia. Compare a mudança na média e na mediana.</p>
+<a class="baixar" download="D13.zip" href="dados/apendice-d/D13.zip">Baixar D13.zip</a></details>
+<details data-metodo="3" id="projeto-D14"><summary>D14 · Atendimento acadêmico<small>Mediana</small></summary>
+<p><strong>Qual canal teve menor tempo mediano de resposta?</strong></p>
+<p>Cada linha representa um registro de solicitação encerrada. Compare <code>canal_A</code> e <code>canal_B</code>. A medida é tempo de resposta em horas.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Mediana dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — O que mudaria se houvesse solicitações ainda abertas?</p>
+<p><b>Extensão opcional</b> — Duplique o maior valor válido em uma cópia. Compare a mudança na média e na mediana.</p>
+<a class="baixar" download="D14.zip" href="dados/apendice-d/D14.zip">Baixar D14.zip</a></details>
+<details data-metodo="3" id="projeto-D15"><summary>D15 · Transporte de encomendas<small>Mediana</small></summary>
+<p><strong>Qual zona teve o menor prazo mediano de entrega?</strong></p>
+<p>Cada linha representa um registro de entrega concluída. Compare <code>zona_A</code> e <code>zona_B</code>. A medida é prazo em horas.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Mediana dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — A mediana permite reconhecer todas as entregas muito demoradas?</p>
+<p><b>Extensão opcional</b> — Duplique o maior valor válido em uma cópia. Compare a mudança na média e na mediana.</p>
+<a class="baixar" download="D15.zip" href="dados/apendice-d/D15.zip">Baixar D15.zip</a></details>
+<details data-metodo="3" id="projeto-D16"><summary>D16 · Caminhada no campus<small>Mediana</small></summary>
+<p><strong>Qual trilha apresentou o menor tempo mediano de caminhada?</strong></p>
+<p>Cada linha representa um registro de percurso completo. Compare <code>trilha_A</code> e <code>trilha_B</code>. A medida é tempo de caminhada em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Mediana dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — Menor duração significa menor distância?</p>
+<p><b>Extensão opcional</b> — Duplique o maior valor válido em uma cópia. Compare a mudança na média e na mediana.</p>
+<a class="baixar" download="D16.zip" href="dados/apendice-d/D16.zip">Baixar D16.zip</a></details>
+<details data-metodo="4" id="projeto-D17"><summary>D17 · Oficina de digitação<small>Variação média pareada</small></summary>
+<p><strong>Em qual turma o aumento médio de palavras por minuto foi maior?</strong></p>
+<p>Cada linha representa um registro de participante medido duas vezes. Compare <code>turma_A</code> e <code>turma_B</code>. A medida é palavras por minuto.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média das diferenças individuais, sempre depois menos antes.</p>
+<p><b>Para discutir em dupla</b> — Uma segunda tentativa já poderia alterar a velocidade?</p>
+<p><b>Extensão opcional</b> — Conte quantos pares aumentaram, diminuíram ou ficaram iguais.</p>
+<a class="baixar" download="D17.zip" href="dados/apendice-d/D17.zip">Baixar D17.zip</a></details>
+<details data-metodo="4" id="projeto-D18"><summary>D18 · Consumo de energia<small>Variação média pareada</small></summary>
+<p><strong>Em qual bloco a variação média por sala foi mais negativa?</strong></p>
+<p>Cada linha representa um registro de sala medida em duas semanas. Compare <code>bloco_A</code> e <code>bloco_B</code>. A medida é consumo semanal em kWh.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média das diferenças individuais, sempre depois menos antes.</p>
+<p><b>Para discutir em dupla</b> — O número de horas de funcionamento foi mantido?</p>
+<p><b>Extensão opcional</b> — Conte quantos pares aumentaram, diminuíram ou ficaram iguais.</p>
+<a class="baixar" download="D18.zip" href="dados/apendice-d/D18.zip">Baixar D18.zip</a></details>
+<details data-metodo="4" id="projeto-D19"><summary>D19 · Curso de programação<small>Variação média pareada</small></summary>
+<p><strong>Qual grupo apresentou maior ganho médio de pontos?</strong></p>
+<p>Cada linha representa um registro de estudante com duas avaliações. Compare <code>grupo_A</code> e <code>grupo_B</code>. A medida é pontos em uma escala de 0 a 100.</p>
+<p>Aceite valores finitos de 0 a 100, inclusive. Média das diferenças individuais, sempre depois menos antes.</p>
+<p><b>Para discutir em dupla</b> — Conhecemos a dificuldade das duas avaliações?</p>
+<p><b>Extensão opcional</b> — Conte quantos pares aumentaram, diminuíram ou ficaram iguais.</p>
+<a class="baixar" download="D19.zip" href="dados/apendice-d/D19.zip">Baixar D19.zip</a></details>
+<details data-metodo="4" id="projeto-D20"><summary>D20 · Horta experimental<small>Variação média pareada</small></summary>
+<p><strong>Em qual canteiro a altura aumentou mais, em média, por muda?</strong></p>
+<p>Cada linha representa um registro de muda acompanhada em dois dias de medição. Compare <code>canteiro_A</code> e <code>canteiro_B</code>. A medida é altura em centímetros.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média das diferenças individuais, sempre depois menos antes.</p>
+<p><b>Para discutir em dupla</b> — Podemos atribuir a diferença ao canteiro sem conhecer luz e irrigação?</p>
+<p><b>Extensão opcional</b> — Conte quantos pares aumentaram, diminuíram ou ficaram iguais.</p>
+<a class="baixar" download="D20.zip" href="dados/apendice-d/D20.zip">Baixar D20.zip</a></details>
+</div>
+<script>
+(()=>{
+const p=document.getElementById('catalogoD'),q=p.querySelector('input'),t=p.querySelector('select'),lista=[...p.querySelectorAll('details')];
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function ver(){let n=0;lista.forEach(d=>{d.hidden=!!((t.value!==''&&t.value!==d.dataset.metodo)||!norm(d.textContent).includes(norm(q.value)));if(!d.hidden)n++});
+p.querySelector('output').textContent=n===0?'Nenhum projeto. Tente outro termo ou limpe o filtro.':n===1?'1 projeto encontrado':n+' projetos encontrados'}
+p.querySelector('.controles').hidden=false;q.oninput=ver;t.onchange=ver;p.querySelector('button').onclick=()=>{q.value='';t.value='';ver();q.focus()};ver();
+})();
+</script>
+```
+
+## Etapa 1 — Reconstrua a conta
+
+Abra `LEIA-ME.md`. Antes de executar o script, escreva a pergunta com suas próprias palavras. Identifique a unidade de observação, a unidade da medida e o significado de cada grupo. São três informações diferentes. Uma linha pode representar um pedido, a medida ser expressa em horas e os grupos serem modalidades de impressão.
+
+O arquivo `dados/registros.csv` usa ponto e vírgula para separar colunas e vírgula decimal. A marca `NA` representa uma ausência. As fichas têm três algarismos e devem permanecer como texto. Use `head(dados)` para conferir as primeiras seis linhas. Não reordene o arquivo antes dessa conferência.
+
+| Campo | O que verificar |
+|:--|:--|
+| `id` | Uma chave por linha, sem duplicação nem ausência. |
+| `grupo` | Duas categorias previstas no enunciado. |
+| `valor` | Medida dos projetos D01 a D16. |
+| `antes` e `depois` | Duas medidas da mesma unidade nos projetos D17 a D20. |
+
+A regra comum admite zero e exclui medidas negativas, ausentes ou infinitas. No D19, cada nota também precisa ser menor ou igual a 100. Nos projetos pareados, confira os dois valores antes de subtrair. Uma diferença negativa pode indicar uma redução legítima.
+
+### Laboratório 1 — Abrir a conta antes de calcular
+
+Os laboratórios são exemplos independentes. Na edição do livro, execute-os no navegador. Para trabalhar no computador, [baixe os quatro laboratórios](dados/apendice-d/laboratorios-d.R).
+
+```{.webr}
+id <- sprintf("%03d", 1:6)
+espera <- c(8, 4, NA, 9, -1, 6.4)
+valida <- is.finite(espera) & espera >= 0
+no_prazo <- valida & espera <= 8
+list(validas = id[valida], atendidas = id[no_prazo],
+     revisar = id[!valida])
+100 * sum(no_prazo) / sum(valida)
+```
+
+Substitua `<=` por `<`. A ficha 001 muda de classificação. O denominador também mudou? Repita com as seis primeiras linhas do seu projeto. Nos projetos de média ou mediana, registre a lista ordenada de valores que participa do cálculo. Nos pareados, anote as diferenças ao lado das fichas.
+
+### Laboratório 2 — Quem ficou de fora de cada média?
+
+```{.webr}
+antes <- c(10, 20, 100, NA)
+depois <- c(12, 19, NA, 80)
+par <- is.finite(antes) & is.finite(depois) &
+       antes >= 0 & depois >= 0
+c(separadas = mean(depois, na.rm = TRUE) - mean(antes, na.rm = TRUE),
+  pareadas = mean(depois[par] - antes[par]))
+```
+
+A primeira conta usa a terceira ficha apenas no início e a quarta apenas no fim. Na segunda, os mesmos dois registros participam das duas medições. As diferenças individuais são 2 e −1, com média de 0,5. Quando alguém diz que um grupo melhorou, pergunte quem pôde ser acompanhado nas duas ocasiões.
+
+## Etapa 2 — Escreva um programa que outra dupla possa conferir
+
+O script `analise.R` lê a tabela, verifica o número de linhas e examina as chaves. Complete o arquivo por partes. Ao final de cada parte, peça ao colega que preveja a próxima saída antes de executá-la.
+
+1. **Validade.** Crie uma máscara lógica por linha. Guarde os códigos excluídos e os motivos. Preserve a tabela original.
+2. **Indicador.** Escreva uma função que receba um vetor de valores já validados. Para os projetos pareados, entregue à função as diferenças individuais. Se não houver observações, devolva `NA_real_`.
+3. **Testes.** Use uma entrada comum, uma entrada na fronteira e um vetor vazio. Registre a previsão no papel antes de programar a verificação.
+4. **Tabela.** Considere os dois grupos e o conjunto completo. Informe quantidades recebidas, válidas, excluídas e o indicador. Nos percentuais, mostre também o número de registros que cumprem a condição.
+5. **Gráfico.** Identifique a unidade no eixo, explicite os grupos e informe quantas observações válidas cada grupo contém. Se usar barras para percentuais, comece a escala em zero. Para médias e medianas, procure mostrar também a distribuição dos valores.
+6. **Interpretação.** Escreva uma comparação com números e uma limitação. Identifique o que o arquivo permite descrever e o que ainda precisaria ser medido.
+
+### Laboratório 3 — É possível reunir duas medianas?
+
+```{.webr}
+a <- c(1, 2, 100)
+b <- c(3, 4, 5, 6, 7)
+centros <- c(median(a), median(b))
+pesos <- c(length(a), length(b))
+c(media_das_medianas = mean(centros),
+  ponderada = weighted.mean(centros, pesos),
+  mediana_geral = median(c(a, b)))
+```
+
+Ordene os oito valores. As posições centrais são ocupadas por 4 e 5. A mediana geral é 4,5. Para reunir as informações dos grupos, volte às observações. A ponderação pelos tamanhos válidos funciona para médias e percentuais calculados sobre grupos disjuntos que cobrem o conjunto, mas em geral não recupera a mediana.
+
+### Um pequeno roteiro de testes
+
+| Método | Entrada para investigar | O que a dupla deve justificar |
+|:--|:--|:--|
+| Percentual | Um valor igual ao limite e outro acima | Qual lado da fronteira conta como sucesso? |
+| Média | `c(2, 4, 9)` | Por que a resposta é 5? |
+| Mediana | `c(9, 1, 3, 7)` | Quais são os dois valores centrais? |
+| Variação | Antes `c(8, 5)` e depois `c(6, 5)` | Por que −1 é uma resposta possível? |
+| Todos | `numeric(0)` | Como distinguir ausência de base de um indicador igual a zero? |
+
+## Etapa 3 — Simule outro conjunto de observações
+
+Sorteie dez registros válidos do conjunto completo, com reposição. Calcule o mesmo indicador utilizado na etapa anterior. Repita 500 vezes, guardando um resultado por repetição. Use `set.seed(45)` uma vez antes do experimento para facilitar a conferência entre as duplas.
+
+Sorteamos posições para preservar a unidade de observação. Nos projetos pareados, uma opção é calcular previamente a diferença de cada par válido e sortear posições desse vetor. Se você sortear as duas colunas separadamente, poderá comparar o início de uma ficha com o fim de outra.
+
+### Laboratório 4 — Uma repetição antes das quinhentas
+
+```{.webr}
+valores <- c(4, 6, 8, 12, 15)
+set.seed(45)
+i <- sample.int(length(valores), size = 10, replace = TRUE)
+i
+valores[i]
+mean(valores[i])
+```
+
+O vetor tem cinco posições e a amostra tem dez. Conte as vezes em que cada posição apareceu. Duas amostras podem ter a mesma média mesmo com frequências diferentes. Agora escreva o algoritmo do seu experimento em português e escolha entre um laço `for` e `replicate()`.
+
+Entregue um histograma dos 500 resultados e os quantis de 10% e 90%, calculados com `quantile()`. Marque no gráfico o indicador do arquivo completo. Se o indicador for percentual, quais valores uma amostra de dez observações consegue produzir? Use essa resposta para explicar o espaçamento visto no histograma.
+
+::: {.callout-note}
+## Até onde vai a conclusão?
+
+O experimento mostra a variação do indicador quando repetimos um sorteio de dez registros a partir dos dados observados. Os quantis descrevem essa experiência. Não os apresente como intervalo de confiança de uma população. Em séries de dias consecutivos, por exemplo, o sorteio de registros isolados perde a ordem temporal.
+:::
+
+## Plano de trabalho da dupla
+
+Em cada etapa, indique quem escreve e quem confere. Alternem os papéis. A ficha abaixo funciona no navegador e pode ser baixada em texto. Não exige nomes pessoais. Guarde uma cópia antes de fechar ou atualizar a página.
+
+```{=html}
+<div class="d20" id="planoD"><div class="painel">
+<label>Projeto<select></select></label>
+<output aria-live="polite"></output>
+<label>Previsão para as seis primeiras fichas<textarea rows="3" placeholder="Incluídas, excluídas, conta manual e unidade"></textarea></label>
+<label>Divisão e troca de papéis<textarea rows="2" placeholder="Quem programa e quem confere em cada etapa?"></textarea></label>
+<label>Teste que pode revelar uma falha<textarea rows="2" placeholder="Entrada, previsão e resultado observado"></textarea></label>
+<label>Decisão a defender e limitação<textarea rows="3"></textarea></label>
+<button type="button">Baixar plano em texto</button>
+</div></div>
+<script>
+(()=>{
+const p=document.getElementById('planoD'),s=p.querySelector('select'),ds=[...document.querySelectorAll('#catalogoD details')];
+ds.forEach((d,i)=>s.add(new Option(d.querySelector('summary').firstChild.textContent,i)));
+function atual(){p.querySelector('output').textContent=ds[s.selectedIndex].querySelector('p').textContent}
+s.onchange=atual;atual();
+p.querySelector('button').onclick=()=>{
+const texto=[s.options[s.selectedIndex].text,p.querySelector('output').textContent,...[...p.querySelectorAll('textarea')].map(t=>t.parentNode.firstChild.textContent+'\n'+t.value)].join('\n\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/plain;charset=utf-8'}));a.download='plano-'+ds[s.selectedIndex].id.slice(-3)+'.txt';p.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+})();
+</script>
+```
+
+## Relatório, apresentação e defesa
+
+Organizem o relatório para que um leitor consiga refazer a conta principal sem perguntar à dupla o que significam as colunas. Sugere-se um texto de duas a três páginas, com pergunta, critérios, tabela, gráfico por grupo, histograma da simulação, conclusão e limitação. Entreguem também os dados originais, o script, as instruções de execução e os dois registros individuais.
+
+Na apresentação, mostrem uma pergunta, uma evidência e uma escolha que tenha afetado o resultado. Uma das pessoas explica o cálculo e a outra apresenta o teste. A seguir, cada estudante recebe uma pequena mudança para resolver individualmente, sem IA. Exemplos de mudanças são inverter a ordem das linhas, alterar um limite ou construir uma entrada em que a conclusão precise ser revista.
+
+Antes da entrega, reiniciem o R e executem o script em sequência. Usem o [Apêndice A](apendice-a-funcoes.qmd) para consultar funções, o [Apêndice B](apendice-b-depuracao.qmd) para investigar divergências e a lista do [Apêndice C](apendice-c-boas-praticas.qmd) para revisar a pasta. Sigam as regras de consulta comunicadas pelo professor. Registrem o que foi consultado, adaptado ou descartado, inclusive o uso autorizado de IA.
+
+### Proposta de avaliação
+
+A pontuação abaixo é uma proposta para o projeto, sujeita às orientações da disciplina. O peso do projeto na nota semestral fica a cargo do professor.
+
+| Evidência | Responsável | Pontos |
+|:--|:--|--:|
+| Critérios de inclusão e conferência das fichas | Dupla | 1,0 |
+| Função, testes e execução reproduzível | Dupla | 1,5 |
+| Tabela, gráfico e interpretação dos grupos | Dupla | 1,5 |
+| Simulação, histograma e interpretação da variação | Dupla | 1,5 |
+| Relatório e apresentação | Dupla | 0,5 |
+| Previsão manual e registro de contribuição | Individual | 1,0 |
+| Explicação de uma decisão de programação | Individual | 1,0 |
+| Alteração solicitada e verificação do resultado | Individual | 2,0 |
+| **Total por estudante** | | **10,0** |
+
+Se a dupla obteve 5,0 dos 6,0 pontos comuns e um integrante obteve 3,0 dos 4,0 individuais, esse estudante recebe 8,0 no projeto. O outro integrante conserva os 5,0 pontos comuns e soma sua própria pontuação individual.
+
+## Para encerrar o percurso
+
+Resgate sua primeira solução da disciplina. Escolha uma linha que você precisou copiar naquela ocasião. Explique-a hoje, proponha uma entrada que revele uma falha e mostre como conferiria o resultado.
+
+No começo deste apêndice, uma colega pediu o denominador de um percentual. Agora você pode mostrar a ela as fichas usadas, as decisões que tomou e um programa que permite refazer a conta. Guarde essa pergunta para o próximo trabalho de Estatística que chegar às suas mãos.
+
+**Que evidência eu entregaria a alguém que quisesse conferir minha conclusão?**
+

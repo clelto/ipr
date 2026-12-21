@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.43">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Introdução à Programação em R – Apêndice A — Principais funções do R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./apendice-b-depuracao.html" rel="next">
+<link href="./referencias.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./apendice-a-funcoes.html">Apêndices</a></li><li class="breadcrumb-item"><a href="./apendice-a-funcoes.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Principais funções do R</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introdução à Programação em R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Apresentação</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prefacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./disciplina.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sobre a disciplina</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./como-estudar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Como estudar por este livro</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./autonomia-ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aprender a programar na era da inteligência artificial</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./percurso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Percurso de aprendizagem</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte I — Introdução ao ambiente R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-ambiente-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Conhecendo a linguagem R e o RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-primeiros-passos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Primeiros passos em R</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte II — Fundamentos da linguagem R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-vetores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Tipos de dados e vetores</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-matrizes-arrays.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Matrizes e arrays</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-estruturas-dados.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Listas, fatores e data frames</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte III — Lógica e programação em R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-condicionais.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Pensamento computacional, algoritmos e estruturas condicionais</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-repeticoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Estruturas de repetição</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-funcoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Desenvolvimento de funções</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-vetorizacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Programação vetorizada e programação funcional</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-simulacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introdução à simulação computacional</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte IV — Manipulação de dados</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-importacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Importação, exportação e preparação de dados</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-manipulacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Manipulação e transformação de dados</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte V — Visualização de dados</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-graficos-base.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Visualização de dados com R base</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-ggplot2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Visualização de dados com ggplot2</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte VI — Integração e autonomia computacional</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-integracao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Interação com outras linguagens de programação</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Programação assistida por inteligência artificial</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referências</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Apêndices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./apendice-a-funcoes.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Principais funções do R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./apendice-b-depuracao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Mensagens de erro e estratégias de depuração</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./apendice-c-boas-praticas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Boas práticas de programação</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./apendice-d-projetos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Projetos computacionais</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Índice</h2>
+   
+  <ul>
+  <li><a href="#como-consultar-este-guia" id="toc-como-consultar-este-guia" class="nav-link active" data-scroll-target="#como-consultar-este-guia"><span class="header-section-number">A.1</span> Como consultar este guia</a></li>
+  <li><a href="#catálogo-por-tarefa" id="toc-catálogo-por-tarefa" class="nav-link" data-scroll-target="#catálogo-por-tarefa"><span class="header-section-number">A.2</span> Catálogo por tarefa</a></li>
+  <li><a href="#quando-duas-funções-parecem-resolver-a-mesma-tarefa" id="toc-quando-duas-funções-parecem-resolver-a-mesma-tarefa" class="nav-link" data-scroll-target="#quando-duas-funções-parecem-resolver-a-mesma-tarefa"><span class="header-section-number">A.3</span> Quando duas funções parecem resolver a mesma tarefa</a>
+  <ul class="collapse">
+  <li><a href="#quantas-viagens-ou-quais-viagens" id="toc-quantas-viagens-ou-quais-viagens" class="nav-link" data-scroll-target="#quantas-viagens-ou-quais-viagens"><span class="header-section-number">A.3.1</span> Quantas viagens ou quais viagens?</a></li>
+  <li><a href="#o-que-fica-em-cada-coluna" id="toc-o-que-fica-em-cada-coluna" class="nav-link" data-scroll-target="#o-que-fica-em-cada-coluna"><span class="header-section-number">A.3.2</span> O que fica em cada coluna?</a></li>
+  <li><a href="#como-ordenar-sem-separar-o-tempo-da-ficha" id="toc-como-ordenar-sem-separar-o-tempo-da-ficha" class="nav-link" data-scroll-target="#como-ordenar-sem-separar-o-tempo-da-ficha"><span class="header-section-number">A.3.3</span> Como ordenar sem separar o tempo da ficha?</a></li>
+  <li><a href="#a-coluna-contém-números-ou-rótulos" id="toc-a-coluna-contém-números-ou-rótulos" class="nav-link" data-scroll-target="#a-coluna-contém-números-ou-rótulos"><span class="header-section-number">A.3.4</span> A coluna contém números ou rótulos?</a></li>
+  <li><a href="#percentual-de-viagens-ou-média-dos-percentuais" id="toc-percentual-de-viagens-ou-média-dos-percentuais" class="nav-link" data-scroll-target="#percentual-de-viagens-ou-média-dos-percentuais"><span class="header-section-number">A.3.5</span> Percentual de viagens ou média dos percentuais?</a></li>
+  <li><a href="#o-que-significa-dizer-que-dois-resultados-são-iguais" id="toc-o-que-significa-dizer-que-dois-resultados-são-iguais" class="nav-link" data-scroll-target="#o-que-significa-dizer-que-dois-resultados-são-iguais"><span class="header-section-number">A.3.6</span> O que significa dizer que dois resultados são iguais?</a></li>
+  </ul></li>
+  <li><a href="#operadores-e-estruturas-que-acompanham-as-funções" id="toc-operadores-e-estruturas-que-acompanham-as-funções" class="nav-link" data-scroll-target="#operadores-e-estruturas-que-acompanham-as-funções"><span class="header-section-number">A.4</span> Operadores e estruturas que acompanham as funções</a></li>
+  <li><a href="#quando-a-função-pertence-a-outro-pacote" id="toc-quando-a-função-pertence-a-outro-pacote" class="nav-link" data-scroll-target="#quando-a-função-pertence-a-outro-pacote"><span class="header-section-number">A.5</span> Quando a função pertence a outro pacote</a></li>
+  <li><a href="#uma-última-consulta-sem-conhecer-o-nome" id="toc-uma-última-consulta-sem-conhecer-o-nome" class="nav-link" data-scroll-target="#uma-última-consulta-sem-conhecer-o-nome"><span class="header-section-number">A.6</span> Uma última consulta sem conhecer o nome</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./apendice-a-funcoes.html">Apêndices</a></li><li class="breadcrumb-item"><a href="./apendice-a-funcoes.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Principais funções do R</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-apendice-a" class="quarto-section-identifier">Apêndice A — Principais funções do R</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Você tem uma tabela de viagens e precisa descobrir <strong>quantas duraram pelo menos 40 minutos</strong>. Se consultar <code>which()</code>, receberá posições. Se usar <code>sum()</code> sobre a mesma comparação, receberá uma contagem. Ambas as funções podem estar certas. Qual é o resultado que você precisa levar para a próxima linha do programa?</p>
+<section id="como-consultar-este-guia" class="level2" data-number="A.1">
+<h2 data-number="A.1" class="anchored" data-anchor-id="como-consultar-este-guia"><span class="header-section-number">A.1</span> Como consultar este guia</h2>
+<p>Comece pelo que deseja fazer. Pesquise, por exemplo, <em>somar</em>, <em>ausentes</em>, <em>quartis</em>, <em>matriz</em> ou <em>sortear</em>. Se já conhece o nome, procure <code>mean</code> ou <code>colSums</code>. Abra uma ficha, cubra a saída e tente prevê-la. Depois mude um valor no exemplo e confira sua previsão no R.</p>
+<p>As 113 fichas usam funções disponíveis na instalação padrão do R. Os capítulos indicados oferecem contexto para a tarefa. Os exemplos são independentes. Nos seis gráficos, a figura ocupa o lugar da saída textual. A aparência de gráficos e a impressão de números podem variar entre instalações.</p>
+<p><a href="dados/apendice-a/exemplos-a.R">Baixar os 113 exemplos em um script R</a></p>
+<p>No RStudio, abra o script e execute uma expressão por vez com <strong>Ctrl + Enter</strong>. No console, digite <code>?mean</code> para consultar a documentação ou <code>args(mean)</code> para examinar os argumentos. A ajuda em <code>?mean</code> também explica o método padrão e o uso de <code>na.rm</code>.</p>
+</section>
+<section id="catálogo-por-tarefa" class="level2" data-number="A.2">
+<h2 data-number="A.2" class="anchored" data-anchor-id="catálogo-por-tarefa"><span class="header-section-number">A.2</span> Catálogo por tarefa</h2>
+<style>
+#guiaA{font-size:.94em;color:#213d40}
+#guiaA .buscaA{padding:1em;background:#e9f2ed;border:1px solid #aac5bd;border-radius:10px;margin-bottom:1em}
+#guiaA label{display:block;font-weight:600;margin-bottom:.55em}
+#guiaA input,#guiaA select,#guiaA button{font:inherit;box-sizing:border-box;color:inherit;background:#fffefa;border:1px solid #59847e;border-radius:5px;padding:.36em .65em;max-width:100%}
+#guiaA input,#guiaA select{display:block;width:100%;font-weight:400}
+#guiaA button{cursor:pointer}
+#guiaA output{display:block;margin-top:.5em}
+#guiaA details{margin:0;border-bottom:1px solid #c6d6cf;padding:.35em 0}
+#guiaA summary{cursor:pointer;padding:.35em 0;color:#235653}
+#guiaA summary code{font-size:.85em;font-weight:bold;background:transparent;color:#154e4d}
+#guiaA details[open]{background:#fffefa;padding:.6em;border-left:3px solid #24685f}
+#guiaA details p{margin:.45em 0}
+#guiaA pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f4ef;color:#243d42;padding:.8em;font-size:.82em;margin:.5em 0}
+#guiaA pre code{white-space:inherit;overflow-wrap:anywhere;color:inherit}
+#guiaA img{max-width:100%;height:auto}
+#guiaA .temaA{font-weight:700;font-size:1.12em;margin:1.4em 0 .35em;color:#204e4d}
+#guiaA [hidden]{display:none!important}
+</style>
+<div id="guiaA">
+<div class="buscaA" hidden="">
+<label>O que você quer fazer?<input type="search" placeholder="Ex.: média, coluna, which()" autocomplete="off"></label>
+<label>Assunto<select><option value="">Todos os assuntos</option><option>Ambiente e primeiros cálculos</option><option>Vetores, tipos e valores ausentes</option><option>Seleção, ordenação e decisões</option><option>Matrizes, tabelas e listas</option><option>Estatística e resumos por grupo</option><option>Simulação e reprodutibilidade</option><option>Importação e preparação</option><option>Verificação e depuração</option><option>Gráficos em R base</option></select></label>
+<button type="button">Limpar busca</button><output aria-live="polite"></output>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Ambiente e primeiros cálculos</div>
+<details id="ficha-a-getwd"><summary><code>getwd()</code> · Descobrir em qual pasta o R procura arquivos</summary><p>Exemplo</p><pre><code>is.character(getwd())</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>A chamada getwd() mostra o caminho. O teste retorna um lógico para não depender do computador.</p><small>Para retomar o assunto · Capítulo 1</small></details>
+<details id="ficha-a-ls"><summary><code>ls()</code> · Listar os objetos disponíveis</summary><p>Exemplo</p><pre><code>local({tempo &lt;- 40; ls()})</code></pre><p>Resultado</p><pre><code>[1] "tempo"</code></pre><p>Aqui a consulta fica restrita ao ambiente criado por local().</p><small>Para retomar o assunto · Capítulo 1</small></details>
+<details id="ficha-a-args"><summary><code>args()</code> · Consultar os argumentos de uma função</summary><p>Exemplo</p><pre><code>args(round)</code></pre><p>Resultado</p><pre><code>function (x, digits = 0, ...) 
+NULL</code></pre><p>Passe o nome da função sem executá-la. Para a documentação completa, digite ?round.</p><small>Para retomar o assunto · Capítulo 1</small></details>
+<details id="ficha-a-print"><summary><code>print()</code> · Exibir um resultado explicitamente</summary><p>Exemplo</p><pre><code>print(25 + 15)</code></pre><p>Resultado</p><pre><code>[1] 40</code></pre><p>Útil dentro de laços, onde uma expressão isolada pode não ser exibida.</p><small>Para retomar o assunto · Capítulo 1</small></details>
+<details id="ficha-a-sqrt"><summary><code>sqrt()</code> · Calcular a raiz quadrada</summary><p>Exemplo</p><pre><code>sqrt(c(4, 9, 16))</code></pre><p>Resultado</p><pre><code>[1] 2 3 4</code></pre><p>Cada elemento produz uma raiz. Com números reais negativos, investigue o aviso e o NaN.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-abs"><summary><code>abs()</code> · Medir uma diferença em valor absoluto</summary><p>Exemplo</p><pre><code>abs(c(25, 40, 60) - 40)</code></pre><p>Resultado</p><pre><code>[1] 15  0 20</code></pre><p>A distância perde o sinal. Para saber se houve aumento, preserve a diferença original.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-round"><summary><code>round()</code> · Arredondar ao número de casas escolhido</summary><p>Exemplo</p><pre><code>round(100 * 2/3, digits = 2)</code></pre><p>Resultado</p><pre><code>[1] 66.67</code></pre><p>Arredonde para apresentar. Arredondar durações antes de classificar pode mudar o grupo.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-log"><summary><code>log()</code> · Calcular logaritmos</summary><p>Exemplo</p><pre><code>log(c(1, 10, 100), base = 10)</code></pre><p>Resultado</p><pre><code>[1] 0 1 2</code></pre><p>O padrão é o logaritmo natural. Informe a base quando necessário.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-exp"><summary><code>exp()</code> · Calcular a exponencial</summary><p>Exemplo</p><pre><code>exp(log(40))</code></pre><p>Resultado</p><pre><code>[1] 40</code></pre><p>Para comparar resultados de ponto flutuante, consulte all.equal().</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-paste"><summary><code>paste()</code> · Juntar textos usando um separador</summary><p>Exemplo</p><pre><code>paste("Ficha", c("003","006"))</code></pre><p>Resultado</p><pre><code>[1] "Ficha 003" "Ficha 006"</code></pre><p>sep separa argumentos. collapse reúne os elementos do resultado em uma única string.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-paste0"><summary><code>paste0()</code> · Juntar textos sem espaço automático</summary><p>Exemplo</p><pre><code>paste0(c(25, 50), "%")</code></pre><p>Resultado</p><pre><code>[1] "25%" "50%"</code></pre><p>A saída é texto. Guarde os valores numéricos para cálculos.</p><small>Para retomar o assunto · Capítulo 2</small></details>
+<details id="ficha-a-sprintf"><summary><code>sprintf()</code> · Formatar códigos com zeros à esquerda</summary><p>Exemplo</p><pre><code>sprintf("%03d", c(1, 30, 120))</code></pre><p>Resultado</p><pre><code>[1] "001" "030" "120"</code></pre><p>Use apenas se a largura da chave for conhecida. Na leitura, prefira preservar o texto original.</p><small>Para retomar o assunto · Capítulo 15</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Vetores, tipos e valores ausentes</div>
+<details id="ficha-a-c"><summary><code>c()</code> · Construir um vetor de tempos</summary><p>Exemplo</p><pre><code>c(25.5, 40, 35)</code></pre><p>Resultado</p><pre><code>[1] 25.5 40.0 35.0</code></pre><p>Ao misturar números e texto, os números podem virar texto.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-seq"><summary><code>seq()</code> · Criar uma sequência com passo escolhido</summary><p>Exemplo</p><pre><code>seq(0, 60, by = 15)</code></pre><p>Resultado</p><pre><code>[1]  0 15 30 45 60</code></pre><p>Use length.out para escolher quantos valores gerar, incluindo as pontas quando possível.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-seq_len"><summary><code>seq_len()</code> · Gerar índices para uma quantidade de repetições</summary><p>Exemplo</p><pre><code>seq_len(0)</code></pre><p>Resultado</p><pre><code>integer(0)</code></pre><p>Para zero repetições a saída é vazia. Compare com 1:0.</p><small>Para retomar o assunto · Capítulo 7</small></details>
+<details id="ficha-a-seq_along"><summary><code>seq_along()</code> · Percorrer posições de um vetor</summary><p>Exemplo</p><pre><code>seq_along(c(25, 30, 40))</code></pre><p>Resultado</p><pre><code>[1] 1 2 3</code></pre><p>Os índices começam em 1. Um vetor vazio produz uma sequência vazia.</p><small>Para retomar o assunto · Capítulo 7</small></details>
+<details id="ficha-a-rep"><summary><code>rep()</code> · Repetir valores ou grupos</summary><p>Exemplo</p><pre><code>rep(c("Ida","Volta"), each = 2)</code></pre><p>Resultado</p><pre><code>[1] "Ida"   "Ida"   "Volta" "Volta"</code></pre><p>each repete cada elemento. times repete o vetor completo quando recebe um único número.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-numeric"><summary><code>numeric()</code> · Reservar espaço para resultados numéricos</summary><p>Exemplo</p><pre><code>numeric(3)</code></pre><p>Resultado</p><pre><code>[1] 0 0 0</code></pre><p>As posições começam com zero. Use rep(NA_real_, 3) para marcar valores ainda desconhecidos.</p><small>Para retomar o assunto · Capítulo 7</small></details>
+<details id="ficha-a-length"><summary><code>length()</code> · Contar elementos, inclusive ausências</summary><p>Exemplo</p><pre><code>length(c(25, NA, 40))</code></pre><p>Resultado</p><pre><code>[1] 3</code></pre><p>Em um data frame, length conta colunas. Para linhas, use nrow().</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-typeof"><summary><code>typeof()</code> · Inspecionar o tipo de armazenamento</summary><p>Exemplo</p><pre><code>typeof(3L)</code></pre><p>Resultado</p><pre><code>[1] "integer"</code></pre><p>Compare com typeof(3). Um fator pode ter armazenamento inteiro e classe factor.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-class"><summary><code>class()</code> · Identificar a classe de um objeto</summary><p>Exemplo</p><pre><code>class(as.Date("2027-04-03"))</code></pre><p>Resultado</p><pre><code>[1] "Date"</code></pre><p>A classe orienta o comportamento de várias funções, inclusive print().</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-is.numeric"><summary><code>is.numeric()</code> · Verificar se um vetor é numérico</summary><p>Exemplo</p><pre><code>is.numeric(c("25","40"))</code></pre><p>Resultado</p><pre><code>[1] FALSE</code></pre><p>Dígitos entre aspas são texto. A função apenas testa o objeto.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-as.numeric"><summary><code>as.numeric()</code> · Converter texto em número</summary><p>Exemplo</p><pre><code>as.numeric(c("25.5","40"))</code></pre><p>Resultado</p><pre><code>[1] 25.5 40.0</code></pre><p>Em fatores, passe antes por as.character(). A vírgula decimal exige tratamento.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-as.character"><summary><code>as.character()</code> · Recuperar os rótulos de um fator</summary><p>Exemplo</p><pre><code>as.character(factor(c("40","25")))</code></pre><p>Resultado</p><pre><code>[1] "40" "25"</code></pre><p>Preserve identificadores como texto para manter zeros à esquerda.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-is.na"><summary><code>is.na()</code> · Localizar dados ausentes</summary><p>Exemplo</p><pre><code>is.na(c(0, NA, NaN, 40))</code></pre><p>Resultado</p><pre><code>[1] FALSE  TRUE  TRUE FALSE</code></pre><p>Use is.na(x) em vez de x == NA. NaN também é identificado.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-is.nan"><summary><code>is.nan()</code> · Distinguir resultado numérico indefinido</summary><p>Exemplo</p><pre><code>is.nan(c(NA_real_, NaN, 0))</code></pre><p>Resultado</p><pre><code>[1] FALSE  TRUE FALSE</code></pre><p>Compare com is.na(). A média de um vetor numérico vazio é NaN.</p><small>Para retomar o assunto · Capítulo 6</small></details>
+<details id="ficha-a-is.finite"><summary><code>is.finite()</code> · Reter números finitos</summary><p>Exemplo</p><pre><code>is.finite(c(0, Inf, -Inf, NA, NaN))</code></pre><p>Resultado</p><pre><code>[1]  TRUE FALSE FALSE FALSE FALSE</code></pre><p>Zero é finito. Exigir duração positiva é outra condição.</p><small>Para retomar o assunto · Capítulo 8</small></details>
+<details id="ficha-a-is.null"><summary><code>is.null()</code> · Testar se um objeto é NULL</summary><p>Exemplo</p><pre><code>is.null(numeric(0))</code></pre><p>Resultado</p><pre><code>[1] FALSE</code></pre><p>Um vetor vazio tem tipo e comprimento zero. NULL representa outra situação.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-anyNA"><summary><code>anyNA()</code> · Verificar se existe alguma ausência</summary><p>Exemplo</p><pre><code>anyNA(c(25, NA, 40))</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>Para saber quantas existem, use sum(is.na(x)).</p><small>Para retomar o assunto · Capítulo 3</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Seleção, ordenação e decisões</div>
+<details id="ficha-a-which"><summary><code>which()</code> · Localizar posições que satisfazem uma condição</summary><p>Exemplo</p><pre><code>which(c(25, 40, NA, 50) &gt;= 40)</code></pre><p>Resultado</p><pre><code>[1] 2 4</code></pre><p>A saída contém posições verdadeiras. Para obter os tempos, use x[which(x &gt;= 40)].</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-which.max"><summary><code>which.max()</code> · Localizar a posição do primeiro máximo</summary><p>Exemplo</p><pre><code>which.max(c(20, 50, 50))</code></pre><p>Resultado</p><pre><code>[1] 2</code></pre><p>Para recuperar todos os empates em um vetor sem ausências, use which(x == max(x)).</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-which.min"><summary><code>which.min()</code> · Localizar a posição do primeiro mínimo</summary><p>Exemplo</p><pre><code>which.min(c(25, 10, 10))</code></pre><p>Resultado</p><pre><code>[1] 2</code></pre><p>A posição pode mudar ao ordenar os registros.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-sort"><summary><code>sort()</code> · Ordenar os próprios valores</summary><p>Exemplo</p><pre><code>sort(c(40, NA, 25), na.last = TRUE)</code></pre><p>Resultado</p><pre><code>[1] 25 40 NA</code></pre><p>Por padrão sort remove ausências. Defina na.last se precisar preservá-las.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-order"><summary><code>order()</code> · Obter a ordem para reorganizar linhas</summary><p>Exemplo</p><pre><code>order(c(40, 25, 30))</code></pre><p>Resultado</p><pre><code>[1] 2 3 1</code></pre><p>Em uma tabela, use d[order(d$minutos), ] para manter os campos de cada ficha juntos.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-unique"><summary><code>unique()</code> · Listar valores distintos</summary><p>Exemplo</p><pre><code>unique(c("Sul","Norte","Sul"))</code></pre><p>Resultado</p><pre><code>[1] "Sul"   "Norte"</code></pre><p>A primeira ocorrência é preservada. Investigue repetições antes de removê-las.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-duplicated"><summary><code>duplicated()</code> · Marcar ocorrências repetidas</summary><p>Exemplo</p><pre><code>duplicated(c("003","006","003"))</code></pre><p>Resultado</p><pre><code>[1] FALSE FALSE  TRUE</code></pre><p>A primeira ocorrência não é marcada na busca padrão.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-match"><summary><code>match()</code> · Localizar uma chave em outra sequência</summary><p>Exemplo</p><pre><code>match(c("006","012"), c("003","006"))</code></pre><p>Resultado</p><pre><code>[1]  2 NA</code></pre><p>Devolve a primeira posição encontrada e NA para uma chave ausente.</p><small>Para retomar o assunto · Capítulo 15</small></details>
+<details id="ficha-a-setequal"><summary><code>setequal()</code> · Comparar conjuntos ignorando ordem e repetições</summary><p>Exemplo</p><pre><code>setequal(c(1,2), c(2,1,1))</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>Se a quantidade de repetições importa, compare vetores ordenados.</p><small>Para retomar o assunto · Capítulo 15</small></details>
+<details id="ficha-a-any"><summary><code>any()</code> · Saber se pelo menos uma condição é verdadeira</summary><p>Exemplo</p><pre><code>any(c(25, 50, 30) &gt;= 40)</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>Sem valores verdadeiros, uma ausência pode deixar a resposta indefinida.</p><small>Para retomar o assunto · Capítulo 6</small></details>
+<details id="ficha-a-all"><summary><code>all()</code> · Saber se todas as condições são verdadeiras</summary><p>Exemplo</p><pre><code>all(c(25, 50, 30) &gt; 0)</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>all(logical(0)) é TRUE. Teste o comprimento se exigir observações.</p><small>Para retomar o assunto · Capítulo 6</small></details>
+<details id="ficha-a-ifelse"><summary><code>ifelse()</code> · Classificar cada elemento de um vetor</summary><p>Exemplo</p><pre><code>ifelse(c(25, 40, NA) &gt;= 40, "longa", "curta")</code></pre><p>Resultado</p><pre><code>[1] "curta" "longa" NA</code></pre><p>Um teste ausente gera resultado ausente. Para uma decisão única de fluxo, use if.</p><small>Para retomar o assunto · Capítulo 6</small></details>
+<details id="ficha-a-isTRUE"><summary><code>isTRUE()</code> · Exigir uma única resposta verdadeira</summary><p>Exemplo</p><pre><code>isTRUE(NA)</code></pre><p>Resultado</p><pre><code>[1] FALSE</code></pre><p>Uma condição desconhecida não confirma a hipótese. Registre ausências quando necessário.</p><small>Para retomar o assunto · Capítulo 6</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Matrizes, tabelas e listas</div>
+<details id="ficha-a-matrix"><summary><code>matrix()</code> · Distribuir valores em linhas e colunas</summary><p>Exemplo</p><pre><code>matrix(c(25,30,40,35,55,60), nrow = 3)</code></pre><p>Resultado</p><pre><code>[,1] [,2]
+[1,]   25   35
+[2,]   30   55
+[3,]   40   60</code></pre><p>O preenchimento padrão avança pelas linhas de cada coluna. Use byrow = TRUE para preencher por linha.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-array"><summary><code>array()</code> · Organizar valores em várias dimensões</summary><p>Exemplo</p><pre><code>dim(array(1:12, dim = c(3,2,2)))</code></pre><p>Resultado</p><pre><code>[1] 3 2 2</code></pre><p>A terceira dimensão pode indicar o dia da medição.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-dim"><summary><code>dim()</code> · Consultar dimensões</summary><p>Exemplo</p><pre><code>dim(matrix(1:6, nrow = 3))</code></pre><p>Resultado</p><pre><code>[1] 3 2</code></pre><p>A primeira dimensão é o número de linhas. Vetores simples normalmente têm dim igual a NULL.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-nrow"><summary><code>nrow()</code> · Contar linhas</summary><p>Exemplo</p><pre><code>nrow(data.frame(id = 1:3, tempo = c(25,40,50)))</code></pre><p>Resultado</p><pre><code>[1] 3</code></pre><p>Conte linhas válidas separadamente quando houver critérios de inclusão.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-ncol"><summary><code>ncol()</code> · Contar colunas</summary><p>Exemplo</p><pre><code>ncol(matrix(1:6, nrow = 3))</code></pre><p>Resultado</p><pre><code>[1] 2</code></pre><p>O número de variáveis pode diferir do número de observações.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-cbind"><summary><code>cbind()</code> · Juntar colunas lado a lado</summary><p>Exemplo</p><pre><code>cbind(ida = c(25,30), volta = c(35,55))</code></pre><p>Resultado</p><pre><code>ida volta
+[1,]  25    35
+[2,]  30    55</code></pre><p>A união é por posição. Confira a ordem das fichas.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-rbind"><summary><code>rbind()</code> · Empilhar linhas</summary><p>Exemplo</p><pre><code>rbind(c(25,35), c(30,55))</code></pre><p>Resultado</p><pre><code>[,1] [,2]
+[1,]   25   35
+[2,]   30   55</code></pre><p>Em data frames, confira nomes e tipos das colunas.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-t"><summary><code>t()</code> · Transpor linhas e colunas</summary><p>Exemplo</p><pre><code>t(matrix(1:6, nrow = 3))</code></pre><p>Resultado</p><pre><code>[,1] [,2] [,3]
+[1,]    1    2    3
+[2,]    4    5    6</code></pre><p>Transpor uma matriz pronta e alterar byrow na construção são operações diferentes.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-rowSums"><summary><code>rowSums()</code> · Somar ida e volta por ficha</summary><p>Exemplo</p><pre><code>rowSums(cbind(c(25,30,40), c(35,55,60)))</code></pre><p>Resultado</p><pre><code>[1]  60  85 100</code></pre><p>Cada linha produz um total. Com na.rm = TRUE, uma linha toda ausente pode virar zero.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-colSums"><summary><code>colSums()</code> · Somar tempos por sentido</summary><p>Exemplo</p><pre><code>colSums(cbind(ida=c(25,30,40), volta=c(35,55,60)))</code></pre><p>Resultado</p><pre><code>ida volta 
+   95   150</code></pre><p>Cada coluna produz um total. Verifique se as colunas representam os grupos desejados.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-rowMeans"><summary><code>rowMeans()</code> · Calcular médias por linha</summary><p>Exemplo</p><pre><code>rowMeans(cbind(c(25,30), c(35,55)))</code></pre><p>Resultado</p><pre><code>[1] 30.0 42.5</code></pre><p>Cada ficha recebe uma média. Confirme se as medidas têm a mesma unidade.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-colMeans"><summary><code>colMeans()</code> · Calcular médias por coluna</summary><p>Exemplo</p><pre><code>colMeans(cbind(ida=c(25,30), volta=c(35,55)))</code></pre><p>Resultado</p><pre><code>ida volta 
+ 27.5  45.0</code></pre><p>Cada sentido recebe uma média. O denominador pode variar com na.rm = TRUE.</p><small>Para retomar o assunto · Capítulo 4</small></details>
+<details id="ficha-a-data.frame"><summary><code>data.frame()</code> · Construir uma tabela com colunas de tipos diferentes</summary><p>Exemplo</p><pre><code>data.frame(ficha=c("001","003"), minutos=c(25.5,40))</code></pre><p>Resultado</p><pre><code>ficha minutos
+1   001    25.5
+2   003    40.0</code></pre><p>Cada linha deve representar a mesma unidade de observação.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-list"><summary><code>list()</code> · Reunir objetos de comprimentos diferentes</summary><p>Exemplo</p><pre><code>list(rota = "Sul", tempos = c(35,50))</code></pre><p>Resultado</p><pre><code>$rota
+[1] "Sul"
+
+$tempos
+[1] 35 50</code></pre><p>Use [[ ]] para extrair o conteúdo de um elemento e [ ] para manter uma sublista.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-names"><summary><code>names()</code> · Consultar nomes de componentes</summary><p>Exemplo</p><pre><code>names(list(rota = "Sul", tempos = c(35,50)))</code></pre><p>Resultado</p><pre><code>[1] "rota"   "tempos"</code></pre><p>Consulte os nomes reais antes de escrever um acesso com $.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-str"><summary><code>str()</code> · Examinar estrutura, tipos e exemplos de valores</summary><p>Exemplo</p><pre><code>str(data.frame(id="003", minutos=40))</code></pre><p>Resultado</p><pre><code>'data.frame':    1 obs. of  2 variables:
+ $ id     : chr "003"
+ $ minutos: num 40</code></pre><p>É uma boa primeira inspeção depois de importar um arquivo.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-factor"><summary><code>factor()</code> · Definir categorias e sua ordem de apresentação</summary><p>Exemplo</p><pre><code>factor(c("tarde","manha"), levels=c("manha","tarde"))</code></pre><p>Resultado</p><pre><code>[1] tarde manha
+Levels: manha tarde</code></pre><p>Níveis não observados podem ser importantes para mostrar categorias vazias.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-levels"><summary><code>levels()</code> · Consultar níveis possíveis de uma variável categórica</summary><p>Exemplo</p><pre><code>levels(factor("Sul", levels=c("Norte","Sul")))</code></pre><p>Resultado</p><pre><code>[1] "Norte" "Sul"</code></pre><p>Um nível pode existir mesmo sem ter sido observado.</p><small>Para retomar o assunto · Capítulo 5</small></details>
+<details id="ficha-a-unlist"><summary><code>unlist()</code> · Simplificar uma lista para um vetor</summary><p>Exemplo</p><pre><code>unlist(list(40, NULL, 50))</code></pre><p>Resultado</p><pre><code>[1] 40 50</code></pre><p>O elemento NULL desaparece. Confira se isso afeta a posição das fichas.</p><small>Para retomar o assunto · Capítulo 9</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Estatística e resumos por grupo</div>
+<details id="ficha-a-sum"><summary><code>sum()</code> · Somar valores ou contar condições verdadeiras</summary><p>Exemplo</p><pre><code>sum(c(25,40,NA,50) &gt;= 40, na.rm = TRUE)</code></pre><p>Resultado</p><pre><code>[1] 2</code></pre><p>TRUE contribui com 1. Se quiser a proporção, confira também o denominador.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-mean"><summary><code>mean()</code> · Calcular a média aritmética</summary><p>Exemplo</p><pre><code>mean(c(25,40,NA,55), na.rm = TRUE)</code></pre><p>Resultado</p><pre><code>[1] 40</code></pre><p>A exclusão das ausências muda a base da média. Informe quantos dados entraram.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-median"><summary><code>median()</code> · Calcular a mediana</summary><p>Exemplo</p><pre><code>median(c(25,40,35,120))</code></pre><p>Resultado</p><pre><code>[1] 37.5</code></pre><p>Com quatro valores, a mediana é a média dos dois valores centrais após ordenar.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-min"><summary><code>min()</code> · Obter o menor valor</summary><p>Exemplo</p><pre><code>min(c(25,40,35))</code></pre><p>Resultado</p><pre><code>[1] 25</code></pre><p>Para localizar a posição, consulte which.min().</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-max"><summary><code>max()</code> · Obter o maior valor</summary><p>Exemplo</p><pre><code>max(c(25,40,35))</code></pre><p>Resultado</p><pre><code>[1] 40</code></pre><p>Verifique se há dados observados antes de remover ausências.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-range"><summary><code>range()</code> · Obter mínimo e máximo</summary><p>Exemplo</p><pre><code>range(c(25,40,35,120))</code></pre><p>Resultado</p><pre><code>[1]  25 120</code></pre><p>A amplitude total é a diferença entre os extremos.</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-diff"><summary><code>diff()</code> · Calcular diferenças consecutivas</summary><p>Exemplo</p><pre><code>diff(c(25,40,35))</code></pre><p>Resultado</p><pre><code>[1] 15 -5</code></pre><p>A ordem importa. Para amplitude total, use diff(range(x)).</p><small>Para retomar o assunto · Capítulo 3</small></details>
+<details id="ficha-a-cumsum"><summary><code>cumsum()</code> · Calcular totais acumulados</summary><p>Exemplo</p><pre><code>cumsum(c(25,30,40))</code></pre><p>Resultado</p><pre><code>[1] 25 55 95</code></pre><p>Cada posição soma os valores até ela. Uma ausência afeta os acumulados seguintes.</p><small>Para retomar o assunto · Capítulo 7</small></details>
+<details id="ficha-a-sd"><summary><code>sd()</code> · Calcular o desvio padrão amostral</summary><p>Exemplo</p><pre><code>sd(c(20,30,40))</code></pre><p>Resultado</p><pre><code>[1] 10</code></pre><p>O cálculo usa n menos 1 no denominador da variância. Uma observação é insuficiente.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-var"><summary><code>var()</code> · Calcular a variância amostral</summary><p>Exemplo</p><pre><code>var(c(20,30,40))</code></pre><p>Resultado</p><pre><code>[1] 100</code></pre><p>Se a duração é medida em minutos, a variância é medida em minutos quadrados.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-quantile"><summary><code>quantile()</code> · Calcular quartis e percentis</summary><p>Exemplo</p><pre><code>quantile(c(10,20,30,40,50), probs=c(.25,.5,.75))</code></pre><p>Resultado</p><pre><code>25% 50% 75% 
+ 20  30  40</code></pre><p>O método padrão é type = 7. Compare convenções antes de confrontar resultados de livros.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-summary"><summary><code>summary()</code> · Obter um resumo inicial</summary><p>Exemplo</p><pre><code>summary(c(10,20,30,40,50,NA))</code></pre><p>Resultado</p><pre><code>Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+     10      20      30      30      40      50       1</code></pre><p>O resumo depende da classe do objeto. Examine str() quando a saída surpreender.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-table"><summary><code>table()</code> · Contar frequências por categoria</summary><p>Exemplo</p><pre><code>table(c("Sul","Norte","Sul",NA), useNA="ifany")</code></pre><p>Resultado</p><pre><code>Norte   Sul  &lt;NA&gt; 
+    1     2     1</code></pre><p>Por padrão as ausências ficam fora. Explique a base da tabela.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-prop.table"><summary><code>prop.table()</code> · Converter contagens em proporções</summary><p>Exemplo</p><pre><code>prop.table(table(c("Sul","Norte","Sul","Norte")))</code></pre><p>Resultado</p><pre><code>Norte   Sul 
+  0.5   0.5</code></pre><p>Em tabelas de duas entradas, margin = 1 usa totais de linha e margin = 2 usa totais de coluna.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-tapply"><summary><code>tapply()</code> · Resumir um vetor por grupo</summary><p>Exemplo</p><pre><code>tapply(c(25,40,35), c("Norte","Norte","Sul"), mean)</code></pre><p>Resultado</p><pre><code>Norte   Sul 
+ 32.5  35.0</code></pre><p>O segundo argumento indica os grupos. Confira seus tamanhos antes de combinar médias.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-aggregate"><summary><code>aggregate()</code> · Construir tabela de resumos por grupo</summary><p>Exemplo</p><pre><code>aggregate(minutos ~ rota, data.frame(minutos=c(25,40,35), rota=c("N","N","S")), mean)</code></pre><p>Resultado</p><pre><code>rota minutos
+1    N    32.5
+2    S    35.0</code></pre><p>A interface de fórmula pode excluir linhas incompletas antes do cálculo.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-apply"><summary><code>apply()</code> · Aplicar uma função por linha ou coluna</summary><p>Exemplo</p><pre><code>apply(matrix(1:6, nrow=3), 2, max)</code></pre><p>Resultado</p><pre><code>[1] 3 6</code></pre><p>Use 1 para linhas e 2 para colunas. Uma tabela mista pode ser convertida em matriz de texto.</p><small>Para retomar o assunto · Capítulo 9</small></details>
+<details id="ficha-a-lapply"><summary><code>lapply()</code> · Aplicar uma função e manter uma lista</summary><p>Exemplo</p><pre><code>lapply(list(c(25,35), c(40,50)), mean)</code></pre><p>Resultado</p><pre><code>[[1]]
+[1] 30
+
+[[2]]
+[1] 45</code></pre><p>Preserva um elemento de saída por entrada, inclusive com resultados de tamanhos diferentes.</p><small>Para retomar o assunto · Capítulo 9</small></details>
+<details id="ficha-a-sapply"><summary><code>sapply()</code> · Aplicar e simplificar quando possível</summary><p>Exemplo</p><pre><code>sapply(list(c(25,35), c(40,50)), mean)</code></pre><p>Resultado</p><pre><code>[1] 30 45</code></pre><p>A estrutura pode mudar conforme a saída. Para exigir um formato, use vapply().</p><small>Para retomar o assunto · Capítulo 9</small></details>
+<details id="ficha-a-vapply"><summary><code>vapply()</code> · Exigir um resultado com formato previsto</summary><p>Exemplo</p><pre><code>vapply(list(c(25,35),c(40,50)), mean, numeric(1))</code></pre><p>Resultado</p><pre><code>[1] 30 45</code></pre><p>numeric(1) especifica um número por grupo. Um resultado de tamanho errado gera erro.</p><small>Para retomar o assunto · Capítulo 9</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Simulação e reprodutibilidade</div>
+<details id="ficha-a-set.seed"><summary><code>set.seed()</code> · Reproduzir uma sequência pseudoaleatória</summary><p>Exemplo</p><pre><code>local({set.seed(45); a &lt;- runif(3); set.seed(45); identical(a, runif(3))})</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>Fixe a semente antes da simulação. Repeti-la dentro de cada rodada pode gerar cópias da mesma amostra.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-sample"><summary><code>sample()</code> · Sortear elementos com ou sem reposição</summary><p>Exemplo</p><pre><code>local({set.seed(45); sample(1:6, size=8, replace=TRUE)})</code></pre><p>Resultado</p><pre><code>[1] 5 3 6 2 3 3 3 5</code></pre><p>Para simular oito lançamentos de dado, permita repetições. Um único número positivo como entrada pode indicar o limite do sorteio.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-runif"><summary><code>runif()</code> · Gerar números uniformes</summary><p>Exemplo</p><pre><code>local({set.seed(45); round(runif(3, min=0, max=10), 2)})</code></pre><p>Resultado</p><pre><code>[1] 6.33 3.18 2.41</code></pre><p>O primeiro argumento determina quantos valores gerar. min e max fixam os extremos.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-rnorm"><summary><code>rnorm()</code> · Simular valores de uma distribuição normal</summary><p>Exemplo</p><pre><code>local({set.seed(45); round(rnorm(3, mean=40, sd=5), 2)})</code></pre><p>Resultado</p><pre><code>[1] 41.70 36.48 38.10</code></pre><p>sd recebe o desvio padrão. A distribuição admite valores negativos.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-rbinom"><summary><code>rbinom()</code> · Simular contagens de sucessos</summary><p>Exemplo</p><pre><code>local({set.seed(45); rbinom(4, size=10, prob=0.3)})</code></pre><p>Resultado</p><pre><code>[1] 3 2 2 2</code></pre><p>Aqui são quatro experimentos com dez tentativas cada e probabilidade 0,3 por tentativa.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+<details id="ficha-a-replicate"><summary><code>replicate()</code> · Repetir um experimento aleatório</summary><p>Exemplo</p><pre><code>local({set.seed(45); replicate(4, sum(sample(1:6, 2, replace=TRUE)))})</code></pre><p>Resultado</p><pre><code>[1] 8 8 6 8</code></pre><p>A expressão é avaliada novamente a cada rodada. rep repetiria o resultado já calculado.</p><small>Para retomar o assunto · Capítulo 10</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Importação e preparação</div>
+<details id="ficha-a-read.csv2"><summary><code>read.csv2()</code> · Ler tabela com ponto e vírgula e vírgula decimal</summary><p>Exemplo</p><pre><code>read.csv2(text="ficha;minutos\n001;25,5", colClasses=c("character","numeric"))</code></pre><p>Resultado</p><pre><code>ficha minutos
+1   001    25.5</code></pre><p>Substitua text pela indicação file com o caminho do arquivo real. Preserve o código como texto.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-read.csv"><summary><code>read.csv()</code> · Ler tabela com vírgula e ponto decimal</summary><p>Exemplo</p><pre><code>read.csv(text="rota,minutos\nSul,25.5")</code></pre><p>Resultado</p><pre><code>rota minutos
+1  Sul    25.5</code></pre><p>Compare com read.csv2(). Observe os separadores no arquivo bruto antes de escolher.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-read.table"><summary><code>read.table()</code> · Escolher separador e tratamento de ausências</summary><p>Exemplo</p><pre><code>read.table(text="id/min\nA/25\nB/ND", header=TRUE, sep="/", na.strings="ND")</code></pre><p>Resultado</p><pre><code>id min
+1  A  25
+2  B  NA</code></pre><p>Defina explicitamente cabeçalho, separador, decimal e códigos de ausência.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-write.csv2"><summary><code>write.csv2()</code> · Exportar tabela com vírgula decimal</summary><p>Exemplo</p><pre><code>write.csv2(data.frame(ficha="001", minutos=25.5), file="", row.names=FALSE)</code></pre><p>Resultado</p><pre><code>"ficha";"minutos"
+"001";25,5</code></pre><p>file vazio mostra o conteúdo no console. Para gravar, informe um caminho novo e confira antes de sobrescrever.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-head"><summary><code>head()</code> · Inspecionar as primeiras linhas ou posições</summary><p>Exemplo</p><pre><code>head(c(25,40,35,120), 2)</code></pre><p>Resultado</p><pre><code>[1] 25 40</code></pre><p>Uma amostra do início ajuda a conferir a leitura, mas pode esconder problemas mais adiante.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-tail"><summary><code>tail()</code> · Inspecionar o fim de uma sequência</summary><p>Exemplo</p><pre><code>tail(c(25,40,35,120), 2)</code></pre><p>Resultado</p><pre><code>[1]  35 120</code></pre><p>Útil para localizar rodapés em arquivos importados.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-trimws"><summary><code>trimws()</code> · Remover espaços nas extremidades</summary><p>Exemplo</p><pre><code>trimws(c(" Norte", "Sul "))</code></pre><p>Resultado</p><pre><code>[1] "Norte" "Sul"</code></pre><p>Não elimina espaços internos. Revise as categorias depois da limpeza.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-tolower"><summary><code>tolower()</code> · Padronizar texto em minúsculas</summary><p>Exemplo</p><pre><code>tolower(c("NORTE","Sul"))</code></pre><p>Resultado</p><pre><code>[1] "norte" "sul"</code></pre><p>Preserve a coluna original para conferir recodificações.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-sub"><summary><code>sub()</code> · Substituir a primeira ocorrência de um padrão</summary><p>Exemplo</p><pre><code>as.numeric(sub(",", ".", c("25,5","40"), fixed=TRUE))</code></pre><p>Resultado</p><pre><code>[1] 25.5 40.0</code></pre><p>Exemplo sem separador de milhares. Prefira configurar dec na leitura do arquivo.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-as.Date"><summary><code>as.Date()</code> · Converter texto em data</summary><p>Exemplo</p><pre><code>as.Date("03/04/2027", format="%d/%m/%Y")</code></pre><p>Resultado</p><pre><code>[1] "2027-04-03"</code></pre><p>Confira dia e mês em datas ambíguas. A exibição usual segue ano, mês e dia.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-format"><summary><code>format()</code> · Exibir uma data em outro formato</summary><p>Exemplo</p><pre><code>format(as.Date("2027-04-03"), "%d/%m/%Y")</code></pre><p>Resultado</p><pre><code>[1] "03/04/2027"</code></pre><p>O resultado é texto. Preserve a data original para calcular intervalos.</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-file.path"><summary><code>file.path()</code> · Montar caminhos com os componentes da pasta</summary><p>Exemplo</p><pre><code>file.path("dados", "cap16", "viagens.csv")</code></pre><p>Resultado</p><pre><code>[1] "dados/cap16/viagens.csv"</code></pre><p>Construir o caminho não garante que o arquivo exista. Confira com file.exists().</p><small>Para retomar o assunto · Capítulo 11</small></details>
+<details id="ficha-a-subset"><summary><code>subset()</code> · Filtrar linhas e escolher colunas</summary><p>Exemplo</p><pre><code>subset(data.frame(id=1:3, x=c(25,40,50)), x&gt;=40, select=id)</code></pre><p>Resultado</p><pre><code>id
+2  2
+3  3</code></pre><p>Para funções com nomes de colunas dinâmicos, considere a indexação com colchetes.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-merge"><summary><code>merge()</code> · Cruzar tabelas por chave</summary><p>Exemplo</p><pre><code>merge(data.frame(id=c(1,2)), data.frame(id=2, rota="Sul"), by="id", all.x=TRUE)</code></pre><p>Resultado</p><pre><code>id rota
+1  1 &lt;NA&gt;
+2  2  Sul</code></pre><p>all.x mantém as chaves da primeira tabela. Chaves repetidas podem multiplicar linhas.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+<details id="ficha-a-complete.cases"><summary><code>complete.cases()</code> · Identificar linhas sem ausências</summary><p>Exemplo</p><pre><code>complete.cases(data.frame(x=c(1,NA), y=c(2,3)))</code></pre><p>Resultado</p><pre><code>[1]  TRUE FALSE</code></pre><p>Restrinja o teste às colunas exigidas pela análise para evitar exclusões desnecessárias.</p><small>Para retomar o assunto · Capítulo 12</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Verificação e depuração</div>
+<details id="ficha-a-formals"><summary><code>formals()</code> · Examinar parâmetros e valores padrão</summary><p>Exemplo</p><pre><code>formals(function(x, corte=40) x &gt;= corte)</code></pre><p>Resultado</p><pre><code>$x
+
+
+$corte
+[1] 40</code></pre><p>Mostra a declaração dos argumentos. Para entender o cálculo, examine o corpo.</p><small>Para retomar o assunto · Capítulo 8</small></details>
+<details id="ficha-a-body"><summary><code>body()</code> · Inspecionar o corpo de uma função</summary><p>Exemplo</p><pre><code>body(function(x) sum(x) / length(x))</code></pre><p>Resultado</p><pre><code>sum(x)/length(x)</code></pre><p>Uma função curta ainda pode precisar tratar entradas vazias.</p><small>Para retomar o assunto · Capítulo 8</small></details>
+<details id="ficha-a-stopifnot"><summary><code>stopifnot()</code> · Interromper ao detectar uma condição falsa</summary><p>Exemplo</p><pre><code>local({x &lt;- c(25,40); stopifnot(all(x&gt;0)); sum(x)})</code></pre><p>Resultado</p><pre><code>[1] 65</code></pre><p>Troque 25 por zero e antecipe onde a execução será interrompida.</p><small>Para retomar o assunto · Capítulo 8</small></details>
+<details id="ficha-a-identical"><summary><code>identical()</code> · Comparar objetos de modo estrito</summary><p>Exemplo</p><pre><code>identical(1L, 1)</code></pre><p>Resultado</p><pre><code>[1] FALSE</code></pre><p>A classe de armazenamento importa. Um inteiro e um double podem ter o mesmo valor.</p><small>Para retomar o assunto · Capítulo 15</small></details>
+<details id="ficha-a-all.equal"><summary><code>all.equal()</code> · Comparar resultados numéricos com tolerância</summary><p>Exemplo</p><pre><code>isTRUE(all.equal(0.1 + 0.2, 0.3))</code></pre><p>Resultado</p><pre><code>[1] TRUE</code></pre><p>Quando encontra diferenças, all.equal pode devolver texto explicativo. Envolva com isTRUE em decisões.</p><small>Para retomar o assunto · Capítulo 16</small></details>
+</div>
+<div class="blocoA"><div class="temaA" role="heading" aria-level="3">Gráficos em R base</div>
+<details id="ficha-a-plot"><summary><code>plot()</code> · Relacionar duas variáveis quantitativas</summary><p>Exemplo</p><pre><code>plot(c(5,10,5,20,15,0), c(25.5,40,35,120,50,30), xlab="Espera (min)", ylab="Total (min)", pch=19, col="#16635f")</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/plot.png" alt="Relacionar duas variáveis quantitativas. Cada ponto é uma viagem. O tempo total já inclui a espera, o que importa para a interpretação." width="880" height="520"><p>Cada ponto é uma viagem. O tempo total já inclui a espera, o que importa para a interpretação.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-barplot"><summary><code>barplot()</code> · Comparar contagens por categoria</summary><p>Exemplo</p><pre><code>barplot(c(Norte=4,Sul=2), ylab="Viagens", col="#16635f")</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/barplot.png" alt="Comparar contagens por categoria. As alturas são fornecidas à função. Para dados individuais, obtenha as contagens com table()." width="880" height="520"><p>As alturas são fornecidas à função. Para dados individuais, obtenha as contagens com table().</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-hist"><summary><code>hist()</code> · Examinar a distribuição de tempos</summary><p>Exemplo</p><pre><code>hist(c(25.5,40,35,120,50,30), breaks=seq(0,120,20), main="Duração", xlab="Minutos", ylab="Frequência", col="#87bcb0")</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/hist.png" alt="Examinar a distribuição de tempos. Por padrão, os intervalos são fechados à direita. Confira onde o valor 40 entra." width="880" height="520"><p>Por padrão, os intervalos são fechados à direita. Confira onde o valor 40 entra.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-boxplot"><summary><code>boxplot()</code> · Comparar distribuições de dois grupos</summary><p>Exemplo</p><pre><code>boxplot(list(Norte=c(25.5,40,120,30), Sul=c(35,50)), ylab="Minutos", col="#87bcb0")</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/boxplot.png" alt="Comparar distribuições de dois grupos. Com poucos registros, confira também os valores individuais. Um ponto isolado merece investigação." width="880" height="520"><p>Com poucos registros, confira também os valores individuais. Um ponto isolado merece investigação.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-points"><summary><code>points()</code> · Acrescentar pontos a um gráfico aberto</summary><p>Exemplo</p><pre><code>{plot(1:4, c(25,40,35,120), xlab="Viagem", ylab="Minutos"); points(4,120,pch=19,col="#a85419",cex=2)}</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/points.png" alt="Acrescentar pontos a um gráfico aberto. Use o mesmo sistema de coordenadas. A área de desenho não se amplia automaticamente." width="880" height="520"><p>Use o mesmo sistema de coordenadas. A área de desenho não se amplia automaticamente.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+<details id="ficha-a-abline"><summary><code>abline()</code> · Marcar um corte horizontal no gráfico</summary><p>Exemplo</p><pre><code>{plot(1:4, c(25,40,35,120), xlab="Viagem", ylab="Minutos"); abline(h=40,col="#a85419",lwd=2,lty=2)}</code></pre><p>Resultado</p><img loading="lazy" src="dados/apendice-a/abline.png" alt="Marcar um corte horizontal no gráfico. h indica uma altura no eixo vertical. Para uma linha vertical, informe v." width="880" height="520"><p>h indica uma altura no eixo vertical. Para uma linha vertical, informe v.</p><small>Para retomar o assunto · Capítulo 13</small></details>
+</div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('guiaA'),busca=root.querySelector('.buscaA'),campo=busca.querySelector('input'),tema=busca.querySelector('select'),saida=busca.querySelector('output');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const lista=[...root.querySelectorAll('.blocoA')].map(b=>({b,g:b.firstElementChild.textContent,items:[...b.querySelectorAll('details')].map(el=>({el,text:norm(el.querySelector('summary').textContent+' '+el.querySelectorAll('p')[2].textContent),nome:norm(el.querySelector('code').textContent)}))}));
+function atualizar(){
+let n=0,query=norm(campo.value),palavras=query.split(/\s+/).filter(s=>!['as','a','de','os','o','por','da','do','em','uma','um'].includes(s));
+let exata=lista.some(({items})=>items.some(i=>i.nome===query||i.nome===query+'()'));
+lista.forEach(({b,g,items})=>{
+let k=0;items.forEach(({el,text,nome})=>{
+let mostra=(!tema.value||tema.value===g)&&(exata?(nome===query||nome===query+'()'):palavras.every(w=>text.includes(w)||norm(g).includes(w)));
+el.hidden=!mostra;if(mostra)k++;
+});b.hidden=k===0;n+=k;});
+saida.textContent=n===0?'Nenhuma ficha encontrada. Tente uma palavra ou limpe o filtro.':n===1?'1 função encontrada':n+' funções encontradas';
+}
+campo.oninput=atualizar;tema.onchange=atualizar;
+busca.querySelector('button').onclick=()=>{campo.value='';tema.value='';atualizar();campo.focus()};
+busca.hidden=false;atualizar();
+})();
+</script>
+</section>
+<section id="quando-duas-funções-parecem-resolver-a-mesma-tarefa" class="level2" data-number="A.3">
+<h2 data-number="A.3" class="anchored" data-anchor-id="quando-duas-funções-parecem-resolver-a-mesma-tarefa"><span class="header-section-number">A.3</span> Quando duas funções parecem resolver a mesma tarefa</h2>
+<p>Use estes seis laboratórios para comparar resultados. Os exemplos usam tempos fictícios de viagem em minutos. Cada editor da edição interativa pode ser executado separadamente. Para reproduzir os exemplos em seu computador, <a href="dados/apendice-a/laboratorios-a.R">baixe os seis laboratórios</a>.</p>
+<section id="quantas-viagens-ou-quais-viagens" class="level3" data-number="A.3.1">
+<h3 data-number="A.3.1" class="anchored" data-anchor-id="quantas-viagens-ou-quais-viagens"><span class="header-section-number">A.3.1</span> Quantas viagens ou quais viagens?</h3>
+<p>Antes de executar, escreva no papel uma contagem, um conjunto de posições e um conjunto de durações. Relacione cada um deles a uma linha do programa.</p>
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2UsImNvbXBsZXRpb24iOmZhbHNlfSwiY29kZSI6InggPC0gYygyNSwgNDAsIE5BLCA1MClcbm9rIDwtIHggPj0gNDBcbnN1bShvaywgbmEucm0gPSBUUlVFKVxud2hpY2gob2spXG54W3doaWNoKG9rKV0ifQ==
+</script>
+</div>
+<p>Há duas viagens que confirmam a condição, nas posições 2 e 4, com durações 40 e 50. Troque a última linha por <code>x[ok]</code> e investigue o elemento ausente que aparece. A comparação com um valor desconhecido não produz uma decisão definitiva.</p>
+</section>
+<section id="o-que-fica-em-cada-coluna" class="level3" data-number="A.3.2">
+<h3 data-number="A.3.2" class="anchored" data-anchor-id="o-que-fica-em-cada-coluna"><span class="header-section-number">A.3.2</span> O que fica em cada coluna?</h3>
+<p>Desenhe duas matrizes com três linhas e duas colunas. Na primeira, coloque 30 abaixo de 25. Na segunda, coloque 30 à direita de 25. Complete as células antes de executar.</p>
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2UsImNvbXBsZXRpb24iOmZhbHNlfSwiY29kZSI6InRlbXBvcyA8LSBjKDI1LCAzMCwgNDAsIDM1LCA1NSwgNjApXG5hIDwtIG1hdHJpeCh0ZW1wb3MsIG5yb3cgPSAzLCBuY29sID0gMilcbmIgPC0gbWF0cml4KHRlbXBvcywgbnJvdyA9IDMsIG5jb2wgPSAyLCBieXJvdyA9IFRSVUUpXG5hXG5iXG5jKHN1bShhKSwgc3VtKGIpKVxucmJpbmQocG9yX2NvbHVuYSA9IGNvbFN1bXMoYSksIHBvcl9saW5oYSA9IGNvbFN1bXMoYikpXG5yYmluZChwb3JfY29sdW5hID0gcm93U3VtcyhhKSwgcG9yX2xpbmhhID0gcm93U3VtcyhiKSkifQ==
+</script>
+</div>
+<p>A soma geral é 245 nas duas matrizes. As somas das colunas são 95 e 150 na primeira, 120 e 125 na segunda. Se cada linha representa uma ficha, use <code>rowSums()</code> para somar ida e volta de cada ficha. Se cada coluna representa um sentido, use <code>colSums()</code> para obter o total por sentido. <strong>O modo de preenchimento depende da ordem de registro dos dados.</strong> Examine essa ordem antes de atribuir nomes às colunas.</p>
+</section>
+<section id="como-ordenar-sem-separar-o-tempo-da-ficha" class="level3" data-number="A.3.3">
+<h3 data-number="A.3.3" class="anchored" data-anchor-id="como-ordenar-sem-separar-o-tempo-da-ficha"><span class="header-section-number">A.3.3</span> Como ordenar sem separar o tempo da ficha?</h3>
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2UsImNvbXBsZXRpb24iOmZhbHNlfSwiY29kZSI6ImQgPC0gZGF0YS5mcmFtZShmaWNoYSA9IGMoXCIwMDNcIiwgXCIwMDFcIiwgXCIwMDVcIiksXG4gICAgICAgICAgICAgICAgbWludXRvcyA9IGMoNDAsIDI1LjUsIDM1KSlcbnNvcnQoZCRtaW51dG9zKVxuaSA8LSBvcmRlcihkJG1pbnV0b3MpXG5pXG5kW2ksIF0ifQ==
+</script>
+</div>
+<p>O menor tempo pertence à ficha 001. Se você substituísse apenas a coluna de tempos pelo vetor ordenado, qual ficha receberia indevidamente 25,5? Compare a primeira linha da tabela original com a primeira linha da tabela reordenada.</p>
+</section>
+<section id="a-coluna-contém-números-ou-rótulos" class="level3" data-number="A.3.4">
+<h3 data-number="A.3.4" class="anchored" data-anchor-id="a-coluna-contém-números-ou-rótulos"><span class="header-section-number">A.3.4</span> A coluna contém números ou rótulos?</h3>
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2UsImNvbXBsZXRpb24iOmZhbHNlfSwiY29kZSI6InRlbXBvIDwtIGZhY3RvcihjKFwiNDBcIiwgXCIyNVwiLCBcIjQwXCIpLCBsZXZlbHMgPSBjKFwiMjVcIiwgXCI0MFwiKSlcbmxldmVscyh0ZW1wbylcbmFzLm51bWVyaWModGVtcG8pXG5hcy5udW1lcmljKGFzLmNoYXJhY3Rlcih0ZW1wbykpIn0=
+</script>
+</div>
+<p>Os códigos internos 2, 1 e 2 indicam as posições dos níveis. A conversão intermediária em texto recupera as durações escritas nos rótulos. Se os níveis fossem nomes de rotas, a conversão para números perderia o sentido.</p>
+</section>
+<section id="percentual-de-viagens-ou-média-dos-percentuais" class="level3" data-number="A.3.5">
+<h3 data-number="A.3.5" class="anchored" data-anchor-id="percentual-de-viagens-ou-média-dos-percentuais"><span class="header-section-number">A.3.5</span> Percentual de viagens ou média dos percentuais?</h3>
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2UsImNvbXBsZXRpb24iOmZhbHNlfSwiY29kZSI6InJvdGEgPC0gYyhcIk5vcnRlXCIsXCJOb3J0ZVwiLFwiU3VsXCIsXCJOb3J0ZVwiLFwiU3VsXCIsXCJOb3J0ZVwiKVxueCA8LSBjKDI1LjUsIDQwLCAzNSwgMTIwLCA1MCwgMzApXG5wIDwtIHRhcHBseSh4ID49IDUwLCByb3RhLCBtZWFuKVxudGFibGUocm90YSlcbjEwMCAqIHBcbmMocm90YXMgPSAxMDAgKiBtZWFuKHApLCB2aWFnZW5zID0gMTAwICogbWVhbih4ID49IDUwKSkifQ==
+</script>
+</div>
+<p>Cada rota recebe o mesmo peso no primeiro cálculo, que resulta em 37,5%. Cada viagem recebe o mesmo peso no segundo, que resulta em aproximadamente 33,33%. Para responder a uma pergunta sobre o conjunto das viagens, use a segunda conta. A diferença reaparece no desafio do Capítulo 16.</p>
+</section>
+<section id="o-que-significa-dizer-que-dois-resultados-são-iguais" class="level3" data-number="A.3.6">
+<h3 data-number="A.3.6" class="anchored" data-anchor-id="o-que-significa-dizer-que-dois-resultados-são-iguais"><span class="header-section-number">A.3.6</span> O que significa dizer que dois resultados são iguais?</h3>
+<div>
+<div id="webr-6" class="exercise-cell">
+
+</div>
+<script type="webr-6-contents">
+eyJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2UsImNvbXBsZXRpb24iOmZhbHNlfSwiY29kZSI6ImEgPC0gYyhcIjAwM1wiLFwiMDA2XCIsXCIwMDhcIilcbmIgPC0gYyhcIjAwOFwiLFwiMDA2XCIsXCIwMDNcIixcIjAwM1wiKVxuc2V0ZXF1YWwoYSwgYilcbmlkZW50aWNhbChzb3J0KGEpLCBzb3J0KGIpKVxuaXNUUlVFKGFsbC5lcXVhbCgwLjEgKyAwLjIsIDAuMykpIn0=
+</script>
+</div>
+<p>A primeira comparação ignora a duplicação da ficha 003. A segunda a detecta. A terceira admite tolerância para diferenças de representação numérica. Antes de escrever um teste, decida se a ordem, o tipo, as repetições e a precisão fazem parte da resposta esperada.</p>
+</section>
+</section>
+<section id="operadores-e-estruturas-que-acompanham-as-funções" class="level2" data-number="A.4">
+<h2 data-number="A.4" class="anchored" data-anchor-id="operadores-e-estruturas-que-acompanham-as-funções"><span class="header-section-number">A.4</span> Operadores e estruturas que acompanham as funções</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Escrita</th>
+<th style="text-align: left;">Leitura no contexto do problema</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>x &lt;- c(25, 40)</code></td>
+<td style="text-align: left;">Guarde o vetor com o nome <code>x</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>x == 40</code></td>
+<td style="text-align: left;">Compare cada valor com 40.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>x != 40</code></td>
+<td style="text-align: left;">Identifique valores diferentes de 40.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>x &gt; 0 &amp; x &lt;= 120</code></td>
+<td style="text-align: left;">Exija as duas condições em cada posição.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>x &lt;= 0 \| x &gt; 120</code></td>
+<td style="text-align: left;">Verifique se pelo menos uma das condições ocorre em cada posição.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>!is.na(x)</code></td>
+<td style="text-align: left;">Inverta a indicação de ausência.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>x %in% c(25, 40)</code></td>
+<td style="text-align: left;">Verifique se cada elemento pertence ao conjunto informado.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>d[2, ]</code> e <code>d[, 2]</code></td>
+<td style="text-align: left;">Selecione a segunda linha ou a segunda coluna.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>d$minutos</code></td>
+<td style="text-align: left;">Extraia a coluna pelo nome.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>obj[[1]]</code></td>
+<td style="text-align: left;">Extraia o conteúdo do primeiro elemento de uma lista.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>if (length(x) &gt; 0) mean(x)</code></td>
+<td style="text-align: left;">Tome uma decisão única antes do cálculo.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>for (i in seq_along(x)) print(x[i])</code></td>
+<td style="text-align: left;">Percorra as posições do vetor.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>dobro &lt;- function(x) 2 * x</code></td>
+<td style="text-align: left;">Defina uma função e experimente <code>dobro(5)</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Em uma decisão única, <code>&amp;&amp;</code> e <code>||</code> avaliam condições escalares e podem encerrar a avaliação assim que o resultado for conhecido. Para condições sobre todas as observações de uma tabela, use os operadores vetoriais <code>&amp;</code> e <code>|</code>.</p>
+</section>
+<section id="quando-a-função-pertence-a-outro-pacote" class="level2" data-number="A.5">
+<h2 data-number="A.5" class="anchored" data-anchor-id="quando-a-função-pertence-a-outro-pacote"><span class="header-section-number">A.5</span> Quando a função pertence a outro pacote</h2>
+<p>A escrita <code>pacote::funcao</code> identifica a origem de uma função exportada. Para consultar a ajuda no RStudio, experimente <code>help("geom_col", package = "ggplot2")</code> com o pacote instalado.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tarefa</th>
+<th style="text-align: left;">Onde retomar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Construir camadas com <code>ggplot()</code> e <code>aes()</code></td>
+<td style="text-align: left;"><a href="./14-ggplot2.html">Capítulo 14</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Contar registros com <code>geom_bar()</code> ou representar alturas prontas com <code>geom_col()</code></td>
+<td style="text-align: left;"><a href="./14-ggplot2.html">Capítulo 14</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Consultar uma tabela com <code>DBI::dbGetQuery()</code> e <code>RSQLite::SQLite()</code></td>
+<td style="text-align: left;"><a href="./15-integracao.html">Capítulo 15</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Carregar uma função Python com <code>reticulate::source_python()</code></td>
+<td style="text-align: left;"><a href="./15-integracao.html">Capítulo 15</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Compilar uma função C++ com <code>Rcpp::sourceCpp()</code></td>
+<td style="text-align: left;"><a href="./15-integracao.html">Capítulo 15</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="uma-última-consulta-sem-conhecer-o-nome" class="level2" data-number="A.6">
+<h2 data-number="A.6" class="anchored" data-anchor-id="uma-última-consulta-sem-conhecer-o-nome"><span class="header-section-number">A.6</span> Uma última consulta sem conhecer o nome</h2>
+<p>No console do RStudio, experimente <code>help.search("weighted mean")</code>. Localize a documentação de <code>weighted.mean()</code>. Para as rotas do quinto laboratório, use <code>weighted.mean(c(25, 50), w = c(4, 2))</code>. Que valor você espera obter? Por que os pesos são 4 e 2?</p>
+<p>Se conseguiu encontrar a função, justificar os pesos e conferir o resultado com a conta direta das seis viagens, você já praticou a habilidade central deste apêndice. <strong>Parta da pergunta, escolha a ferramenta e confira o que voltou.</strong></p>
+
+
+<script type="webr-data">
+eyJwYWNrYWdlcyI6eyJwa2dzIjpbImV2YWx1YXRlIiwia25pdHIiLCJodG1sdG9vbHMiXSwicmVwb3MiOltdfSwicmVuZGVyX2RmIjoiZGVmYXVsdCIsIm9wdGlvbnMiOnsiYmFzZVVybCI6Imh0dHBzOi8vd2Vici5yLXdhc20ub3JnL3YwLjYuMC8ifX0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC02IiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV82O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiaW5saW5lIjpmYWxzZX0seyJjZWxsTmFtZSI6IndlYnItNiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzYgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici02LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV82ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl82LCB7fSk7XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLTUiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl81ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTUtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfNSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNSwge30pO1xuIiwiaW5saW5lIjpmYWxzZX0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTQiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici00IiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNCA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici00LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzQgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzQsIHt9KTtcbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zIiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8zO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiaW5saW5lIjpmYWxzZX0seyJjZWxsTmFtZSI6IndlYnItMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzMgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0zLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8zID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8zLCB7fSk7XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLTIiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8yID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMi1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTItY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMiwge30pO1xuIiwiaW5saW5lIjpmYWxzZX0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTEiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJpbmxpbmUiOmZhbHNlfSx7ImNlbGxOYW1lIjoid2Vici0xIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMSA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzEgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzEsIHt9KTtcbiIsImlubGluZSI6ZmFsc2V9LHsiY2VsbE5hbWUiOiJ3ZWJyLXByZWx1ZGUiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ3ZWJST2pzID0ge1xuICBjb25zdCB7IFdlYlIsIENoYW5uZWxUeXBlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lLldlYlI7XG4gIGNvbnN0IHtcbiAgICBXZWJSRXZhbHVhdG9yLFxuICAgIFdlYlJFbnZpcm9ubWVudE1hbmFnZXIsXG4gICAgc2V0dXBSLFxuICAgIGI2NERlY29kZSxcbiAgICBjb2xsYXBzZVBhdGhcbiAgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG5cbiAgY29uc3Qgc3RhdHVzQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLXN0YXR1c1wiKTtcbiAgY29uc3QgaW5kaWNhdG9yQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLWluZGljYXRvclwiKTtcbiAgaW5kaWNhdG9yQ29udGFpbmVyLmNsYXNzTGlzdC5yZW1vdmUoXCJkLW5vbmVcIik7XG5cbiAgbGV0IHN0YXR1c1RleHQgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpXG4gIHN0YXR1c1RleHQuY2xhc3NMaXN0ID0gXCJleGVyY2lzZS1sb2FkaW5nLWRldGFpbHNcIjtcbiAgc3RhdHVzVGV4dCA9IHN0YXR1c0NvbnRhaW5lci5hcHBlbmRDaGlsZChzdGF0dXNUZXh0KTtcbiAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBJbml0aWFsaXNlYDtcblxuICAvLyBIb2lzdCBpbmRpY2F0b3Igb3V0IGZyb20gZmluYWwgc2xpZGUgd2hlbiBydW5uaW5nIHVuZGVyIHJldmVhbFxuICBjb25zdCByZXZlYWxTdGF0dXMgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiLnJldmVhbCAuZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGlmIChyZXZlYWxTdGF0dXMpIHtcbiAgICByZXZlYWxTdGF0dXMucmVtb3ZlKCk7XG4gICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgPiAuc2xpZGVzXCIpLmFwcGVuZENoaWxkKHJldmVhbFN0YXR1cyk7XG4gIH1cblxuICAvLyBNYWtlIGFueSByZXZlYWwgc2xpZGVzIHdpdGggbGl2ZSBjZWxscyBzY3JvbGxhYmxlXG4gIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoXCIucmV2ZWFsIC5leGVyY2lzZS1jZWxsXCIpLmZvckVhY2goKGVsKSA9PiB7XG4gICAgZWwuY2xvc2VzdCgnc2VjdGlvbi5zbGlkZScpLmNsYXNzTGlzdC5hZGQoXCJzY3JvbGxhYmxlXCIpO1xuICB9KVxuXG4gIC8vIHdlYlIgc3VwcGxlbWVudGFsIGRhdGEgYW5kIG9wdGlvbnNcbiAgY29uc3QgZGF0YUNvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici1kYXRhXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgZGF0YSA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGRhdGFDb250ZW50KSk7XG5cbiAgLy8gR3JhYiBsaXN0IG9mIHJlc291cmNlcyB0byBiZSBkb3dubG9hZGVkXG4gIGNvbnN0IGZpbGVzQ29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ2ZnMtZmlsZVxcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGZpbGVzID0gSlNPTi5wYXJzZShiNjREZWNvZGUoZmlsZXNDb250ZW50KSk7XG5cbiAgLy8gSW5pdGlhbGlzZSB3ZWJSIGFuZCBzZXR1cCBmb3IgUiBjb2RlIGV2YWx1YXRpb25cbiAgbGV0IHdlYlJQcm9taXNlID0gKGFzeW5jICh3ZWJSKSA9PiB7XG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyB3ZWJSYDtcbiAgICBhd2FpdCB3ZWJSLmluaXQoKTtcblxuICAgIC8vIEluc3RhbGwgcHJvdmlkZWQgbGlzdCBvZiBwYWNrYWdlc1xuICAgIC8vIEVuc3VyZSB3ZWJSIGRlZmF1bHQgcmVwbyBpcyBpbmNsdWRlZFxuICAgIGRhdGEucGFja2FnZXMucmVwb3MucHVzaChcImh0dHBzOi8vcmVwby5yLXdhc20ub3JnXCIpXG4gICAgYXdhaXQgZGF0YS5wYWNrYWdlcy5wa2dzLm1hcCgocGtnKSA9PiAoKSA9PiB7XG4gICAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHBhY2thZ2U6ICR7cGtnfWA7XG4gICAgICByZXR1cm4gd2ViUi5ldmFsUlZvaWQoYFxuICAgICAgICB3ZWJyOjppbnN0YWxsKHBrZywgcmVwb3MgPSByZXBvcylcbiAgICAgICAgbGlicmFyeShwa2csIGNoYXJhY3Rlci5vbmx5ID0gVFJVRSlcbiAgICAgIGAsIHsgZW52OiB7XG4gICAgICAgIHBrZzogcGtnLFxuICAgICAgICByZXBvczogZGF0YS5wYWNrYWdlcy5yZXBvcyxcbiAgICAgIH19KTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIC8vIERvd25sb2FkIGFuZCBpbnN0YWxsIHJlc291cmNlc1xuICAgIGF3YWl0IGZpbGVzLm1hcCgoZmlsZSkgPT4gYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbmFtZSA9IGZpbGUuc3Vic3RyaW5nKGZpbGUubGFzdEluZGV4T2YoJy8nKSArIDEpO1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyByZXNvdXJjZTogJHtuYW1lfWA7XG4gICAgICBjb25zdCByZXNwb25zZSA9IGF3YWl0IGZldGNoKGZpbGUpO1xuICAgICAgaWYgKCFyZXNwb25zZS5vaykge1xuICAgICAgICB0aHJvdyBuZXcgRXJyb3IoYENhbid0IGRvd25sb2FkIFxcYCR7ZmlsZX1cXGAuIEVycm9yICR7cmVzcG9uc2Uuc3RhdHVzfTogXCIke3Jlc3BvbnNlLnN0YXR1c1RleHR9XCIuYCk7XG4gICAgICB9XG4gICAgICBjb25zdCBkYXRhID0gYXdhaXQgcmVzcG9uc2UuYXJyYXlCdWZmZXIoKTtcblxuICAgICAgLy8gU3RvcmUgVVJMcyBpbiB0aGUgY3dkIHdpdGhvdXQgYW55IHN1YmRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGlmIChmaWxlLmluY2x1ZGVzKFwiOi8vXCIpKSB7XG4gICAgICAgIGZpbGUgPSBuYW1lO1xuICAgICAgfVxuXG4gICAgICAvLyBDb2xsYXBzZSBoaWdoZXIgZGlyZWN0b3J5IHN0cnVjdHVyZVxuICAgICAgZmlsZSA9IGNvbGxhcHNlUGF0aChmaWxlKTtcblxuICAgICAgLy8gQ3JlYXRlIGRpcmVjdG9yeSB0cmVlLCBpZ25vcmluZyBcImRpcmVjdG9yeSBleGlzdHNcIiBWRlMgZXJyb3JzXG4gICAgICBjb25zdCBwYXJ0cyA9IGZpbGUuc3BsaXQoJy8nKS5zbGljZSgwLCAtMSk7XG4gICAgICBsZXQgcGF0aCA9ICcnO1xuICAgICAgd2hpbGUgKHBhcnRzLmxlbmd0aCA+IDApIHtcbiAgICAgICAgcGF0aCArPSBwYXJ0cy5zaGlmdCgpICsgJy8nO1xuICAgICAgICBjb25zdCBhbmFseXNpcyA9IGF3YWl0IHdlYlIuRlMuYW5hbHl6ZVBhdGgocGF0aCk7XG4gICAgICAgIGlmICghYW5hbHlzaXMuZXhpc3RzKSB7XG4gICAgICAgICAgdHJ5IHtcbiAgICAgICAgICAgIGF3YWl0IHdlYlIuRlMubWtkaXIocGF0aCk7XG4gICAgICAgICAgfSBjYXRjaCAoZSkge1xuICAgICAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBGaWxlc3lzdGVtIEVycm9yOiBcIiR7ZS5tZXNzYWdlfVwiLmApO1xuICAgICAgICAgIH1cbiAgICAgICAgfVxuICAgICAgfVxuXG4gICAgICAvLyBXcml0ZSB0aGlzIGZpbGUgdG8gdGhlIFZGU1xuICAgICAgcmV0dXJuIGF3YWl0IHdlYlIuRlMud3JpdGVGaWxlKGZpbGUsIG5ldyBVaW50OEFycmF5KGRhdGEpKTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5zdGFsbGluZyB3ZWJSIHNoaW1zYDtcbiAgICBhd2FpdCB3ZWJSLmV2YWxSVm9pZChgd2Vicjo6c2hpbV9pbnN0YWxsKClgKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgV2ViUiBlbnZpcm9ubWVudCBzZXR1cGA7XG4gICAgYXdhaXQgc2V0dXBSKHdlYlIsIGRhdGEpO1xuXG4gICAgc3RhdHVzVGV4dC5yZW1vdmUoKTtcbiAgICBpZiAoc3RhdHVzQ29udGFpbmVyLmNoaWxkcmVuLmxlbmd0aCA9PSAwKSB7XG4gICAgICBzdGF0dXNDb250YWluZXIucGFyZW50Tm9kZS5yZW1vdmUoKTtcbiAgICB9XG4gICAgcmV0dXJuIHdlYlI7XG4gIH0pKG5ldyBXZWJSKGRhdGEub3B0aW9ucykpO1xuXG4gIC8vIEtlZXAgdHJhY2sgb2YgaW5pdGlhbCBPSlMgYmxvY2sgcmVuZGVyXG4gIGNvbnN0IHJlbmRlcmVkT2pzID0ge307XG5cbiAgY29uc3QgcHJvY2VzcyA9IGFzeW5jIChjb250ZXh0LCBpbnB1dHMpID0+IHtcbiAgICBjb25zdCB3ZWJSID0gYXdhaXQgd2ViUlByb21pc2U7XG4gICAgY29uc3QgZXZhbHVhdG9yID0gbmV3IFdlYlJFdmFsdWF0b3Iod2ViUiwgY29udGV4dClcbiAgICBhd2FpdCBldmFsdWF0b3IucHJvY2VzcyhpbnB1dHMpO1xuICAgIHJldHVybiBldmFsdWF0b3IuY29udGFpbmVyO1xuICB9XG5cbiAgcmV0dXJuIHtcbiAgICBwcm9jZXNzLFxuICAgIHdlYlJQcm9taXNlLFxuICAgIHJlbmRlcmVkT2pzLFxuICB9O1xufVxuIiwiaW5saW5lIjpmYWxzZX1dfQ==
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copiada");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copiada");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./referencias.html" class="pagination-link" aria-label="Referências">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Referências</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./apendice-b-depuracao.html" class="pagination-link" aria-label="Mensagens de erro e estratégias de depuração">
+        <span class="nav-page-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Mensagens de erro e estratégias de depuração</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>IEE045 · Departamento de Estatística · UFAM</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>2027 · Edição em desenvolvimento</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

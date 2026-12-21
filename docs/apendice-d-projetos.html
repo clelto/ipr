@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.43">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Introdução à Programação em R – Apêndice D — Projetos computacionais</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./apendice-c-boas-praticas.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./apendice-a-funcoes.html">Apêndices</a></li><li class="breadcrumb-item"><a href="./apendice-d-projetos.html"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Projetos computacionais</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introdução à Programação em R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Apresentação</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prefacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./disciplina.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sobre a disciplina</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./como-estudar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Como estudar por este livro</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./autonomia-ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aprender a programar na era da inteligência artificial</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./percurso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Percurso de aprendizagem</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte I — Introdução ao ambiente R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-ambiente-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Conhecendo a linguagem R e o RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-primeiros-passos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Primeiros passos em R</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte II — Fundamentos da linguagem R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-vetores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Tipos de dados e vetores</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-matrizes-arrays.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Matrizes e arrays</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-estruturas-dados.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Listas, fatores e data frames</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte III — Lógica e programação em R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-condicionais.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Pensamento computacional, algoritmos e estruturas condicionais</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-repeticoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Estruturas de repetição</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-funcoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Desenvolvimento de funções</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-vetorizacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Programação vetorizada e programação funcional</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-simulacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introdução à simulação computacional</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte IV — Manipulação de dados</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-importacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Importação, exportação e preparação de dados</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-manipulacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Manipulação e transformação de dados</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte V — Visualização de dados</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-graficos-base.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Visualização de dados com R base</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-ggplot2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Visualização de dados com ggplot2</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte VI — Integração e autonomia computacional</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-integracao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Interação com outras linguagens de programação</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Programação assistida por inteligência artificial</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referências</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Apêndices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./apendice-a-funcoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Principais funções do R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./apendice-b-depuracao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Mensagens de erro e estratégias de depuração</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./apendice-c-boas-praticas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Boas práticas de programação</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./apendice-d-projetos.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Projetos computacionais</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Índice</h2>
+   
+  <ul>
+  <li><a href="#o-que-você-consegue-demonstrar" id="toc-o-que-você-consegue-demonstrar" class="nav-link active" data-scroll-target="#o-que-você-consegue-demonstrar"><span class="header-section-number">D.1</span> O que você consegue demonstrar?</a></li>
+  <li><a href="#como-usar-o-banco-de-projetos" id="toc-como-usar-o-banco-de-projetos" class="nav-link" data-scroll-target="#como-usar-o-banco-de-projetos"><span class="header-section-number">D.2</span> Como usar o banco de projetos</a></li>
+  <li><a href="#escolha-o-problema" id="toc-escolha-o-problema" class="nav-link" data-scroll-target="#escolha-o-problema"><span class="header-section-number">D.3</span> Escolha o problema</a></li>
+  <li><a href="#etapa-1-reconstrua-a-conta" id="toc-etapa-1-reconstrua-a-conta" class="nav-link" data-scroll-target="#etapa-1-reconstrua-a-conta"><span class="header-section-number">D.4</span> Etapa 1 — Reconstrua a conta</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-1-abrir-a-conta-antes-de-calcular" id="toc-laboratório-1-abrir-a-conta-antes-de-calcular" class="nav-link" data-scroll-target="#laboratório-1-abrir-a-conta-antes-de-calcular"><span class="header-section-number">D.4.1</span> Laboratório 1 — Abrir a conta antes de calcular</a></li>
+  <li><a href="#laboratório-2-quem-ficou-de-fora-de-cada-média" id="toc-laboratório-2-quem-ficou-de-fora-de-cada-média" class="nav-link" data-scroll-target="#laboratório-2-quem-ficou-de-fora-de-cada-média"><span class="header-section-number">D.4.2</span> Laboratório 2 — Quem ficou de fora de cada média?</a></li>
+  </ul></li>
+  <li><a href="#etapa-2-escreva-um-programa-que-outra-dupla-possa-conferir" id="toc-etapa-2-escreva-um-programa-que-outra-dupla-possa-conferir" class="nav-link" data-scroll-target="#etapa-2-escreva-um-programa-que-outra-dupla-possa-conferir"><span class="header-section-number">D.5</span> Etapa 2 — Escreva um programa que outra dupla possa conferir</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-3-é-possível-reunir-duas-medianas" id="toc-laboratório-3-é-possível-reunir-duas-medianas" class="nav-link" data-scroll-target="#laboratório-3-é-possível-reunir-duas-medianas"><span class="header-section-number">D.5.1</span> Laboratório 3 — É possível reunir duas medianas?</a></li>
+  <li><a href="#um-pequeno-roteiro-de-testes" id="toc-um-pequeno-roteiro-de-testes" class="nav-link" data-scroll-target="#um-pequeno-roteiro-de-testes"><span class="header-section-number">D.5.2</span> Um pequeno roteiro de testes</a></li>
+  </ul></li>
+  <li><a href="#etapa-3-simule-outro-conjunto-de-observações" id="toc-etapa-3-simule-outro-conjunto-de-observações" class="nav-link" data-scroll-target="#etapa-3-simule-outro-conjunto-de-observações"><span class="header-section-number">D.6</span> Etapa 3 — Simule outro conjunto de observações</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-4-uma-repetição-antes-das-quinhentas" id="toc-laboratório-4-uma-repetição-antes-das-quinhentas" class="nav-link" data-scroll-target="#laboratório-4-uma-repetição-antes-das-quinhentas"><span class="header-section-number">D.6.1</span> Laboratório 4 — Uma repetição antes das quinhentas</a></li>
+  </ul></li>
+  <li><a href="#plano-de-trabalho-da-dupla" id="toc-plano-de-trabalho-da-dupla" class="nav-link" data-scroll-target="#plano-de-trabalho-da-dupla"><span class="header-section-number">D.7</span> Plano de trabalho da dupla</a></li>
+  <li><a href="#relatório-apresentação-e-defesa" id="toc-relatório-apresentação-e-defesa" class="nav-link" data-scroll-target="#relatório-apresentação-e-defesa"><span class="header-section-number">D.8</span> Relatório, apresentação e defesa</a>
+  <ul class="collapse">
+  <li><a href="#proposta-de-avaliação" id="toc-proposta-de-avaliação" class="nav-link" data-scroll-target="#proposta-de-avaliação"><span class="header-section-number">D.8.1</span> Proposta de avaliação</a></li>
+  </ul></li>
+  <li><a href="#para-encerrar-o-percurso" id="toc-para-encerrar-o-percurso" class="nav-link" data-scroll-target="#para-encerrar-o-percurso"><span class="header-section-number">D.9</span> Para encerrar o percurso</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./apendice-a-funcoes.html">Apêndices</a></li><li class="breadcrumb-item"><a href="./apendice-d-projetos.html"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Projetos computacionais</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-apendice-d" class="quarto-section-identifier">Apêndice D — Projetos computacionais</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="o-que-você-consegue-demonstrar" class="level2" data-number="D.1">
+<h2 data-number="D.1" class="anchored" data-anchor-id="o-que-você-consegue-demonstrar"><span class="header-section-number">D.1</span> O que você consegue demonstrar?</h2>
+<p>Uma equipe mediu a espera de seis pessoas em um balcão. O atendimento deveria começar em até oito minutos. Ao fim do dia, a dupla que analisou os dados escreveu no relatório que a meta havia sido cumprida em 75% dos casos.</p>
+<p>Uma colega fez uma pergunta que o gráfico não respondia.</p>
+<blockquote class="blockquote">
+<p>Setenta e cinco por cento de quantos atendimentos? E o que aconteceu com os demais?</p>
+</blockquote>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Ficha</th>
+<th style="text-align: right;">Espera em minutos</th>
+<th style="text-align: left;">Decisão a tomar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">001</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">A fronteira entra no prazo?</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">002</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Qual é a unidade da medida?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">003</td>
+<td style="text-align: right;">Ausente</td>
+<td style="text-align: left;">Podemos afirmar que a meta falhou?</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">004</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">Estar fora do prazo invalida a medição?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">005</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: left;">O registro é possível como tempo de espera?</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">006</td>
+<td style="text-align: right;">6,4</td>
+<td style="text-align: left;">É preciso arredondar antes de comparar?</td>
+</tr>
+</tbody>
+</table>
+<p>Abra o caderno antes de abrir o R. Desenhe duas colunas, uma para quem entra no denominador e outra para quem atinge a meta. Registre os códigos em cada coluna. Se você chegou a três sucessos em quatro observações válidas, já consegue explicar o 75%. Ainda precisa informar que recebeu seis fichas e justificar as duas exclusões.</p>
+<p>Esses seis registros integram o projeto D01. Os outros 54 podem alterar a conclusão. O trabalho começa quando a equipe transforma essa primeira conta em um procedimento que também funciona com o arquivo completo.</p>
+</section>
+<section id="como-usar-o-banco-de-projetos" class="level2" data-number="D.2">
+<h2 data-number="D.2" class="anchored" data-anchor-id="como-usar-o-banco-de-projetos"><span class="header-section-number">D.2</span> Como usar o banco de projetos</h2>
+<p>Há vinte propostas para uma turma de quarenta estudantes organizados em duplas. Cada proposta inclui um arquivo com 60 registros, um projeto do RStudio, um script inicial, o enunciado e uma ficha individual. Todos os dados são <strong>fictícios</strong>, inclusive os exemplos que mencionam Manaus. Os limites usados nos enunciados são convenções didáticas.</p>
+<p>O trabalho avança em três etapas de dificuldade crescente.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Etapa</th>
+<th style="text-align: left;">Pergunta que orienta a investigação</th>
+<th style="text-align: left;">Evidência</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. Reconstruir</td>
+<td style="text-align: left;">Consigo chegar ao resultado sem executar o código?</td>
+<td style="text-align: left;">Conta das seis primeiras linhas e justificativa das inclusões.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. Programar</td>
+<td style="text-align: left;">A regra continua correta quando o arquivo muda?</td>
+<td style="text-align: left;">Função, testes, tabela por grupo e gráfico.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. Simular e defender</td>
+<td style="text-align: left;">Quanto o indicador varia quando sorteamos outros registros?</td>
+<td style="text-align: left;">Experimento reproduzível, interpretação e uma alteração individual.</td>
+</tr>
+</tbody>
+</table>
+<p>Os códigos D01 a D08 tratam de percentuais, D09 a D16 de médias ou medianas e D17 a D20 de medições pareadas. Cada dupla percorre as três etapas. As extensões são opcionais e permitem aprofundar o problema sem mudar a tarefa comum.</p>
+</section>
+<section id="escolha-o-problema" class="level2" data-number="D.3">
+<h2 data-number="D.3" class="anchored" data-anchor-id="escolha-o-problema"><span class="header-section-number">D.3</span> Escolha o problema</h2>
+<p>Filtre por método ou pesquise um assunto. Abra a proposta e baixe o ZIP correspondente. Se o professor já distribuiu os códigos, procure diretamente o da sua dupla. Extraia a pasta antes de abrir <code>Projeto.Rproj</code>.</p>
+<style>
+.d20{color:#233f40;line-height:1.5}
+.d20 .controles,.d20 .painel{padding:1em;background:#edf4ef;border:1px solid #abc5bd;border-radius:10px;margin:1em 0}
+.d20 label{display:block;font-weight:600;margin-bottom:.6em}
+.d20 button,.d20 select,.d20 input,.d20 textarea{background:#fffefa;color:#204849;font:inherit;padding:.4em .6em;border:1px solid #618884;border-radius:6px;box-sizing:border-box;max-width:100%}
+.d20 input,.d20 select,.d20 textarea{display:block;width:100%;font-weight:400}
+.d20 button{cursor:pointer}
+.d20 details{padding:.6em 0;border-bottom:1px solid #c9d6d2}
+.d20 summary{color:#175853;font-weight:600;cursor:pointer}
+.d20 summary small{display:block;font-size:.85em;color:#515e5d;font-weight:400}
+.d20 details[open]{padding:.7em;background:#fffefa;border-left:3px solid #17605e}
+.d20 details p{margin:.6em 0}
+.d20 output{display:block;margin:.7em 0}
+.d20 a.baixar{display:inline-block;padding:.3em .8em;background:#175a59;color:white;border-radius:6px;text-decoration:none}
+.d20 [hidden]{display:none!important}
+</style>
+<div class="d20" id="catalogoD">
+<div class="controles" hidden="">
+<label>Código ou assunto<input type="search" placeholder="Ex.: D08, chuva, biblioteca"></label>
+<label>Método<select><option value="">Todos os métodos</option><option value="0">Percentual até o limite</option><option value="1">Percentual a partir do limite</option><option value="2">Média</option><option value="3">Mediana</option><option value="4">Variação média pareada</option></select></label>
+<button type="button">Limpar busca</button><output aria-live="polite"></output></div>
+<details data-metodo="0" id="projeto-D01"><summary>D01 · Biblioteca universitária<small>Percentual até o limite</small></summary>
+<p><strong>Em qual turno foi maior a porcentagem de esperas de até oito minutos?</strong></p>
+<p>Cada linha representa um registro de empréstimo no balcão. Compare <code>manha</code> e <code>tarde</code>. A medida é espera em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores menores ou iguais a 8.</p>
+<p><b>Para discutir em dupla</b> — O atendimento imediato entra no indicador?</p>
+<p><b>Extensão opcional</b> — Troque ≤ por &lt; e identifique as fichas afetadas.</p>
+<a class="baixar" download="D01.zip" href="dados/apendice-d/D01.zip">Baixar D01.zip</a></details>
+<details data-metodo="0" id="projeto-D02"><summary>D02 · Transporte no campus<small>Percentual até o limite</small></summary>
+<p><strong>Que rota teve maior porcentagem de viagens de até 35 minutos?</strong></p>
+<p>Cada linha representa um registro de viagem concluída. Compare <code>norte</code> e <code>sul</code>. A medida é duração em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores menores ou iguais a 35.</p>
+<p><b>Para discutir em dupla</b> — Uma rota mais curta também seria mais rápida por quilômetro?</p>
+<p><b>Extensão opcional</b> — Troque ≤ por &lt; e identifique as fichas afetadas.</p>
+<a class="baixar" download="D02.zip" href="dados/apendice-d/D02.zip">Baixar D02.zip</a></details>
+<details data-metodo="0" id="projeto-D03"><summary>D03 · Restaurante universitário<small>Percentual até o limite</small></summary>
+<p><strong>Em qual fila mais refeições, em termos percentuais, foram servidas em até 12 minutos de espera?</strong></p>
+<p>Cada linha representa um registro de refeição servida. Compare <code>fila_A</code> e <code>fila_B</code>. A medida é espera na fila em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores menores ou iguais a 12.</p>
+<p><b>Para discutir em dupla</b> — O tamanho da fila foi registrado?</p>
+<p><b>Extensão opcional</b> — Troque ≤ por &lt; e identifique as fichas afetadas.</p>
+<a class="baixar" download="D03.zip" href="dados/apendice-d/D03.zip">Baixar D03.zip</a></details>
+<details data-metodo="0" id="projeto-D04"><summary>D04 · Central de impressão<small>Percentual até o limite</small></summary>
+<p><strong>Qual modalidade teve maior percentual de entregas em até 24 horas?</strong></p>
+<p>Cada linha representa um registro de pedido de impressão. Compare <code>simples</code> e <code>colorida</code>. A medida é prazo de entrega em horas.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores menores ou iguais a 24.</p>
+<p><b>Para discutir em dupla</b> — O número de páginas pode influenciar a comparação?</p>
+<p><b>Extensão opcional</b> — Troque ≤ por &lt; e identifique as fichas afetadas.</p>
+<a class="baixar" download="D04.zip" href="dados/apendice-d/D04.zip">Baixar D04.zip</a></details>
+<details data-metodo="1" id="projeto-D05"><summary>D05 · Chuva em Manaus<small>Percentual a partir do limite</small></summary>
+<p><strong>Em qual estação foi maior a fração de dias com pelo menos 20 mm de chuva?</strong></p>
+<p>Cada linha representa um registro de dia de registro em uma estação. Compare <code>estacao_A</code> e <code>estacao_B</code>. A medida é chuva em milímetros.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores maiores ou iguais a 20.</p>
+<p><b>Para discutir em dupla</b> — Um registro ausente representa um dia sem chuva?</p>
+<p><b>Extensão opcional</b> — Troque ≥ por &gt; e identifique as fichas afetadas.</p>
+<a class="baixar" download="D05.zip" href="dados/apendice-d/D05.zip">Baixar D05.zip</a></details>
+<details data-metodo="1" id="projeto-D06"><summary>D06 · Monitoria<small>Percentual a partir do limite</small></summary>
+<p><strong>Em qual modalidade foi maior a proporção de sessões com pelo menos 45 minutos?</strong></p>
+<p>Cada linha representa um registro de sessão de estudo. Compare <code>presencial</code> e <code>remota</code>. A medida é duração em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores maiores ou iguais a 45.</p>
+<p><b>Para discutir em dupla</b> — A duração mede o que foi aprendido?</p>
+<p><b>Extensão opcional</b> — Troque ≥ por &gt; e identifique as fichas afetadas.</p>
+<a class="baixar" download="D06.zip" href="dados/apendice-d/D06.zip">Baixar D06.zip</a></details>
+<details data-metodo="1" id="projeto-D07"><summary>D07 · Coleta seletiva<small>Percentual a partir do limite</small></summary>
+<p><strong>Em qual ponto foi maior o percentual de coletas com pelo menos 15 kg?</strong></p>
+<p>Cada linha representa um registro de coleta em um ponto. Compare <code>ponto_A</code> e <code>ponto_B</code>. A medida é massa em quilogramas.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores maiores ou iguais a 15.</p>
+<p><b>Para discutir em dupla</b> — Uma coleta muito pesada altera a frequência de vezes em que se atinge a meta?</p>
+<p><b>Extensão opcional</b> — Troque ≥ por &gt; e identifique as fichas afetadas.</p>
+<a class="baixar" download="D07.zip" href="dados/apendice-d/D07.zip">Baixar D07.zip</a></details>
+<details data-metodo="1" id="projeto-D08"><summary>D08 · Leitura semanal<small>Percentual a partir do limite</small></summary>
+<p><strong>Qual turma teve maior porcentagem de participantes com pelo menos 90 minutos de leitura?</strong></p>
+<p>Cada linha representa um registro de participante observado por uma semana. Compare <code>turma_A</code> e <code>turma_B</code>. A medida é leitura em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Percentual de valores maiores ou iguais a 90.</p>
+<p><b>Para discutir em dupla</b> — O tempo foi observado ou declarado? Há informação suficiente para saber?</p>
+<p><b>Extensão opcional</b> — Troque ≥ por &gt; e identifique as fichas afetadas.</p>
+<a class="baixar" download="D08.zip" href="dados/apendice-d/D08.zip">Baixar D08.zip</a></details>
+<details data-metodo="2" id="projeto-D09"><summary>D09 · Feira de frutas<small>Média</small></summary>
+<p><strong>Em qual banca a massa média por caixa foi maior?</strong></p>
+<p>Cada linha representa um registro de caixa de frutas. Compare <code>banca_A</code> e <code>banca_B</code>. A medida é massa em quilogramas.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média aritmética dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — Uma média maior implica maior massa total comercializada?</p>
+<p><b>Extensão opcional</b> — Compare a média com a mediana após acrescentar uma observação igual ao triplo do maior valor válido.</p>
+<a class="baixar" download="D09.zip" href="dados/apendice-d/D09.zip">Baixar D09.zip</a></details>
+<details data-metodo="2" id="projeto-D10"><summary>D10 · Laboratórios de informática<small>Média</small></summary>
+<p><strong>Qual laboratório apresentou maior tempo médio por sessão?</strong></p>
+<p>Cada linha representa um registro de sessão em um computador. Compare <code>lab_A</code> e <code>lab_B</code>. A medida é tempo de uso em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média aritmética dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — Podemos inferir a ocupação sem conhecer a quantidade de computadores disponíveis?</p>
+<p><b>Extensão opcional</b> — Compare a média com a mediana após acrescentar uma observação igual ao triplo do maior valor válido.</p>
+<a class="baixar" download="D10.zip" href="dados/apendice-d/D10.zip">Baixar D10.zip</a></details>
+<details data-metodo="2" id="projeto-D11"><summary>D11 · Consumo de água<small>Média</small></summary>
+<p><strong>Qual setor registrou maior consumo médio diário?</strong></p>
+<p>Cada linha representa um registro de dia de funcionamento em um setor. Compare <code>setor_A</code> e <code>setor_B</code>. A medida é volume em litros.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média aritmética dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — Falta alguma informação para comparar o consumo por usuário?</p>
+<p><b>Extensão opcional</b> — Compare a média com a mediana após acrescentar uma observação igual ao triplo do maior valor válido.</p>
+<a class="baixar" download="D11.zip" href="dados/apendice-d/D11.zip">Baixar D11.zip</a></details>
+<details data-metodo="2" id="projeto-D12"><summary>D12 · Deslocamento fluvial<small>Média</small></summary>
+<p><strong>Qual trecho apresentou a maior duração média das viagens?</strong></p>
+<p>Cada linha representa um registro de viagem de barco. Compare <code>trecho_A</code> e <code>trecho_B</code>. A medida é duração em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média aritmética dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — O sentido da corrente foi observado?</p>
+<p><b>Extensão opcional</b> — Compare a média com a mediana após acrescentar uma observação igual ao triplo do maior valor válido.</p>
+<a class="baixar" download="D12.zip" href="dados/apendice-d/D12.zip">Baixar D12.zip</a></details>
+<details data-metodo="3" id="projeto-D13"><summary>D13 · Acesso a materiais<small>Mediana</small></summary>
+<p><strong>Em qual rede a duração mediana das transferências foi menor?</strong></p>
+<p>Cada linha representa um registro de transferência de arquivo. Compare <code>rede_A</code> e <code>rede_B</code>. A medida é duração em segundos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Mediana dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — Seria possível comparar velocidade sem conhecer o tamanho dos arquivos?</p>
+<p><b>Extensão opcional</b> — Duplique o maior valor válido em uma cópia. Compare a mudança na média e na mediana.</p>
+<a class="baixar" download="D13.zip" href="dados/apendice-d/D13.zip">Baixar D13.zip</a></details>
+<details data-metodo="3" id="projeto-D14"><summary>D14 · Atendimento acadêmico<small>Mediana</small></summary>
+<p><strong>Qual canal teve menor tempo mediano de resposta?</strong></p>
+<p>Cada linha representa um registro de solicitação encerrada. Compare <code>canal_A</code> e <code>canal_B</code>. A medida é tempo de resposta em horas.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Mediana dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — O que mudaria se houvesse solicitações ainda abertas?</p>
+<p><b>Extensão opcional</b> — Duplique o maior valor válido em uma cópia. Compare a mudança na média e na mediana.</p>
+<a class="baixar" download="D14.zip" href="dados/apendice-d/D14.zip">Baixar D14.zip</a></details>
+<details data-metodo="3" id="projeto-D15"><summary>D15 · Transporte de encomendas<small>Mediana</small></summary>
+<p><strong>Qual zona teve o menor prazo mediano de entrega?</strong></p>
+<p>Cada linha representa um registro de entrega concluída. Compare <code>zona_A</code> e <code>zona_B</code>. A medida é prazo em horas.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Mediana dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — A mediana permite reconhecer todas as entregas muito demoradas?</p>
+<p><b>Extensão opcional</b> — Duplique o maior valor válido em uma cópia. Compare a mudança na média e na mediana.</p>
+<a class="baixar" download="D15.zip" href="dados/apendice-d/D15.zip">Baixar D15.zip</a></details>
+<details data-metodo="3" id="projeto-D16"><summary>D16 · Caminhada no campus<small>Mediana</small></summary>
+<p><strong>Qual trilha apresentou o menor tempo mediano de caminhada?</strong></p>
+<p>Cada linha representa um registro de percurso completo. Compare <code>trilha_A</code> e <code>trilha_B</code>. A medida é tempo de caminhada em minutos.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Mediana dos valores válidos.</p>
+<p><b>Para discutir em dupla</b> — Menor duração significa menor distância?</p>
+<p><b>Extensão opcional</b> — Duplique o maior valor válido em uma cópia. Compare a mudança na média e na mediana.</p>
+<a class="baixar" download="D16.zip" href="dados/apendice-d/D16.zip">Baixar D16.zip</a></details>
+<details data-metodo="4" id="projeto-D17"><summary>D17 · Oficina de digitação<small>Variação média pareada</small></summary>
+<p><strong>Em qual turma o aumento médio de palavras por minuto foi maior?</strong></p>
+<p>Cada linha representa um registro de participante medido duas vezes. Compare <code>turma_A</code> e <code>turma_B</code>. A medida é palavras por minuto.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média das diferenças individuais, sempre depois menos antes.</p>
+<p><b>Para discutir em dupla</b> — Uma segunda tentativa já poderia alterar a velocidade?</p>
+<p><b>Extensão opcional</b> — Conte quantos pares aumentaram, diminuíram ou ficaram iguais.</p>
+<a class="baixar" download="D17.zip" href="dados/apendice-d/D17.zip">Baixar D17.zip</a></details>
+<details data-metodo="4" id="projeto-D18"><summary>D18 · Consumo de energia<small>Variação média pareada</small></summary>
+<p><strong>Em qual bloco a variação média por sala foi mais negativa?</strong></p>
+<p>Cada linha representa um registro de sala medida em duas semanas. Compare <code>bloco_A</code> e <code>bloco_B</code>. A medida é consumo semanal em kWh.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média das diferenças individuais, sempre depois menos antes.</p>
+<p><b>Para discutir em dupla</b> — O número de horas de funcionamento foi mantido?</p>
+<p><b>Extensão opcional</b> — Conte quantos pares aumentaram, diminuíram ou ficaram iguais.</p>
+<a class="baixar" download="D18.zip" href="dados/apendice-d/D18.zip">Baixar D18.zip</a></details>
+<details data-metodo="4" id="projeto-D19"><summary>D19 · Curso de programação<small>Variação média pareada</small></summary>
+<p><strong>Qual grupo apresentou maior ganho médio de pontos?</strong></p>
+<p>Cada linha representa um registro de estudante com duas avaliações. Compare <code>grupo_A</code> e <code>grupo_B</code>. A medida é pontos em uma escala de 0 a 100.</p>
+<p>Aceite valores finitos de 0 a 100, inclusive. Média das diferenças individuais, sempre depois menos antes.</p>
+<p><b>Para discutir em dupla</b> — Conhecemos a dificuldade das duas avaliações?</p>
+<p><b>Extensão opcional</b> — Conte quantos pares aumentaram, diminuíram ou ficaram iguais.</p>
+<a class="baixar" download="D19.zip" href="dados/apendice-d/D19.zip">Baixar D19.zip</a></details>
+<details data-metodo="4" id="projeto-D20"><summary>D20 · Horta experimental<small>Variação média pareada</small></summary>
+<p><strong>Em qual canteiro a altura aumentou mais, em média, por muda?</strong></p>
+<p>Cada linha representa um registro de muda acompanhada em dois dias de medição. Compare <code>canteiro_A</code> e <code>canteiro_B</code>. A medida é altura em centímetros.</p>
+<p>Aceite valores finitos maiores ou iguais a zero. Média das diferenças individuais, sempre depois menos antes.</p>
+<p><b>Para discutir em dupla</b> — Podemos atribuir a diferença ao canteiro sem conhecer luz e irrigação?</p>
+<p><b>Extensão opcional</b> — Conte quantos pares aumentaram, diminuíram ou ficaram iguais.</p>
+<a class="baixar" download="D20.zip" href="dados/apendice-d/D20.zip">Baixar D20.zip</a></details>
+</div>
+<script>
+(()=>{
+const p=document.getElementById('catalogoD'),q=p.querySelector('input'),t=p.querySelector('select'),lista=[...p.querySelectorAll('details')];
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function ver(){let n=0;lista.forEach(d=>{d.hidden=!!((t.value!==''&&t.value!==d.dataset.metodo)||!norm(d.textContent).includes(norm(q.value)));if(!d.hidden)n++});
+p.querySelector('output').textContent=n===0?'Nenhum projeto. Tente outro termo ou limpe o filtro.':n===1?'1 projeto encontrado':n+' projetos encontrados'}
+p.querySelector('.controles').hidden=false;q.oninput=ver;t.onchange=ver;p.querySelector('button').onclick=()=>{q.value='';t.value='';ver();q.focus()};ver();
+})();
+</script>
+</section>
+<section id="etapa-1-reconstrua-a-conta" class="level2" data-number="D.4">
+<h2 data-number="D.4" class="anchored" data-anchor-id="etapa-1-reconstrua-a-conta"><span class="header-section-number">D.4</span> Etapa 1 — Reconstrua a conta</h2>
+<p>Abra <code>LEIA-ME.md</code>. Antes de executar o script, escreva a pergunta com suas próprias palavras. Identifique a unidade de observação, a unidade da medida e o significado de cada grupo. São três informações diferentes. Uma linha pode representar um pedido, a medida ser expressa em horas e os grupos serem modalidades de impressão.</p>
+<p>O arquivo <code>dados/registros.csv</code> usa ponto e vírgula para separar colunas e vírgula decimal. A marca <code>NA</code> representa uma ausência. As fichas têm três algarismos e devem permanecer como texto. Use <code>head(dados)</code> para conferir as primeiras seis linhas. Não reordene o arquivo antes dessa conferência.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Campo</th>
+<th style="text-align: left;">O que verificar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>id</code></td>
+<td style="text-align: left;">Uma chave por linha, sem duplicação nem ausência.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>grupo</code></td>
+<td style="text-align: left;">Duas categorias previstas no enunciado.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>valor</code></td>
+<td style="text-align: left;">Medida dos projetos D01 a D16.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>antes</code> e <code>depois</code></td>
+<td style="text-align: left;">Duas medidas da mesma unidade nos projetos D17 a D20.</td>
+</tr>
+</tbody>
+</table>
+<p>A regra comum admite zero e exclui medidas negativas, ausentes ou infinitas. No D19, cada nota também precisa ser menor ou igual a 100. Nos projetos pareados, confira os dois valores antes de subtrair. Uma diferença negativa pode indicar uma redução legítima.</p>
+<section id="laboratório-1-abrir-a-conta-antes-de-calcular" class="level3" data-number="D.4.1">
+<h3 data-number="D.4.1" class="anchored" data-anchor-id="laboratório-1-abrir-a-conta-antes-de-calcular"><span class="header-section-number">D.4.1</span> Laboratório 1 — Abrir a conta antes de calcular</h3>
+<p>Os laboratórios são exemplos independentes. Na edição do livro, execute-os no navegador. Para trabalhar no computador, <a href="dados/apendice-d/laboratorios-d.R">baixe os quatro laboratórios</a>.</p>
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJjb2RlIjoiaWQgPC0gc3ByaW50ZihcIiUwM2RcIiwgMTo2KVxuZXNwZXJhIDwtIGMoOCwgNCwgTkEsIDksIC0xLCA2LjQpXG52YWxpZGEgPC0gaXMuZmluaXRlKGVzcGVyYSkgJiBlc3BlcmEgPj0gMFxubm9fcHJhem8gPC0gdmFsaWRhICYgZXNwZXJhIDw9IDhcbmxpc3QodmFsaWRhcyA9IGlkW3ZhbGlkYV0sIGF0ZW5kaWRhcyA9IGlkW25vX3ByYXpvXSxcbiAgICAgcmV2aXNhciA9IGlkWyF2YWxpZGFdKVxuMTAwICogc3VtKG5vX3ByYXpvKSAvIHN1bSh2YWxpZGEpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJlZGl0Ijp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImF1dG9ydW4iOmZhbHNlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</div>
+<p>Substitua <code>&lt;=</code> por <code>&lt;</code>. A ficha 001 muda de classificação. O denominador também mudou? Repita com as seis primeiras linhas do seu projeto. Nos projetos de média ou mediana, registre a lista ordenada de valores que participa do cálculo. Nos pareados, anote as diferenças ao lado das fichas.</p>
+</section>
+<section id="laboratório-2-quem-ficou-de-fora-de-cada-média" class="level3" data-number="D.4.2">
+<h3 data-number="D.4.2" class="anchored" data-anchor-id="laboratório-2-quem-ficou-de-fora-de-cada-média"><span class="header-section-number">D.4.2</span> Laboratório 2 — Quem ficou de fora de cada média?</h3>
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJjb2RlIjoiYW50ZXMgPC0gYygxMCwgMjAsIDEwMCwgTkEpXG5kZXBvaXMgPC0gYygxMiwgMTksIE5BLCA4MClcbnBhciA8LSBpcy5maW5pdGUoYW50ZXMpICYgaXMuZmluaXRlKGRlcG9pcykgJlxuICAgICAgIGFudGVzID49IDAgJiBkZXBvaXMgPj0gMFxuYyhzZXBhcmFkYXMgPSBtZWFuKGRlcG9pcywgbmEucm0gPSBUUlVFKSAtIG1lYW4oYW50ZXMsIG5hLnJtID0gVFJVRSksXG4gIHBhcmVhZGFzID0gbWVhbihkZXBvaXNbcGFyXSAtIGFudGVzW3Bhcl0pKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiZWRpdCI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJhdXRvcnVuIjpmYWxzZSwiY29tcGxldGlvbiI6ZmFsc2V9fQ==
+</script>
+</div>
+<p>A primeira conta usa a terceira ficha apenas no início e a quarta apenas no fim. Na segunda, os mesmos dois registros participam das duas medições. As diferenças individuais são 2 e −1, com média de 0,5. Quando alguém diz que um grupo melhorou, pergunte quem pôde ser acompanhado nas duas ocasiões.</p>
+</section>
+</section>
+<section id="etapa-2-escreva-um-programa-que-outra-dupla-possa-conferir" class="level2" data-number="D.5">
+<h2 data-number="D.5" class="anchored" data-anchor-id="etapa-2-escreva-um-programa-que-outra-dupla-possa-conferir"><span class="header-section-number">D.5</span> Etapa 2 — Escreva um programa que outra dupla possa conferir</h2>
+<p>O script <code>analise.R</code> lê a tabela, verifica o número de linhas e examina as chaves. Complete o arquivo por partes. Ao final de cada parte, peça ao colega que preveja a próxima saída antes de executá-la.</p>
+<ol type="1">
+<li><strong>Validade.</strong> Crie uma máscara lógica por linha. Guarde os códigos excluídos e os motivos. Preserve a tabela original.</li>
+<li><strong>Indicador.</strong> Escreva uma função que receba um vetor de valores já validados. Para os projetos pareados, entregue à função as diferenças individuais. Se não houver observações, devolva <code>NA_real_</code>.</li>
+<li><strong>Testes.</strong> Use uma entrada comum, uma entrada na fronteira e um vetor vazio. Registre a previsão no papel antes de programar a verificação.</li>
+<li><strong>Tabela.</strong> Considere os dois grupos e o conjunto completo. Informe quantidades recebidas, válidas, excluídas e o indicador. Nos percentuais, mostre também o número de registros que cumprem a condição.</li>
+<li><strong>Gráfico.</strong> Identifique a unidade no eixo, explicite os grupos e informe quantas observações válidas cada grupo contém. Se usar barras para percentuais, comece a escala em zero. Para médias e medianas, procure mostrar também a distribuição dos valores.</li>
+<li><strong>Interpretação.</strong> Escreva uma comparação com números e uma limitação. Identifique o que o arquivo permite descrever e o que ainda precisaria ser medido.</li>
+</ol>
+<section id="laboratório-3-é-possível-reunir-duas-medianas" class="level3" data-number="D.5.1">
+<h3 data-number="D.5.1" class="anchored" data-anchor-id="laboratório-3-é-possível-reunir-duas-medianas"><span class="header-section-number">D.5.1</span> Laboratório 3 — É possível reunir duas medianas?</h3>
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJjb2RlIjoiYSA8LSBjKDEsIDIsIDEwMClcbmIgPC0gYygzLCA0LCA1LCA2LCA3KVxuY2VudHJvcyA8LSBjKG1lZGlhbihhKSwgbWVkaWFuKGIpKVxucGVzb3MgPC0gYyhsZW5ndGgoYSksIGxlbmd0aChiKSlcbmMobWVkaWFfZGFzX21lZGlhbmFzID0gbWVhbihjZW50cm9zKSxcbiAgcG9uZGVyYWRhID0gd2VpZ2h0ZWQubWVhbihjZW50cm9zLCBwZXNvcyksXG4gIG1lZGlhbmFfZ2VyYWwgPSBtZWRpYW4oYyhhLCBiKSkpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJlZGl0Ijp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImF1dG9ydW4iOmZhbHNlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</div>
+<p>Ordene os oito valores. As posições centrais são ocupadas por 4 e 5. A mediana geral é 4,5. Para reunir as informações dos grupos, volte às observações. A ponderação pelos tamanhos válidos funciona para médias e percentuais calculados sobre grupos disjuntos que cobrem o conjunto, mas em geral não recupera a mediana.</p>
+</section>
+<section id="um-pequeno-roteiro-de-testes" class="level3" data-number="D.5.2">
+<h3 data-number="D.5.2" class="anchored" data-anchor-id="um-pequeno-roteiro-de-testes"><span class="header-section-number">D.5.2</span> Um pequeno roteiro de testes</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Método</th>
+<th style="text-align: left;">Entrada para investigar</th>
+<th style="text-align: left;">O que a dupla deve justificar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Percentual</td>
+<td style="text-align: left;">Um valor igual ao limite e outro acima</td>
+<td style="text-align: left;">Qual lado da fronteira conta como sucesso?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Média</td>
+<td style="text-align: left;"><code>c(2, 4, 9)</code></td>
+<td style="text-align: left;">Por que a resposta é 5?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mediana</td>
+<td style="text-align: left;"><code>c(9, 1, 3, 7)</code></td>
+<td style="text-align: left;">Quais são os dois valores centrais?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Variação</td>
+<td style="text-align: left;">Antes <code>c(8, 5)</code> e depois <code>c(6, 5)</code></td>
+<td style="text-align: left;">Por que −1 é uma resposta possível?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Todos</td>
+<td style="text-align: left;"><code>numeric(0)</code></td>
+<td style="text-align: left;">Como distinguir ausência de base de um indicador igual a zero?</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="etapa-3-simule-outro-conjunto-de-observações" class="level2" data-number="D.6">
+<h2 data-number="D.6" class="anchored" data-anchor-id="etapa-3-simule-outro-conjunto-de-observações"><span class="header-section-number">D.6</span> Etapa 3 — Simule outro conjunto de observações</h2>
+<p>Sorteie dez registros válidos do conjunto completo, com reposição. Calcule o mesmo indicador utilizado na etapa anterior. Repita 500 vezes, guardando um resultado por repetição. Use <code>set.seed(45)</code> uma vez antes do experimento para facilitar a conferência entre as duplas.</p>
+<p>Sorteamos posições para preservar a unidade de observação. Nos projetos pareados, uma opção é calcular previamente a diferença de cada par válido e sortear posições desse vetor. Se você sortear as duas colunas separadamente, poderá comparar o início de uma ficha com o fim de outra.</p>
+<section id="laboratório-4-uma-repetição-antes-das-quinhentas" class="level3" data-number="D.6.1">
+<h3 data-number="D.6.1" class="anchored" data-anchor-id="laboratório-4-uma-repetição-antes-das-quinhentas"><span class="header-section-number">D.6.1</span> Laboratório 4 — Uma repetição antes das quinhentas</h3>
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJjb2RlIjoidmFsb3JlcyA8LSBjKDQsIDYsIDgsIDEyLCAxNSlcbnNldC5zZWVkKDQ1KVxuaSA8LSBzYW1wbGUuaW50KGxlbmd0aCh2YWxvcmVzKSwgc2l6ZSA9IDEwLCByZXBsYWNlID0gVFJVRSlcbmlcbnZhbG9yZXNbaV1cbm1lYW4odmFsb3Jlc1tpXSkiLCJhdHRyIjp7ImV2YWwiOnRydWUsImVkaXQiOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiYXV0b3J1biI6ZmFsc2UsImNvbXBsZXRpb24iOmZhbHNlfX0=
+</script>
+</div>
+<p>O vetor tem cinco posições e a amostra tem dez. Conte as vezes em que cada posição apareceu. Duas amostras podem ter a mesma média mesmo com frequências diferentes. Agora escreva o algoritmo do seu experimento em português e escolha entre um laço <code>for</code> e <code>replicate()</code>.</p>
+<p>Entregue um histograma dos 500 resultados e os quantis de 10% e 90%, calculados com <code>quantile()</code>. Marque no gráfico o indicador do arquivo completo. Se o indicador for percentual, quais valores uma amostra de dez observações consegue produzir? Use essa resposta para explicar o espaçamento visto no histograma.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Até onde vai a conclusão?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>O experimento mostra a variação do indicador quando repetimos um sorteio de dez registros a partir dos dados observados. Os quantis descrevem essa experiência. Não os apresente como intervalo de confiança de uma população. Em séries de dias consecutivos, por exemplo, o sorteio de registros isolados perde a ordem temporal.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="plano-de-trabalho-da-dupla" class="level2" data-number="D.7">
+<h2 data-number="D.7" class="anchored" data-anchor-id="plano-de-trabalho-da-dupla"><span class="header-section-number">D.7</span> Plano de trabalho da dupla</h2>
+<p>Em cada etapa, indique quem escreve e quem confere. Alternem os papéis. A ficha abaixo funciona no navegador e pode ser baixada em texto. Não exige nomes pessoais. Guarde uma cópia antes de fechar ou atualizar a página.</p>
+<div class="d20" id="planoD"><div class="painel">
+<label>Projeto<select></select></label>
+<output aria-live="polite"></output>
+<label>Previsão para as seis primeiras fichas<textarea rows="3" placeholder="Incluídas, excluídas, conta manual e unidade"></textarea></label>
+<label>Divisão e troca de papéis<textarea rows="2" placeholder="Quem programa e quem confere em cada etapa?"></textarea></label>
+<label>Teste que pode revelar uma falha<textarea rows="2" placeholder="Entrada, previsão e resultado observado"></textarea></label>
+<label>Decisão a defender e limitação<textarea rows="3"></textarea></label>
+<button type="button">Baixar plano em texto</button>
+</div></div>
+<script>
+(()=>{
+const p=document.getElementById('planoD'),s=p.querySelector('select'),ds=[...document.querySelectorAll('#catalogoD details')];
+ds.forEach((d,i)=>s.add(new Option(d.querySelector('summary').firstChild.textContent,i)));
+function atual(){p.querySelector('output').textContent=ds[s.selectedIndex].querySelector('p').textContent}
+s.onchange=atual;atual();
+p.querySelector('button').onclick=()=>{
+const texto=[s.options[s.selectedIndex].text,p.querySelector('output').textContent,...[...p.querySelectorAll('textarea')].map(t=>t.parentNode.firstChild.textContent+'\n'+t.value)].join('\n\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/plain;charset=utf-8'}));a.download='plano-'+ds[s.selectedIndex].id.slice(-3)+'.txt';p.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+})();
+</script>
+</section>
+<section id="relatório-apresentação-e-defesa" class="level2" data-number="D.8">
+<h2 data-number="D.8" class="anchored" data-anchor-id="relatório-apresentação-e-defesa"><span class="header-section-number">D.8</span> Relatório, apresentação e defesa</h2>
+<p>Organizem o relatório para que um leitor consiga refazer a conta principal sem perguntar à dupla o que significam as colunas. Sugere-se um texto de duas a três páginas, com pergunta, critérios, tabela, gráfico por grupo, histograma da simulação, conclusão e limitação. Entreguem também os dados originais, o script, as instruções de execução e os dois registros individuais.</p>
+<p>Na apresentação, mostrem uma pergunta, uma evidência e uma escolha que tenha afetado o resultado. Uma das pessoas explica o cálculo e a outra apresenta o teste. A seguir, cada estudante recebe uma pequena mudança para resolver individualmente, sem IA. Exemplos de mudanças são inverter a ordem das linhas, alterar um limite ou construir uma entrada em que a conclusão precise ser revista.</p>
+<p>Antes da entrega, reiniciem o R e executem o script em sequência. Usem o <a href="./apendice-a-funcoes.html">Apêndice A</a> para consultar funções, o <a href="./apendice-b-depuracao.html">Apêndice B</a> para investigar divergências e a lista do <a href="./apendice-c-boas-praticas.html">Apêndice C</a> para revisar a pasta. Sigam as regras de consulta comunicadas pelo professor. Registrem o que foi consultado, adaptado ou descartado, inclusive o uso autorizado de IA.</p>
+<section id="proposta-de-avaliação" class="level3" data-number="D.8.1">
+<h3 data-number="D.8.1" class="anchored" data-anchor-id="proposta-de-avaliação"><span class="header-section-number">D.8.1</span> Proposta de avaliação</h3>
+<p>A pontuação abaixo é uma proposta para o projeto, sujeita às orientações da disciplina. O peso do projeto na nota semestral fica a cargo do professor.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Evidência</th>
+<th style="text-align: left;">Responsável</th>
+<th style="text-align: right;">Pontos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Critérios de inclusão e conferência das fichas</td>
+<td style="text-align: left;">Dupla</td>
+<td style="text-align: right;">1,0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Função, testes e execução reproduzível</td>
+<td style="text-align: left;">Dupla</td>
+<td style="text-align: right;">1,5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tabela, gráfico e interpretação dos grupos</td>
+<td style="text-align: left;">Dupla</td>
+<td style="text-align: right;">1,5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Simulação, histograma e interpretação da variação</td>
+<td style="text-align: left;">Dupla</td>
+<td style="text-align: right;">1,5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Relatório e apresentação</td>
+<td style="text-align: left;">Dupla</td>
+<td style="text-align: right;">0,5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Previsão manual e registro de contribuição</td>
+<td style="text-align: left;">Individual</td>
+<td style="text-align: right;">1,0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Explicação de uma decisão de programação</td>
+<td style="text-align: left;">Individual</td>
+<td style="text-align: right;">1,0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Alteração solicitada e verificação do resultado</td>
+<td style="text-align: left;">Individual</td>
+<td style="text-align: right;">2,0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Total por estudante</strong></td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;"><strong>10,0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Se a dupla obteve 5,0 dos 6,0 pontos comuns e um integrante obteve 3,0 dos 4,0 individuais, esse estudante recebe 8,0 no projeto. O outro integrante conserva os 5,0 pontos comuns e soma sua própria pontuação individual.</p>
+</section>
+</section>
+<section id="para-encerrar-o-percurso" class="level2" data-number="D.9">
+<h2 data-number="D.9" class="anchored" data-anchor-id="para-encerrar-o-percurso"><span class="header-section-number">D.9</span> Para encerrar o percurso</h2>
+<p>Resgate sua primeira solução da disciplina. Escolha uma linha que você precisou copiar naquela ocasião. Explique-a hoje, proponha uma entrada que revele uma falha e mostre como conferiria o resultado.</p>
+<p>No começo deste apêndice, uma colega pediu o denominador de um percentual. Agora você pode mostrar a ela as fichas usadas, as decisões que tomou e um programa que permite refazer a conta. Guarde essa pergunta para o próximo trabalho de Estatística que chegar às suas mãos.</p>
+<p><strong>Que evidência eu entregaria a alguém que quisesse conferir minha conclusão?</strong></p>
+
+
+<script type="webr-data">
+eyJwYWNrYWdlcyI6eyJwa2dzIjpbImV2YWx1YXRlIiwia25pdHIiLCJodG1sdG9vbHMiXSwicmVwb3MiOltdfSwicmVuZGVyX2RmIjoiZGVmYXVsdCIsIm9wdGlvbnMiOnsiYmFzZVVybCI6Imh0dHBzOi8vd2Vici5yLXdhc20ub3JnL3YwLjYuMC8ifX0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC00IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV80O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzQgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici00LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV80ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl80LCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTMiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8zID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMy1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTMtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMyA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMywge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTIiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzI7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0yIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMiA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTItY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0yLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzIgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzIsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xLCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici1wcmVsdWRlIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoid2ViUk9qcyA9IHtcbiAgY29uc3QgeyBXZWJSLCBDaGFubmVsVHlwZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZS5XZWJSO1xuICBjb25zdCB7XG4gICAgV2ViUkV2YWx1YXRvcixcbiAgICBXZWJSRW52aXJvbm1lbnRNYW5hZ2VyLFxuICAgIHNldHVwUixcbiAgICBiNjREZWNvZGUsXG4gICAgY29sbGFwc2VQYXRoXG4gIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuXG4gIGNvbnN0IHN0YXR1c0NvbnRhaW5lciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwiZXhlcmNpc2UtbG9hZGluZy1zdGF0dXNcIik7XG4gIGNvbnN0IGluZGljYXRvckNvbnRhaW5lciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwiZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGluZGljYXRvckNvbnRhaW5lci5jbGFzc0xpc3QucmVtb3ZlKFwiZC1ub25lXCIpO1xuXG4gIGxldCBzdGF0dXNUZXh0ID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcImRpdlwiKVxuICBzdGF0dXNUZXh0LmNsYXNzTGlzdCA9IFwiZXhlcmNpc2UtbG9hZGluZy1kZXRhaWxzXCI7XG4gIHN0YXR1c1RleHQgPSBzdGF0dXNDb250YWluZXIuYXBwZW5kQ2hpbGQoc3RhdHVzVGV4dCk7XG4gIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5pdGlhbGlzZWA7XG5cbiAgLy8gSG9pc3QgaW5kaWNhdG9yIG91dCBmcm9tIGZpbmFsIHNsaWRlIHdoZW4gcnVubmluZyB1bmRlciByZXZlYWxcbiAgY29uc3QgcmV2ZWFsU3RhdHVzID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgLmV4ZXJjaXNlLWxvYWRpbmctaW5kaWNhdG9yXCIpO1xuICBpZiAocmV2ZWFsU3RhdHVzKSB7XG4gICAgcmV2ZWFsU3RhdHVzLnJlbW92ZSgpO1xuICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoXCIucmV2ZWFsID4gLnNsaWRlc1wiKS5hcHBlbmRDaGlsZChyZXZlYWxTdGF0dXMpO1xuICB9XG5cbiAgLy8gTWFrZSBhbnkgcmV2ZWFsIHNsaWRlcyB3aXRoIGxpdmUgY2VsbHMgc2Nyb2xsYWJsZVxuICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKFwiLnJldmVhbCAuZXhlcmNpc2UtY2VsbFwiKS5mb3JFYWNoKChlbCkgPT4ge1xuICAgIGVsLmNsb3Nlc3QoJ3NlY3Rpb24uc2xpZGUnKS5jbGFzc0xpc3QuYWRkKFwic2Nyb2xsYWJsZVwiKTtcbiAgfSlcblxuICAvLyB3ZWJSIHN1cHBsZW1lbnRhbCBkYXRhIGFuZCBvcHRpb25zXG4gIGNvbnN0IGRhdGFDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItZGF0YVxcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGRhdGEgPSBKU09OLnBhcnNlKGI2NERlY29kZShkYXRhQ29udGVudCkpO1xuXG4gIC8vIEdyYWIgbGlzdCBvZiByZXNvdXJjZXMgdG8gYmUgZG93bmxvYWRlZFxuICBjb25zdCBmaWxlc0NvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwidmZzLWZpbGVcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBmaWxlcyA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGZpbGVzQ29udGVudCkpO1xuXG4gIC8vIEluaXRpYWxpc2Ugd2ViUiBhbmQgc2V0dXAgZm9yIFIgY29kZSBldmFsdWF0aW9uXG4gIGxldCB3ZWJSUHJvbWlzZSA9IChhc3luYyAod2ViUikgPT4ge1xuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgd2ViUmA7XG4gICAgYXdhaXQgd2ViUi5pbml0KCk7XG5cbiAgICAvLyBJbnN0YWxsIHByb3ZpZGVkIGxpc3Qgb2YgcGFja2FnZXNcbiAgICAvLyBFbnN1cmUgd2ViUiBkZWZhdWx0IHJlcG8gaXMgaW5jbHVkZWRcbiAgICBkYXRhLnBhY2thZ2VzLnJlcG9zLnB1c2goXCJodHRwczovL3JlcG8uci13YXNtLm9yZ1wiKVxuICAgIGF3YWl0IGRhdGEucGFja2FnZXMucGtncy5tYXAoKHBrZykgPT4gKCkgPT4ge1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyBwYWNrYWdlOiAke3BrZ31gO1xuICAgICAgcmV0dXJuIHdlYlIuZXZhbFJWb2lkKGBcbiAgICAgICAgd2Vicjo6aW5zdGFsbChwa2csIHJlcG9zID0gcmVwb3MpXG4gICAgICAgIGxpYnJhcnkocGtnLCBjaGFyYWN0ZXIub25seSA9IFRSVUUpXG4gICAgICBgLCB7IGVudjoge1xuICAgICAgICBwa2c6IHBrZyxcbiAgICAgICAgcmVwb3M6IGRhdGEucGFja2FnZXMucmVwb3MsXG4gICAgICB9fSk7XG4gICAgfSkucmVkdWNlKChjdXIsIG5leHQpID0+IGN1ci50aGVuKG5leHQpLCBQcm9taXNlLnJlc29sdmUoKSk7XG5cbiAgICAvLyBEb3dubG9hZCBhbmQgaW5zdGFsbCByZXNvdXJjZXNcbiAgICBhd2FpdCBmaWxlcy5tYXAoKGZpbGUpID0+IGFzeW5jICgpID0+IHtcbiAgICAgIGNvbnN0IG5hbWUgPSBmaWxlLnN1YnN0cmluZyhmaWxlLmxhc3RJbmRleE9mKCcvJykgKyAxKTtcbiAgICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgcmVzb3VyY2U6ICR7bmFtZX1gO1xuICAgICAgY29uc3QgcmVzcG9uc2UgPSBhd2FpdCBmZXRjaChmaWxlKTtcbiAgICAgIGlmICghcmVzcG9uc2Uub2spIHtcbiAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBDYW4ndCBkb3dubG9hZCBcXGAke2ZpbGV9XFxgLiBFcnJvciAke3Jlc3BvbnNlLnN0YXR1c306IFwiJHtyZXNwb25zZS5zdGF0dXNUZXh0fVwiLmApO1xuICAgICAgfVxuICAgICAgY29uc3QgZGF0YSA9IGF3YWl0IHJlc3BvbnNlLmFycmF5QnVmZmVyKCk7XG5cbiAgICAgIC8vIFN0b3JlIFVSTHMgaW4gdGhlIGN3ZCB3aXRob3V0IGFueSBzdWJkaXJlY3Rvcnkgc3RydWN0dXJlXG4gICAgICBpZiAoZmlsZS5pbmNsdWRlcyhcIjovL1wiKSkge1xuICAgICAgICBmaWxlID0gbmFtZTtcbiAgICAgIH1cblxuICAgICAgLy8gQ29sbGFwc2UgaGlnaGVyIGRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGZpbGUgPSBjb2xsYXBzZVBhdGgoZmlsZSk7XG5cbiAgICAgIC8vIENyZWF0ZSBkaXJlY3RvcnkgdHJlZSwgaWdub3JpbmcgXCJkaXJlY3RvcnkgZXhpc3RzXCIgVkZTIGVycm9yc1xuICAgICAgY29uc3QgcGFydHMgPSBmaWxlLnNwbGl0KCcvJykuc2xpY2UoMCwgLTEpO1xuICAgICAgbGV0IHBhdGggPSAnJztcbiAgICAgIHdoaWxlIChwYXJ0cy5sZW5ndGggPiAwKSB7XG4gICAgICAgIHBhdGggKz0gcGFydHMuc2hpZnQoKSArICcvJztcbiAgICAgICAgY29uc3QgYW5hbHlzaXMgPSBhd2FpdCB3ZWJSLkZTLmFuYWx5emVQYXRoKHBhdGgpO1xuICAgICAgICBpZiAoIWFuYWx5c2lzLmV4aXN0cykge1xuICAgICAgICAgIHRyeSB7XG4gICAgICAgICAgICBhd2FpdCB3ZWJSLkZTLm1rZGlyKHBhdGgpO1xuICAgICAgICAgIH0gY2F0Y2ggKGUpIHtcbiAgICAgICAgICAgIHRocm93IG5ldyBFcnJvcihgRmlsZXN5c3RlbSBFcnJvcjogXCIke2UubWVzc2FnZX1cIi5gKTtcbiAgICAgICAgICB9XG4gICAgICAgIH1cbiAgICAgIH1cblxuICAgICAgLy8gV3JpdGUgdGhpcyBmaWxlIHRvIHRoZSBWRlNcbiAgICAgIHJldHVybiBhd2FpdCB3ZWJSLkZTLndyaXRlRmlsZShmaWxlLCBuZXcgVWludDhBcnJheShkYXRhKSk7XG4gICAgfSkucmVkdWNlKChjdXIsIG5leHQpID0+IGN1ci50aGVuKG5leHQpLCBQcm9taXNlLnJlc29sdmUoKSk7XG5cbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYEluc3RhbGxpbmcgd2ViUiBzaGltc2A7XG4gICAgYXdhaXQgd2ViUi5ldmFsUlZvaWQoYHdlYnI6OnNoaW1faW5zdGFsbCgpYCk7XG5cbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYFdlYlIgZW52aXJvbm1lbnQgc2V0dXBgO1xuICAgIGF3YWl0IHNldHVwUih3ZWJSLCBkYXRhKTtcblxuICAgIHN0YXR1c1RleHQucmVtb3ZlKCk7XG4gICAgaWYgKHN0YXR1c0NvbnRhaW5lci5jaGlsZHJlbi5sZW5ndGggPT0gMCkge1xuICAgICAgc3RhdHVzQ29udGFpbmVyLnBhcmVudE5vZGUucmVtb3ZlKCk7XG4gICAgfVxuICAgIHJldHVybiB3ZWJSO1xuICB9KShuZXcgV2ViUihkYXRhLm9wdGlvbnMpKTtcblxuICAvLyBLZWVwIHRyYWNrIG9mIGluaXRpYWwgT0pTIGJsb2NrIHJlbmRlclxuICBjb25zdCByZW5kZXJlZE9qcyA9IHt9O1xuXG4gIGNvbnN0IHByb2Nlc3MgPSBhc3luYyAoY29udGV4dCwgaW5wdXRzKSA9PiB7XG4gICAgY29uc3Qgd2ViUiA9IGF3YWl0IHdlYlJQcm9taXNlO1xuICAgIGNvbnN0IGV2YWx1YXRvciA9IG5ldyBXZWJSRXZhbHVhdG9yKHdlYlIsIGNvbnRleHQpXG4gICAgYXdhaXQgZXZhbHVhdG9yLnByb2Nlc3MoaW5wdXRzKTtcbiAgICByZXR1cm4gZXZhbHVhdG9yLmNvbnRhaW5lcjtcbiAgfVxuXG4gIHJldHVybiB7XG4gICAgcHJvY2VzcyxcbiAgICB3ZWJSUHJvbWlzZSxcbiAgICByZW5kZXJlZE9qcyxcbiAgfTtcbn1cbiJ9XX0=
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copiada");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copiada");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./apendice-c-boas-praticas.html" class="pagination-link" aria-label="Boas práticas de programação">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Boas práticas de programação</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>IEE045 · Departamento de Estatística · UFAM</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>2027 · Edição em desenvolvimento</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
