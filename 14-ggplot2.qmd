@@ -1,0 +1,1065 @@
+---
+webr:
+  packages: [ggplot2]
+---
+
+# Visualização de dados com ggplot2 {#sec-ggplot2}
+
+## A legenda que ninguém pediu
+
+Dois estudantes receberam as mesmas seis fichas de viagem. A tarefa era representar a espera no eixo horizontal, o tempo em percurso no vertical e desenhar todos os pontos em azul. Eles escreveram quase a mesma instrução.
+
+```r
+geom_point(colour = "blue")
+geom_point(aes(colour = "blue"))
+```
+
+Uma das figuras apareceu com uma legenda contendo a palavra *blue*. Para surpresa da turma, os pontos dessa figura nem sequer ficaram azuis.
+
+Antes de abrir o computador, marque a diferença entre as duas linhas. O que o programa entendeu que deveria fazer com a palavra `"blue"` em cada uma delas? Guarde sua hipótese até o segundo laboratório.
+
+No capítulo anterior, usamos `plot()` para abrir a área de desenho e `points()` ou `text()` para acrescentar marcas. Agora vamos guardar a descrição do gráfico em um objeto. Poderemos acrescentar uma camada, comparar duas versões e voltar à anterior sem reescrever a figura inteira.
+
+### Lápis e papel — descreva um ponto
+
+Recupere a tabela de seis viagens. Todas as durações estão em minutos. As colunas de espera e de percurso são parcelas distintas do tempo total.
+
+| Ficha | Rota | Espera | Percurso | Total |
+|:---|:---|---:|---:|---:|
+| 001 | Norte | 5,5 | 20 | 25,5 |
+| 003 | Norte | 10 | 30 | 40 |
+| 005 | Sul | 5 | 30 | 35 |
+| 006 | Norte | 20 | 100 | 120 |
+| 008 | Sul | 15 | 35 | 50 |
+| 009 | Norte | 0 | 30 | 30 |
+
+Desenhe dois eixos e localize a ficha 005. Use um triângulo para Sul e um círculo para Norte. Acrescente as outras cinco fichas. Sem apagar o desenho, responda às perguntas.
+
+1. Que parte do cartão determinou a posição horizontal do ponto 005?
+2. Se corrigirmos apenas sua rota, o ponto terá de mudar de posição?
+3. Se trocarmos a escala de minutos para segundos, o que deve mudar no código além do título?
+4. Para identificar a ficha mais demorada, é necessário escrever o código de todas as fichas?
+
+::: {.callout-tip collapse="true"}
+## Confira sua previsão
+
+A ficha 005 está em $(5,30)$ e recebe um triângulo. Corrigir somente a rota muda o símbolo. Para trabalhar em segundos, multiplique as medidas em minutos por 60 e atualize as unidades dos eixos. Podemos destacar apenas a ficha 006, maior tanto em percurso quanto em duração total neste lote. Em outro conjunto, essas duas perguntas poderiam apontar viagens diferentes.
+:::
+
+## Objetivos de aprendizagem
+
+Ao concluir este capítulo, procure demonstrar que consegue
+
+- construir uma figura por etapas e explicar o papel de cada camada,
+- distinguir uma característica visual fixa de uma característica associada a uma variável,
+- decidir quando a altura de uma barra deve ser contada ou fornecida ao programa,
+- comparar grupos em painéis com escalas compatíveis,
+- investigar diferenças entre os cálculos do R base e os do `ggplot2`,
+- distinguir a ampliação de uma área da exclusão de dados antes de um cálculo,
+- exportar e defender uma figura cuja interpretação possa ser conferida nos dados.
+
+## Como acompanhar a aula
+
+Usaremos os mesmos três arquivos do Capítulo 13. Se já estão em `dados/cap13`, mantenha-os nessa pasta. Para estudar este capítulo separadamente, baixe [viagens.csv](dados/cap13/viagens.csv), [amostra.csv](dados/cap13/amostra.csv) e [diario.csv](dados/cap13/diario.csv). Os dados são fictícios.
+
+No RStudio, crie o script `capitulo-14.R`. Se o pacote ainda não estiver instalado, execute `install.packages("ggplot2")` uma vez no console. Para os exemplos com `linewidth`, utilize `ggplot2` 3.4.0 ou posterior. Comece a sessão com o bloco abaixo.
+
+```r
+library(ggplot2)
+pasta <- file.path("dados", "cap13")
+v <- read.csv2(file.path(pasta, "viagens.csv"),
+               colClasses = c("character", "Date", "character",
+                              "numeric", "character", "numeric", "numeric"))
+a <- read.csv2(file.path(pasta, "amostra.csv"))
+a$turno <- factor(a$turno, levels = c("manha", "tarde"),
+                  labels = c("Manhã", "Tarde"))
+diario <- read.csv2(file.path(pasta, "diario.csv"),
+                    colClasses = c("Date", "numeric"))
+stopifnot(nrow(v) == 6, nrow(a) == 24, nrow(diario) == 7,
+          all(v$espera + v$percurso == v$minutos))
+```
+
+No livro interativo, aguarde o carregamento do pacote antes de executar o primeiro editor. Os laboratórios são independentes e recriam os dados necessários. Não instale pacotes nesses editores. Os painéis de comparação mostram figuras previamente geradas em R para que você também possa estudar as escolhas gráficas sem executar código.
+
+## O que significa gramática dos gráficos?
+
+Considere a frase “represente cada viagem por um ponto, com a espera no eixo horizontal, o percurso no vertical e a forma indicando a rota”. A frase descreve uma figura sem mencionar comandos. A gramática dos gráficos organiza decisões como essas em componentes que podemos combinar.
+
+| Decisão | Pergunta que fazemos | Recurso |
+|:---|:---|:---|
+| Dados | O que representa cada linha? | `ggplot(data = ...)` |
+| Mapeamento | Que variável determina cada posição, cor ou forma? | `aes()` |
+| Geometria | Desenharemos pontos, barras, linhas ou caixas? | `geom_*()` |
+| Estatística | Há uma contagem, distribuição ou medida a calcular? | `stat_*()` ou cálculo da geometria |
+| Posição | Como dispor marcas que ocupariam o mesmo lugar? | `position` |
+| Escala | Que símbolos, cores e marcas de eixo representam os valores? | `scale_*()` |
+| Coordenadas | Que região do desenho ficará visível? | `coord_cartesian()` |
+| Facetas | Em quais subconjuntos repetir o gráfico? | `facet_wrap()` |
+| Apresentação | Como orientar a leitura? | `labs()`, `theme_*()` e `theme()` |
+
+O asterisco na tabela representa uma família de funções. Para desenhar pontos, por exemplo, escrevemos `geom_point()`. Não é necessário declarar todas as decisões em cada gráfico. O pacote adota padrões para várias delas. Cabe a quem programa verificar se esses padrões respondem à pergunta.
+
+### Laboratório 1 — Guarde a descrição antes de desenhar
+
+```{.webr}
+library(ggplot2)
+v <- data.frame(ficha = c("001","003","005","006","008","009"),
+                rota = c("Norte","Norte","Sul","Norte","Sul","Norte"),
+                espera = c(5.5,10,5,20,15,0),
+                percurso = c(20,30,30,100,35,30))
+p <- ggplot(v, aes(x = espera, y = percurso))
+q <- p + geom_point(size = 3)
+print(q)
+c(length(p$layers), length(q$layers))
+```
+
+`p` contém os dados e o mapeamento. Ainda não escolhemos uma marca para desenhar as viagens. `q` acrescenta uma camada de pontos. A resposta final é 0 e 1. O objeto `p` permaneceu disponível para outra versão.
+
+No console, digitar `q` costuma bastar para mostrar a figura. Dentro de um laço, use `print(q)` para pedir a exibição. Nos laboratórios, vamos usar `print` explicitamente para distinguir a construção da figura da sua exibição.
+
+**Onde colocar o sinal de adição?** Deixe `+` no final da linha que terá continuação. Se a primeira linha já formar uma expressão completa e você executá-la sozinha, o R não saberá que a camada escrita depois deveria pertencer àquela figura.
+
+```r
+grafico <- ggplot(v, aes(espera, percurso)) +
+  geom_point(size = 3) +
+  labs(x = "Espera (min)", y = "Percurso (min)")
+print(grafico)
+```
+
+No capítulo anterior, o comando `plot(v$espera, v$percurso)` recebia dois vetores. Em `ggplot(v, aes(espera, percurso))`, entregamos a tabela e descrevemos como usar suas colunas. A associação entre espera e percurso continua dependendo de termos combinado corretamente as fichas.
+
+### Laboratório 2 — Resolva o mistério da legenda
+
+Execute primeiro a versão `fixa`. Em seguida, execute a versão `mapeada`. Compare as legendas e procure no console o código de cor atribuído a cada versão.
+
+```{.webr}
+library(ggplot2)
+v <- data.frame(ficha = c("001","003","005","006","008","009"),
+                rota = c("Norte","Norte","Sul","Norte","Sul","Norte"),
+                espera = c(5.5,10,5,20,15,0),
+                percurso = c(20,30,30,100,35,30))
+p <- ggplot(v, aes(espera, percurso))
+fixa <- p + geom_point(colour = "blue", size = 3)
+mapeada <- p + geom_point(aes(colour = "blue"), size = 3)
+print(fixa)
+print(mapeada)
+unique(ggplot_build(fixa)$data[[1]]$colour)
+unique(ggplot_build(mapeada)$data[[1]]$colour)
+length(unique(ggplot_build(mapeada)$data[[1]]$colour))
+```
+
+Fora de `aes`, `colour = "blue"` fornece a cor que a camada deve usar. Dentro de `aes`, a expressão `"blue"` produz o mesmo texto para todas as observações. A escala discreta recebe uma categoria chamada *blue*, escolhe uma cor para representá-la e pode gerar uma legenda. O nome dessa categoria não obriga a escala a desenhar em azul.
+
+Experimente trocar `"blue"` por `"Manaus"` apenas dentro de `aes`. O nome que aparece na legenda muda. Agora retire as aspas e escreva `aes(colour = rota)`. Quantas categorias a escala passa a receber?
+
+`ggplot_build` prepara o gráfico para desenho. Neste capítulo, usaremos `$data[[1]]` para investigar os dados calculados da primeira camada. Essa estrutura é útil para depuração. Ela pode conter posições transformadas, cores já atribuídas e resultados agregados. Conserve a tabela de origem para as verificações independentes.
+
+### Laboratório 3 — Um mapeamento para todos ou só para uma camada?
+
+```{.webr}
+library(ggplot2)
+v <- data.frame(ficha = c("001","003","005","006","008","009"),
+                rota = c("Norte","Norte","Sul","Norte","Sul","Norte"),
+                espera = c(5.5,10,5,20,15,0),
+                percurso = c(20,30,30,100,35,30))
+destaque <- v[v$percurso == max(v$percurso), ]
+p <- ggplot(v, aes(espera, percurso)) +
+  geom_point(aes(colour = rota, shape = rota), size = 3) +
+  geom_text(data = destaque, aes(label = ficha),
+            nudge_y = 5, colour = "black") +
+  scale_colour_manual(values = c(Norte = "#14695E", Sul = "#A84719")) +
+  scale_shape_manual(values = c(Norte = 16, Sul = 17)) +
+  labs(x = "Espera (min)", y = "Percurso (min)",
+       colour = "Rota", shape = "Rota") +
+  theme_minimal()
+print(p)
+vapply(ggplot_build(p)$data, nrow, integer(1))
+```
+
+A primeira camada recebe as seis linhas de `v`. A segunda usa apenas `destaque`. Ambas herdam `espera` e `percurso` da definição inicial. Cor e forma dependem da rota somente na camada de pontos. Assim, o texto pode ter uma cor fixa. A resposta final informa seis marcas de pontos e uma linha de texto.
+
+A escolha de `== max(...)` conserva todos os empates no máximo. Se o vetor puder conter ausências, decida antes como tratá-las. Se todos os percursos forem desconhecidos, não há uma viagem mais demorada a identificar.
+
+### Simulação — monte a figura em quatro etapas
+
+Escolha uma etapa. Antes de avançar, diga qual informação ainda está ausente. No último estado, rotulamos as seis fichas para conferir as coordenadas. No laboratório anterior rotulamos somente o maior percurso.
+
+```{=html}
+<style>
+.p14{background:#eff5f0;color:#183c37;border:1px solid #9db6ad;border-radius:9px;padding:clamp(.55em,2vw,1em);margin:1.15em 0;font-size:clamp(16px,1.65vw,19px);line-height:1.45;overflow-wrap:anywhere}
+.p14 label{display:block;margin-bottom:.5em}
+.p14 select,.p14 button{font:inherit;max-width:100%;color:#125449;border:1px solid #577970;border-radius:5px;background:#fffefa;padding:.3em .45em;margin:.1em}
+.p14 button{cursor:pointer}.p14 button:disabled{opacity:.5;cursor:default}
+.p14 img{display:block;width:100%;height:auto;margin:.55em auto}
+.p14 .res{background:#fffefa;border-left:4px solid #a55a23;padding:.6em;margin-top:.5em}
+.p14 code{white-space:pre-wrap;overflow-wrap:anywhere;color:#144c43}
+</style>
+<div id="camadas14" class="p14">
+<label>Etapa <select><option>1. Eixos</option><option>2. Pontos</option><option>3. Rotas</option><option>4. Fichas</option></select></label>
+<button type="button">Anterior</button><button type="button">Próxima</button>
+<img src="figuras/cap14/p1.png" alt="Eixos de espera e percurso">
+<code></code><div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+ const e=document.getElementById('camadas14'),s=e.querySelector('select'),b=e.querySelectorAll('button'),im=e.querySelector('img');
+ const txt=['Os limites estão definidos, mas nenhuma viagem foi desenhada.','Seis viagens, uma única cor. Compare as três fichas com percurso de 30 minutos.','Círculos representam Norte e triângulos representam Sul. As seis coordenadas foram preservadas.','A ficha 006 está em (20, 100). A ficha 009 tem espera zero e percurso de 30 minutos.'];
+ const cod=['geom_blank()','geom_point(colour = "#14695E")','geom_point(aes(colour = rota, shape = rota))','geom_text(aes(label = ficha))'];
+ function draw(){let j=s.selectedIndex;im.src='figuras/cap14/p'+(j+1)+'.png';im.alt=e.querySelector('.res').textContent=txt[j];e.querySelector('code').textContent=cod[j];b[0].disabled=j===0;b[1].disabled=j===3}
+ b.forEach((x,i)=>x.onclick=()=>{s.selectedIndex+=i?1:-1;draw()});s.onchange=draw;draw()
+})();
+</script>
+```
+
+O painel apresenta o trecho central de cada mudança, com os limites dos eixos fixados para facilitar a comparação. `geom_blank()` participa da montagem das escalas sem desenhar marcas visíveis. Entre a segunda e a terceira etapas, substituímos a camada de pontos para evitar desenhar dois símbolos sobre a mesma observação.
+
+## Uma barra pode contar, somar ou representar uma média
+
+Volte à pergunta que abriu o capítulo anterior. A rota Norte teve o dobro de viagens. Qual programa deveríamos escrever para descobrir se a **duração média** também foi o dobro?
+
+### Laboratório 4 — Quem calcula a altura?
+
+```{.webr}
+library(ggplot2)
+v <- data.frame(ficha = c("001","003","005","006","008","009"),
+                rota = c("Norte","Norte","Sul","Norte","Sul","Norte"),
+                espera = c(5.5,10,5,20,15,0),
+                percurso = c(20,30,30,100,35,30))
+v$minutos <- v$espera + v$percurso
+r <- aggregate(minutos ~ rota, data = v, FUN = mean)
+contar <- ggplot(v, aes(rota)) +
+  geom_bar(fill = "#14695E") +
+  labs(x = "Rota", y = "Viagens")
+mostrar <- ggplot(r, aes(rota, minutos)) +
+  geom_col(fill = "#14695E") +
+  labs(x = "Rota", y = "Minutos por viagem")
+print(contar)
+print(mostrar)
+r
+as.numeric(ggplot_build(contar)$data[[1]]$count)
+```
+
+`geom_bar()` usa por padrão uma contagem. Cada viagem contribui com uma unidade para sua categoria. `geom_col()` recebe a altura indicada em `y`. A média já foi calculada por `aggregate`. A fórmula `minutos ~ rota` pede que a função `mean` seja aplicada aos minutos de cada rota.
+
+| Entrada | Camada | Alturas Norte e Sul | Pergunta |
+|:---|:---|:---|:---|
+| Seis viagens | `geom_bar()` com `x = rota` | 4 e 2 | Quantas viagens? |
+| Seis viagens | `geom_col()` com `y = minutos` e empilhamento padrão | 215,5 e 85 | Quantos minutos acumulados? |
+| Duas médias | `geom_col()` com `y = minutos` | 53,875 e 42,5 | Quantos minutos por viagem, em média? |
+
+**Caça ao erro.** Execute `ggplot(v, aes(rota, minutos)) + geom_bar()` no RStudio. A contagem padrão exige escolher uma orientação, fornecendo somente uma das posições `x` ou `y` para contar. Diante de uma mensagem de erro, descreva a altura desejada antes de escolher a correção. Simplesmente trocar `geom_bar` por `geom_col` não calcula médias.
+
+### Laboratório 5 — A posição também muda a pergunta
+
+No Capítulo 12, a soma das etapas foi conferida viagem por viagem. Agora cada linha da tabela de entrada representa uma combinação de rota e etapa. Confira, por exemplo, que os 35,5 minutos de espera da rota Norte resultam de $5{,}5+10+20+0$.
+
+```{.webr}
+library(ggplot2)
+etapas <- data.frame(
+  rota = rep(c("Norte", "Sul"), 2),
+  etapa = rep(c("Espera", "Percurso"), each = 2),
+  minutos = c(35.5, 20, 180, 65)
+)
+p <- ggplot(etapas, aes(rota, minutos, fill = etapa)) +
+  geom_col(position = "fill") +
+  scale_y_continuous(breaks = (0:4)/4,
+                     labels = paste0((0:4)*25, "%")) +
+  labs(x = "Rota", y = "Percentual do tempo", fill = "Etapa")
+print(p)
+totais <- tapply(etapas$minutos, etapas$rota, sum)
+100 * c(35.5, 20) / as.numeric(totais)
+```
+
+A palavra `fill` apareceu duas vezes. Em `aes(fill = etapa)`, controla a cor interna das barras. Em `position = "fill"`, empilha os segmentos e divide cada altura pelo total da própria rota. Os valores resultantes estão entre 0 e 1. O comando de escala escreve esses valores como porcentagens no eixo.
+
+### Simulação — mude a posição e leia o denominador
+
+Em que rota se acumulou mais tempo de espera? Em qual rota a espera ocupou a maior parcela do tempo? Decida primeiro se espera obter a mesma resposta nas duas perguntas.
+
+```{=html}
+<div class="p14" id="posicao14">
+<label>Posição <select><option>Empilhadas</option><option>Lado a lado</option><option>Percentuais</option></select></label>
+<img src="figuras/cap14/b1.png" alt="Barras empilhadas por rota">
+<code></code><div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+ const e=document.querySelector('#posicao14'),s=e.querySelector('select'),im=e.querySelector('img');
+ const txt=['Norte acumula 215,5 minutos e Sul, 85. A soma de cada barra é o tempo da rota.','A espera soma 35,5 minutos no Norte e 20 no Sul. As duas parcelas partem de zero.','A espera ocupa 16,47% do tempo do Norte e 23,53% do Sul. Cada barra inteira equivale a 100%.'];
+ function draw(){let j=s.selectedIndex;im.src='figuras/cap14/b'+(j+1)+'.png';im.alt=e.querySelector('.res').textContent=txt[j];e.querySelector('code').textContent='geom_col(position = "'+['stack','dodge','fill'][j]+'")'}
+ s.onchange=draw;draw()
+})();
+</script>
+```
+
+A espera acumulada foi maior no Norte. A participação da espera no tempo total foi maior no Sul. As duas conclusões são compatíveis porque os denominadores são diferentes. Para investigar o tempo médio de espera por viagem, seria preciso dividir os minutos de espera pelas respectivas contagens de viagens.
+
+## Histogramas — como comparar dois programas?
+
+A segunda coleta tem 24 durações. No Capítulo 13 obtivemos três frequências ao usar os limites 0, 30, 60 e 90. Antes de executar, escreva onde cada programa deve colocar as viagens de exatamente 30 minutos.
+
+### Laboratório 6 — Confira os intervalos, depois as alturas
+
+```{.webr}
+library(ggplot2)
+a <- data.frame(
+  turno = rep(c("Manhã","Tarde"), each = 12),
+  minutos = c(18,22,24,25,27,28,30,30,32,34,36,40,
+              20,25,30,35,38,40,42,45,48,50,55,90)
+)
+lim <- c(0, 30, 60, 90)
+h <- hist(a$minutos, breaks = lim, right = TRUE,
+          include.lowest = TRUE, plot = FALSE)
+p <- ggplot(a, aes(minutos)) +
+  geom_histogram(breaks = lim, closed = "right",
+                 fill = "#14695E", colour = "white") +
+  scale_x_continuous(breaks = lim) +
+  labs(x = "Duração (min)", y = "Viagens")
+print(p)
+barras <- ggplot_build(p)$data[[1]]
+barras[c("xmin", "xmax", "count")]
+stopifnot(all(h$counts == barras$count))
+barras$count
+```
+
+Há dois argumentos chamados `breaks`. O primeiro, em `geom_histogram`, determina quais observações serão reunidas. O segundo, em `scale_x_continuous`, decide em que posições aparecerão as marcas do eixo. Substitua somente o segundo por `seq(0, 90, 15)`. A figura passa a ter sete posições marcadas no eixo, mas continua com três classes.
+
+Se as larguras forem diferentes, recupere a ideia de área do capítulo anterior. No RStudio, compare a tabela produzida por `hist` com as alturas calculadas pelo código abaixo.
+
+```r
+limites <- c(0, 20, 30, 60, 90)
+densidade <- ggplot(a, aes(minutos)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 breaks = limites, closed = "right",
+                 fill = "#14695E", colour = "white") +
+  scale_x_continuous(breaks = limites) +
+  labs(x = "Minutos", y = "Densidade (1/min)")
+print(densidade)
+camada <- ggplot_build(densidade)$data[[1]]
+sum(camada$y * (camada$xmax - camada$xmin))
+```
+
+`density` é uma variável produzida durante o cálculo do histograma. `after_stat` informa que vamos usá-la depois dessa etapa. A coluna `density` não precisa existir na tabela `a`. A soma das áreas deve ser 1.
+
+## Facetas — a mesma pergunta em cada grupo
+
+### Laboratório 7 — Uma janela por turno
+
+```{.webr}
+library(ggplot2)
+a <- data.frame(
+  turno = rep(c("Manhã","Tarde"), each = 12),
+  minutos = c(18,22,24,25,27,28,30,30,32,34,36,40,
+              20,25,30,35,38,40,42,45,48,50,55,90)
+)
+lim <- seq(0, 90, by = 15)
+p <- ggplot(a, aes(minutos)) +
+  geom_histogram(breaks = lim, closed = "right",
+                 fill = "#14695E", colour = "white") +
+  facet_wrap(~ turno, nrow = 1) +
+  scale_x_continuous(breaks = lim) +
+  labs(x = "Duração (min)", y = "Viagens") +
+  theme_minimal()
+print(p)
+b <- ggplot_build(p)$data[[1]]
+as.numeric(tapply(b$count, b$PANEL, sum))
+```
+
+![Histogramas em escala comum. A maior parte das viagens da manhã está entre 15 e 30 minutos. No turno da tarde, a classe de 30 a 45 reúne cinco viagens.](figuras/cap14/hist.png)
+
+`facet_wrap(~ turno)` separa os dados segundo o turno e repete a construção em cada painel. Há 12 observações por painel. A classe $(15,30]$ contém oito viagens pela manhã e três à tarde. Verifique a conta no vetor. O símbolo `~` identifica aqui a variável que organiza os painéis.
+
+Altere o comando para `facet_wrap(~ turno, scales = "free_y")`. As escalas verticais podem variar entre painéis. Uma barra que ocupe quase toda a altura disponível em cada quadro pode corresponder a contagens diferentes. Para comparar alturas diretamente, mantenha escalas comuns. Se os grupos tiverem tamanhos muito diferentes, considere comparar proporções ou densidades em vez de contagens.
+
+## Caixas parecidas, contas diferentes
+
+### Laboratório 8 — Investigue as bordas da caixa
+
+```{.webr}
+library(ggplot2)
+a <- data.frame(
+  turno = rep(c("Manhã","Tarde"), each = 12),
+  minutos = c(18,22,24,25,27,28,30,30,32,34,36,40,
+              20,25,30,35,38,40,42,45,48,50,55,90)
+)
+p <- ggplot(a, aes(turno, minutos)) +
+  geom_boxplot(fill = "#CAE4DE", width = 0.5) +
+  labs(x = "Turno", y = "Duração (min)")
+print(p)
+caixas <- ggplot_build(p)$data[[1]]
+caixas[c("ymin", "lower", "middle", "upper", "ymax")]
+boxplot(minutos ~ turno, data = a, plot = FALSE)$stats
+caixas$middle
+```
+
+Compare a primeira entrada de lower com a segunda posição da primeira coluna de stats. Abaixo organizamos apenas os três valores centrais de cada grupo.
+
+| Turno | Procedimento | Borda inferior | Mediana | Borda superior |
+|:---|:---|---:|---:|---:|
+| Manhã | `boxplot` | 24,50 | 29 | 33,00 |
+| Manhã | `geom_boxplot` | 24,75 | 29 | 32,50 |
+| Tarde | `boxplot` | 32,50 | 41 | 49,00 |
+| Tarde | `geom_boxplot` | 33,75 | 41 | 48,50 |
+
+Para entender o primeiro par de valores, ordene os doze tempos da manhã. O terceiro é 24 e o quarto é 25. A dobradiça inferior do R base é a média entre esses dois valores, 24,5. O quantil padrão usado neste exemplo sem pesos por `geom_boxplot` interpola na posição $1+(12-1)\times0{,}25=3{,}75$. Partimos de 24 e percorremos três quartos da distância até 25. Chegamos a 24,75.
+
+Faça o mesmo cálculo com os valores da tarde. A terceira e a quarta observações são 30 e 35. A diferença entre as caixas surgiu da regra usada para localizar os quartis. Os vetores de entrada são os mesmos.
+
+## Ampliar uma região ou alterar o cálculo?
+
+Uma estudante quer comparar as caixas com mais detalhe. A viagem de 90 minutos obriga a usar uma escala extensa. Ela decide mostrar o trecho de 10 a 60 minutos. Antes de continuar, escreva se espera encontrar a mediana da tarde em 40 ou 41.
+
+### Laboratório 9 — A janela de visualização
+
+```{.webr}
+library(ggplot2)
+a <- data.frame(
+  turno = rep(c("Manhã","Tarde"), each = 12),
+  minutos = c(18,22,24,25,27,28,30,30,32,34,36,40,
+              20,25,30,35,38,40,42,45,48,50,55,90)
+)
+p <- ggplot(a, aes(turno, minutos)) +
+  geom_boxplot(fill = "#CAE4DE") +
+  stat_summary(fun = mean, geom = "point",
+               shape = 18, size = 4, colour = "#A84719")
+janela <- p + coord_cartesian(ylim = c(10, 60))
+limite <- p + scale_y_continuous(limits = c(10, 60))
+print(janela)
+print(limite)
+c(janela = ggplot_build(janela)$data[[1]]$middle[2],
+  limite = ggplot_build(limite)$data[[1]]$middle[2])
+```
+
+É esperado um aviso de remoção de linha nas operações com a escala limitada. Mais de uma camada pode emitir o aviso sobre a mesma observação. A tabela original continua com 24 linhas em ambos os casos.
+
+### Simulação — procure o losango da tarde
+
+O traço central da caixa indica a mediana. O losango representa a média calculada pela camada `stat_summary`. Alterne entre as duas versões ampliadas e observe a posição do losango em relação ao traço.
+
+```{=html}
+<div class="p14" id="zoom14">
+<label>Visualização <select><option>Todos os dados</option><option>Ampliar a janela</option><option>Limitar a escala</option></select></label>
+<img src="figuras/cap14/z1.png" alt="Duas caixas com a viagem de 90 minutos destacada">
+<code></code><div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+ const e=document.querySelector('#zoom14'),s=e.querySelector('select'),im=e.querySelector('img');
+ const txt=['Tarde: 12 viagens. Média de 43,17 e mediana de 41 minutos. A viagem de 90 está visível.','Tarde: 12 viagens no cálculo. Média de 43,17 e mediana de 41. A viagem de 90 ficou fora da janela.','Tarde: 11 viagens no cálculo. Média de 38,91 e mediana de 40. A escala descartou o valor 90 antes dos resumos.'];
+ function draw(){let j=s.selectedIndex;im.src='figuras/cap14/z'+(j+1)+'.png';im.alt=e.querySelector('.res').textContent=txt[j];e.querySelector('code').textContent=['p','p + coord_cartesian(ylim = c(10, 60))','p + scale_y_continuous(limits = c(10, 60))'][j]}
+ s.onchange=draw;draw()
+})();
+</script>
+```
+
+A soma das 12 viagens da tarde é 518 minutos. Ao limitar a escala com o tratamento padrão de valores fora dos limites, a camada de resumo recebe 11 valores utilizáveis. A média passa de $518/12$ para $(518-90)/11$. O losango cruza o traço da mediana. Em `coord_cartesian`, a ampliação acontece depois do cálculo e a média continua sendo $518/12$.
+
+Se a pergunta é sobre as 24 viagens, uma ampliação precisa deixar claro que um ponto está fora da janela. Se a pergunta considera somente viagens de até 60 minutos, selecione explicitamente esse subconjunto antes de construir a figura e informe qual foi o critério. A decisão deve ser compreensível para quem lê o script.
+
+## Linhas — quem deve ser ligado a quem?
+
+### Laboratório 10 — A ordem de leitura
+
+Na semana acompanhada no capítulo anterior, conhecemos as contagens de seis dias. O formulário de 4 de abril continua ausente. Desta vez, as linhas chegaram fora de ordem.
+
+```{.webr}
+library(ggplot2)
+d <- data.frame(
+  data = as.Date("2027-04-01") + c(2, 0, 1, 3, 4, 5, 6),
+  viagens = c(14, 12, 18, NA, 21, 19, 16)
+)
+p <- ggplot(d, aes(data, viagens)) +
+  scale_x_date(date_breaks = "1 day", date_labels = "%d/%m") +
+  labs(x = "Data", y = "Viagens")
+print(p + geom_path() + geom_point(na.rm = TRUE))
+print(p + geom_line() + geom_point(na.rm = TRUE))
+d$viagens[order(d$data)]
+```
+
+`geom_path` percorre as linhas na ordem em que aparecem dentro de cada grupo. A primeira ligação vai do dia 3 ao dia 1. `geom_line` organiza os pontos pelo eixo horizontal dentro de cada grupo. Por isso, a segunda figura começa no dia 1. A primeira construção poderia ser apropriada para representar um trajeto no mapa quando a ordem dos registros descreve o percurso.
+
+![Diário com interrupção em 4 de abril. A ausência de informação foi identificada na própria figura.](figuras/cap14/serie.png)
+
+O argumento `na.rm = TRUE` em `geom_point` evita o aviso da camada de pontos sobre a coordenada ausente. Ele não substitui a contagem por zero. A linha continua interrompida porque a data do dia 4 está presente com valor `NA`. Se excluirmos a linha inteira antes de desenhar, uma ligação direta entre os dias 3 e 5 poderá sugerir uma trajetória não observada.
+
+### Laboratório 11 — Acrescente uma segunda tabela
+
+Queremos mostrar os pontos das seis viagens e, sobre eles, a média do percurso de cada rota. A tabela dos pontos tem seis linhas e a das médias tem duas. A segunda tabela não contém uma coluna de espera.
+
+```{.webr}
+library(ggplot2)
+v <- data.frame(ficha = c("001","003","005","006","008","009"),
+                rota = c("Norte","Norte","Sul","Norte","Sul","Norte"),
+                espera = c(5.5,10,5,20,15,0),
+                percurso = c(20,30,30,100,35,30))
+medias <- aggregate(percurso ~ rota, data = v, FUN = mean)
+p <- ggplot(v, aes(espera, percurso, colour = rota)) +
+  geom_point(size = 3) +
+  geom_hline(data = medias, aes(yintercept = percurso, colour = rota),
+             linetype = 2, linewidth = 0.8) +
+  scale_colour_manual(values = c(Norte = "#14695E", Sul = "#A84719")) +
+  labs(x = "Espera (min)", y = "Percurso (min)", colour = "Rota")
+print(p)
+medias
+medias$percurso
+```
+
+As duas linhas horizontais estão em 45 e 32,5 minutos. O eixo vertical representa somente o percurso. Compare esses valores com 53,875 e 42,5, as médias da duração total do laboratório 4. Que parcela explica a diferença em cada rota?
+
+Uma camada de referência como `geom_hline` usa por padrão seu próprio mapeamento. Para uma camada de texto comum, podemos pedir explicitamente `inherit.aes = FALSE` quando a tabela adicional não tiver as variáveis do gráfico principal. No RStudio, execute o exemplo abaixo. Depois remova apenas `inherit.aes = FALSE` e investigue por que aparece um problema.
+
+```r
+notas <- data.frame(x = 10, y = 85, texto = "Seis viagens")
+anotado <- ggplot(v, aes(espera, percurso, colour = rota)) +
+  geom_point(size = 3) +
+  geom_text(data = notas, aes(x, y, label = texto),
+            inherit.aes = FALSE)
+print(anotado)
+```
+
+A tabela `notas` não possui `rota`. Ao herdar o mapeamento de cor definido em `ggplot`, a camada procura uma coluna que não recebeu. Um caminho para depurar gráficos é executar a primeira camada, adicionar a seguinte e identificar em qual delas a variável deixou de existir.
+
+## Títulos, escalas, temas e exportação
+
+Uma escala traduz valores em posições, cores, formas ou outros atributos. Um tema controla elementos de apresentação como grades, fontes, margens e posição da legenda. Para descobrir qual recurso alterar, identifique o que deseja comunicar.
+
+| Intenção | Uma possibilidade |
+|:---|:---|
+| Nomear a unidade do eixo | `labs(y = "Percurso (min)")` |
+| Escolher as cores das rotas | `scale_colour_manual(values = ...)` |
+| Trocar círculos por triângulos | `scale_shape_manual(values = ...)` |
+| Indicar as marcas principais do eixo | `scale_x_continuous(breaks = ...)` |
+| Mover a legenda | `theme(legend.position = "bottom")` |
+| Retirar grades secundárias | `theme(panel.grid.minor = element_blank())` |
+
+### Laboratório 12 — O que mudou nos dados?
+
+```{.webr}
+library(ggplot2)
+v <- data.frame(ficha = c("001","003","005","006","008","009"),
+                rota = c("Norte","Norte","Sul","Norte","Sul","Norte"),
+                espera = c(5.5,10,5,20,15,0),
+                percurso = c(20,30,30,100,35,30))
+p <- ggplot(v, aes(espera, percurso, colour = rota, shape = rota)) +
+  geom_point(size = 3)
+final <- p +
+  scale_colour_manual(values = c(Norte = "#14695E", Sul = "#A84719")) +
+  scale_shape_manual(values = c(Norte = 16, Sul = 17)) +
+  labs(title = "Espera e percurso em seis viagens",
+       x = "Espera (min)", y = "Percurso (min)",
+       colour = "Rota", shape = "Rota",
+       caption = "Dados fictícios da disciplina IEE045") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom",
+        panel.grid.minor = element_blank())
+print(final)
+antes <- ggplot_build(p)$data[[1]]
+depois <- ggplot_build(final)$data[[1]]
+identical(antes[c("x","y")], depois[c("x","y")])
+```
+
+A resposta `TRUE` demonstra que as posições dos pontos não mudaram. As escolhas de cor e forma permitem identificar as rotas mesmo se a distinção entre cores ficar difícil. Experimente imprimir a figura em escala de cinza e procure os dois triângulos.
+
+Defina primeiro o tema completo e faça depois os ajustes específicos. Se aplicar um novo tema completo ao final, poderá substituir ajustes anteriores. Para comparar versões, guarde cada uma em um objeto com nome próprio.
+
+### No RStudio — salve o gráfico escolhido
+
+Um editor do navegador e o RStudio não compartilham objetos. Crie a figura no script local antes de exportá-la. Retome a tabela `v` lida no início do capítulo.
+
+```r
+figura <- ggplot(v, aes(espera, percurso, colour = rota, shape = rota)) +
+  geom_point(size = 3.5) +
+  scale_colour_manual(values = c(Norte = "#14695E", Sul = "#A84719")) +
+  scale_shape_manual(values = c(Norte = 16, Sul = 17)) +
+  labs(title = "Espera e percurso em seis viagens",
+       x = "Espera (min)", y = "Percurso (min)",
+       colour = "Rota", shape = "Rota",
+       caption = "Fonte: dados fictícios da disciplina IEE045") +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "bottom")
+
+dir.create("resultados", showWarnings = FALSE)
+ggsave("resultados/viagens.png", plot = figura,
+       width = 8, height = 5, units = "in", dpi = 300,
+       bg = "white", device = "png")
+ggsave("resultados/viagens.pdf", plot = figura,
+       width = 8, height = 5, units = "in", bg = "white")
+```
+
+O argumento `plot = figura` evita depender de qual gráfico foi exibido por último. O PNG deve ter $8 \times 300=2\,400$ pixels de largura e $5 \times 300=1\,500$ de altura. O PDF conserva o desenho vetorial dos pontos e textos deste exemplo. Os arquivos de mesmo nome serão substituídos. Abra ambos e confira os títulos, a unidade de cada eixo e a legenda.
+
+### Do R base ao ggplot2
+
+| Tarefa | R base | ggplot2 |
+|:---|:---|:---|
+| Contar categorias | `barplot(table(v$rota))` | `ggplot(v, aes(rota)) + geom_bar()` |
+| Desenhar alturas já calculadas | `barplot(r$media, names.arg = r$rota)` | `ggplot(r, aes(rota, media)) + geom_col()` |
+| Comparar distribuições | `boxplot(minutos ~ turno, data = a)` | `ggplot(a, aes(turno, minutos)) + geom_boxplot()` |
+| Mostrar pares | `plot(v$espera, v$percurso)` | `ggplot(v, aes(espera, percurso)) + geom_point()` |
+| Ligar pontos por data | Ordenar antes de `plot(..., type = "l")` | `geom_line()` ordena por `x` em cada grupo |
+
+Na segunda linha, suponha que `r` tenha uma coluna chamada `media`. Compare os dois procedimentos primeiro pelas informações representadas. Para histogramas, confira os limites das classes. Para caixas, confira a regra dos quartis. Para linhas, verifique ordem, grupos e datas ausentes.
+
+## Exercícios interativos de fixação
+
+Nesta seção você vai escrever funções que devolvem **objetos gráficos**. A última expressão da função deve produzir o gráfico. Mantenha a chamada de exemplo fora da função para que o resultado possa ser exibido. Cada tarefa informa as colunas disponíveis e a geometria esperada. Os testes verificam aspectos da figura construída em outras tabelas pequenas. Legibilidade e interpretação também serão discutidas na oficina.
+
+Substitua `NULL` pelo corpo da função. Faça um esboço antes da primeira tentativa. Se necessário, use **Show Hint** e depois **Next Hint**.
+
+### Exercício 1 — Um ponto por viagem
+
+Use uma camada de pontos com espera no eixo horizontal e percurso no vertical. Preserve a ordem dos registros.
+
+```{.webr}
+#| exercise: cap14-ex1
+library(ggplot2)
+figura1 <- function(d) {
+  NULL
+}
+figura1(data.frame(espera=c(5,0,12),percurso=c(20,30,35),rota=c("N","S","N")))
+```
+
+::: {.hint exercise="cap14-ex1"}
+**Dica 1.** Comece com ggplot(d, ...).
+:::
+
+::: {.hint exercise="cap14-ex1"}
+**Dica 2.** O primeiro argumento de posição de aes representa x.
+:::
+
+```{.webr}
+#| exercise: cap14-ex1
+#| check: true
+avaliar <- function() {
+  nome <- "figura1"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Mantenha o nome da função solicitada.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("A resposta deve definir uma função.")
+  entradas <- list(data.frame(espera=c(5,0,12),percurso=c(20,30,35),rota=c("N","S","N")),
+                   data.frame(espera=c(12,1,5,3),percurso=c(4,9,7,6),rota=c("S","N","N","S")))
+  igual <- function(x,y) isTRUE(all.equal(as.numeric(x),as.numeric(y)))
+  for (d in entradas) {
+    p <- tryCatch(f(d), error=function(e) NULL)
+    if (!inherits(p,"ggplot"))
+      return("Devolva um objeto ggplot. Confira o corpo da função.")
+    b <- ggplot2::ggplot_build(p)
+    z <- b$data[[1]]
+    camada <- p$layers[[1]]
+    ok <- inherits(camada$geom,"GeomPoint") && igual(z$x,d$espera) && igual(z$y,d$percurso)
+    if (!isTRUE(ok)) return("Confira os eixos e use pontos para representar as viagens.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as camadas, os mapeamentos e as colunas.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Confira também a leitura da figura." else msg)
+```
+
+### Exercício 2 — Uma cor por rota
+
+Use a mesma disposição de pontos e associe a cor à coluna rota. Viagens da mesma rota devem ter a mesma cor.
+
+```{.webr}
+#| exercise: cap14-ex2
+library(ggplot2)
+figura2 <- function(d) {
+  NULL
+}
+figura2(data.frame(espera=c(5,0,12),percurso=c(20,30,35),rota=c("N","S","N")))
+```
+
+::: {.hint exercise="cap14-ex2"}
+**Dica 1.** A mudança de cor depende da linha.
+:::
+
+::: {.hint exercise="cap14-ex2"}
+**Dica 2.** Coloque colour = rota dentro de aes, sem aspas.
+:::
+
+```{.webr}
+#| exercise: cap14-ex2
+#| check: true
+avaliar <- function() {
+  nome <- "figura2"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Mantenha o nome da função solicitada.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("A resposta deve definir uma função.")
+  entradas <- list(data.frame(espera=c(5,0,12),percurso=c(20,30,35),rota=c("N","S","N")),
+                   data.frame(espera=c(12,1,5,3),percurso=c(4,9,7,6),rota=c("S","N","N","S")))
+  igual <- function(x,y) isTRUE(all.equal(as.numeric(x),as.numeric(y)))
+  for (d in entradas) {
+    p <- tryCatch(f(d), error=function(e) NULL)
+    if (!inherits(p,"ggplot"))
+      return("Devolva um objeto ggplot. Confira o corpo da função.")
+    b <- ggplot2::ggplot_build(p)
+    z <- b$data[[1]]
+    camada <- p$layers[[1]]
+    ok <- inherits(camada$geom,"GeomPoint") && igual(z$x,d$espera) && igual(z$y,d$percurso) &&
+      identical(outer(z$colour,z$colour,"=="),outer(d$rota,d$rota,"=="))
+    if (!isTRUE(ok)) return("Associe cada cor à rota e mantenha os dois eixos.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as camadas, os mapeamentos e as colunas.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Confira também a leitura da figura." else msg)
+```
+
+### Exercício 3 — Conte as fichas
+
+Desenhe barras verticais de contagem por rota com geom_bar. Use a ordem alfabética das rotas e uma única cor fixa.
+
+```{.webr}
+#| exercise: cap14-ex3
+library(ggplot2)
+figura3 <- function(d) {
+  NULL
+}
+figura3(data.frame(espera=c(5,0,12),percurso=c(20,30,35),rota=c("N","S","N")))
+```
+
+::: {.hint exercise="cap14-ex3"}
+**Dica 1.** Não há altura calculada na tabela.
+:::
+
+::: {.hint exercise="cap14-ex3"}
+**Dica 2.** Mapeie x para rota e deixe a camada contar.
+:::
+
+```{.webr}
+#| exercise: cap14-ex3
+#| check: true
+avaliar <- function() {
+  nome <- "figura3"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Mantenha o nome da função solicitada.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("A resposta deve definir uma função.")
+  entradas <- list(data.frame(espera=c(5,0,12),percurso=c(20,30,35),rota=c("N","S","N")),
+                   data.frame(espera=c(12,1,5,3),percurso=c(4,9,7,6),rota=c("S","N","N","S")))
+  igual <- function(x,y) isTRUE(all.equal(as.numeric(x),as.numeric(y)))
+  for (d in entradas) {
+    p <- tryCatch(f(d), error=function(e) NULL)
+    if (!inherits(p,"ggplot"))
+      return("Devolva um objeto ggplot. Confira o corpo da função.")
+    b <- ggplot2::ggplot_build(p)
+    z <- b$data[[1]]
+    camada <- p$layers[[1]]
+    ok <- inherits(camada$stat,"StatCount") && inherits(camada$geom,"GeomBar") &&
+      igual(z$y,table(d$rota)) && length(unique(z$fill))==1
+    if (!isTRUE(ok)) return("Use uma contagem por rota em vez de uma soma.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as camadas, os mapeamentos e as colunas.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Confira também a leitura da figura." else msg)
+```
+
+### Exercício 4 — As médias já estão prontas
+
+A tabela contém uma linha por rota. Use geom_col para desenhar as alturas da coluna media sem recalculá-las. Preserve a ordem alfabética no eixo horizontal.
+
+```{.webr}
+#| exercise: cap14-ex4
+library(ggplot2)
+figura4 <- function(d) {
+  NULL
+}
+figura4(data.frame(rota=c("N","S"),media=c(53.875,42.5)))
+```
+
+::: {.hint exercise="cap14-ex4"}
+**Dica 1.** A altura vem da coluna media.
+:::
+
+::: {.hint exercise="cap14-ex4"}
+**Dica 2.** Use aes(rota, media).
+:::
+
+```{.webr}
+#| exercise: cap14-ex4
+#| check: true
+avaliar <- function() {
+  nome <- "figura4"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Mantenha o nome da função solicitada.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("A resposta deve definir uma função.")
+  entradas <- list(data.frame(rota=c("N","S"),media=c(53.875,42.5)),
+                   data.frame(rota=c("A","B","C"),media=c(20,40,15)))
+  igual <- function(x,y) isTRUE(all.equal(as.numeric(x),as.numeric(y)))
+  for (d in entradas) {
+    p <- tryCatch(f(d), error=function(e) NULL)
+    if (!inherits(p,"ggplot"))
+      return("Devolva um objeto ggplot. Confira o corpo da função.")
+    b <- ggplot2::ggplot_build(p)
+    z <- b$data[[1]]
+    camada <- p$layers[[1]]
+    ok <- inherits(camada$geom,"GeomCol") && igual(z$x,seq_len(nrow(d))) && igual(z$y,d$media)
+    if (!isTRUE(ok)) return("Represente os valores da coluna media como alturas das colunas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as camadas, os mapeamentos e as colunas.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Confira também a leitura da figura." else msg)
+```
+
+### Exercício 5 — Fronteiras do histograma
+
+Construa um histograma de minutos com limites 0, 30, 60 e 90, fechado à direita e com frequência absoluta no eixo vertical.
+
+```{.webr}
+#| exercise: cap14-ex5
+library(ggplot2)
+figura5 <- function(d) {
+  NULL
+}
+figura5(data.frame(minutos=c(10,30,40,60,90)))
+```
+
+::: {.hint exercise="cap14-ex5"}
+**Dica 1.** Escolha os cortes na geometria.
+:::
+
+::: {.hint exercise="cap14-ex5"}
+**Dica 2.** Informe breaks e closed na chamada de geom_histogram.
+:::
+
+```{.webr}
+#| exercise: cap14-ex5
+#| check: true
+avaliar <- function() {
+  nome <- "figura5"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Mantenha o nome da função solicitada.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("A resposta deve definir uma função.")
+  entradas <- list(data.frame(minutos=c(10,30,40,60,90)),
+                   data.frame(minutos=c(5,15,29,30,60,61,75)))
+  igual <- function(x,y) isTRUE(all.equal(as.numeric(x),as.numeric(y)))
+  for (d in entradas) {
+    p <- tryCatch(f(d), error=function(e) NULL)
+    if (!inherits(p,"ggplot"))
+      return("Devolva um objeto ggplot. Confira o corpo da função.")
+    b <- ggplot2::ggplot_build(p)
+    z <- b$data[[1]]
+    camada <- p$layers[[1]]
+    ok <- inherits(camada$stat,"StatBin") && igual(z$xmin,c(0,30,60)) && igual(z$xmax,c(30,60,90)) &&
+      igual(z$y,graphics::hist(d$minutos,c(0,30,60,90),plot=FALSE)$counts)
+    if (!isTRUE(ok)) return("Revise os cortes e o destino dos valores de fronteira.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as camadas, os mapeamentos e as colunas.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Confira também a leitura da figura." else msg)
+```
+
+### Exercício 6 — Painéis para as rotas
+
+Faça um diagrama de dispersão de espera e percurso com um painel por rota. Use facet_wrap ou facet_grid. Mantenha a ordem dos registros na camada.
+
+```{.webr}
+#| exercise: cap14-ex6
+library(ggplot2)
+figura6 <- function(d) {
+  NULL
+}
+figura6(data.frame(espera=c(5,0,12),percurso=c(20,30,35),rota=c("N","S","N")))
+```
+
+::: {.hint exercise="cap14-ex6"}
+**Dica 1.** Colorir pontos não divide o gráfico em painéis.
+:::
+
+::: {.hint exercise="cap14-ex6"}
+**Dica 2.** Acrescente facet_wrap(~ rota).
+:::
+
+```{.webr}
+#| exercise: cap14-ex6
+#| check: true
+avaliar <- function() {
+  nome <- "figura6"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Mantenha o nome da função solicitada.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("A resposta deve definir uma função.")
+  entradas <- list(data.frame(espera=c(5,0,12),percurso=c(20,30,35),rota=c("N","S","N")),
+                   data.frame(espera=c(12,1,5,3),percurso=c(4,9,7,6),rota=c("S","N","N","S")))
+  igual <- function(x,y) isTRUE(all.equal(as.numeric(x),as.numeric(y)))
+  for (d in entradas) {
+    p <- tryCatch(f(d), error=function(e) NULL)
+    if (!inherits(p,"ggplot"))
+      return("Devolva um objeto ggplot. Confira o corpo da função.")
+    b <- ggplot2::ggplot_build(p)
+    z <- b$data[[1]]
+    camada <- p$layers[[1]]
+    ok <- inherits(camada$geom,"GeomPoint") && igual(z$x,d$espera) && igual(z$y,d$percurso) &&
+      length(unique(z$PANEL))==length(unique(d$rota)) &&
+      identical(outer(as.integer(z$PANEL),as.integer(z$PANEL),"=="),outer(d$rota,d$rota,"=="))
+    if (!isTRUE(ok)) return("Confira se cada rota ocupa seu próprio painel.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as camadas, os mapeamentos e as colunas.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Confira também a leitura da figura." else msg)
+```
+
+### Exercício 7 — Uma caixa por turno
+
+Use geom_boxplot com turno em x e minutos em y. Preserve a ordem alfabética dos turnos.
+
+```{.webr}
+#| exercise: cap14-ex7
+library(ggplot2)
+figura7 <- function(d) {
+  NULL
+}
+figura7(data.frame(turno=rep(c("M","T"),each=3),minutos=c(12,14,20,30,40,45)))
+```
+
+::: {.hint exercise="cap14-ex7"}
+**Dica 1.** A variável de agrupamento é de texto.
+:::
+
+::: {.hint exercise="cap14-ex7"}
+**Dica 2.** Mapeie turno e minutos antes de acrescentar a geometria.
+:::
+
+```{.webr}
+#| exercise: cap14-ex7
+#| check: true
+avaliar <- function() {
+  nome <- "figura7"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Mantenha o nome da função solicitada.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("A resposta deve definir uma função.")
+  entradas <- list(data.frame(turno=rep(c("M","T"),each=3),minutos=c(12,14,20,30,40,45)),
+                   data.frame(turno=c("T","M","T","M"),minutos=c(35,30,45,20)))
+  igual <- function(x,y) isTRUE(all.equal(as.numeric(x),as.numeric(y)))
+  for (d in entradas) {
+    p <- tryCatch(f(d), error=function(e) NULL)
+    if (!inherits(p,"ggplot"))
+      return("Devolva um objeto ggplot. Confira o corpo da função.")
+    b <- ggplot2::ggplot_build(p)
+    z <- b$data[[1]]
+    camada <- p$layers[[1]]
+    ok <- inherits(camada$geom,"GeomBoxplot") && igual(z$middle,tapply(d$minutos,d$turno,stats::median))
+    if (!isTRUE(ok)) return("Use uma caixa por turno e confira as medianas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as camadas, os mapeamentos e as colunas.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Confira também a leitura da figura." else msg)
+```
+
+### Exercício 8 — Linha em ordem cronológica
+
+A coluna dia contém números de dias em ordem embaralhada. Use uma primeira camada geom_line para representar viagens por dia, preservando o NA intermediário.
+
+```{.webr}
+#| exercise: cap14-ex8
+library(ggplot2)
+figura8 <- function(d) {
+  NULL
+}
+figura8(data.frame(dia=c(3,1,2,4),viagens=c(9,12,NA,5)))
+```
+
+::: {.hint exercise="cap14-ex8"}
+**Dica 1.** Não remova a linha que contém NA.
+:::
+
+::: {.hint exercise="cap14-ex8"}
+**Dica 2.** Mapeie dia no eixo x e viagens em y.
+:::
+
+```{.webr}
+#| exercise: cap14-ex8
+#| check: true
+avaliar <- function() {
+  nome <- "figura8"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Mantenha o nome da função solicitada.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("A resposta deve definir uma função.")
+  entradas <- list(data.frame(dia=c(3,1,2,4),viagens=c(9,12,NA,5)),
+                   data.frame(dia=c(2,3,1),viagens=c(4,8,10)))
+  igual <- function(x,y) isTRUE(all.equal(as.numeric(x),as.numeric(y)))
+  for (d in entradas) {
+    p <- tryCatch(f(d), error=function(e) NULL)
+    if (!inherits(p,"ggplot"))
+      return("Devolva um objeto ggplot. Confira o corpo da função.")
+    b <- ggplot2::ggplot_build(p)
+    z <- b$data[[1]]
+    camada <- p$layers[[1]]
+    ok <- inherits(camada$geom,"GeomLine") && igual(z$x,sort(d$dia)) && igual(z$y,d$viagens[order(d$dia)])
+    if (!isTRUE(ok)) return("Use a ordem cronológica da geometria de linha e mantenha as ausências.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Revise as camadas, os mapeamentos e as colunas.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Confira também a leitura da figura." else msg)
+```
+
+## Oficina no RStudio — uma mudança de cada vez
+
+Use os três arquivos da aula. Registre a previsão antes de executar cada alteração. Guarde duas versões da figura sempre que precisar compará-las. Para cada resposta, inclua uma conta ou uma pequena tabela que permita conferir a leitura.
+
+### Camadas e escalas
+
+1. Reproduza as duas figuras da abertura. Acrescente uma terceira versão com `aes(colour = rota)`. Descreva a origem de cada legenda.
+2. Faça um gráfico com as seis viagens e rotule apenas as que tiveram espera de pelo menos dez minutos. Quais fichas recebem texto? Quantas linhas existem em cada camada?
+3. Converta espera e percurso para segundos em novas colunas. Preserve os minutos originais e atualize as unidades. Localize a ficha 006 nas novas coordenadas.
+4. Inverta a ordem da legenda das rotas sem trocar a cor ou a forma de cada uma. Consulte os argumentos `breaks` e `values` das escalas manuais. Faça a alteração nas duas escalas.
+
+### Estatísticas e comparações
+
+5. Construa barras de contagem, total e média por rota. Escreva uma frase que seria verdadeira para o primeiro gráfico e falsa para os demais.
+6. Reconstrua a tabela de etapas do laboratório 5 a partir de `v`, sem digitar os totais. Faça as versões empilhada e percentual e confira a soma de cada barra.
+7. No histograma da amostra de 24 viagens, compare `closed = "right"` e `closed = "left"` para os cortes 0, 30, 60 e 90. Registre em quais classes entraram os valores iguais a 30.
+8. Reproduza as duas caixas com pontos individuais. Use `outlier.shape = NA` na caixa para que a observação de 90 minutos não seja desenhada duas vezes. Em `geom_point`, experimente `position = position_jitter(width = 0.08, height = 0, seed = 45)`. Por que a altura do deslocamento deve ser zero?
+
+### Diagnóstico e comunicação
+
+9. Mostre as médias do turno da tarde nas versões completa, ampliada e com limites de escala. Compare a segunda camada de cada gráfico com a conta direta.
+10. Faça um gráfico de linhas do diário preservando todas as datas. Em uma cópia, substitua a ausência por zero. Escreva o que teria de ser confirmado para autorizar a segunda figura.
+11. Aplique `theme_minimal()` e `theme_classic()` ao mesmo objeto. Compare os pares de coordenadas das camadas e explique qual versão facilita a leitura no tamanho de impressão escolhido.
+12. Gere dois gráficos diferentes, exiba o segundo e exporte deliberadamente o primeiro com `ggsave`. Abra o arquivo e confirme a identidade da figura pelo título e pela unidade do eixo.
+
+## Desafio integrador da Parte V — duas implementações, uma conclusão
+
+Uma equipe prepara uma página para apresentar os tempos da segunda coleta. O relatório precisa responder a três perguntas. Em que faixa se concentra a maior parte das viagens de cada turno? Qual é a diferença entre as medianas? O tempo de 90 minutos altera o que enxergamos quando ampliamos a figura?
+
+Use apenas as 24 observações de `amostra.csv`. A primeira versão deve ser programada com os recursos gráficos do R base. A segunda deve usar `ggplot2`. Escolha os mesmos cortes e informe o fechamento dos intervalos nas duas versões. Se houver empate entre classes, identifique todas as classes de frequência máxima.
+
+### O que entregar
+
+1. Um script `comparar-graficos.R` que leia o arquivo e execute em uma sessão limpa com o pacote instalado.
+2. Uma tabela de conferência com frequência por classe e turno, tamanho do grupo, mediana e bordas das caixas nos dois procedimentos.
+3. Um PDF com histogramas e caixas por turno em R base e outro em `ggplot2`. Mostre o valor 90 na versão completa.
+4. Um PNG com uma ampliação das caixas entre 10 e 60 minutos, conservando os dados usados nos cálculos. Identifique na legenda a observação que ficou fora da janela.
+5. Um parecer de até oito linhas sobre as semelhanças e diferenças. Indique quais diferenças decorrem do método de cálculo e quais dependem apenas da apresentação.
+
+### Defesa individual
+
+Troque os arquivos com um colega. Antes de olhar o código dele, localize a classe que contém o tempo 30 e a posição da mediana da tarde. Depois verifique o procedimento. O professor poderá pedir que você altere a largura das classes, identifique uma mudança incorreta de denominador ou demonstre o efeito de limitar uma escala.
+
+::: {.callout-tip collapse="true"}
+## Um caminho para começar
+
+Prepare os limites uma única vez. Para cada turno, use `hist(..., plot = FALSE)` e guarde `counts`. No gráfico com facetas, examine `PANEL` e `count` da camada. Consulte `ggplot_build(p)$layout$layout` para descobrir qual turno corresponde a cada painel. Compare os números antes de ajustar títulos ou cores.
+:::
+
+## Antes de encerrar a Parte V
+
+Releia a primeira pergunta do capítulo. Se a intenção era obter pontos azuis, bastava definir a cor fora de `aes`. Se a cor deveria representar uma variável, seria preciso mapear a coluna e decidir como traduzir seus valores em cores. A legenda que ninguém pediu revelou que o programa havia recebido uma instrução diferente da pretendida.
+
+Escolha uma figura de sua autoria. Cubra o código e explique a um colega o que uma linha da tabela representa, o que cada marca representa, se houve algum cálculo entre a entrada e o desenho e qual observação poderia alterar a interpretação. Em seguida, use o script para demonstrar suas respostas.
+
+Nas duas formas de programar estudadas nesta parte, conseguimos produzir figuras semelhantes. A conferência das frequências e das caixas mostrou que a comparação entre programas exige conhecer seus argumentos e padrões de cálculo. Na Parte VI, a mesma preocupação nos acompanhará quando os dados passarem de uma linguagem de programação para outra. Um código de viagem continuará sendo texto? A ausência continuará sendo uma ausência?
+
+## Para consultar e aprofundar
+
+Abra no RStudio `help("aes", package = "ggplot2")`, `?ggplot2::geom_bar`, `?ggplot2::geom_histogram`, `?ggplot2::geom_boxplot`, `?ggplot2::coord_cartesian` e `?ggplot2::ggsave`. Em uma dessas páginas, encontre um exemplo que use dados diferentes dos nossos. Adapte-o às viagens e explique quais nomes, unidades e argumentos precisaram mudar. Para aprofundar a construção de gráficos em camadas, consulte @wickham2023.

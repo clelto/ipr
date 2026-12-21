@@ -1,0 +1,960 @@
+# Visualização de dados com R base {#sec-graficos-base}
+
+## A viagem demorou o dobro?
+
+Uma estudante apresentou um gráfico com duas barras. A da rota Norte tinha o dobro da altura da barra da rota Sul. Ao olhar para a figura, um colega concluiu que viajar pela rota Norte levava o dobro do tempo.
+
+A estudante voltou ao script. Havia usado `barplot(table(rota))`.
+
+Antes de executar qualquer comando, escreva uma pergunta que esse gráfico pode responder. Depois escreva uma pergunta que ele deixa em aberto. Se o colega estivesse certo, que relação você esperaria encontrar entre as médias das duas rotas?
+
+### Lápis e papel — dê uma unidade à altura
+
+Vamos recuperar as seis viagens retificadas e as etapas que reunimos no Capítulo 12. Espera, percurso e duração total estão em minutos.
+
+| Ficha | Rota | Espera | Percurso | Total |
+|:---|:---|---:|---:|---:|
+| 001 | Norte | 5,5 | 20 | 25,5 |
+| 003 | Norte | 10 | 30 | 40 |
+| 005 | Sul | 5 | 30 | 35 |
+| 006 | Norte | 20 | 100 | 120 |
+| 008 | Sul | 15 | 35 | 50 |
+| 009 | Norte | 0 | 30 | 30 |
+
+Desenhe três pares de barras. Em cada par, coloque Norte à esquerda e Sul à direita. Comece os três eixos verticais em zero.
+
+1. No primeiro desenho, cada quadradinho vale uma viagem.
+2. No segundo, cada quadradinho vale 25 minutos acumulados. Estime a fração do último quadradinho.
+3. No terceiro, cada quadradinho vale dez minutos por viagem. Divida a soma de cada rota pelo número de viagens daquela rota.
+
+Em qual desenho a barra Norte tem exatamente o dobro da altura da barra Sul? Cubra os títulos e peça a um colega que identifique as três perguntas usando somente as unidades dos eixos.
+
+## Objetivos de aprendizagem
+
+Ao concluir o capítulo, procure demonstrar que consegue
+
+- escolher uma representação de acordo com a pergunta e o tipo de variável,
+- preparar os valores que determinam as alturas, as posições e as áreas de um gráfico,
+- construir gráficos de barras, histogramas, diagramas de caixa, diagramas de dispersão e gráficos de linhas em R base,
+- investigar como limites de classe, observações extremas, ordenação e ausências afetam a leitura,
+- controlar títulos, escalas, símbolos, cores e legendas,
+- exportar figuras reproduzíveis e justificar por escrito o que os dados permitem concluir.
+
+## Da tabela ao desenho
+
+Um gráfico associa valores a propriedades visuais. Na primeira figura que desenhamos, cada rota ocupa uma posição horizontal e cada quantidade determina o comprimento de uma barra. Em um diagrama de dispersão, duas medições da mesma viagem determinam as coordenadas de um ponto. A leitura começa por descobrir **o que representa uma marca no desenho**.
+
+| Pergunta | Dados necessários | Representação inicial |
+|:---|:---|:---|
+| Quantas viagens há em cada rota? | Uma categoria por viagem | Barras de frequências |
+| Em quais faixas se concentram as durações? | Uma medida quantitativa | Histograma |
+| Como as durações variam entre turnos? | Uma medida e um grupo | Caixas com pontos individuais |
+| Como espera e percurso variam em conjunto? | Duas medidas pareadas | Dispersão |
+| Como mudou a contagem diária? | Uma data e uma contagem por dia | Pontos e linhas em ordem temporal |
+
+Uma variável pode participar de gráficos diferentes. Uma barra com a duração média de um turno ajuda a comparar médias. Já a distribuição dos tempos dentro de cada turno exige informações que desaparecem quando se guarda apenas a média.
+
+### Os três conjuntos da aula
+
+Os arquivos são fictícios. Guarde-os em `dados/cap13` no projeto do RStudio. Cada um corresponde a uma pergunta diferente.
+
+- [viagens.csv](dados/cap13/viagens.csv) reúne as seis fichas da abertura, já combinadas com as rotas.
+- [amostra.csv](dados/cap13/amostra.csv) contém uma segunda coleta, com 24 viagens, 12 por turno. É uma amostra separada para estudar distribuições.
+- [diario.csv](dados/cap13/diario.csv) contém um registro por dia durante uma semana de operação. Um dia está sem informação.
+
+Não empilhe os arquivos. Uma linha do diário representa um dia inteiro. Nas outras duas tabelas, uma linha representa uma viagem.
+
+Crie `capitulo-13.R` e comece com a leitura abaixo. A oficina e os comandos de exportação usam esses objetos. Nos 12 laboratórios do navegador, as entradas estão dentro de cada editor. Primeiro desenhe uma previsão. Depois execute, modifique um único argumento e explique o que mudou.
+
+```r
+pasta <- file.path("dados", "cap13")
+v <- read.csv2(file.path(pasta, "viagens.csv"),
+               colClasses = c("character", "Date", "character",
+                              "numeric", "character", "numeric", "numeric"))
+a <- read.csv2(file.path(pasta, "amostra.csv"))
+diario <- read.csv2(file.path(pasta, "diario.csv"),
+                    colClasses = c("Date", "numeric"))
+stopifnot(nrow(v) == 6, nrow(a) == 24, nrow(diario) == 7,
+          all(v$espera + v$percurso == v$minutos))
+str(v)
+table(a$turno)
+diario
+```
+
+## Barras — quem decidiu a altura?
+
+### Laboratório 1 — Conte antes de desenhar
+
+Quantos elementos tem `rota`? E quantos terá o objeto `frequencia`? A diferença entre os dois comprimentos explica por que o desenho terá duas barras.
+
+```{.webr}
+rota <- c("Norte", "Norte", "Sul", "Norte", "Sul", "Norte")
+frequencia <- table(rota)
+frequencia
+barplot(frequencia, main = "Viagens por rota",
+        xlab = "Rota", ylab = "Número de viagens",
+        col = c("#14695E", "#AC501F"), border = NA,
+        ylim = c(0, 5), las = 1)
+as.integer(frequencia)
+```
+
+`table` conta as ocorrências de cada categoria. `barplot` recebe as alturas já calculadas. Se entregarmos diretamente o vetor de seis durações a `barplot`, obteremos seis barras, uma para cada valor. A função não tem como adivinhar que desejamos agrupar as viagens por rota.
+
+### Laboratório 2 — Mantenha as categorias e mude a pergunta
+
+```{.webr}
+rota <- c("Norte", "Norte", "Sul", "Norte", "Sul", "Norte")
+tempo <- c(25.5, 40, 35, 120, 50, 30)
+grupos <- split(tempo, rota)
+totais <- vapply(grupos, sum, numeric(1))
+medias <- vapply(grupos, mean, numeric(1))
+pos <- barplot(medias, ylim = c(0, 65), las = 1,
+               col = c("#14695E", "#AC501F"), border = NA,
+               main = "Duração média por rota",
+               ylab = "Minutos por viagem")
+text(pos, medias, labels = medias, pos = 3)
+cbind(viagens = lengths(grupos), totais, medias)
+medias
+```
+
+`barplot` devolve as posições centrais das barras. Guardamos essas posições em `pos` para escrever os valores com `text`. Na chamada `text(pos, medias, labels = medias, pos = 3)`, o primeiro `pos` é um objeto criado por nós. O argumento nomeado `pos = 3` pede que o texto fique acima das coordenadas indicadas. Experimente `pos = 1`.
+
+### Simulação — três perguntas para as mesmas rotas
+
+Antes de trocar a medida, preveja a unidade do eixo vertical. A escala se ajusta em cada figura. Compare as duas barras dentro de cada painel e confira os números antes de comparar painéis diferentes.
+
+```{=html}
+<style>
+.p13{background:#f0f5ef;border:1px solid #a2b8b2;border-radius:8px;padding:clamp(.5em,2vw,1em);margin:1.1em 0;font-size:clamp(16px,1.7vw,19px);line-height:1.45;color:#173f3a;overflow-wrap:anywhere}
+.p13 label{display:inline-block;max-width:100%;margin:0 .5em .45em 0}
+.p13 select{font:inherit;background:#fffefa;color:#17463d;max-width:100%;border:1px solid #54736a;border-radius:5px;padding:.28em}
+.p13 img{width:100%;height:auto;display:block;margin:.5em auto}
+.p13 .res{background:#fffdf8;border-left:4px solid #ac531b;padding:.6em}
+</style>
+<div class="p13" id="barras13">
+<label>Altura das barras <select><option>Contagem</option><option>Tempo acumulado</option><option>Duração média</option></select></label>
+<img src="figuras/cap13/b1.png" alt="Quatro viagens ao Norte e duas ao Sul">
+<div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+ const e=document.querySelector('#barras13'),s=e.querySelector('select'),im=e.querySelector('img');
+ const texts=['Norte: 4 viagens. Sul: 2 viagens. Razão Norte/Sul = 2.',
+ 'Norte: 215,5 minutos. Sul: 85 minutos. Razão Norte/Sul ≈ 2,54.',
+ 'Norte: 53,875 minutos por viagem. Sul: 42,5. Razão Norte/Sul ≈ 1,27.'];
+ function draw(){let j=s.selectedIndex;im.src='figuras/cap13/b'+(j+1)+'.png';im.alt=e.querySelector('.res').textContent=texts[j]}
+ s.onchange=draw;draw()
+})();
+</script>
+```
+
+A rota Norte teve o dobro de viagens. Sua média foi 11,375 minutos superior à da rota Sul, cerca de 26,8% a mais em relação aos 42,5 minutos do Sul. Nenhuma dessas contas informa quanto duraria uma nova viagem.
+
+### Por que começar as barras em zero?
+
+Imagine duas médias de 42,5 e 53,875 minutos. Se cortarmos as barras na altura 40, os comprimentos visíveis serão 2,5 e 13,875. O segundo trecho parece mais de cinco vezes maior. A comparação que o leitor faz pelos comprimentos perdeu a referência original. Quando a informação está codificada no comprimento da barra, use uma base comum em zero.
+
+Em um gráfico de pontos, a posição ao longo de uma escala é o que interessa. Ali pode ser razoável ampliar uma faixa para estudar diferenças pequenas, desde que os limites estejam visíveis.
+
+### Laboratório 3 — Duas categorias ao mesmo tempo
+
+Agora temos turno e rota. Desenhe uma tabela com turnos nas linhas e rotas nas colunas. Em qual célula deve entrar a ficha 006?
+
+```{.webr}
+turno <- rep(c("Manhã", "Tarde"), each = 3)
+rota <- c("Norte", "Norte", "Sul", "Norte", "Sul", "Norte")
+tab <- table(turno, rota)
+tab
+barplot(tab, beside = TRUE, col = c("#14695E", "#AC501F"),
+        ylim = c(0, 3), legend.text = rownames(tab),
+        args.legend = list(x = "topright", bty = "n", cex = 0.8),
+        ylab = "Viagens", main = "Viagens por rota e turno", las = 1)
+as.integer(colSums(tab))
+```
+
+Cada coluna de `tab` corresponde a uma rota. Com `beside = TRUE`, os turnos ficam lado a lado. Para empilhar os turnos, troque para `beside = FALSE` e aumente o limite vertical para acomodar as quatro viagens da rota Norte e a legenda. Se quiser comparar a composição percentual dentro das rotas, use `100 * prop.table(tab, margin = 2)` e refaça a escala e o rótulo do eixo.
+
+Como as duas rotas têm metade das viagens em cada turno, as barras percentuais empilhadas terão a mesma composição, embora as contagens sejam diferentes.
+
+## Histograma — por que 30 minutos mudaram de classe?
+
+Na segunda coleta, as 24 durações têm muitos valores diferentes. Queremos saber em quais faixas se concentram. Em vez de desenhar uma barra para cada tempo distinto, vamos dividir a escala numérica em intervalos consecutivos.
+
+No papel, faça três colunas com os cabeçalhos $[0,30]$, $(30,60]$ e $(60,90]$. O colchete inclui o limite e o parêntese o exclui. Distribua cada duração em exatamente uma coluna. Onde entram 30 e 90?
+
+### Laboratório 4 — Descubra o que o histograma calculou
+
+```{.webr}
+x <- c(18,22,24,25,27,28,30,30,32,34,36,40,
+       20,25,30,35,38,40,42,45,48,50,55,90)
+h <- hist(x, breaks = c(0, 30, 60, 90),
+          right = TRUE, include.lowest = TRUE, plot = FALSE)
+h$breaks
+h$counts
+h$mids
+stopifnot(sum(h$counts) == length(x))
+plot(h, freq = TRUE, col = "#14695E", border = "white",
+     main = "Durações de 24 viagens",
+     xlab = "Minutos", ylab = "Viagens", las = 1)
+h$counts
+```
+
+`hist` com `plot = FALSE` calcula a distribuição e permite examiná-la antes do desenho. `breaks` contém os quatro limites, `counts` contém as três frequências e `mids` contém os pontos médios das classes. Quatro limites consecutivos formam três intervalos. Pedir `breaks = 3` apenas sugere uma quantidade de classes ao algoritmo. Informar o vetor de limites especifica onde os cortes devem ocorrer.
+
+### Laboratório 5 — A fronteira faz parte da regra
+
+```{.webr}
+x <- c(18,22,24,25,27,28,30,30,32,34,36,40,
+       20,25,30,35,38,40,42,45,48,50,55,90)
+lim <- c(0, 30, 60, 90)
+a <- hist(x, lim, right = TRUE, include.lowest = TRUE, plot = FALSE)
+b <- hist(x, lim, right = FALSE, include.lowest = TRUE, plot = FALSE)
+sum(x == 30)
+rbind(direita = a$counts, esquerda = b$counts)
+b$counts - a$counts
+```
+
+Com `right = FALSE`, as classes passam a $[0,30)$, $[30,60)$ e $[60,90]$. Neste caso, `include.lowest = TRUE` inclui o extremo mais alto da última classe. As três viagens de 30 minutos passam para o segundo intervalo. Nenhuma duração foi alterada.
+
+### Simulação — altere a largura e o fechamento
+
+Comece com classes de 30 minutos. Troque o lado fechado e confira a contagem. Depois escolha 10 minutos. Identifique os intervalos vazios entre 60 e 80. Eles ocupam espaço no eixo porque correspondem a durações possíveis.
+
+```{=html}
+<div id="hist13" class="p13">
+<label>Largura (min) <select><option>30</option><option>15</option><option>10</option></select></label>
+<label>Fechamento <select><option>À direita</option><option>À esquerda</option></select></label>
+<img src="figuras/cap13/h30-0.png" alt="Histograma com três classes de 30 minutos">
+<div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+ const e=document.querySelector('#hist13'),[w,s]=e.querySelectorAll('select'),im=e.querySelector('img');
+ const x=[18,22,24,25,27,28,30,30,32,34,36,40,20,25,30,35,38,40,42,45,48,50,55,90];
+ function draw(){
+ const k=Number(w.value),j=s.selectedIndex,c=Array(90/k).fill(0);
+ for(const v of x)c[Math.max(0,Math.min(c.length-1,j?Math.floor(v/k):Math.ceil(v/k)-1))]++;
+ im.src='figuras/cap13/h'+k+'-'+j+'.png';
+ im.alt=e.querySelector('.res').textContent='Frequências da esquerda para a direita: '+c.join(', ')+'. Total: '+c.reduce((a,b)=>a+b)+'. O tempo de 30 min está na classe '+(30/k+j)+'.';
+ }
+ w.onchange=s.onchange=draw;draw()
+})();
+</script>
+```
+
+O maior retângulo pode mudar de posição quando alteramos os cortes. Ao interpretar a forma da distribuição, experimente mais de uma largura e informe os limites que usou. Com apenas 24 observações, não atribua uma estrutura permanente a cada pequena elevação.
+
+### Laboratório 6 — Quando a classe mais alta não é a mais frequente
+
+Considere agora os limites 0, 20, 30, 60 e 90. A segunda classe tem largura 10 e a terceira, 30. Se ambas tivessem a mesma altura, a terceira ocuparia três vezes a área da segunda.
+
+Para que a área de cada retângulo seja a proporção de observações da classe, calculamos a altura dividindo a frequência relativa pela largura.
+
+$$
+\text{densidade da classe }j=\frac{n_j}{n\, (b_j-a_j)}.
+$$
+
+```{.webr}
+x <- c(18,22,24,25,27,28,30,30,32,34,36,40,
+       20,25,30,35,38,40,42,45,48,50,55,90)
+h <- hist(x, breaks = c(0, 20, 30, 60, 90), plot = FALSE)
+largura <- diff(h$breaks)
+area <- largura * h$density
+data.frame(largura, frequencia = h$counts,
+           altura = h$density, area)
+plot(h, freq = FALSE, col = "#14695E", border = "white",
+     xlab = "Minutos", ylab = "Densidade", main = "Classes desiguais")
+sum(area)
+```
+
+![A classe de 20 a 30 minutos é a mais alta, mas a classe de 30 a 60 contém 12 das 24 observações. As frações indicam áreas.](figuras/cap13/densidade.png)
+
+No intervalo $(20,30]$, a altura é $9/(24\times10)=0{,}0375$. No intervalo $(30,60]$, é $12/(24\times30)\approx0{,}0167$. A segunda dessas barras é mais baixa e contém mais viagens. Compare suas áreas, 0,375 e 0,5. A soma das quatro áreas é 1.
+
+::: {.callout-note}
+## Barras ou histograma?
+
+No gráfico de barras da abertura, Norte e Sul poderiam trocar de posição sem alterar o significado das categorias. No histograma, deslocar o intervalo de 60 a 90 para antes do intervalo de 0 a 20 destruiria a escala de duração. O espaço entre os retângulos, sozinho, não define o tipo de gráfico.
+:::
+
+## Diagrama de caixa — o que há além da mediana?
+
+Imagine que uma das viagens levou 90 minutos. Antes de decidir se esse valor é incomum, precisamos de uma referência para a dispersão das demais observações. O diagrama de caixa, ou boxplot, resume a posição central, a extensão da caixa, os extremos dos bigodes e as observações destacadas pela regra adotada.
+
+### Laboratório 7 — Reconstrua a caixa sem desenhá-la
+
+```{.webr}
+x <- c(18,22,24,25,27,28,30,30,32,34,36,40,
+       20,25,30,35,38,40,42,45,48,50,55,90)
+b <- boxplot.stats(x)
+b$stats
+b$out
+quantile(x, c(0.25, 0.5, 0.75))
+amplitude <- b$stats[4] - b$stats[2]
+c(inferior = b$stats[2] - 1.5 * amplitude,
+  superior = b$stats[4] + 1.5 * amplitude)
+```
+
+Os cinco valores de `b$stats` são 18, 26, 33, 41 e 55. Na ordem, representam a ponta inferior do bigode, a dobradiça inferior, a mediana, a dobradiça superior e a ponta superior do bigode. A altura da caixa é $41-26=15$ minutos. Os limites auxiliares são 3,5 e 63,5.
+
+Por que o bigode superior termina em 55, se a conta deu 63,5? O bigode vai até o maior valor observado dentro do limite. Não existe uma viagem de 63,5 minutos nesta amostra. A viagem de 90 fica destacada. Isso justifica conferir a ficha, o contexto e a unidade de medida. A posição no gráfico, por si só, não autoriza excluir a viagem.
+
+**Uma diferença que merece atenção.** O cálculo padrão de `quantile` usa interpolação e fornece 26,5 e 40,5 para os quartis desta amostra. As dobradiças empregadas pelo boxplot do R são 26 e 41. Para reproduzir exatamente a caixa desenhada por `boxplot`, consulte as estatísticas usadas pelo próprio gráfico. Se outra disciplina adotar uma convenção diferente para quartis, registre a regra ao comparar os resultados.
+
+### Laboratório 8 — Compare turnos e revele as observações
+
+```{.webr}
+x <- c(18,22,24,25,27,28,30,30,32,34,36,40,
+       20,25,30,35,38,40,42,45,48,50,55,90)
+turno <- rep(c("Manhã", "Tarde"), each = 12)
+b <- boxplot(x ~ turno, col = c("#CAE4DE", "#F7DEC3"),
+             ylab = "Duração (min)", xlab = "Turno",
+             main = "Viagens por turno", las = 1)
+b$stats
+b$out
+as.numeric(b$stats[3, ])
+```
+
+Leia `x ~ turno` como “duração em função do grupo definido por turno”. A fórmula determina quais valores entram em cada caixa. A terceira linha da matriz de estatísticas contém as medianas.
+
+![As medianas são 29 e 41 minutos. Os pontos mostram as 12 observações de cada turno, incluindo a viagem de 90 minutos à tarde.](figuras/cap13/caixas.png)
+
+Na figura, os pontos foram deslocados ligeiramente para os lados para facilitar a leitura. Apenas a posição vertical representa a duração. A caixa da tarde é mais extensa, e sua mediana supera a da manhã em 12 minutos. Isso não significa que toda viagem da tarde demorou mais que toda viagem da manhã. Encontre no vetor uma viagem de cada turno que contradiga essa conclusão.
+
+A figura exibe a viagem de 90 uma vez. Para reproduzir a sobreposição, reserve espaço para todos os valores com `ylim = range(x)`, use `outline = FALSE` na caixa e acrescente os dados com `stripchart(x ~ turno, vertical = TRUE, method = "stack", add = TRUE, pch = 16)`. Se ocultar os símbolos extremos e deixar a escala automática excluir o valor 90, o ponto pode desaparecer.
+
+## Dispersão — cada ponto precisa de um par
+
+Volte às seis fichas da abertura. A equipe quer investigar se as viagens com mais espera também tiveram percursos mais demorados. Para cada viagem, coloque a espera no eixo horizontal e o percurso no vertical. A ficha 001 ocupa o ponto $(5{,}5;\ 20)$.
+
+Por que usamos o percurso sem a espera no segundo eixo? O tempo total já inclui a espera. Se colocássemos espera e total nos eixos, uma parcela da relação viria da própria fórmula de soma. Essa outra representação serviria para uma pergunta diferente.
+
+### Laboratório 9 — Identifique a viagem antes de interpretar a nuvem
+
+```{.webr}
+ficha <- c("001","003","005","006","008","009")
+espera <- c(5.5, 10, 5, 20, 15, 0)
+percurso <- c(20, 30, 30, 100, 35, 30)
+plot(espera, percurso, pch = 19, col = "#14695E",
+     xlim = c(-2, 23), ylim = c(10, 115),
+     xlab = "Espera (min)", ylab = "Percurso (min)",
+     main = "Espera e percurso em seis viagens")
+text(espera, percurso, labels = ficha, pos = 3, cex = 0.8)
+ficha[which.max(percurso)]
+```
+
+`plot(x, y)` associa o primeiro elemento de `x` ao primeiro de `y`, o segundo ao segundo e assim por diante. Classificar cada vetor independentemente pode criar uma tendência que não existe. Relembre o que aconteceu no Capítulo 12 ao ordenar apenas uma coluna.
+
+### Laboratório 10 — Uma figura, duas rotas
+
+```{.webr}
+espera <- c(5.5, 10, 5, 20, 15, 0)
+percurso <- c(20, 30, 30, 100, 35, 30)
+rota <- c("Norte", "Norte", "Sul", "Norte", "Sul", "Norte")
+cores <- c(Norte = "#14695E", Sul = "#AC501F")
+simbolos <- c(Norte = 16, Sul = 17)
+plot(espera, percurso, pch = simbolos[rota], col = cores[rota],
+     xlab = "Espera (min)", ylab = "Percurso (min)",
+     main = "Espera e percurso por rota", cex = 1.3)
+legend("topleft", legend = names(cores), pch = simbolos,
+       col = cores, bty = "n")
+unname(simbolos[rota])
+```
+
+![A ficha 006 está em 20 minutos de espera e 100 de percurso. As outras cinco viagens têm percursos entre 20 e 35 minutos.](figuras/cap13/dispersao.png)
+
+O vetor nomeado `simbolos` funciona como uma tabela de consulta. Cada ocorrência de Norte recebe um círculo e cada ocorrência de Sul recebe um triângulo. Mesmo em uma cópia impressa em tons de cinza, a forma permite distinguir as rotas.
+
+Cubra o ponto 006 com o dedo. O restante da nuvem sugere a mesma relação? Há uma viagem com espera de zero e percurso de 30 minutos e outra com espera de dez e o mesmo percurso. Com apenas seis observações e um ponto tão afastado, uma afirmação sobre como a espera afeta o percurso exigiria muito mais informação.
+
+## Linhas — ligar dois pontos também comunica uma hipótese
+
+Uma ficha é um identificador. A distância entre 003 e 005 não informa quantos dias se passaram. Ligar as viagens na ordem do código sugeriria uma continuidade que o código não representa.
+
+Agora considere um diário de operação com uma contagem por data. Do dia 1 ao dia 7 foram registradas as contagens 12, 18, 14, uma ausência, 21, 19 e 16. O formulário do dia 4 não chegou. Você desenharia uma linha descendo até zero?
+
+### Laboratório 11 — Um dia sem registro
+
+```{.webr}
+dia <- as.Date("2027-04-01") + 0:6
+n <- c(12, 18, 14, NA, 21, 19, 16)
+o <- order(dia)
+plot(dia[o], n[o], type = "o", pch = 16,
+     col = "#14695E", lwd = 2, ylim = c(0, 25),
+     xaxt = "n", xlab = "Data", ylab = "Viagens",
+     main = "Contagem diária de viagens")
+axis(1, at = dia, labels = format(dia, "%d/%m"), cex.axis = 0.8)
+which(is.na(n))
+```
+
+`type = "p"` desenha pontos, `type = "l"` desenha linhas e `type = "o"` sobrepõe os pontos à linha. O argumento `xaxt = "n"` impede a criação automática do eixo horizontal. Em seguida, `axis(1, ...)` desenha o eixo inferior com as datas escolhidas. Os pares são ligados na ordem fornecida. Ordene a data e aplique a mesma permutação à contagem.
+
+### Simulação — três decisões para o dia 4
+
+Observe apenas o trecho entre os dias 3 e 5. Qual versão permite identificar a lacuna? Qual dá a impressão de aumento contínuo? Qual afirma que não houve viagens naquele dia?
+
+```{=html}
+<div class="p13" id="linha13">
+<label>Tratamento do dia 4 <select><option>Preservar NA</option><option>Retirar a linha</option><option>Substituir por zero</option></select></label>
+<img src="figuras/cap13/l1.png" alt="Linha interrompida no dia 4">
+<div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+ const e=document.querySelector('#linha13'),s=e.querySelector('select'),im=e.querySelector('img');
+ const textos=['A linha é interrompida. Conhecemos seis contagens. A média dos dias observados é 100/6 ≈ 16,67.',
+ 'A linha liga 14 a 21 através da lacuna. A média observada continua 100/6, mas o segmento sugere uma trajetória não medida.',
+ 'A linha desce até zero e sobe para 21. A média passa a 100/7 ≈ 14,29. O formulário ausente não justifica essa troca.'];
+ function draw(){const j=s.selectedIndex;im.src='figuras/cap13/l'+(j+1)+'.png';im.alt=e.querySelector('.res').textContent=textos[j]}
+ s.onchange=draw;draw()
+})();
+</script>
+```
+
+Em um arquivo real, um dia pode faltar por inteiro. Nesse caso, não haverá sequer um `NA` para interromper a linha. Construa o calendário esperado e consulte as datas antes de desenhar.
+
+### Laboratório 12 — Recupere a lacuna sem inventar a contagem
+
+```{.webr}
+recebido <- data.frame(
+  data = as.Date("2027-04-01") + c(0, 1, 2, 4, 5, 6),
+  viagens = c(12, 18, 14, 21, 19, 16)
+)
+calendario <- seq(as.Date("2027-04-01"), as.Date("2027-04-07"),
+                  by = "day")
+stopifnot(!anyDuplicated(recebido$data))
+pos <- match(calendario, recebido$data)
+contagem <- recebido$viagens[pos]
+data.frame(calendario, contagem)
+plot(calendario, contagem, type = "o", pch = 16, lwd = 2,
+     xlab = "Data", ylab = "Viagens", ylim = c(0, 25))
+c(dias = length(contagem), observados = sum(!is.na(contagem)),
+  soma_observada = sum(contagem, na.rm = TRUE))
+```
+
+O calendário foi construído com as datas previstas pela equipe. Usar apenas a menor e a maior data do arquivo não detectaria uma ausência no primeiro ou no último dia da semana. A soma de 100 viagens descreve os seis dias informados. O total semanal permanece desconhecido.
+
+## Como o R monta uma figura
+
+Ao trabalhar com os gráficos tradicionais do R, imagine que um primeiro comando abre a área de desenho e define as coordenadas. As chamadas seguintes podem acrescentar informação à figura ativa. Se você executar um novo `plot`, iniciará outra figura. Para recuperar a anterior com todos os detalhes, execute a sequência desde o início.
+
+| Recurso | Finalidade | Experimento |
+|:---|:---|:---|
+| `main`, `xlab`, `ylab` | Identificar a pergunta e as unidades | Troque minutos por horas e atualize os valores |
+| `xlim`, `ylim` | Definir a janela visível | Confira se todos os pontos permanecem visíveis |
+| `pch`, `cex` | Controlar símbolo e tamanho | Compare 16, 17 e 1 para `pch` |
+| `col`, `border` | Definir cores e bordas | Confira a leitura sem depender das cores |
+| `lty`, `lwd` | Alterar traçado e espessura | Compare linhas contínuas e tracejadas |
+| `las` | Orientar rótulos dos eixos | Teste `las = 1` |
+| `points`, `lines`, `text` | Adicionar marcas e anotações | Destaque uma ficha com seu código |
+| `abline`, `legend` | Inserir referências e legenda | Explique o significado de cada referência |
+
+### No RStudio — construa o gráfico em camadas
+
+Execute uma linha de cada vez, mantendo a figura visível. O primeiro comando reserva os eixos sem desenhar pontos. Antes do último comando, indique qual ficha receberá um rótulo.
+
+```r
+plot(v$espera, v$percurso, type = "n", xlim = c(-2, 23),
+     ylim = c(10, 115), xlab = "Espera (min)",
+     ylab = "Percurso (min)", main = "Espera e tempo em percurso")
+abline(h = median(v$percurso), lty = 2, col = "gray45")
+points(v$espera, v$percurso, pch = 19, col = "#14695E")
+legend("topleft", legend = "Mediana do percurso",
+       lty = 2, col = "gray45", bty = "n")
+i <- which.max(v$percurso)
+text(v$espera[i], v$percurso[i], labels = v$ficha[i], pos = 3)
+```
+
+A linha horizontal está em 30 minutos. Ela serve de referência para a distribuição dos percursos. Não é uma reta ajustada aos pares de valores. Altere `median` para `mean` e corrija a legenda. Qual observação mais contribui para o afastamento entre as duas linhas?
+
+## Duas figuras na mesma página
+
+`par` consulta ou modifica parâmetros gráficos do dispositivo ativo, isto é, da janela ou do arquivo que recebe o desenho. A configuração `mfrow = c(1, 2)` divide a área em uma linha e duas colunas. Ela permanece em vigor até que seja alterada ou o dispositivo seja fechado.
+
+No RStudio, amplie o painel de gráficos e execute a função abaixo. Ela guarda a configuração anterior e pede que o R a restaure ao sair da função, inclusive em caso de erro. Use `on.exit` dentro de uma função.
+
+```r
+comparar_turnos <- function(dados) {
+  anterior <- par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
+  on.exit(par(anterior), add = TRUE)
+  limites <- seq(0, 90, by = 15)
+  for (g in c("manha", "tarde")) {
+    x <- dados$minutos[dados$turno == g]
+    hist(x, breaks = limites, right = TRUE, include.lowest = TRUE,
+         xlim = c(0, 90), ylim = c(0, 12), col = "#14695E",
+         border = "white", main = if (g == "manha") "Manhã" else "Tarde",
+         xlab = "Minutos", ylab = "Viagens", las = 1)
+  }
+}
+comparar_turnos(a)
+```
+
+As duas figuras usam os mesmos limites de classe e a mesma escala vertical. Se cada turno definisse seus próprios cortes, uma barra na mesma posição poderia reunir intervalos diferentes. Se aparecer uma mensagem sobre margens grandes demais, amplie a área de desenho ou reduza as margens em `mar`, na ordem inferior, esquerda, superior e direita.
+
+## Da tela para o arquivo
+
+Um script reproduz a figura. Para entregar a imagem, precisamos indicar o destino do desenho. O formato PNG guarda uma grade de pixels. O PDF permite ampliar linhas, símbolos e textos vetoriais sem depender de uma resolução fixa desses elementos.
+
+A sequência é abrir o dispositivo, desenhar e fechar o dispositivo. Execute o bloco inteiro no RStudio após definir `comparar_turnos`. Os arquivos de mesmo nome na pasta de resultados serão substituídos.
+
+```r
+dir.create("resultados", showWarnings = FALSE)
+salvar_turnos <- function(dados, arquivo, formato) {
+  if (formato == "png") {
+    png(arquivo, width = 1800, height = 900, res = 180)
+  } else if (formato == "pdf") {
+    pdf(arquivo, width = 10, height = 5)
+  } else {
+    stop("Escolha png ou pdf.")
+  }
+  on.exit(dev.off(), add = TRUE)
+  comparar_turnos(dados)
+}
+salvar_turnos(a, "resultados/turnos.png", "png")
+salvar_turnos(a, "resultados/turnos.pdf", "pdf")
+file.info(c("resultados/turnos.png", "resultados/turnos.pdf"))$size
+```
+
+No PNG, 1.800 pixels divididos por 180 pixels por polegada correspondem a dez polegadas. O PDF recebe as dimensões diretamente em polegadas. `dev.off()` conclui a gravação do dispositivo aberto pela função. Abra os arquivos exportados e leia os rótulos no tamanho em que o relatório será entregue. A existência de um arquivo com tamanho positivo não garante que o título esteja completo ou que a legenda esteja legível.
+
+## Exercícios interativos de fixação
+
+Um programa gráfico tem decisões que podemos testar por meio dos valores calculados. Os exercícios abaixo verificam essas decisões. O corretor experimenta novas entradas e compara os resultados. A qualidade visual e a interpretação serão avaliadas na oficina.
+
+Substitua `NULL` pelo corpo da função e mantenha a chamada de exemplo. Considere vetores sem nomes, de comprimentos compatíveis, com valores finitos, salvo quando o enunciado admitir ausências. Preveja a saída antes de executar. Se necessário, use **Show Hint** e depois **Next Hint**.
+
+### Exercício 1 — Alturas em ordem fixa
+
+Receba um vetor de texto com rotas Norte ou Sul e devolva um vetor sem nomes com as duas contagens, Norte primeiro. Inclua zero quando faltar uma rota.
+
+```{.webr}
+#| exercise: cap13-ex1
+barras <- function(rota) {
+  NULL
+}
+barras(c("Sul","Sul","Norte"))
+```
+
+::: {.hint exercise="cap13-ex1"}
+**Dica 1.** Conte os valores verdadeiros de cada comparação.
+:::
+
+::: {.hint exercise="cap13-ex1"}
+**Dica 2.** Para usar table, fixe os níveis do fator antes da contagem.
+:::
+
+```{.webr}
+#| exercise: cap13-ex1
+#| check: true
+avaliar <- function() {
+  nome <- "barras"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(rota) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("Sul","Sul","Norte"))),
+    quote(f("Sul")),
+    quote(f(c("Norte","Norte"))))
+  alvos <- list(c(1,2), c(0,1), c(2,0))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Devolva duas alturas e preserve a posição de uma rota ausente.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 2 — De contagem a percentual
+
+Converta um vetor de contagens não negativas em percentuais. A soma é positiva. Não arredonde.
+
+```{.webr}
+#| exercise: cap13-ex2
+percentuais <- function(n) {
+  NULL
+}
+percentuais(c(1,3))
+```
+
+::: {.hint exercise="cap13-ex2"}
+**Dica 1.** A soma das alturas deve ser 100.
+:::
+
+::: {.hint exercise="cap13-ex2"}
+**Dica 2.** Use uma única soma como denominador.
+:::
+
+```{.webr}
+#| exercise: cap13-ex2
+#| check: true
+avaliar <- function() {
+  nome <- "percentuais"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(n) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(1,3))),
+    quote(f(c(0,2,2))),
+    quote(f(3)))
+  alvos <- list(c(25,75), c(0,50,50), 100)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Verifique se a escala termina em 100 e não em 1.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 3 — O valor na fronteira
+
+Para durações de 0 a 90 inclusive, devolva as três frequências sem nomes dos intervalos [0,30], (30,60] e (60,90].
+
+```{.webr}
+#| exercise: cap13-ex3
+classes <- function(x) {
+  NULL
+}
+classes(c(0,30,31,60,90))
+```
+
+::: {.hint exercise="cap13-ex3"}
+**Dica 1.** O tempo 30 pertence à primeira classe.
+:::
+
+::: {.hint exercise="cap13-ex3"}
+**Dica 2.** Use somas de condições ou graphics::hist com plot = FALSE.
+:::
+
+```{.webr}
+#| exercise: cap13-ex3
+#| check: true
+avaliar <- function() {
+  nome <- "classes"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(0,30,31,60,90))),
+    quote(f(30)),
+    quote(f(c(60,61))))
+  alvos <- list(c(2,2,1), c(1,0,0), c(0,1,1))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Confira em que classes entraram 30 e 60.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 4 — Área e densidade
+
+Receba contagens n com soma positiva e os limites crescentes lim das classes. Devolva uma altura de densidade por classe.
+
+```{.webr}
+#| exercise: cap13-ex4
+alturas <- function(n, lim) {
+  NULL
+}
+alturas(c(2,2),c(0,10,30))
+```
+
+::: {.hint exercise="cap13-ex4"}
+**Dica 1.** Calcule as larguras a partir de limites consecutivos.
+:::
+
+::: {.hint exercise="cap13-ex4"}
+**Dica 2.** Divida as frequências relativas por diff(lim).
+:::
+
+```{.webr}
+#| exercise: cap13-ex4
+#| check: true
+avaliar <- function() {
+  nome <- "alturas"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(n, lim) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(2,2),c(0,10,30))),
+    quote(f(c(1,0,3),c(0,1,3,6))),
+    quote(f(5,c(2,4))))
+  alvos <- list(c(0.05,0.025), c(0.25,0,0.25), 0.5)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("A soma dos produtos entre alturas e larguras deve ser um.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 5 — Limites da caixa
+
+Receba as duas dobradiças escalares a e b, em ordem crescente. Devolva os limites auxiliares inferior e superior sem nomes, usando o fator 1,5.
+
+```{.webr}
+#| exercise: cap13-ex5
+limites <- function(a, b) {
+  NULL
+}
+limites(26,41)
+```
+
+::: {.hint exercise="cap13-ex5"}
+**Dica 1.** Calcule primeiro a amplitude da caixa.
+:::
+
+::: {.hint exercise="cap13-ex5"}
+**Dica 2.** Subtraia 1,5 amplitude de a e acrescente a mesma quantidade a b.
+:::
+
+```{.webr}
+#| exercise: cap13-ex5
+#| check: true
+avaliar <- function() {
+  nome <- "limites"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(a, b) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(26,41)),
+    quote(f(10,10)),
+    quote(f(2,6)))
+  alvos <- list(c(3.5,63.5), c(10,10), c(-4,12))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Os limites auxiliares não são os próprios extremos da caixa.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 6 — Pares observados
+
+Devolva as posições que têm ambas as coordenadas finitas. Os vetores x e y podem conter NA, NaN e infinitos.
+
+```{.webr}
+#| exercise: cap13-ex6
+pares <- function(x, y) {
+  NULL
+}
+pares(c(1,NA,3),c(NA,2,5))
+```
+
+::: {.hint exercise="cap13-ex6"}
+**Dica 1.** Um ponto exige dois valores utilizáveis na mesma posição.
+:::
+
+::: {.hint exercise="cap13-ex6"}
+**Dica 2.** Combine is.finite para os dois vetores antes de usar which.
+:::
+
+```{.webr}
+#| exercise: cap13-ex6
+#| check: true
+avaliar <- function() {
+  nome <- "pares"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, y) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(1,NA,3),c(NA,2,5))),
+    quote(f(c(Inf,0),c(4,NaN))),
+    quote(f(c(0,5),c(0,2))))
+  alvos <- list(3L, integer(0), 1:2)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Verifique as duas coordenadas em cada posição.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 7 — Preservar os pares no tempo
+
+Receba dias numéricos distintos e suas contagens n, que podem incluir NA. Devolva as contagens em ordem cronológica, preservando as ausências.
+
+```{.webr}
+#| exercise: cap13-ex7
+cronologia <- function(dia, n) {
+  NULL
+}
+cronologia(c(3,1,2),c(9,12,NA))
+```
+
+::: {.hint exercise="cap13-ex7"}
+**Dica 1.** Não ordene as contagens por magnitude.
+:::
+
+::: {.hint exercise="cap13-ex7"}
+**Dica 2.** Use order no vetor de dias e aplique as posições a n.
+:::
+
+```{.webr}
+#| exercise: cap13-ex7
+#| check: true
+avaliar <- function() {
+  nome <- "cronologia"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(dia, n) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(3,1,2),c(9,12,NA))),
+    quote(f(c(2,1),c(5,1))),
+    quote(f(4,0)))
+  alvos <- list(c(12,NA,9), c(1,5), 0)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Ordene os dias e mantenha cada contagem vinculada ao seu dia.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 8 — O diário incompleto
+
+Receba um vetor não vazio de contagens com possíveis NA. Devolva um vetor nomeado com observados, ausentes e total. O total soma os dias conhecidos e deve ser NA se nenhum dia foi observado.
+
+```{.webr}
+#| exercise: cap13-ex8
+diario_resumo <- function(n) {
+  NULL
+}
+diario_resumo(c(0,NA,12,4))
+```
+
+::: {.hint exercise="cap13-ex8"}
+**Dica 1.** Zero é uma contagem observada.
+:::
+
+::: {.hint exercise="cap13-ex8"}
+**Dica 2.** Trate o caso em que todos os valores faltam antes de somar.
+:::
+
+```{.webr}
+#| exercise: cap13-ex8
+#| check: true
+avaliar <- function() {
+  nome <- "diario_resumo"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(n) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(0,NA,12,4))),
+    quote(f(c(NA,NA))),
+    quote(f(0)))
+  alvos <- list(c(observados=3,ausentes=1,total=16), c(observados=0,ausentes=2,total=NA_real_), c(observados=1,ausentes=0,total=0))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Separe os dias com zero dos dias sem informação e confira os nomes.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+## Oficina no RStudio — uma pergunta por figura
+
+Abra um script novo e execute a leitura dos três arquivos. Para cada figura, registre em comentário a pergunta, o significado de uma marca e uma conta que permita conferir o desenho. Escolha dois gráficos para mostrar a um colega sem revelar os comandos usados.
+
+### Alturas e áreas
+
+1. Refaça o gráfico da abertura com as barras horizontais. Identifique a unidade no eixo correto. Use `horiz = TRUE` e reveja se deve controlar `xlim` ou `ylim`.
+2. Desenhe as barras de tempo acumulado de espera e percurso empilhadas por rota. Confira a altura total de cada barra com a soma das durações da rota.
+3. Converta as alturas do item anterior em percentuais dentro de cada rota. Retome o desafio do Capítulo 12 e explique por que o percentual de espera não é a média dos percentuais individuais.
+4. Reproduza o histograma com classes de 15 minutos. Liste as frequências para os dois fechamentos. Quais valores mudaram de classe?
+
+### Distribuições e pares
+
+5. Crie uma tabela com as colunas limite inferior, limite superior, frequência, largura, densidade e área para os cortes 0, 20, 30, 60 e 90. Confira se a soma das áreas é 1.
+6. Faça os boxplots dos dois turnos. Compare a terceira linha de `boxplot(minutos ~ turno, data = a, plot = FALSE)$stats` com as medianas calculadas por grupo.
+7. Em uma cópia da amostra, altere 90 para 150 minutos. Antes de executar, preveja o efeito sobre a média e a mediana da tarde. Redesenhe o gráfico sem cortar o novo valor.
+8. Acrescente ao diagrama de dispersão as etiquetas das fichas. Encontre dois pontos com o mesmo percurso e esperas diferentes. Explique por que ordenar separadamente as coordenadas compromete a interpretação.
+
+### Sequência, comunicação e arquivos
+
+9. Inverta apenas a ordem das três primeiras linhas do diário, mantendo as colunas unidas. Trace a série sem ordenar e depois corrija-a. Identifique onde a linha voltou no tempo.
+10. Desenhe o diário completo e uma versão sem a linha do dia 4. Compare os segmentos entre os dias 3 e 5 e escreva uma legenda que explicite a ausência.
+11. Use `?par` e `?legend` para escolher um parâmetro que ainda não explorou. Faça duas versões da figura, mudando somente esse parâmetro. Registre o efeito sobre a leitura.
+12. Exporte uma figura em PNG e PDF. Peça a um colega que identifique a pergunta, as unidades e o tamanho da amostra sem consultar o script. Revise o que ele não conseguir identificar.
+
+## Desafio integrador — parecer sobre quatro figuras
+
+A equipe recebeu uma minuta de relatório com quatro afirmações. Cada uma nasceu de uma leitura apressada dos dados. Prepare uma devolutiva que permita localizar e corrigir o problema.
+
+> **A.** Uma viagem pela rota Norte demora, em média, o dobro de uma viagem pela rota Sul.
+>
+> **B.** No histograma com limites 0, 20, 30, 60 e 90, a classe de maior altura contém o maior número de viagens.
+>
+> **C.** O tempo de 90 minutos foi destacado no diagrama de caixa e deve ser removido antes da análise.
+>
+> **D.** No quarto dia de abril, a operação ficou paralisada.
+
+Para cada afirmação, escolha a tabela adequada. Escreva uma previsão e uma conta de conferência antes de programar. Construa uma figura que permita a outra pessoa avaliar a frase. Redija uma conclusão de até três linhas, incluindo o que permanece desconhecido. Uma conclusão pode depender de uma consulta à equipe que realizou a coleta.
+
+### Entrega e defesa individual
+
+Entregue um script `parecer-graficos.R`, um PDF com as quatro figuras e respectivas conclusões e um PNG da figura que considere mais difícil de interpretar. O script deve recriar os gráficos a partir dos três arquivos fornecidos. No PDF, identifique o conjunto usado em cada painel. Verifique se os dados da segunda coleta permaneceram separados das seis viagens iniciais.
+
+Na defesa, o professor poderá solicitar uma das seguintes modificações.
+
+- Troque a altura das barras de média para total acumulado. Atualize o eixo e a conclusão.
+- Altere o fechamento das classes e localize as observações que trocaram de intervalo.
+- Mostre onde ficaria o tempo de 90 minutos se a escala vertical terminasse em 60. Explique por que a decisão seria inadequada.
+- Suponha que a equipe confirmou que houve zero viagens no dia 4. Atualize a série e indique o que passou a ser conhecido sobre o total semanal.
+
+::: {.callout-tip collapse="true"}
+## Roteiro de conferência
+
+Abra o PDF sem olhar para o código. Aponte uma barra, um intervalo, um ponto e uma lacuna. Diga o que cada marca representa e encontre os registros correspondentes na tabela. Se não conseguir, reveja a transformação que antecedeu o desenho.
+:::
+
+## O que levar para o próximo capítulo
+
+A ficha 006 nos acompanhou desde a preparação dos dados. Ela pesa uma unidade na contagem da rota Norte, contribui com 120 minutos para o total e ocupa a posição $(20;100)$ no diagrama de dispersão. O registro é o mesmo. A pergunta determina qual dessas informações o desenho comunica.
+
+Antes de encerrar, explique a um colega por que a área de uma barra de histograma pode importar mais que sua altura, por que um bigode não precisa alcançar o maior valor e por que uma linha interrompida pode ser a representação mais fiel de uma série.
+
+No Capítulo 14, vamos reconstruir algumas dessas figuras com `ggplot2`. Ao comparar as duas formas de programar, confira primeiro as contagens, os pares e os limites de classe. Se duas figuras aparentemente equivalentes contarem histórias diferentes, investigue os dados que alimentaram cada uma.
+
+## Para consultar e aprofundar
+
+No console, consulte `?barplot`, `?hist`, `?boxplot.stats`, `?plot.default`, `?par`, `?png` e `?pdf`. Localize na ajuda de `hist` o argumento `include.lowest` e escreva um exemplo com apenas três valores que mostre seu efeito. Para aprofundar a programação gráfica, consulte Paul Murrell, *R Graphics*, indicado na bibliografia complementar da disciplina.

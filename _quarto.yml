@@ -5,6 +5,9 @@ project:
     - fonts/
     - dados/cap11/
     - dados/cap12/
+    - dados/cap13/
+    - figuras/cap13/
+    - figuras/cap14/
 
 book:
   title: "Introdução à Programação em R"
@@ -37,6 +40,10 @@ book:
       chapters:
         - 11-importacao.qmd
         - 12-manipulacao.qmd
+    - part: "Parte V — Visualização de dados"
+      chapters:
+        - 13-graficos-base.qmd
+        - 14-ggplot2.qmd
     - referencias.qmd
   sidebar:
     style: docked

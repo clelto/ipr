@@ -41,9 +41,11 @@ A versão digital oferece laboratórios de código R executável no navegador. E
 - [Capítulo 10 — Introdução à simulação computacional](10-simulacao.qmd). Como construir, reproduzir e verificar um experimento aleatório.
 - [Capítulo 11 — Importação, exportação e preparação de dados](11-importacao.qmd). Como conferir planilhas e arquivos de texto e manter um registro das decisões.
 - [Capítulo 12 — Manipulação e transformação de dados](12-manipulacao.qmd). Como combinar viagens, conferir chaves e comparar grupos.
+- [Capítulo 13 — Visualização de dados com R base](13-graficos-base.qmd). Como escolher, construir e conferir gráficos.
+- [Capítulo 14 — Visualização de dados com ggplot2](14-ggplot2.qmd). Como construir gráficos em camadas e conferir as estatísticas representadas.
 
 ::: {.callout-note}
 ## Edição em desenvolvimento
 
-Esta edição reúne os elementos iniciais, as Partes I, II, III e IV completas. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
+Esta edição reúne os elementos iniciais, as Partes I, II, III, IV e V completas. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
 :::

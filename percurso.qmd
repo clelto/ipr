@@ -40,8 +40,8 @@ O capítulo 16 será complementar à integração computacional e poderá ser de
 
 ## Parte V — Visualização de dados
 
-13. Visualização de dados com R base.
-14. Visualização de dados com ggplot2.
+13. [Visualização de dados com R base](13-graficos-base.qmd).
+14. [Visualização de dados com ggplot2](14-ggplot2.qmd).
 
 ## Parte VI — Integração e autonomia computacional
 
