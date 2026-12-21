@@ -1,0 +1,967 @@
+# Importação, exportação e preparação de dados {#sec-importacao}
+
+## Qual dos dois tempos você usaria?
+
+A ficha 005 chegou duas vezes. Na primeira linha que a menciona, o percurso durou 35 minutos. Na segunda, 55. Um colega sugeriu ficar com o primeiro registro. Outra colega propôs calcular a média e anotar 45 minutos. Antes de abrir o R, escreva no caderno o que você precisaria saber para aceitar uma dessas soluções.
+
+No capítulo anterior, a equipe sorteava fichas de uma urna. Agora ela recebeu um arquivo e precisa decidir o que entrará na urna. Se uma ficha aparecer duas vezes, terá mais chances de ser sorteada? E se a repetição for uma correção enviada pelo responsável pela coleta?
+
+A tarefa desta vez é preparar uma tabela com **uma linha por viagem identificada e conferida**. Os registros são fictícios. O problema que representam é comum em trabalhos de Estatística. Uma tabela pode abrir sem qualquer mensagem de erro e ainda assim representar incorretamente as observações.
+
+### Lápis e papel — quantas viagens?
+
+Leia o trecho como ele aparece em um editor de texto. O cabeçalho informa os nomes dos campos. As seis linhas seguintes são registros.
+
+```text
+ficha;data;turno;minutos
+001;03/04/2027; Manhã ;25,5
+003;04/04/2027;manha;40
+004;04/04/2027;Tarde;-
+005;05/04/2027;MANHA;35
+003;04/04/2027;manha;40
+005;05/04/2027;MANHA;55
+```
+
+1. Circule os caracteres que separam os campos. Sublinhe o caractere que separa a parte inteira da parte decimal.
+2. Quantas linhas de dados, quantas fichas diferentes e quantos textos diferentes para o turno da manhã você encontrou?
+3. Identifique duas linhas que poderia comparar caractere por caractere e duas que exigiriam voltar à fonte.
+4. Se o primeiro campo fosse lido como número, o que aconteceria com `001`?
+
+::: {.callout-tip collapse="true"}
+## Confira o trecho
+
+São seis linhas, quatro fichas e três grafias para o turno da manhã. A ficha 003 se repete integralmente. A ficha 005 tem duas durações. A conversão numérica de 001 produz 1. O código original tinha três posições, informação que não está guardada no número.
+:::
+
+## O que você deverá conseguir fazer
+
+Ao final deste capítulo, procure demonstrar que consegue
+
+- localizar um arquivo em um projeto e verificar sua estrutura antes da leitura completa,
+- escolher a função de importação e justificar o separador, a marca decimal e os tipos das colunas,
+- preservar identificadores, reconhecer ausências e investigar conversões que falharam,
+- padronizar textos e datas conforme regras explícitas,
+- distinguir cópia integral de conflito entre registros,
+- exportar a tabela preparada, reabri-la e conferir se os dados foram preservados.
+
+## Antes do código, um acordo sobre os dados
+
+Uma **observação** é a unidade sobre a qual registramos informações. Aqui, uma viagem. Um **registro** é a representação dessa observação em uma linha do arquivo. A diferença importa porque uma mesma observação pode ter sido registrada mais de uma vez. Uma **variável** descreve uma característica da observação. Um **campo** é o espaço destinado a um valor em determinado registro.
+
+A equipe informou que cada viagem recebe um único código, sem reaproveitamento. Com isso, `ficha` deveria identificar uma viagem de maneira única. Chamamos esse identificador de **chave**. Se o código identificasse o passageiro e ele pudesse viajar em vários dias, a repetição teria outro significado.
+
+O pequeno dicionário abaixo registra as regras desta coleta. O limite de 120 minutos é uma decisão do estudo. Em outra investigação, uma viagem mais longa poderia ser perfeitamente legítima.
+
+| Campo | Tipo desejado | Regra de conferência |
+|:---|:---|:---|
+| `ficha` | Texto | Três algarismos, inclusive zeros à esquerda |
+| `data` | Data | Dia, mês e ano com quatro algarismos, no formato DD/MM/AAAA |
+| `turno` | Texto | Manhã ou tarde, considerando as grafias documentadas |
+| `minutos` | Numérico | Duração finita, maior que zero e de até 120 minutos |
+
+No campo de duração, um espaço vazio após retirar os espaços das extremidades, um traço isolado e `N/D` indicam ausência. O número zero está registrado, mas viola a regra. Uma sequência como `quarenta` indica um problema de conversão. As três situações pedem providências diferentes.
+
+Para este lote, a equipe confirmou que as cópias integrais são retransmissões. Conservará a primeira ocorrência de cada linha idêntica e registrará as demais. Se, depois disso, houver versões diferentes de uma ficha, **todas as versões ficarão pendentes de verificação**. Nenhum tempo será inventado para preencher uma lacuna.
+
+## Os arquivos da oficina
+
+Use o arquivo [viagens.csv](dados/cap11/viagens.csv), o [viagens.txt](dados/cap11/viagens.txt) e a planilha [viagens.xlsx](dados/cap11/viagens.xlsx). Os três representam os mesmos 12 registros. São formatos alternativos para a prática. Empilhá-los triplicaria o lote.
+
+No RStudio, abra o projeto do livro ou crie um projeto com a pasta `dados/cap11` e coloque os arquivos nela. Salve seu trabalho em `capitulo-11.R`. Preserve os originais e use uma pasta separada para os resultados.
+
+```r
+getwd()
+pasta <- file.path("dados", "cap11")
+list.files(pasta)
+arquivo <- file.path(pasta, "viagens.csv")
+file.exists(arquivo)
+readLines(arquivo, n = 4, encoding = "UTF-8")
+```
+
+Se `file.exists` devolver `FALSE`, compare as pastas indicadas por `getwd()` e `list.files()` com o caminho que escreveu. Procure uma extensão duplicada, como `viagens.csv.csv`. Não prossiga enquanto o R não localizar a entrada correta.
+
+**Como estudar no navegador.** Os 12 laboratórios a seguir são independentes. Cada editor traz os valores que utiliza. Quando uma função recebe `text =`, o R lê o conteúdo fornecido no próprio código. No laboratório de exportação, o arquivo temporário pertence à sessão do R. Para trabalhar com os três arquivos reais e guardar o resultado no seu computador, use o RStudio.
+
+## Quando uma tabela vira uma coluna
+
+CSV é uma convenção para representar tabelas em texto. É comum encontrar arquivos com extensão `.csv` separados por vírgula ou por ponto e vírgula. Um arquivo `.txt` também pode conter uma tabela. Precisamos descobrir como o produtor escreveu os campos.
+
+### Laboratório 1 — O primeiro diagnóstico
+
+Preveja o número de colunas. Desta vez, a duração é inteira para que possamos observar apenas o efeito do separador.
+
+```{.webr}
+texto <- "ficha;minutos\n003;40\n006;120"
+a <- read.csv(text = texto)
+b <- read.csv2(text = texto, colClasses = "character")
+names(a)
+names(b)
+c(ncol(a), ncol(b))
+```
+
+A primeira leitura encontrou uma coluna. A segunda encontrou duas. Mesmo sem uma mensagem de erro, a primeira não atende ao dicionário. Inspecionar a dimensão esperada é uma verificação barata que evita muitas horas de análise equivocada.
+
+| Função | Separador usual | Decimal padrão |
+|:---|:---|:---|
+| `read.csv()` | vírgula | ponto |
+| `read.csv2()` | ponto e vírgula | vírgula |
+| `read.delim()` | tabulação | ponto |
+| `read.delim2()` | tabulação | vírgula |
+
+Essas funções usam `read.table()` com diferentes valores padrão. `sep` indica onde termina um campo. `dec` informa como interpretar a parte decimal de um número. `header = TRUE` indica que a primeira linha contém nomes. A escolha de `dec` só afeta a interpretação numérica, nunca o conteúdo de uma coluna que decidimos manter como texto.
+
+### Simulação — onde termina cada campo?
+
+Mude uma opção por vez. Procure uma configuração que produza quatro campos, preserve o código e reconheça a duração como número.
+
+```{=html}
+<style>
+.c11{margin:1.2em 0;padding:1em;background:#eff5f1;border:1px solid #a6bdb7;border-radius:8px;color:#1c403c;font-size:clamp(16px,1.6vw,19px);overflow-wrap:anywhere}
+.c11 label{display:inline-block;margin:.35em .6em .35em 0}
+.c11 select,.c11 button{font:inherit;padding:.3em .45em;background:#fffef9;border:1px solid #48756e;border-radius:5px;color:#174941;max-width:100%}
+.c11 .out{background:#fffdf8;border-left:4px solid #b17527;margin:.6em 0 0;padding:.7em}
+.c11 .cells{display:flex;gap:.35em;flex-wrap:wrap;margin:.6em 0}
+.c11 .cells span{flex:1 1 80px;background:white;border:1px solid #9db5af;padding:.45em;text-align:center}
+.c11 .cells .warn{background:#ffebc6;border-color:#9a6014}
+</style>
+<div class="c11" id="sep11">
+<code>001;03/04/2027;Manhã;25,5</code><br>
+<label>Separador <select><option>,</option><option>;</option></select></label>
+<label>Decimal <select><option>.</option><option>,</option></select></label>
+<label>Ficha <select><option>Número</option><option>Texto</option></select></label>
+<div class="cells"></div><div class="out" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.querySelector('#sep11'),s=e.querySelectorAll('select');
+function show(){
+ const a=e.querySelector('code').textContent.split(s[0].value),box=e.querySelector('.cells');box.replaceChildren();
+ if(a.length===4&&!s[2].selectedIndex)a[0]='1';
+ for(const v of a){let x=document.createElement('span');x.textContent=v;box.append(x)}
+ e.querySelector('.out').textContent=a.length!==4?'Dois campos. A vírgula cortou a duração.':'Quatro campos. '+(s[1].selectedIndex?'Duração numérica de 25,5 minutos. ':'Duração ainda em texto. ')+(s[2].selectedIndex?'Código 001 preservado.':'Zeros iniciais perdidos.');
+}
+s.forEach(x=>x.onchange=show);show();
+})();
+</script>
+```
+
+O painel ilustra a divisão desta linha sem aspas. Um leitor de CSV também precisa interpretar aspas e outros detalhes. Por exemplo, em `"Terminal; setor A";25` o primeiro ponto e vírgula faz parte do nome. Separar cegamente todos os caracteres `;` dividiria o nome. Para importar o arquivo, use uma função de leitura.
+
+### Laboratório 2 — O custo de perder um zero
+
+```{.webr}
+texto <- "ficha;minutos\n001;25,5\n009;30"
+auto <- read.csv2(text = texto)
+fixo <- read.csv2(text = texto,
+                  colClasses = c("character", "numeric"))
+str(auto)
+str(fixo)
+fixo$ficha
+```
+
+O R pode interpretar uma coluna composta apenas de algarismos como numérica. Se os códigos `1` e `001` existirem na mesma base e identificarem pessoas diferentes, essa conversão fará os dois parecerem iguais. A melhor ocasião para proteger uma chave é a leitura. Repor zeros depois exige conhecer uma regra externa confiável.
+
+### Laboratório 3 — Duas decisões sobre ausências
+
+```{.webr}
+texto <- "ficha;minutos\n001;25,5\n004;-\n010;N/D"
+bruto <- read.csv2(text = texto, colClasses = "character",
+                   na.strings = character(0))
+direto <- read.csv2(text = texto, na.strings = c("-", "N/D"),
+                    colClasses = c("character", "numeric"))
+bruto
+direto
+is.na(direto$minutos)
+```
+
+Na leitura direta, os dois marcadores passam a `NA`. Isso facilita o cálculo, mas já não sabemos qual marcador estava em cada linha apenas olhando para `direto`. Na oficina, leremos primeiro todos os campos como texto. Assim poderemos localizar o registro original quando precisarmos explicar uma alteração.
+
+## Três portas de entrada para o mesmo lote
+
+### CSV e texto tabulado no RStudio
+
+Abra o CSV em um editor de texto. Compare-o com o TXT. Entre dois campos do segundo arquivo há uma tabulação. No código, escrevemos esse caractere como `"\t"`.
+
+```r
+pasta <- file.path("dados", "cap11")
+ler_texto <- function(nome, separador) {
+  read.table(file.path(pasta, nome), header = TRUE,
+             sep = separador, dec = ",", quote = "\"",
+             colClasses = "character", na.strings = character(0),
+             comment.char = "", fileEncoding = "UTF-8",
+             stringsAsFactors = FALSE)
+}
+bruto <- ler_texto("viagens.csv", ";")
+tabulado <- ler_texto("viagens.txt", "\t")
+identical(bruto, tabulado)
+dim(bruto)
+names(bruto)
+head(bruto, 3)
+tail(bruto, 2)
+str(bruto)
+```
+
+A comparação deve devolver `TRUE`. A tabela tem 12 linhas e quatro colunas de texto. Observe se a palavra “Manhã” aparece legível. A codificação informa como os bytes representam caracteres. Diante de acentos estranhos, confirme a codificação usada na origem antes de substituir letras. Os dois arquivos deste exercício foram gravados em UTF-8.
+
+### Planilha Excel no RStudio
+
+Um arquivo de planilha pode conter várias abas, títulos antes da tabela, notas de rodapé e células com tipos diferentes. A pasta de trabalho desta atividade possui as abas `Leia_me` e `Viagens`. Abra a primeira e identifique qual é a unidade de observação.
+
+Se ainda precisar do pacote `readxl`, execute `install.packages("readxl")` uma vez no console do computador. O operador `::` permite indicar o pacote de uma função sem anexá-lo à sessão.
+
+```r
+planilha <- file.path(pasta, "viagens.xlsx")
+readxl::excel_sheets(planilha)
+excel <- readxl::read_excel(planilha, sheet = "Viagens",
+                            col_types = "text", trim_ws = FALSE)
+excel <- as.data.frame(excel)
+identical(bruto, excel)
+```
+
+Nesta planilha didática, as células da aba de dados foram gravadas como texto para comparar as três leituras. Em uma planilha comum, uma célula pode armazenar o número 1 e exibir 001 por formatação. Pedir texto na importação não garante a recuperação desse formato visual. Datas de planilhas também podem estar armazenadas como números com formatação de calendário. Examine os tipos originais antes de aplicar a conversão usada nesta oficina.
+
+### Laboratório 4 — A forma da tabela
+
+Uma colega garante que recebeu as quatro colunas. Outra informa que o programa não encontra `minutos`. Elas podem ter razão ao mesmo tempo?
+
+```{.webr}
+texto <- "ficha;data;turno;tempo\n001;03/04/2027;Manhã;25,5"
+d <- read.csv2(text = texto, colClasses = "character")
+esperado <- c("ficha", "data", "turno", "minutos")
+dim(d)
+setdiff(esperado, names(d))
+setdiff(names(d), esperado)
+identical(names(d), esperado)
+```
+
+`setdiff(a, b)` mostra os elementos de `a` que não aparecem em `b`. Faltou `minutos` e apareceu `tempo`. Antes de alterar o nome, confirme se `tempo` representa a duração em minutos ou um horário de chegada. `identical` também verifica a ordem, que importa quando definimos os tipos pela posição.
+
+## Uma preparação que deixa pistas
+
+Crie uma cópia para trabalhar e acrescente um número de registro. A coluna `origem` identificará a posição entre as linhas de dados importadas, sem contar o cabeçalho. Se a tabela for reordenada, esse número continuará apontando para o registro de entrada.
+
+```r
+dados <- bruto
+dados$origem <- seq_len(nrow(bruto))
+```
+
+Ao longo das próximas seções, faça uma tabela no caderno com quatro colunas. Registre o valor recebido, a regra aplicada, o valor produzido e a razão da mudança. Comece com o turno da ficha 001.
+
+### Laboratório 5 — Espaços, acentos e categorias
+
+```{.webr}
+x <- c(" Manhã ", "MANHA", "manha", "Tarde", "Noite", NA)
+z <- tolower(trimws(x))
+z[z %in% c("manhã", "manha")] <- "manha"
+data.frame(original = x, tratado = z)
+z %in% c("manha", "tarde")
+```
+
+`trimws` retira espaços das extremidades. `tolower` converte letras para minúsculas. Nenhuma dessas operações decide se duas palavras são sinônimas. Essa decisão veio do dicionário. O operador `%in%` pergunta, para cada elemento, se ele pertence ao conjunto informado. “Noite” continua visível para conferência.
+
+Uma solução tentadora seria classificar tudo o que não é manhã como tarde. Teste essa ideia com “Noite”. O programa produziria uma categoria autorizada para uma informação que ninguém confirmou.
+
+### Laboratório 6 — Um NA que não veio da fonte
+
+Qual é a diferença entre um campo em branco e a palavra “erro”? Observe em que etapa cada um deixa de ter valor numérico.
+
+```{.webr}
+x <- c("25,5", "-", "N/D", " ", "erro", "0", "120", "121")
+z <- trimws(x)
+ausente <- is.na(z) | z %in% c("", "-", "N/D")
+z[ausente] <- NA_character_
+valor <- as.numeric(sub(",", ".", z, fixed = TRUE))
+falha <- !ausente & is.na(valor)
+valido <- is.finite(valor) & valor > 0 & valor <= 120
+data.frame(x, ausente, valor, falha, valido)
+which(falha)
+```
+
+A mensagem de aviso sobre conversão é esperada. Somente a quinta posição recebeu `NA` por causa do texto inesperado. `which` devolve as posições verdadeiras. Zero e 121 foram convertidos com sucesso, mas estão fora do intervalo. Um programa que conferisse apenas `is.na` deixaria ambos passar.
+
+A substituição da vírgula funciona aqui porque os tempos usam apenas uma marca decimal e não há separador de milhar. Diante de `1.234,50`, descubra primeiro a convenção do arquivo. Alterar todos os pontos e vírgulas indiscriminadamente pode mudar a escala dos valores.
+
+### Laboratório 7 — O dia que mudou de mês
+
+```{.webr}
+x <- c("03/04/2027", "31/02/2027", "07/04/2027")
+dia <- as.Date(x, format = "%d/%m/%Y")
+dia
+as.Date(x[1], format = "%m/%d/%Y")
+format(dia, "%d/%m/%Y")
+which(is.na(dia))
+```
+
+O primeiro texto é 3 de abril na convenção declarada e 4 de março na outra. As duas leituras podem gerar datas válidas. Apenas a documentação permite decidir. Já o dia 31 de fevereiro não existe. `as.Date` produz objetos de classe `Date` e `format` volta a produzir texto.
+
+### Simulação — uma data válida pode estar errada?
+
+```{=html}
+<div class="c11" id="data11">
+<label>Texto recebido <select><option>03/04/2027</option><option>13/04/2027</option><option>31/02/2027</option></select></label>
+<label>Ordem <select><option>dia/mês/ano</option><option>mês/dia/ano</option></select></label>
+<div class="out" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.querySelector('#data11'),s=e.querySelectorAll('select');
+function draw(){
+ const i=s[0].selectedIndex,j=s[1].selectedIndex;
+ const ans=[['2027-04-03 · 3 de abril','2027-03-04 · 4 de março'],['2027-04-13 · 13 de abril','NA · mês 13'],['NA · fevereiro não tem 31 dias','NA · mês 31']];
+ e.querySelector('.out').textContent=ans[i][j]+(j===1?' · Ordem diferente da indicada no dicionário.':' · Ordem do dicionário.');
+}
+s.forEach(x=>x.onchange=draw);draw();
+})();
+</script>
+```
+
+Para exigir exatamente dois algarismos no dia e no mês, compare o texto recebido com o que volta de `format` após a conversão. Esse teste também impede que um trecho extra ao final da data passe despercebido.
+
+## O que se repetiu?
+
+### Laboratório 8 — Linhas iguais ou chaves iguais?
+
+```{.webr}
+d <- data.frame(ficha = c("003", "005", "003", "005"),
+                minutos = c(40, 35, 40, 55))
+data.frame(d, copia = duplicated(d),
+           chave_repetida = duplicated(d$ficha))
+d[!duplicated(d), ]
+d[!duplicated(d$ficha), ]
+```
+
+`duplicated(d)` compara todas as colunas e marca cada repetição após a primeira. `duplicated(d$ficha)` considera somente a chave. A última seleção faz desaparecer o registro de 55 minutos. Se invertermos as linhas, desaparecerá o de 35. A ordem do arquivo estaria decidindo o que a equipe considera verdadeiro.
+
+**Cuidado com a coluna de origem.** Se acrescentarmos a cada linha um número diferente e chamarmos `duplicated` sobre a tabela inteira, nenhuma das linhas será idêntica. Compare os campos originais antes de incorporar identificadores técnicos.
+
+### Laboratório 9 — Localize o grupo inteiro
+
+```{.webr}
+id <- c("001", "003", "005", "005", "006")
+depois <- duplicated(id)
+antes <- duplicated(id, fromLast = TRUE)
+conflito <- depois | antes
+data.frame(id, depois, antes, conflito)
+which(conflito)
+```
+
+Um percurso identifica a segunda ocorrência da ficha 005. O percurso inverso identifica a primeira. A união das duas marca as posições 3 e 4. A interpretação como conflito pressupõe que já removemos cópias integrais e que a chave deve ser única.
+
+### Simulação — uma escolha que muda a média
+
+Compare as políticas no subconjunto das fichas 003 e 005. Inverta a ordem e observe as linhas conservadas. A média exibida usa somente as linhas mantidas em cada cenário.
+
+```{=html}
+<div class="c11" id="dup11">
+<label>Política <select><option>Manter tudo</option><option>Primeira por ficha</option><option>Remover cópias</option><option>Separar conflitos após cópias</option></select></label>
+<button type="button">Inverter ordem</button>
+<div class="cells"></div><div class="out" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.querySelector('#dup11'),s=e.querySelector('select'),r=[[3,'003',40],[5,'005',35],[6,'003',40],[7,'005',55]];
+function draw(){
+ const p=s.selectedIndex,box=e.querySelector('.cells');box.replaceChildren();
+ const unique=r.filter((v,i)=>r.findIndex(w=>w[1]===v[1]&&w[2]===v[2])===i);
+ const keep=[r,r.filter((v,i)=>r.findIndex(w=>w[1]===v[1])===i),unique,unique.filter(v=>unique.filter(w=>v[1]===w[1]).length===1)][p];
+ for(const v of r){let t=document.createElement('span');t.textContent='Linha '+v[0]+' · '+v[1]+' · '+v[2]+' min · '+(keep.includes(v)?'mantida':'separada');if(!keep.includes(v))t.className='warn';box.append(t)}
+ e.querySelector('.out').textContent=keep.length+' de 4 na conta. Média em minutos = '+(keep.reduce((n,x)=>n+x[2],0)/keep.length).toFixed(2).replace('.',',')+'.';
+}
+e.querySelector('button').onclick=()=>{r.reverse();draw()};s.onchange=draw;draw();
+})();
+</script>
+```
+
+Na política “Primeira por ficha”, a média passa de 37,5 para 47,5 minutos quando invertemos a ordem. Separar o conflito deixa apenas a viagem 003. A média de 40 descreve essa única observação. Não sabemos ainda quanto durou a viagem 005.
+
+## Doze registros, dez fichas e quatro viagens conferidas
+
+### Laboratório 10 — Uma decisão por registro
+
+Reúna as verificações. Antes de executar, copie os números de 1 a 12 e anote uma decisão para cada linha. Quando houver mais de um problema, o procedimento abaixo informa um motivo principal. O arquivo original continua disponível para investigar os demais.
+
+```{.webr}
+linhas <- c(
+  "ficha;data;turno;minutos",
+  "001;03/04/2027; Manhã ;25,5",
+  "002;03/04/2027;TARDE;0",
+  "003;04/04/2027;manha;40",
+  "004;04/04/2027;Tarde;-",
+  "005;05/04/2027;MANHA;35",
+  "003;04/04/2027;manha;40",
+  "005;05/04/2027;MANHA;55",
+  "006;06/04/2027;tarde;120",
+  "007;06/04/2027;Manhã;121",
+  "008;31/02/2027;Tarde;50",
+  "009;07/04/2027;TARDE;30",
+  "010;07/04/2027;Manhã;N/D"
+)
+bruto <- read.csv2(text = paste(linhas, collapse = "\n"),
+                   colClasses = "character",
+                   na.strings = character(0))
+preparar <- function(bruto) {
+  campos <- c("ficha", "data", "turno", "minutos")
+  stopifnot(identical(names(bruto), campos))
+  n <- nrow(bruto)
+  copia <- duplicated(bruto)
+  id <- bruto$ficha
+  conflito <- rep(FALSE, n)
+  chave <- id[!copia]
+  conflito[!copia] <- duplicated(chave) |
+    duplicated(chave, fromLast = TRUE)
+
+  turno <- tolower(trimws(bruto$turno))
+  turno[turno %in% c("manha", "manhã")] <- "manha"
+  dia <- as.Date(bruto$data, format = "%d/%m/%Y")
+  data_ruim <- is.na(dia) |
+    format(dia, "%d/%m/%Y") != bruto$data
+  z <- trimws(bruto$minutos)
+  ausente <- is.na(z) | z %in% c("", "-", "N/D")
+  z[ausente] <- NA_character_
+  m <- as.numeric(sub(",", ".", z, fixed = TRUE))
+
+  motivo <- rep("apta", n)
+  motivo[copia] <- "copia"
+  motivo[conflito] <- "conflito"
+  motivo[motivo == "apta" & !grepl("^[0-9]{3}$", id)] <- "chave"
+  motivo[motivo == "apta" & data_ruim] <- "data"
+  motivo[motivo == "apta" &
+           !turno %in% c("manha", "tarde")] <- "turno"
+  motivo[motivo == "apta" & ausente] <- "ausencia"
+  motivo[motivo == "apta" & is.na(m)] <- "conversao"
+  fora <- !is.finite(m) | m <= 0 | m > 120
+  motivo[motivo == "apta" & fora] <- "faixa"
+  data.frame(origem = seq_len(n), ficha = id, data = dia,
+             turno = turno, minutos = m, motivo = motivo)
+}
+auditoria <- preparar(bruto)
+auditoria
+table(auditoria$motivo)
+```
+
+Leia a função em três passagens. Na primeira, acompanhe a retirada de cópias e a identificação dos conflitos. Na segunda, localize as conversões de texto, data e duração. Na terceira, observe a condição `motivo == "apta"`. Ela impede que uma verificação posterior substitua um motivo já registrado.
+
+| Posição original | Ficha | Decisão | Justificativa |
+|:---|:---|:---|:---|
+| 1, 3, 8 e 11 | 001, 003, 006 e 009 | Apta | Passaram pelas verificações |
+| 6 | 003 | Cópia | Repete os quatro campos da posição 3 |
+| 5 e 7 | 005 | Conflito | Duas durações para a mesma viagem |
+| 4 e 12 | 004 e 010 | Ausência | A duração não foi informada |
+| 2 e 9 | 002 e 007 | Fora da faixa | Zero e 121 minutos |
+| 10 | 008 | Data inválida | 31 de fevereiro |
+
+A soma das quantidades deve devolver 12. Há oito **registros** fora da tabela preparada. Seria incorreto dizer que oito **viagens** foram excluídas. Há dez códigos distintos e quatro viagens aptas. Uma das linhas separadas é cópia de uma viagem que entrou na análise.
+
+### Laboratório 11 — O denominador também precisa de nome
+
+```{.webr}
+id <- c("001","002","003","004","005","003",
+        "005","006","007","008","009","010")
+minutos <- c(25.5, 0, 40, NA, 35, 40,
+             55, 120, 121, 50, 30, NA)
+apta <- c(1, 3, 8, 11)
+c(registros = length(id), fichas = length(unique(id)),
+  media_ingenua = mean(minutos, na.rm = TRUE),
+  media_conferida = mean(minutos[apta]))
+```
+
+A primeira média usa dez números. Coincidentemente, esse também é o número de fichas distintas. Identifique quais números foram contados duas vezes ou pertencem à mesma ficha. O argumento `na.rm = TRUE` exclui ausências do cálculo, mas não conhece o protocolo da pesquisa.
+
+Para conferir a segunda média, some 25,5, 40, 120 e 30. O total de 215,5 minutos dividido por quatro resulta em **53,875 minutos**. Esse valor descreve as quatro viagens aptas. Se as viagens com medições problemáticas forem sistematicamente mais longas, a média das aptas poderá diferir da média de todas as viagens. Guarde a contagem de pendências junto do resultado.
+
+Em um script reutilizável, selecione pelo motivo. As posições do laboratório serviram para reproduzir a conta do caderno. Uma nova ordenação tornaria esses números de linha inadequados.
+
+```r
+auditoria <- preparar(bruto)
+campos <- c("ficha", "data", "turno", "minutos")
+limpa <- auditoria[auditoria$motivo == "apta", campos]
+pendentes <- auditoria[auditoria$motivo != "apta", ]
+stopifnot(nrow(limpa) + nrow(pendentes) == nrow(bruto),
+          !anyDuplicated(limpa$ficha))
+```
+
+## A exportação termina quando conseguimos ler de volta
+
+Imagine que você enviou a tabela a outra equipe. Ela abriu o CSV e encontrou a ficha 1 em vez de 001. Onde ocorreu a perda? Primeiro abra o CSV em um editor de texto. Se estiver escrito `"001"`, os zeros chegaram ao arquivo. A conversão aconteceu durante a leitura seguinte.
+
+### Laboratório 12 — Escrever, fechar e reabrir
+
+```{.webr}
+d <- data.frame(ficha = c("001", "006"),
+                data = as.Date(c("2027-04-03", "2027-04-06")),
+                turno = c("manha", "tarde"),
+                minutos = c(25.5, 120))
+destino <- tempfile(fileext = ".csv")
+write.csv2(d, destino, row.names = FALSE, na = "")
+readLines(destino)
+volta <- read.csv2(destino,
+                   colClasses = c("character", "character",
+                                  "character", "numeric"))
+volta$data <- as.Date(volta$data, format = "%Y-%m-%d")
+unlink(destino)
+identical(d, volta)
+```
+
+`tempfile` fornece um caminho temporário. `unlink` remove somente o arquivo temporário recém-criado neste exemplo. A opção `row.names = FALSE` evita exportar os nomes das linhas como uma coluna adicional. A data agora segue a convenção ano-mês-dia. A equipe que receber o arquivo precisa conhecer esse detalhe.
+
+O CSV transporta valores em texto. Se a próxima etapa também ocorrer em R, podemos conservar classes, nomes e outros atributos com `saveRDS` e restaurar o objeto com `readRDS`. Experimente as duas formas no RStudio.
+
+```r
+dir.create("resultados", showWarnings = FALSE)
+saida <- file.path("resultados", "viagens_conferidas.csv")
+write.csv2(limpa, saida, row.names = FALSE, na = "",
+           fileEncoding = "UTF-8")
+saveRDS(limpa, "resultados/viagens_conferidas.rds")
+write.csv2(auditoria, "resultados/auditoria.csv",
+           row.names = FALSE, na = "", fileEncoding = "UTF-8")
+
+retorno <- read.csv2(saida, fileEncoding = "UTF-8",
+                     colClasses = c("character", "character",
+                                    "character", "numeric"))
+retorno$data <- as.Date(retorno$data, format = "%Y-%m-%d")
+copia_r <- readRDS("resultados/viagens_conferidas.rds")
+stopifnot(identical(limpa, copia_r))
+comparar <- limpa
+row.names(comparar) <- NULL
+stopifnot(identical(comparar, retorno))
+```
+
+Ao selecionar as posições 1, 3, 8 e 11, os nomes de linha originais podem acompanhar a seleção. Ao reabrir o CSV, o R cria novos nomes de linha. Por isso redefinimos os nomes apenas na cópia usada para a comparação. A coluna `ficha` continua intacta. Em medições com muitas casas decimais, investigue diferenças de precisão com `all.equal` e explicite a tolerância adotada.
+
+::: {.callout-warning}
+## A próxima execução
+
+Os comandos de escrita substituem arquivos de mesmo nome. Reserve a pasta `resultados` para produtos que possam ser reconstruídos. Se precisar guardar versões anteriores, escolha um novo destino. Preserve a entrada original e a relação entre cada posição de origem e a decisão registrada.
+:::
+
+## Exercícios interativos de fixação
+
+Comece com uma previsão para a chamada de exemplo. Substitua `NULL` pelo corpo da função e mantenha a assinatura apresentada. As entradas são vetores sem nomes, salvo indicação de tabela. O corretor usa outros casos de teste. Se precisar, consulte **Show Hint** e depois **Next Hint**. Anote qual mudança faria a solução falhar.
+
+### Exercício 1 — Campos ausentes
+
+Receba os nomes encontrados e os exigidos, ambos de texto. Devolva os nomes exigidos que faltam na ordem do dicionário. Não há repetições.
+
+```{.webr}
+#| exercise: cap11-ex1
+faltam <- function(lidos, exigidos) {
+  NULL
+}
+faltam(c("id","dia"),c("id","data"))
+```
+
+::: {.hint exercise="cap11-ex1"}
+**Dica 1.** Quais nomes você precisa procurar?
+:::
+
+::: {.hint exercise="cap11-ex1"}
+**Dica 2.** Em setdiff, a ordem dos dois argumentos importa.
+:::
+
+```{.webr}
+#| exercise: cap11-ex1
+#| check: true
+avaliar <- function() {
+  nome <- "faltam"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(lidos, exigidos) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("id","dia"),c("id","data"))),
+    quote(f("x","x")),
+    quote(f("x",c("b","a"))))
+  alvos <- list("data", character(0), c("b","a"))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Comece pelo conjunto dos nomes exigidos.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 2 — Uma chave com três posições
+
+Para cada código de texto, indique se tem exatamente três algarismos de 0 a 9. Ausências devem resultar em FALSE.
+
+```{.webr}
+#| exercise: cap11-ex2
+chave_ok <- function(x) {
+  NULL
+}
+chave_ok(c("001","12","abc",NA))
+```
+
+::: {.hint exercise="cap11-ex2"}
+**Dica 1.** Os símbolos ^ e $ delimitam o início e o fim de um texto em uma expressão regular.
+:::
+
+::: {.hint exercise="cap11-ex2"}
+**Dica 2.** Use grepl com o padrão "^[0-9]{3}$".
+:::
+
+```{.webr}
+#| exercise: cap11-ex2
+#| check: true
+avaliar <- function() {
+  nome <- "chave_ok"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("001","12","abc",NA))),
+    quote(f("000")),
+    quote(f(c(" 01","3.4","0142"))))
+  alvos <- list(c(TRUE,FALSE,FALSE,FALSE), TRUE, rep(FALSE,3))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Confira os caracteres e o comprimento, inclusive quando falta o código.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 3 — Marcadores de ausência
+
+Marque com TRUE os textos vazios, o traço, N/D e NA. Retire espaços externos antes de testar. Zero permanece informado.
+
+```{.webr}
+#| exercise: cap11-ex3
+ausente <- function(x) {
+  NULL
+}
+ausente(c(" - ","0","N/D",NA))
+```
+
+::: {.hint exercise="cap11-ex3"}
+**Dica 1.** Trate NA e os textos convencionados.
+:::
+
+::: {.hint exercise="cap11-ex3"}
+**Dica 2.** Combine is.na com uma consulta por pertinência.
+:::
+
+```{.webr}
+#| exercise: cap11-ex3
+#| check: true
+avaliar <- function() {
+  nome <- "ausente"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(" - ","0","N/D",NA))),
+    quote(f(c(" ","25,5"))),
+    quote(f("NA")))
+  alvos <- list(c(TRUE,FALSE,TRUE,TRUE), c(TRUE,FALSE), FALSE)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Inclua os marcadores escritos e remova espaços das extremidades.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 4 — Durações decimais
+
+Converta textos numéricos com vírgula decimal em números, preservando NA. Não há milhares nem outros marcadores.
+
+```{.webr}
+#| exercise: cap11-ex4
+duracao <- function(x) {
+  NULL
+}
+duracao(c("25,5","30"))
+```
+
+::: {.hint exercise="cap11-ex4"}
+**Dica 1.** Substitua a vírgula por ponto.
+:::
+
+::: {.hint exercise="cap11-ex4"}
+**Dica 2.** Converta o texto alterado com as.numeric.
+:::
+
+```{.webr}
+#| exercise: cap11-ex4
+#| check: true
+avaliar <- function() {
+  nome <- "duracao"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("25,5","30"))),
+    quote(f(c(NA,"0,25"))),
+    quote(f("120")))
+  alvos <- list(c(25.5,30), c(NA,0.25), 120)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("A saída deve ser numérica, mesmo quando o texto parece um número.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 5 — Datas no calendário
+
+Converta os textos DD/MM/AAAA para um vetor de classe Date. Aceite NA e produza NA para datas impossíveis.
+
+```{.webr}
+#| exercise: cap11-ex5
+calendario <- function(x) {
+  NULL
+}
+calendario(c("03/04/2027","31/02/2027"))
+```
+
+::: {.hint exercise="cap11-ex5"}
+**Dica 1.** Use o dia antes do mês.
+:::
+
+::: {.hint exercise="cap11-ex5"}
+**Dica 2.** Em as.Date, indique explicitamente o formato %d/%m/%Y.
+:::
+
+```{.webr}
+#| exercise: cap11-ex5
+#| check: true
+avaliar <- function() {
+  nome <- "calendario"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("03/04/2027","31/02/2027"))),
+    quote(f("29/02/2024")),
+    quote(f(NA_character_)))
+  alvos <- list(as.Date(c("2027-04-03",NA)), as.Date("2024-02-29"), as.Date(NA_character_,format="%Y-%m-%d"))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Revise a ordem do dia e do mês e a classe do resultado.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 6 — As duas pontas da repetição
+
+Devolva TRUE em todas as posições de chaves repetidas. Não há ausências.
+
+```{.webr}
+#| exercise: cap11-ex6
+repetida <- function(id) {
+  NULL
+}
+repetida(c("a","b","a"))
+```
+
+::: {.hint exercise="cap11-ex6"}
+**Dica 1.** Percorra o vetor em ambos os sentidos.
+:::
+
+::: {.hint exercise="cap11-ex6"}
+**Dica 2.** Una os indicadores de duplicated com e sem fromLast.
+:::
+
+```{.webr}
+#| exercise: cap11-ex6
+#| check: true
+avaliar <- function() {
+  nome <- "repetida"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(id) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("a","b","a"))),
+    quote(f("z")),
+    quote(f(rep("q",3))))
+  alvos <- list(c(TRUE,FALSE,TRUE), FALSE, rep(TRUE,3))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Marque também a primeira ocorrência de cada grupo repetido.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 7 — O intervalo de coleta
+
+Receba valores numéricos e marque apenas as durações finitas do intervalo (0, 120]. NA deve produzir FALSE.
+
+```{.webr}
+#| exercise: cap11-ex7
+faixa <- function(x) {
+  NULL
+}
+faixa(c(0,120,121,NA))
+```
+
+::: {.hint exercise="cap11-ex7"}
+**Dica 1.** O extremo superior está incluído.
+:::
+
+::: {.hint exercise="cap11-ex7"}
+**Dica 2.** Combine is.finite e duas comparações.
+:::
+
+```{.webr}
+#| exercise: cap11-ex7
+#| check: true
+avaliar <- function() {
+  nome <- "faixa"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(0,120,121,NA))),
+    quote(f(c(Inf,-1,0.5))),
+    quote(f(NaN)))
+  alvos <- list(c(FALSE,TRUE,FALSE,FALSE), c(FALSE,FALSE,TRUE), FALSE)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Confira a inclusão de 120 e as ausências.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 8 — Conferir o lote
+
+Receba os motivos de auditoria como texto sem ausências. Devolva um vetor nomeado com aptas e separadas, nessa ordem. Cada registro conta uma vez.
+
+```{.webr}
+#| exercise: cap11-ex8
+balanco <- function(motivo) {
+  NULL
+}
+balanco(c("apta","copia","faixa"))
+```
+
+::: {.hint exercise="cap11-ex8"}
+**Dica 1.** Compare cada motivo com a palavra apta.
+:::
+
+::: {.hint exercise="cap11-ex8"}
+**Dica 2.** Use sum sobre condições lógicas e dê nomes dentro de c.
+:::
+
+```{.webr}
+#| exercise: cap11-ex8
+#| check: true
+avaliar <- function() {
+  nome <- "balanco"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(motivo) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("apta","copia","faixa"))),
+    quote(f("apta")),
+    quote(f(c("data","turno"))))
+  alvos <- list(c(aptas=1,separadas=2), c(aptas=1,separadas=0), c(aptas=0,separadas=2))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Devolva as duas contagens com os nomes solicitados.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+## Oficina no RStudio — entregue evidências da leitura
+
+Use o CSV original como ponto de partida. Digite a função `preparar` do laboratório 10 em seu script e rode os comandos na ordem em que aparecem no capítulo. Para cada modificação, altere uma cópia em memória e volte aos dados originais antes do item seguinte.
+
+### Inspecionar antes de transformar
+
+1. Liste os arquivos da pasta e leia o cabeçalho dos dois arquivos de texto. Descreva o separador que encontrou em cada um.
+2. Leia o CSV sem especificar as classes. Use `str` para investigar o que ocorreu com `ficha` e `minutos`. Explique por que as duas colunas receberam tratamentos diferentes.
+3. Importe o TXT com `read.delim2` e proteja os códigos e os marcadores de ausência. Compare com `bruto`.
+4. Leia a primeira aba da planilha e a aba `Viagens`. Escreva uma condição que impeça a análise caso os nomes não coincidam com o dicionário.
+
+### Investigar inconsistências
+
+5. Conte as grafias de turno antes e depois da padronização. Substitua um turno válido por `"Noite"`. O que a função registra?
+6. Na posição 1, substitua `"25,5"` por `"vinte"`. Depois experimente `"-"`. Compare os motivos e a mensagem do R.
+7. Troque a data da ficha 008 por `"28/02/2027"`. Quantas viagens passam a ser aptas? Calcule a nova média.
+8. Adicione `origem` a uma cópia de `bruto`. Conte as repetições integrais antes e depois. Explique a diferença.
+
+### Conferir a saída
+
+9. Inverta a ordem de `bruto` e repita a preparação. Compare o conjunto de fichas aptas e a média. O que muda na coluna `origem`?
+10. Substitua o tempo de 55 por 35 na ficha 005. Sem executar, preveja quantas cópias e quantos conflitos haverá. Confira a média.
+11. Grave a tabela preparada com e sem `row.names = FALSE` em dois arquivos de teste. Compare as primeiras linhas com `readLines`. Por que uma coluna adicional pode passar despercebida na reimportação?
+12. Consulte `?read.table`, `?duplicated` e `?as.Date`. Escolha um argumento que ainda não usou, faça uma previsão e mostre o resultado em um exemplo de no máximo cinco linhas.
+
+## Desafio integrador — a equipe enviou uma retificação
+
+A equipe confirmou que o valor de 55 minutos na posição 7 é uma retransmissão digitada incorretamente. O valor correto para essa posição é 35. Confirmou também que a data na posição 10 é 28 de fevereiro de 2027. Nenhuma outra alteração foi autorizada.
+
+Prepare um script que possa ser executado por um colega em uma sessão limpa. Mantenha o CSV intacto. Confira a chave e o valor anterior antes de fazer cada troca. Se os registros já não corresponderem ao comunicado, interrompa o procedimento. Essa precaução evita aplicar uma correção na viagem errada se o arquivo for reordenado.
+
+1. Guarde uma tabela de alterações com a posição, a ficha, o campo, o valor anterior e o novo valor.
+2. Gere uma auditoria antes e outra depois das correções. Explique por que uma retificação pode aumentar o número de cópias.
+3. Produza uma tabela com uma linha por viagem apta e outra com os registros separados e seus motivos. Confira se juntas explicam todas as linhas recebidas.
+4. Exporte a tabela apta como CSV e RDS. Reabra os dois arquivos e verifique códigos, datas, valores e número de linhas.
+5. Redija um parecer de até oito linhas. Compare os denominadores e as médias antes e depois. Diga a quais viagens sua conclusão se aplica.
+
+::: {.callout-tip collapse="true"}
+## Uma pista para conferir sem consultar o gabarito
+
+Depois da retificação, confira as quatro linhas que pertencem às fichas 003 e 005. Para cada uma dessas fichas, deve restar exatamente uma linha apta e uma cópia. A retificação não cria uma nova viagem. Ela permite decidir sobre registros que antes estavam pendentes.
+:::
+
+## Antes de encerrar o capítulo
+
+Feche o arquivo e responda a um colega.
+
+- Se a tabela tem o número esperado de colunas, que erros ainda podem estar escondidos?
+- Qual é a diferença entre reconhecer uma ausência e provocar uma ausência durante a conversão?
+- Que informação você precisa para decidir se duas linhas com a mesma chave representam uma duplicidade?
+- Como demonstrar que o arquivo exportado contém os mesmos códigos da tabela preparada?
+
+Volte à primeira pergunta. Com as informações iniciais, não havia base para escolher 35, escolher 55 ou registrar 45. A autorização para corrigir o registro veio da equipe que conhecia a coleta. O programa permitiu aplicar a decisão, registrar sua origem e conferir o efeito sobre a análise.
+
+No próximo capítulo, investigaremos uma nova pergunta. Quanto tempo duraram, em média, as viagens da manhã e da tarde? Para respondê-la, vamos selecionar registros, criar variáveis e resumir os dados por grupo. Guarde o arquivo RDS preparado na oficina e identifique se ele corresponde ao lote original ou ao retificado.
+
+## Para consultar e aprofundar
+
+No RStudio, procure `?read.table` para comparar as funções de leitura, `?write.table` para examinar a gravação e `?readRDS` para revisar a preservação de objetos. No pacote de planilhas, consulte `help("read_excel", package = "readxl")`. Para aprofundar importação, textos, datas e organização dos dados, consulte @wickham2023.

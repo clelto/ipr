@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.43">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Introdução à Programação em R – 12&nbsp; Manipulação e transformação de dados</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./referencias.html" rel="next">
+<link href="./11-importacao.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./11-importacao.html">Parte IV — Manipulação de dados</a></li><li class="breadcrumb-item"><a href="./12-manipulacao.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Manipulação e transformação de dados</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introdução à Programação em R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Apresentação</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prefacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./disciplina.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sobre a disciplina</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./como-estudar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Como estudar por este livro</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./autonomia-ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aprender a programar na era da inteligência artificial</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./percurso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Percurso de aprendizagem</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte I — Introdução ao ambiente R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-ambiente-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Conhecendo a linguagem R e o RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-primeiros-passos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Primeiros passos em R</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte II — Fundamentos da linguagem R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-vetores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Tipos de dados e vetores</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-matrizes-arrays.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Matrizes e arrays</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-estruturas-dados.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Listas, fatores e data frames</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte III — Lógica e programação em R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-condicionais.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Pensamento computacional, algoritmos e estruturas condicionais</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-repeticoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Estruturas de repetição</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-funcoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Desenvolvimento de funções</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-vetorizacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Programação vetorizada e programação funcional</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-simulacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introdução à simulação computacional</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte IV — Manipulação de dados</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-importacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Importação, exportação e preparação de dados</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-manipulacao.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Manipulação e transformação de dados</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referências</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Índice</h2>
+   
+  <ul>
+  <li><a href="#o-que-aconteceu-com-a-sétima-viagem" id="toc-o-que-aconteceu-com-a-sétima-viagem" class="nav-link active" data-scroll-target="#o-que-aconteceu-com-a-sétima-viagem"><span class="header-section-number">12.1</span> O que aconteceu com a sétima viagem?</a>
+  <ul class="collapse">
+  <li><a href="#lápis-e-papel-uma-linha-representa-o-quê" id="toc-lápis-e-papel-uma-linha-representa-o-quê" class="nav-link" data-scroll-target="#lápis-e-papel-uma-linha-representa-o-quê"><span class="header-section-number">12.1.1</span> Lápis e papel — uma linha representa o quê?</a></li>
+  </ul></li>
+  <li><a href="#objetivos-de-aprendizagem" id="toc-objetivos-de-aprendizagem" class="nav-link" data-scroll-target="#objetivos-de-aprendizagem"><span class="header-section-number">12.2</span> Objetivos de aprendizagem</a></li>
+  <li><a href="#um-roteiro-para-investigar-tabelas" id="toc-um-roteiro-para-investigar-tabelas" class="nav-link" data-scroll-target="#um-roteiro-para-investigar-tabelas"><span class="header-section-number">12.3</span> Um roteiro para investigar tabelas</a>
+  <ul class="collapse">
+  <li><a href="#arquivos-e-ambientes-de-trabalho" id="toc-arquivos-e-ambientes-de-trabalho" class="nav-link" data-scroll-target="#arquivos-e-ambientes-de-trabalho"><span class="header-section-number">12.3.1</span> Arquivos e ambientes de trabalho</a></li>
+  </ul></li>
+  <li><a href="#trabalhar-com-linhas-e-colunas-em-r-base" id="toc-trabalhar-com-linhas-e-colunas-em-r-base" class="nav-link" data-scroll-target="#trabalhar-com-linhas-e-colunas-em-r-base"><span class="header-section-number">12.4</span> Trabalhar com linhas e colunas em R base</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-1-a-vírgula-que-separa-duas-decisões" id="toc-laboratório-1-a-vírgula-que-separa-duas-decisões" class="nav-link" data-scroll-target="#laboratório-1-a-vírgula-que-separa-duas-decisões"><span class="header-section-number">12.4.1</span> Laboratório 1 — A vírgula que separa duas decisões</a></li>
+  <li><a href="#laboratório-2-a-condição-é-uma-pergunta-feita-a-cada-linha" id="toc-laboratório-2-a-condição-é-uma-pergunta-feita-a-cada-linha" class="nav-link" data-scroll-target="#laboratório-2-a-condição-é-uma-pergunta-feita-a-cada-linha"><span class="header-section-number">12.4.2</span> Laboratório 2 — A condição é uma pergunta feita a cada linha</a></li>
+  <li><a href="#simulação-construa-uma-consulta" id="toc-simulação-construa-uma-consulta" class="nav-link" data-scroll-target="#simulação-construa-uma-consulta"><span class="header-section-number">12.4.3</span> Simulação — construa uma consulta</a></li>
+  <li><a href="#laboratório-3-quando-a-condição-não-tem-resposta" id="toc-laboratório-3-quando-a-condição-não-tem-resposta" class="nav-link" data-scroll-target="#laboratório-3-quando-a-condição-não-tem-resposta"><span class="header-section-number">12.4.4</span> Laboratório 3 — Quando a condição não tem resposta</a></li>
+  <li><a href="#laboratório-4-ordenar-uma-coluna-pode-destruir-uma-tabela" id="toc-laboratório-4-ordenar-uma-coluna-pode-destruir-uma-tabela" class="nav-link" data-scroll-target="#laboratório-4-ordenar-uma-coluna-pode-destruir-uma-tabela"><span class="header-section-number">12.4.5</span> Laboratório 4 — Ordenar uma coluna pode destruir uma tabela</a></li>
+  <li><a href="#laboratório-5-acrescentar-informação-sem-perder-a-medida-original" id="toc-laboratório-5-acrescentar-informação-sem-perder-a-medida-original" class="nav-link" data-scroll-target="#laboratório-5-acrescentar-informação-sem-perder-a-medida-original"><span class="header-section-number">12.4.6</span> Laboratório 5 — Acrescentar informação sem perder a medida original</a></li>
+  </ul></li>
+  <li><a href="#do-resultado-intermediário-ao-pipe" id="toc-do-resultado-intermediário-ao-pipe" class="nav-link" data-scroll-target="#do-resultado-intermediário-ao-pipe"><span class="header-section-number">12.5</span> Do resultado intermediário ao pipe</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-6-três-escritas-para-a-mesma-pergunta" id="toc-laboratório-6-três-escritas-para-a-mesma-pergunta" class="nav-link" data-scroll-target="#laboratório-6-três-escritas-para-a-mesma-pergunta"><span class="header-section-number">12.5.1</span> Laboratório 6 — Três escritas para a mesma pergunta</a></li>
+  <li><a href="#no-rstudio-os-verbos-do-dplyr" id="toc-no-rstudio-os-verbos-do-dplyr" class="nav-link" data-scroll-target="#no-rstudio-os-verbos-do-dplyr"><span class="header-section-number">12.5.2</span> No RStudio — os verbos do dplyr</a></li>
+  </ul></li>
+  <li><a href="#uma-viagem-por-linha-ou-um-turno-por-linha" id="toc-uma-viagem-por-linha-ou-um-turno-por-linha" class="nav-link" data-scroll-target="#uma-viagem-por-linha-ou-um-turno-por-linha"><span class="header-section-number">12.6</span> Uma viagem por linha ou um turno por linha?</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-7-separe-antes-de-resumir" id="toc-laboratório-7-separe-antes-de-resumir" class="nav-link" data-scroll-target="#laboratório-7-separe-antes-de-resumir"><span class="header-section-number">12.6.1</span> Laboratório 7 — Separe antes de resumir</a></li>
+  <li><a href="#no-rstudio-agrupar-criar-e-resumir" id="toc-no-rstudio-agrupar-criar-e-resumir" class="nav-link" data-scroll-target="#no-rstudio-agrupar-criar-e-resumir"><span class="header-section-number">12.6.2</span> No RStudio — agrupar, criar e resumir</a></li>
+  <li><a href="#laboratório-8-qual-é-o-denominador" id="toc-laboratório-8-qual-é-o-denominador" class="nav-link" data-scroll-target="#laboratório-8-qual-é-o-denominador"><span class="header-section-number">12.6.3</span> Laboratório 8 — Qual é o denominador?</a></li>
+  <li><a href="#simulação-uma-viagem-ou-um-turno-com-o-mesmo-peso" id="toc-simulação-uma-viagem-ou-um-turno-com-o-mesmo-peso" class="nav-link" data-scroll-target="#simulação-uma-viagem-ou-um-turno-com-o-mesmo-peso"><span class="header-section-number">12.6.4</span> Simulação — uma viagem ou um turno com o mesmo peso?</a></li>
+  </ul></li>
+  <li><a href="#combinar-tabelas-sem-multiplicar-viagens" id="toc-combinar-tabelas-sem-multiplicar-viagens" class="nav-link" data-scroll-target="#combinar-tabelas-sem-multiplicar-viagens"><span class="header-section-number">12.7</span> Combinar tabelas sem multiplicar viagens</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-9-localize-antes-de-copiar" id="toc-laboratório-9-localize-antes-de-copiar" class="nav-link" data-scroll-target="#laboratório-9-localize-antes-de-copiar"><span class="header-section-number">12.7.1</span> Laboratório 9 — Localize antes de copiar</a></li>
+  <li><a href="#laboratório-10-uma-linha-que-se-desdobra" id="toc-laboratório-10-uma-linha-que-se-desdobra" class="nav-link" data-scroll-target="#laboratório-10-uma-linha-que-se-desdobra"><span class="header-section-number">12.7.2</span> Laboratório 10 — Uma linha que se desdobra</a></li>
+  <li><a href="#simulação-investigue-a-sétima-linha" id="toc-simulação-investigue-a-sétima-linha" class="nav-link" data-scroll-target="#simulação-investigue-a-sétima-linha"><span class="header-section-number">12.7.3</span> Simulação — investigue a sétima linha</a></li>
+  <li><a href="#no-rstudio-escolha-a-relação-entre-as-tabelas" id="toc-no-rstudio-escolha-a-relação-entre-as-tabelas" class="nav-link" data-scroll-target="#no-rstudio-escolha-a-relação-entre-as-tabelas"><span class="header-section-number">12.7.4</span> No RStudio — escolha a relação entre as tabelas</a></li>
+  </ul></li>
+  <li><a href="#uma-viagem-em-duas-linhas" id="toc-uma-viagem-em-duas-linhas" class="nav-link" data-scroll-target="#uma-viagem-em-duas-linhas"><span class="header-section-number">12.8</span> Uma viagem em duas linhas</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-11-faça-a-transformação-à-mão-e-em-r" id="toc-laboratório-11-faça-a-transformação-à-mão-e-em-r" class="nav-link" data-scroll-target="#laboratório-11-faça-a-transformação-à-mão-e-em-r"><span class="header-section-number">12.8.1</span> Laboratório 11 — Faça a transformação à mão e em R</a></li>
+  <li><a href="#no-rstudio-transformar-e-voltar-com-tidyr" id="toc-no-rstudio-transformar-e-voltar-com-tidyr" class="nav-link" data-scroll-target="#no-rstudio-transformar-e-voltar-com-tidyr"><span class="header-section-number">12.8.2</span> No RStudio — transformar e voltar com tidyr</a></li>
+  <li><a href="#laboratório-12-um-total-correto-pode-esconder-uma-troca" id="toc-laboratório-12-um-total-correto-pode-esconder-uma-troca" class="nav-link" data-scroll-target="#laboratório-12-um-total-correto-pode-esconder-uma-troca"><span class="header-section-number">12.8.3</span> Laboratório 12 — Um total correto pode esconder uma troca</a></li>
+  </ul></li>
+  <li><a href="#exercícios-interativos-de-fixação" id="toc-exercícios-interativos-de-fixação" class="nav-link" data-scroll-target="#exercícios-interativos-de-fixação"><span class="header-section-number">12.9</span> Exercícios interativos de fixação</a>
+  <ul class="collapse">
+  <li><a href="#exercício-1-no-limite" id="toc-exercício-1-no-limite" class="nav-link" data-scroll-target="#exercício-1-no-limite"><span class="header-section-number">12.9.1</span> Exercício 1 — No limite</a></li>
+  <li><a href="#exercício-2-dois-critérios" id="toc-exercício-2-dois-critérios" class="nav-link" data-scroll-target="#exercício-2-dois-critérios"><span class="header-section-number">12.9.2</span> Exercício 2 — Dois critérios</a></li>
+  <li><a href="#exercício-3-desempatar-sem-perder-a-ficha" id="toc-exercício-3-desempatar-sem-perder-a-ficha" class="nav-link" data-scroll-target="#exercício-3-desempatar-sem-perder-a-ficha"><span class="header-section-number">12.9.3</span> Exercício 3 — Desempatar sem perder a ficha</a></li>
+  <li><a href="#exercício-4-contar-antes-de-calcular" id="toc-exercício-4-contar-antes-de-calcular" class="nav-link" data-scroll-target="#exercício-4-contar-antes-de-calcular"><span class="header-section-number">12.9.4</span> Exercício 4 — Contar antes de calcular</a></li>
+  <li><a href="#exercício-5-reunir-médias" id="toc-exercício-5-reunir-médias" class="nav-link" data-scroll-target="#exercício-5-reunir-médias"><span class="header-section-number">12.9.5</span> Exercício 5 — Reunir médias</a></li>
+  <li><a href="#exercício-6-buscar-uma-rota" id="toc-exercício-6-buscar-uma-rota" class="nav-link" data-scroll-target="#exercício-6-buscar-uma-rota"><span class="header-section-number">12.9.6</span> Exercício 6 — Buscar uma rota</a></li>
+  <li><a href="#exercício-7-uma-chave-composta" id="toc-exercício-7-uma-chave-composta" class="nav-link" data-scroll-target="#exercício-7-uma-chave-composta"><span class="header-section-number">12.9.7</span> Exercício 7 — Uma chave composta</a></li>
+  <li><a href="#exercício-8-conferir-cada-viagem" id="toc-exercício-8-conferir-cada-viagem" class="nav-link" data-scroll-target="#exercício-8-conferir-cada-viagem"><span class="header-section-number">12.9.8</span> Exercício 8 — Conferir cada viagem</a></li>
+  </ul></li>
+  <li><a href="#oficina-no-rstudio" id="toc-oficina-no-rstudio" class="nav-link" data-scroll-target="#oficina-no-rstudio"><span class="header-section-number">12.10</span> Oficina no RStudio</a>
+  <ul class="collapse">
+  <li><a href="#consultas-e-verificações" id="toc-consultas-e-verificações" class="nav-link" data-scroll-target="#consultas-e-verificações"><span class="header-section-number">12.10.1</span> Consultas e verificações</a></li>
+  <li><a href="#grupos-e-denominadores" id="toc-grupos-e-denominadores" class="nav-link" data-scroll-target="#grupos-e-denominadores"><span class="header-section-number">12.10.2</span> Grupos e denominadores</a></li>
+  <li><a href="#chaves-e-formatos" id="toc-chaves-e-formatos" class="nav-link" data-scroll-target="#chaves-e-formatos"><span class="header-section-number">12.10.3</span> Chaves e formatos</a></li>
+  </ul></li>
+  <li><a href="#desafio-integrador-da-parte-iv-o-relatório-das-rotas" id="toc-desafio-integrador-da-parte-iv-o-relatório-das-rotas" class="nav-link" data-scroll-target="#desafio-integrador-da-parte-iv-o-relatório-das-rotas"><span class="header-section-number">12.11</span> Desafio integrador da Parte IV — o relatório das rotas</a>
+  <ul class="collapse">
+  <li><a href="#o-que-o-programa-deve-entregar" id="toc-o-que-o-programa-deve-entregar" class="nav-link" data-scroll-target="#o-que-o-programa-deve-entregar"><span class="header-section-number">12.11.1</span> O que o programa deve entregar</a></li>
+  <li><a href="#como-tentar-derrubar-o-próprio-programa" id="toc-como-tentar-derrubar-o-próprio-programa" class="nav-link" data-scroll-target="#como-tentar-derrubar-o-próprio-programa"><span class="header-section-number">12.11.2</span> Como tentar derrubar o próprio programa</a></li>
+  </ul></li>
+  <li><a href="#antes-de-encerrar-a-parte-iv" id="toc-antes-de-encerrar-a-parte-iv" class="nav-link" data-scroll-target="#antes-de-encerrar-a-parte-iv"><span class="header-section-number">12.12</span> Antes de encerrar a Parte IV</a></li>
+  <li><a href="#para-consultar-e-aprofundar" id="toc-para-consultar-e-aprofundar" class="nav-link" data-scroll-target="#para-consultar-e-aprofundar"><span class="header-section-number">12.13</span> Para consultar e aprofundar</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./11-importacao.html">Parte IV — Manipulação de dados</a></li><li class="breadcrumb-item"><a href="./12-manipulacao.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Manipulação e transformação de dados</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-manipulacao" class="quarto-section-identifier"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Manipulação e transformação de dados</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="o-que-aconteceu-com-a-sétima-viagem" class="level2" data-number="12.1">
+<h2 data-number="12.1" class="anchored" data-anchor-id="o-que-aconteceu-com-a-sétima-viagem"><span class="header-section-number">12.1</span> O que aconteceu com a sétima viagem?</h2>
+<p>No fim da aula, duas equipes entregaram relatórios sobre o mesmo lote. Uma encontrou seis viagens e 300,5 minutos de deslocamento. A outra encontrou sete viagens e 420,5 minutos. As duas começaram com o arquivo retificado do capítulo anterior. Ninguém coletou dados novos.</p>
+<p>A segunda equipe acrescentou uma coluna com o nome da rota. Como uma operação que deveria apenas informar o trajeto conseguiu acrescentar duas horas ao tempo total?</p>
+<p>Anote uma hipótese. Antes de abrir o R, vamos reconstruir o que cada equipe recebeu.</p>
+<section id="lápis-e-papel-uma-linha-representa-o-quê" class="level3" data-number="12.1.1">
+<h3 data-number="12.1.1" class="anchored" data-anchor-id="lápis-e-papel-uma-linha-representa-o-quê"><span class="header-section-number">12.1.1</span> Lápis e papel — uma linha representa o quê?</h3>
+<p>Esta é a tabela das viagens aptas <strong>depois das duas retificações</strong>. A data da ficha 008 foi corrigida e a divergência na ficha 005 foi resolvida. Se você guardou a primeira versão, de quatro viagens, deixe-a separada para uma comparação no fim da aula.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ficha</th>
+<th style="text-align: left;">Data</th>
+<th style="text-align: left;">Turno</th>
+<th style="text-align: right;">Minutos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">001</td>
+<td style="text-align: left;">03/04/2027</td>
+<td style="text-align: left;">manha</td>
+<td style="text-align: right;">25,5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">003</td>
+<td style="text-align: left;">04/04/2027</td>
+<td style="text-align: left;">manha</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">005</td>
+<td style="text-align: left;">05/04/2027</td>
+<td style="text-align: left;">manha</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">006</td>
+<td style="text-align: left;">06/04/2027</td>
+<td style="text-align: left;">tarde</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">008</td>
+<td style="text-align: left;">28/02/2027</td>
+<td style="text-align: left;">tarde</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">009</td>
+<td style="text-align: left;">07/04/2027</td>
+<td style="text-align: left;">tarde</td>
+<td style="text-align: right;">30</td>
+</tr>
+</tbody>
+</table>
+<p>Escreva cada viagem em um pedaço de papel com os quatro campos. Separe as fichas da manhã, ordene-as da mais demorada para a mais rápida e copie apenas o código e a duração. Depois calcule a média do grupo.</p>
+<ol type="1">
+<li>Em qual operação você retirou viagens?</li>
+<li>Em qual operação deixou de registrar algumas características?</li>
+<li>Ao ordenar os tempos, por que precisou mover o cartão inteiro?</li>
+<li>Depois de calcular a média, ainda é possível descobrir, apenas pelo resultado, quanto durou a viagem 003?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Confira sua mesa
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Restaram as fichas 003, 005 e 001, nessa ordem. A soma é 100,5 minutos e a média é 33,5. A seleção dos campos conservou as três viagens. O resumo transformou três observações em uma medida do grupo. Vários conjuntos de tempos diferentes poderiam produzir essa mesma média.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="objetivos-de-aprendizagem" class="level2" data-number="12.2">
+<h2 data-number="12.2" class="anchored" data-anchor-id="objetivos-de-aprendizagem"><span class="header-section-number">12.2</span> Objetivos de aprendizagem</h2>
+<p>Ao concluir a Parte IV, procure demonstrar que consegue</p>
+<ul>
+<li>traduzir uma pergunta em operações sobre linhas e colunas,</li>
+<li>filtrar, selecionar, ordenar e criar variáveis em R base e com <code>dplyr</code>,</li>
+<li>acompanhar o objeto que passa de uma função à seguinte pelo operador <code>|&gt;</code>,</li>
+<li>calcular e conferir resumos por grupo, explicitando os denominadores,</li>
+<li>combinar tabelas por uma chave e detectar correspondências ausentes ou múltiplas,</li>
+<li>passar do formato largo ao longo e reconstruir a tabela inicial com <code>tidyr</code>.</li>
+</ul>
+</section>
+<section id="um-roteiro-para-investigar-tabelas" class="level2" data-number="12.3">
+<h2 data-number="12.3" class="anchored" data-anchor-id="um-roteiro-para-investigar-tabelas"><span class="header-section-number">12.3</span> Um roteiro para investigar tabelas</h2>
+<p>Uma transformação é uma operação que recebe dados e produz uma nova organização ou novos valores. Antes de escrever o código, esboce o cabeçalho da saída e estime o número de linhas. Depois da execução, compare a previsão com <code>dim()</code>, <code>names()</code> e uma conta feita à mão.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pergunta</th>
+<th style="text-align: left;">Operação</th>
+<th style="text-align: left;">O que conferir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Quais viagens ocorreram à tarde?</td>
+<td style="text-align: left;">Filtrar linhas</td>
+<td style="text-align: left;">Códigos que permaneceram</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quais campos vou entregar?</td>
+<td style="text-align: left;">Selecionar colunas</td>
+<td style="text-align: left;">Nomes, ordem e quantidade de linhas</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Qual foi a viagem mais longa?</td>
+<td style="text-align: left;">Ordenar registros</td>
+<td style="text-align: left;">Vínculo entre a ficha e seu tempo</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quanto durou em horas?</td>
+<td style="text-align: left;">Criar variável</td>
+<td style="text-align: left;">Unidade e valor original</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Quanto durou, em média, cada turno?</td>
+<td style="text-align: left;">Agrupar e resumir</td>
+<td style="text-align: left;">Número de grupos e observações</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Qual rota corresponde a cada ficha?</td>
+<td style="text-align: left;">Juntar tabelas</td>
+<td style="text-align: left;">Chaves, correspondências e totais</td>
+</tr>
+</tbody>
+</table>
+<section id="arquivos-e-ambientes-de-trabalho" class="level3" data-number="12.3.1">
+<h3 data-number="12.3.1" class="anchored" data-anchor-id="arquivos-e-ambientes-de-trabalho"><span class="header-section-number">12.3.1</span> Arquivos e ambientes de trabalho</h3>
+<p>Baixe a <a href="dados/cap12/retificadas.rds">tabela retificada em RDS</a> ou a <a href="dados/cap12/retificadas.csv">mesma tabela em CSV</a> e o <a href="dados/cap12/etapas.csv">registro complementar das etapas</a>. Os dois primeiros arquivos representam as mesmas viagens. O terceiro traz novas informações fictícias sobre cada uma delas.</p>
+<p>No RStudio, salve os arquivos em <code>dados/cap12</code> dentro do projeto e crie o script <code>capitulo-12.R</code>. Os blocos identificados como atividades no RStudio formam uma sequência. Execute-os na ordem do texto. Nos 12 laboratórios do navegador, cada editor contém os dados necessários para que você possa repetir uma experiência isoladamente. Esses editores usam R base. A oficina com pacotes será feita no RStudio.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pasta <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="st">"dados"</span>, <span class="st">"cap12"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>viagens <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">file.path</span>(pasta, <span class="st">"retificadas.rds"</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>etapas <span class="ot">&lt;-</span> <span class="fu">read.csv2</span>(<span class="fu">file.path</span>(pasta, <span class="st">"etapas.csv"</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                    <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>, <span class="st">"character"</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                                   <span class="st">"numeric"</span>, <span class="st">"numeric"</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(viagens)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(etapas)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(viagens) <span class="sc">==</span> <span class="dv">6</span>, <span class="sc">!</span><span class="fu">anyDuplicated</span>(viagens<span class="sc">$</span>ficha),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(viagens<span class="sc">$</span>minutos) <span class="sc">==</span> <span class="fl">300.5</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Se estiver usando apenas o CSV, substitua a linha com <code>readRDS</code> por <code>viagens &lt;- read.csv2(file.path(pasta, "retificadas.csv"), colClasses = c("character", "Date", "character", "numeric"))</code>. As datas foram exportadas no padrão ano-mês-dia.</p>
+</section>
+</section>
+<section id="trabalhar-com-linhas-e-colunas-em-r-base" class="level2" data-number="12.4">
+<h2 data-number="12.4" class="anchored" data-anchor-id="trabalhar-com-linhas-e-colunas-em-r-base"><span class="header-section-number">12.4</span> Trabalhar com linhas e colunas em R base</h2>
+<section id="laboratório-1-a-vírgula-que-separa-duas-decisões" class="level3" data-number="12.4.1">
+<h3 data-number="12.4.1" class="anchored" data-anchor-id="laboratório-1-a-vírgula-que-separa-duas-decisões"><span class="header-section-number">12.4.1</span> Laboratório 1 — A vírgula que separa duas decisões</h3>
+<p>Leia <code>d[linhas, colunas]</code> como duas perguntas independentes. Uma posição vazia indica que desejamos conservar tudo naquela dimensão. Antes de executar, desenhe a saída de cada seleção.</p>
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLFwiMDAzXCIsXCIwMDVcIixcIjAwNlwiLFwiMDA4XCIsXCIwMDlcIiksXG4gICAgICAgICAgICAgICAgdHVybm8gPSByZXAoYyhcIm1hbmhhXCIsXCJ0YXJkZVwiKSwgZWFjaCA9IDMpLFxuICAgICAgICAgICAgICAgIG1pbnV0b3MgPSBjKDI1LjUsIDQwLCAzNSwgMTIwLCA1MCwgMzApKVxuZFsxOjMsIF1cbmRbLCBjKFwiZmljaGFcIiwgXCJtaW51dG9zXCIpXVxuZFsxOjMsIGMoXCJmaWNoYVwiLCBcIm1pbnV0b3NcIildXG5kaW0oZFssIFwibWludXRvc1wiLCBkcm9wID0gRkFMU0VdKSIsImF0dHIiOnsidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJhdXRvcnVuIjpmYWxzZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2V9fQ==
+</script>
+</div>
+<p>Compare <code>d[, "minutos"]</code> com <code>d[, "minutos", drop = FALSE]</code>. No primeiro caso obtemos um vetor. No segundo, um data frame de seis linhas e uma coluna. Se a próxima função espera receber uma tabela, conservar a dimensão pode ser essencial.</p>
+</section>
+<section id="laboratório-2-a-condição-é-uma-pergunta-feita-a-cada-linha" class="level3" data-number="12.4.2">
+<h3 data-number="12.4.2" class="anchored" data-anchor-id="laboratório-2-a-condição-é-uma-pergunta-feita-a-cada-linha"><span class="header-section-number">12.4.2</span> Laboratório 2 — A condição é uma pergunta feita a cada linha</h3>
+<p>A coordenação solicitou viagens da manhã com duração de <strong>pelo menos 35 minutos</strong>. A ficha 005 deve entrar? Escreva dois vetores de seis valores lógicos e combine-os posição por posição.</p>
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLFwiMDAzXCIsXCIwMDVcIixcIjAwNlwiLFwiMDA4XCIsXCIwMDlcIiksXG4gICAgICAgICAgICAgICAgdHVybm8gPSByZXAoYyhcIm1hbmhhXCIsXCJ0YXJkZVwiKSwgZWFjaCA9IDMpLFxuICAgICAgICAgICAgICAgIG1pbnV0b3MgPSBjKDI1LjUsIDQwLCAzNSwgMTIwLCA1MCwgMzApKVxuY2VkbyA8LSBkJHR1cm5vID09IFwibWFuaGFcIlxuZGVtb3JhZGEgPC0gZCRtaW51dG9zID49IDM1XG5kYXRhLmZyYW1lKGQsIGNlZG8sIGRlbW9yYWRhLCBtYW50ZXIgPSBjZWRvICYgZGVtb3JhZGEpXG5kJGZpY2hhW2NlZG8gJiBkZW1vcmFkYV0iLCJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2UsImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlfX0=
+</script>
+</div>
+<p>As fichas 003 e 005 atendem simultaneamente às duas condições. Troque <code>&amp;</code> por <code>|</code>. Agora basta atender a uma delas. Só a ficha 009 fica de fora. Troque também <code>&gt;=</code> por <code>&gt;</code> na consulta original e indique qual observação mudou de situação.</p>
+</section>
+<section id="simulação-construa-uma-consulta" class="level3" data-number="12.4.3">
+<h3 data-number="12.4.3" class="anchored" data-anchor-id="simulação-construa-uma-consulta"><span class="header-section-number">12.4.3</span> Simulação — construa uma consulta</h3>
+<p>Escolha o turno e a duração mínima. Antes de mover o controle de 35 para 36, localize a ficha que deve desaparecer. Em seguida, esconda a coluna de turno. O filtro continua valendo?</p>
+<style>
+.p12{background:#f0f5ef;border:1px solid #a2b8b2;border-radius:8px;padding:clamp(.55em,2vw,1em);margin:1.1em 0;font-size:clamp(16px,1.7vw,19px);line-height:1.4;color:#173f3a;overflow-wrap:anywhere}
+.p12 label{display:inline-block;margin:0 .55em .55em 0}
+.p12 select,.p12 button{font:inherit;border:1px solid #47746e;border-radius:5px;color:#184841;background:#fffefa;max-width:100%;padding:.25em .4em}
+.p12 input{accent-color:#165348;max-width:100%;vertical-align:middle}
+.p12 .grade{display:grid;gap:1px;background:#b9cbc6;border:1px solid #b9cbc6;margin:.35em 0}
+.p12 .grade span{background:#fffefa;text-align:center;padding:.28em .1em;min-width:0}
+.p12 .grade .tit{font-weight:bold;background:#dbeae5}
+.p12 .grade .av{background:#ffebbf;color:#633900}
+.p12 .res{background:#fffdf8;margin-top:.55em;border-left:4px solid #ae752e;padding:.6em}
+</style>
+<div id="filtro12" class="p12">
+<label>Turno <select><option value="manha">Manhã</option><option value="tarde">Tarde</option><option value="">Ambos</option></select></label>
+<label>Mínimo <output>35</output> min <input type="range" min="0" max="120" value="35"></label>
+<label><input type="checkbox" checked=""> Exibir turno</label>
+<div class="grade"></div><div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.getElementById('filtro12'),s=e.querySelector('select'),[lim,col]=e.querySelectorAll('input');
+const rows=[['001','manha',25.5],['003','manha',40],['005','manha',35],['006','tarde',120],['008','tarde',50],['009','tarde',30]];
+function show(){
+ const a=rows.filter(r=>(!s.value||s.value===r[1])&&r[2]>=Number(lim.value)),g=e.querySelector('.grade');
+ e.querySelector('output').value=lim.value;g.replaceChildren();g.style.gridTemplateColumns='repeat('+(col.checked?3:2)+',1fr)';
+ [['Ficha','Turno','Minutos'],...a].forEach((r,i)=>r.forEach((v,j)=>{if(!col.checked&&j===1)return;const t=document.createElement('span');t.textContent=String(v).replace('.',',');if(!i)t.className='tit';g.append(t)}));
+ e.querySelector('.res').textContent='Linhas selecionadas: '+a.length+' de 6. '+(a.length?'Total de minutos: '+String(a.reduce((t,r)=>t+r[2],0)).replace('.',',')+'.':'Nenhuma viagem satisfaz a condição.');
+}
+s.onchange=lim.oninput=col.onchange=show;show();
+})();
+</script>
+</section>
+<section id="laboratório-3-quando-a-condição-não-tem-resposta" class="level3" data-number="12.4.4">
+<h3 data-number="12.4.4" class="anchored" data-anchor-id="laboratório-3-quando-a-condição-não-tem-resposta"><span class="header-section-number">12.4.4</span> Laboratório 3 — Quando a condição não tem resposta</h3>
+<p>Neste ensaio, uma duração ainda não foi informada. O que significa perguntar se um tempo desconhecido é maior que 30?</p>
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLCBcIjAwM1wiLCBcIjAwNVwiKSxcbiAgICAgICAgICAgICAgICBtaW51dG9zID0gYygyNS41LCBOQSwgMzUpKVxub2sgPC0gZCRtaW51dG9zID4gMzBcbm9rXG5kW29rLCBdXG5kW2lzLm5hKGQkbWludXRvcyksIF1cbmQkZmljaGFbIWlzLm5hKGQkbWludXRvcykgJiBva10iLCJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2UsImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlfX0=
+</script>
+</div>
+<p>O vetor de seleção contém <code>FALSE</code>, <code>NA</code> e <code>TRUE</code>. Ao usar esse vetor diretamente no índice de linhas, o R produz uma linha de valores ausentes para a posição indeterminada. Essa linha não identifica a ficha com problema. Para localizá-la, use a condição explícita <code>is.na(d$minutos)</code>. A seleção final devolve apenas a ficha 005.</p>
+</section>
+<section id="laboratório-4-ordenar-uma-coluna-pode-destruir-uma-tabela" class="level3" data-number="12.4.5">
+<h3 data-number="12.4.5" class="anchored" data-anchor-id="laboratório-4-ordenar-uma-coluna-pode-destruir-uma-tabela"><span class="header-section-number">12.4.5</span> Laboratório 4 — Ordenar uma coluna pode destruir uma tabela</h3>
+<p>Um estudante escreveu <code>d$minutos &lt;- sort(d$minutos)</code>. Compare a duração da ficha 006 antes e depois de fazer isso em uma cópia.</p>
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLFwiMDAzXCIsXCIwMDVcIixcIjAwNlwiLFwiMDA4XCIsXCIwMDlcIiksXG4gICAgICAgICAgICAgICAgdHVybm8gPSByZXAoYyhcIm1hbmhhXCIsXCJ0YXJkZVwiKSwgZWFjaCA9IDMpLFxuICAgICAgICAgICAgICAgIG1pbnV0b3MgPSBjKDI1LjUsIDQwLCAzNSwgMTIwLCA1MCwgMzApKVxuZXJybyA8LSBkXG5lcnJvJG1pbnV0b3MgPC0gc29ydChlcnJvJG1pbnV0b3MpXG5kYXRhLmZyYW1lKGZpY2hhID0gZCRmaWNoYSwgb3JpZ2luYWwgPSBkJG1pbnV0b3MsXG4gICAgICAgICAgIGF0cmlidWlkbyA9IGVycm8kbWludXRvcylcbnBvcyA8LSBvcmRlcigtZCRtaW51dG9zLCBkJGZpY2hhKVxucG9zXG5kW3BvcywgXVxuZCRmaWNoYVtwb3NdIiwiYXR0ciI6eyJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</div>
+<p><code>sort</code> devolve os valores ordenados. <code>order</code> devolve as posições necessárias para ordenar. O sinal negativo aplicado a uma coluna numérica permite ordenar do maior para o menor. A segunda chave, <code>ficha</code>, resolve empates em ordem crescente. Ao usar as posições nas linhas da tabela, movemos os cartões inteiros.</p>
+<p>A soma da coluna na tabela incorreta continua sendo 300,5. <strong>Conferir o total é necessário em muitas tarefas, mas não detecta uma troca de tempos entre fichas.</strong> Verifique também a associação entre chave e valor.</p>
+</section>
+<section id="laboratório-5-acrescentar-informação-sem-perder-a-medida-original" class="level3" data-number="12.4.6">
+<h3 data-number="12.4.6" class="anchored" data-anchor-id="laboratório-5-acrescentar-informação-sem-perder-a-medida-original"><span class="header-section-number">12.4.6</span> Laboratório 5 — Acrescentar informação sem perder a medida original</h3>
+<p>O relatório pede uma coluna em horas decimais e outra que identifique viagens acima de uma hora. Uma viagem de meia hora dura 0,5 hora. O que significa 1,25 hora?</p>
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLFwiMDAzXCIsXCIwMDVcIixcIjAwNlwiLFwiMDA4XCIsXCIwMDlcIiksXG4gICAgICAgICAgICAgICAgdHVybm8gPSByZXAoYyhcIm1hbmhhXCIsXCJ0YXJkZVwiKSwgZWFjaCA9IDMpLFxuICAgICAgICAgICAgICAgIG1pbnV0b3MgPSBjKDI1LjUsIDQwLCAzNSwgMTIwLCA1MCwgMzApKVxuZCRob3JhcyA8LSBkJG1pbnV0b3MgLyA2MFxuZCRhY2ltYV8xaCA8LSBkJG1pbnV0b3MgPiA2MFxuZFxuc3RvcGlmbm90KGlzVFJVRShhbGwuZXF1YWwoZCRob3JhcyAqIDYwLCBkJG1pbnV0b3MpKSlcbnN1bShkJGFjaW1hXzFoKSIsImF0dHIiOnsidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJhdXRvcnVuIjpmYWxzZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2V9fQ==
+</script>
+</div>
+<p>Uma hora e quinze minutos correspondem a 1,25 hora. A unidade mudou e a quantidade de viagens permaneceu igual. Preserve os minutos originais para as contas. Arredonde apenas quando precisar apresentar o resultado.</p>
+</section>
+</section>
+<section id="do-resultado-intermediário-ao-pipe" class="level2" data-number="12.5">
+<h2 data-number="12.5" class="anchored" data-anchor-id="do-resultado-intermediário-ao-pipe"><span class="header-section-number">12.5</span> Do resultado intermediário ao pipe</h2>
+<p>Observe o que você faz ao pedir a média das viagens da manhã. Primeiro seleciona os tempos e depois calcula a média. Em R, podemos escrever essas duas instruções separadamente, encaixar uma chamada em outra ou encaminhar o resultado da primeira para a segunda.</p>
+<section id="laboratório-6-três-escritas-para-a-mesma-pergunta" class="level3" data-number="12.5.1">
+<h3 data-number="12.5.1" class="anchored" data-anchor-id="laboratório-6-três-escritas-para-a-mesma-pergunta"><span class="header-section-number">12.5.1</span> Laboratório 6 — Três escritas para a mesma pergunta</h3>
+<div>
+<div id="webr-6" class="exercise-cell">
+
+</div>
+<script type="webr-6-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLFwiMDAzXCIsXCIwMDVcIixcIjAwNlwiLFwiMDA4XCIsXCIwMDlcIiksXG4gICAgICAgICAgICAgICAgdHVybm8gPSByZXAoYyhcIm1hbmhhXCIsXCJ0YXJkZVwiKSwgZWFjaCA9IDMpLFxuICAgICAgICAgICAgICAgIG1pbnV0b3MgPSBjKDI1LjUsIDQwLCAzNSwgMTIwLCA1MCwgMzApKVxueCA8LSBkJG1pbnV0b3NbZCR0dXJubyA9PSBcIm1hbmhhXCJdXG5hIDwtIG1lYW4oeClcbmIgPC0gbWVhbihkJG1pbnV0b3NbZCR0dXJubyA9PSBcIm1hbmhhXCJdKVxuY2FtaW5obyA8LSBkJG1pbnV0b3NbZCR0dXJubyA9PSBcIm1hbmhhXCJdIHw+XG4gIG1lYW4oKVxuYyhhLCBiLCBjYW1pbmhvKSIsImF0dHIiOnsidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJhdXRvcnVuIjpmYWxzZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2V9fQ==
+</script>
+</div>
+<p>O operador nativo <code>|&gt;</code>, disponível a partir do R 4.1, encaminha o valor à esquerda para o primeiro argumento da chamada à direita. Assim, <code>x |&gt; round(digits = 1)</code> equivale a <code>round(x, digits = 1)</code>. Leia o operador como “em seguida”. A expressão à direita precisa ser uma chamada, daí os parênteses em <code>mean()</code>.</p>
+<p>Uma sequência encadeada não altera automaticamente o objeto inicial. Para guardar o resultado, faça uma atribuição. Se uma etapa parecer misteriosa, interrompa a sequência naquele ponto e inspecione o objeto produzido. Essa é uma boa razão para conservar algumas variáveis intermediárias enquanto aprende.</p>
+</section>
+<section id="no-rstudio-os-verbos-do-dplyr" class="level3" data-number="12.5.2">
+<h3 data-number="12.5.2" class="anchored" data-anchor-id="no-rstudio-os-verbos-do-dplyr"><span class="header-section-number">12.5.2</span> No RStudio — os verbos do dplyr</h3>
+<p>O pacote <code>dplyr</code> fornece funções que recebem tabelas e permitem expressar operações pelos nomes das variáveis. O pacote <code>tidyr</code> ajuda a reorganizar a disposição dos dados. Se necessário, instale-os uma vez pelo console com <code>install.packages(c("dplyr", "tidyr"))</code>. Use <code>dplyr</code> 1.1.1 ou posterior para declarar a relação entre as chaves nas junções deste capítulo.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>consulta <span class="ot">&lt;-</span> viagens <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(turno <span class="sc">==</span> <span class="st">"manha"</span>, minutos <span class="sc">&gt;=</span> <span class="dv">35</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">horas =</span> minutos <span class="sc">/</span> <span class="dv">60</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(minutos), ficha) <span class="sc">|&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ficha, minutos, horas)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>consulta</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Cubra a tela abaixo de cada linha e preveja a dimensão seguinte. A entrada tem seis linhas e quatro colunas. <code>filter</code> deixa duas linhas. <code>mutate</code> acrescenta uma coluna. <code>arrange</code> ordena os registros. <code>select</code> conserva três colunas. A primeira ficha é 003 e a segunda é 005.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Finalidade</th>
+<th style="text-align: left;">R base</th>
+<th style="text-align: left;">dplyr</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Escolher linhas</td>
+<td style="text-align: left;"><code>d[d$minutos &gt; 30, ]</code>, sem ausências</td>
+<td style="text-align: left;"><code>filter(d, minutos &gt; 30)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Escolher campos</td>
+<td style="text-align: left;"><code>d[c("ficha", "turno")]</code></td>
+<td style="text-align: left;"><code>select(d, ficha, turno)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ordenar</td>
+<td style="text-align: left;"><code>d[order(d$minutos), ]</code></td>
+<td style="text-align: left;"><code>arrange(d, minutos)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Acrescentar horas</td>
+<td style="text-align: left;"><code>d$horas &lt;- d$minutos / 60</code></td>
+<td style="text-align: left;"><code>mutate(d, horas = minutos / 60)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Dois detalhes merecem um teste. Em <code>filter</code>, condições separadas por vírgulas devem ser atendidas simultaneamente. A função conserva apenas resultados <code>TRUE</code>. Se o teste produzir <code>NA</code>, aquela linha fica fora. Para preservar os casos desconhecidos, peça isso explicitamente com <code>filter(d, is.na(minutos) | minutos &gt; 30)</code>.</p>
+<p>O nome <code>filter</code> também existe no pacote <code>stats</code>. Se houver dúvida sobre qual função está sendo chamada, escreva <code>dplyr::filter</code>. Dentro desses verbos, podemos escrever <code>minutos</code> diretamente porque a função procura a coluna na tabela recebida.</p>
+</section>
+</section>
+<section id="uma-viagem-por-linha-ou-um-turno-por-linha" class="level2" data-number="12.6">
+<h2 data-number="12.6" class="anchored" data-anchor-id="uma-viagem-por-linha-ou-um-turno-por-linha"><span class="header-section-number">12.6</span> Uma viagem por linha ou um turno por linha?</h2>
+<p>A pergunta que encerrou o capítulo anterior foi quanto tempo duraram, em média, as viagens de cada turno. Para responder, precisamos separar as observações, aplicar a mesma operação a cada conjunto e reunir os resultados.</p>
+<section id="laboratório-7-separe-antes-de-resumir" class="level3" data-number="12.6.1">
+<h3 data-number="12.6.1" class="anchored" data-anchor-id="laboratório-7-separe-antes-de-resumir"><span class="header-section-number">12.6.1</span> Laboratório 7 — Separe antes de resumir</h3>
+<div>
+<div id="webr-7" class="exercise-cell">
+
+</div>
+<script type="webr-7-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLFwiMDAzXCIsXCIwMDVcIixcIjAwNlwiLFwiMDA4XCIsXCIwMDlcIiksXG4gICAgICAgICAgICAgICAgdHVybm8gPSByZXAoYyhcIm1hbmhhXCIsXCJ0YXJkZVwiKSwgZWFjaCA9IDMpLFxuICAgICAgICAgICAgICAgIG1pbnV0b3MgPSBjKDI1LjUsIDQwLCAzNSwgMTIwLCA1MCwgMzApKVxuZ3J1cG9zIDwtIHNwbGl0KGQkbWludXRvcywgZCR0dXJubylcbmdydXBvc1xubiA8LSBsZW5ndGhzKGdydXBvcylcbnRvdGFsIDwtIHZhcHBseShncnVwb3MsIHN1bSwgbnVtZXJpYygxKSlcbm1lZGlhIDwtIHZhcHBseShncnVwb3MsIG1lYW4sIG51bWVyaWMoMSkpXG5kYXRhLmZyYW1lKG4sIHRvdGFsLCBtZWRpYSlcbnN0b3BpZm5vdChzdW0obikgPT0gbnJvdyhkKSwgc3VtKHRvdGFsKSA9PSBzdW0oZCRtaW51dG9zKSlcbm1lZGlhIiwiYXR0ciI6eyJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</div>
+<p><code>split</code> organiza os tempos em uma lista. Cada elemento contém os tempos de um turno. <code>lengths</code> conta quantos valores há em cada elemento. Retomamos <code>vapply</code> para calcular um número por grupo.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Turno</th>
+<th style="text-align: right;">Viagens</th>
+<th style="text-align: right;">Total em minutos</th>
+<th style="text-align: right;">Média em minutos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Manhã</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">100,5</td>
+<td style="text-align: right;">33,50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Tarde</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">200,0</td>
+<td style="text-align: right;">66,67</td>
+</tr>
+</tbody>
+</table>
+<p>A diferença observada é de aproximadamente 33,17 minutos. A viagem de 120 minutos tem grande influência na média da tarde. A tabela descreve seis viagens fictícias. Ela não permite afirmar que mudar o turno de uma viagem faria seu tempo aumentar nessa quantidade.</p>
+</section>
+<section id="no-rstudio-agrupar-criar-e-resumir" class="level3" data-number="12.6.2">
+<h3 data-number="12.6.2" class="anchored" data-anchor-id="no-rstudio-agrupar-criar-e-resumir"><span class="header-section-number">12.6.2</span> No RStudio — agrupar, criar e resumir</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>por_turno <span class="ot">&lt;-</span> viagens <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(turno) <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">total =</span> <span class="fu">sum</span>(minutos),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">media =</span> <span class="fu">mean</span>(minutos), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>comparacao <span class="ot">&lt;-</span> viagens <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(turno) <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">media_turno =</span> <span class="fu">mean</span>(minutos),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">desvio =</span> minutos <span class="sc">-</span> media_turno) <span class="sc">|&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>por_turno</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>comparacao</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>group_by</code> define os grupos para as operações seguintes. <code>summarise</code> produz aqui uma linha por turno. Já <code>mutate</code> conserva cada viagem e anota ao lado dela a média do grupo. A ficha 003 tem 40 minutos, ou 6,5 acima da média da manhã.</p>
+<p>Por que usar <code>ungroup()</code>? Uma nova média calculada enquanto a tabela estiver agrupada continuará respeitando os turnos. Use <code>ungroup()</code> quando a próxima pergunta disser respeito ao conjunto inteiro. Em <code>summarise</code>, a opção <code>.groups = "drop"</code> já remove esse agrupamento.</p>
+</section>
+<section id="laboratório-8-qual-é-o-denominador" class="level3" data-number="12.6.3">
+<h3 data-number="12.6.3" class="anchored" data-anchor-id="laboratório-8-qual-é-o-denominador"><span class="header-section-number">12.6.3</span> Laboratório 8 — Qual é o denominador?</h3>
+<p>Considere uma cópia em que a duração da viagem 008 se perdeu. A ficha continua presente. Quantas linhas e quantas durações conhecidas existem à tarde?</p>
+<div>
+<div id="webr-8" class="exercise-cell">
+
+</div>
+<script type="webr-8-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLFwiMDAzXCIsXCIwMDVcIixcIjAwNlwiLFwiMDA4XCIsXCIwMDlcIiksXG4gICAgICAgICAgICAgICAgdHVybm8gPSByZXAoYyhcIm1hbmhhXCIsXCJ0YXJkZVwiKSwgZWFjaCA9IDMpLFxuICAgICAgICAgICAgICAgIG1pbnV0b3MgPSBjKDI1LjUsIDQwLCAzNSwgMTIwLCA1MCwgMzApKVxuZCRtaW51dG9zW2QkZmljaGEgPT0gXCIwMDhcIl0gPC0gTkFfcmVhbF9cbmcgPC0gc3BsaXQoZCRtaW51dG9zLCBkJHR1cm5vKVxubl92YWxpZG8gPC0gdmFwcGx5KGcsIGZ1bmN0aW9uKHgpIHN1bSghaXMubmEoeCkpLCBudW1lcmljKDEpKVxubWVkaWFzIDwtIHZhcHBseShnLCBtZWFuLCBudW1lcmljKDEpLCBuYS5ybSA9IFRSVUUpXG5kYXRhLmZyYW1lKGxpbmhhcyA9IGxlbmd0aHMoZyksIG5fdmFsaWRvLCBtZWRpYXMpXG5jKHBvcl90dXJubyA9IG1lYW4obWVkaWFzKSxcbiAgcG9yX3ZpYWdlbSA9IHdlaWdodGVkLm1lYW4obWVkaWFzLCBuX3ZhbGlkbyksXG4gIGRpcmV0YW1lbnRlID0gbWVhbihkJG1pbnV0b3MsIG5hLnJtID0gVFJVRSkpIiwiYXR0ciI6eyJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</div>
+<p>A tarde tem três linhas e apenas dois tempos conhecidos. A média da manhã é 33,5 e a da tarde é 75. Se dermos o mesmo peso aos turnos, o resultado será 54,25. Se dermos o mesmo peso a cada uma das cinco viagens medidas, o resultado será 50,1.</p>
+<p><span class="math display">\[
+\bar{x}=\frac{3\times 33{,}5+2\times 75}{3+2}=50{,}1.
+\]</span></p>
+<p>Quando o objetivo é recuperar a média das observações individuais, o peso de cada média é o número de observações usadas para calculá-la. Se um grupo não tiver tempo conhecido, informe a contagem zero e a média ausente. Para a média geral, use as observações conhecidas diretamente ou combine apenas os grupos com denominador positivo.</p>
+</section>
+<section id="simulação-uma-viagem-ou-um-turno-com-o-mesmo-peso" class="level3" data-number="12.6.4">
+<h3 data-number="12.6.4" class="anchored" data-anchor-id="simulação-uma-viagem-ou-um-turno-com-o-mesmo-peso"><span class="header-section-number">12.6.4</span> Simulação — uma viagem ou um turno com o mesmo peso?</h3>
+<p>A tabela começa completa. Retire temporariamente uma medição, mantendo a respectiva ficha. Escolha primeiro a 008 e depois a 006. Observe quando as duas médias coincidem e explique por quê.</p>
+<div class="p12" id="pesos12">
+<label>Medição ausente <select><option value="">Nenhuma</option><option>001</option><option>003</option><option>005</option><option>006</option><option>008</option><option>009</option></select></label>
+<div class="grade" style="grid-template-columns:repeat(3,1fr)"></div><div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.querySelector('#pesos12'),s=e.querySelector('select'),fmt=x=>x.toFixed(3).replace('.',','),sum=a=>a.reduce((x,y)=>x+y,0);
+function draw(){
+ const groups=[[25.5,40,35],[120,50,30]].map((a,j)=>a.filter((x,i)=>3*j+i+1!==s.selectedIndex)),m=groups.map(a=>sum(a)/a.length),g=e.querySelector('.grade');g.replaceChildren();
+ ['Turno','Tempos','Média','Manhã',groups[0].length,fmt(m[0]),'Tarde',groups[1].length,fmt(m[1])].forEach((x,i)=>{const t=document.createElement('span');t.textContent=x;if(i<3)t.className='tit';g.append(t)});
+ e.querySelector('.res').textContent='Mesmo peso por turno: '+fmt(sum(m)/2)+' min. Mesmo peso por viagem medida: '+fmt(sum(groups.flat())/groups.flat().length)+' min.';
+}
+s.onchange=draw;draw();
+})();
+</script>
+<p>Na tabela completa, cada turno contribui com três viagens. Por isso a média simples das duas médias coincide com a média das seis durações. Guarde os valores sem arredondar durante a conta.</p>
+</section>
+</section>
+<section id="combinar-tabelas-sem-multiplicar-viagens" class="level2" data-number="12.7">
+<h2 data-number="12.7" class="anchored" data-anchor-id="combinar-tabelas-sem-multiplicar-viagens"><span class="header-section-number">12.7</span> Combinar tabelas sem multiplicar viagens</h2>
+<p>A equipe enviou um segundo arquivo. Para cada viagem, informou a rota, os minutos de espera e o tempo em percurso, já descontada a espera. As linhas estão em outra ordem.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ficha</th>
+<th style="text-align: left;">Rota</th>
+<th style="text-align: right;">Espera</th>
+<th style="text-align: right;">Percurso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">008</td>
+<td style="text-align: left;">Sul</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">003</td>
+<td style="text-align: left;">Norte</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">001</td>
+<td style="text-align: left;">Norte</td>
+<td style="text-align: right;">5,5</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">009</td>
+<td style="text-align: left;">Norte</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">005</td>
+<td style="text-align: left;">Sul</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">006</td>
+<td style="text-align: left;">Norte</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table>
+<p>Escreva os códigos em duas colunas, respeitando a ordem de cada arquivo. Trace uma linha ligando cada ficha à sua correspondente. Se você apenas copiasse a coluna <code>rota</code> ao lado das viagens, a ficha 001 receberia a rota Sul, que pertence à 008. A chave <code>ficha</code> é o que permite estabelecer a correspondência.</p>
+<section id="laboratório-9-localize-antes-de-copiar" class="level3" data-number="12.7.1">
+<h3 data-number="12.7.1" class="anchored" data-anchor-id="laboratório-9-localize-antes-de-copiar"><span class="header-section-number">12.7.1</span> Laboratório 9 — Localize antes de copiar</h3>
+<div>
+<div id="webr-9" class="exercise-cell">
+
+</div>
+<script type="webr-9-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLFwiMDAzXCIsXCIwMDVcIixcIjAwNlwiLFwiMDA4XCIsXCIwMDlcIiksXG4gICAgICAgICAgICAgICAgdHVybm8gPSByZXAoYyhcIm1hbmhhXCIsXCJ0YXJkZVwiKSwgZWFjaCA9IDMpLFxuICAgICAgICAgICAgICAgIG1pbnV0b3MgPSBjKDI1LjUsIDQwLCAzNSwgMTIwLCA1MCwgMzApKVxuY2FkIDwtIGRhdGEuZnJhbWUoZmljaGEgPSBjKFwiMDA4XCIsXCIwMDNcIixcIjAwMVwiLFwiMDA5XCIsXCIwMDVcIixcIjAwNlwiKSxcbiAgICAgICAgICAgICAgICAgIHJvdGEgPSBjKFwiU3VsXCIsXCJOb3J0ZVwiLFwiTm9ydGVcIixcIk5vcnRlXCIsXCJTdWxcIixcIk5vcnRlXCIpKVxuc3RvcGlmbm90KCFhbnlEdXBsaWNhdGVkKGNhZCRmaWNoYSkpXG5wb3NpY2FvIDwtIG1hdGNoKGQkZmljaGEsIGNhZCRmaWNoYSlcbnBvc2ljYW9cbmQkcm90YSA8LSBjYWQkcm90YVtwb3NpY2FvXVxuZFxuZCRyb3RhIiwiYXR0ciI6eyJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</div>
+<p>A ficha 001 ocupa a terceira posição no cadastro. A função <code>match</code> devolve a posição da primeira correspondência e, por padrão, <code>NA</code> quando não encontra nenhuma. Se houver duas linhas para a mesma chave no cadastro, a segunda será ignorada. É por isso que verificamos a unicidade antes de usar essa solução.</p>
+</section>
+<section id="laboratório-10-uma-linha-que-se-desdobra" class="level3" data-number="12.7.2">
+<h3 data-number="12.7.2" class="anchored" data-anchor-id="laboratório-10-uma-linha-que-se-desdobra"><span class="header-section-number">12.7.2</span> Laboratório 10 — Uma linha que se desdobra</h3>
+<p>Nesta experiência, a ficha 006 aparece duas vezes no cadastro e a 008 está ausente. Há seis linhas em cada tabela. Preveja quantas linhas resultarão de uma junção que preserve todas as viagens e todas as correspondências.</p>
+<div>
+<div id="webr-10" class="exercise-cell">
+
+</div>
+<script type="webr-10-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLFwiMDAzXCIsXCIwMDVcIixcIjAwNlwiLFwiMDA4XCIsXCIwMDlcIiksXG4gICAgICAgICAgICAgICAgdHVybm8gPSByZXAoYyhcIm1hbmhhXCIsXCJ0YXJkZVwiKSwgZWFjaCA9IDMpLFxuICAgICAgICAgICAgICAgIG1pbnV0b3MgPSBjKDI1LjUsIDQwLCAzNSwgMTIwLCA1MCwgMzApKVxuY2FkIDwtIGRhdGEuZnJhbWUoZmljaGEgPSBjKFwiMDAxXCIsXCIwMDNcIixcIjAwNVwiLFwiMDA2XCIsXCIwMDZcIixcIjAwOVwiKSxcbiAgICAgICAgICAgICAgICAgIHJvdGEgPSBjKFwiTm9ydGVcIixcIk5vcnRlXCIsXCJTdWxcIixcIk5vcnRlXCIsXCJOb3J0ZVwiLFwiTm9ydGVcIikpXG5zZXRkaWZmKGQkZmljaGEsIGNhZCRmaWNoYSlcbmNhZCRmaWNoYVtkdXBsaWNhdGVkKGNhZCRmaWNoYSldXG5qIDwtIG1lcmdlKGQsIGNhZCwgYnkgPSBcImZpY2hhXCIsIGFsbC54ID0gVFJVRSlcbmpcbmMobGluaGFzID0gbnJvdyhqKSwgZmljaGFzID0gbGVuZ3RoKHVuaXF1ZShqJGZpY2hhKSksXG4gIHRvdGFsID0gc3VtKGokbWludXRvcykpIiwiYXR0ciI6eyJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</div>
+<p>A viagem 008 permanece com rota ausente. A 006 encontra duas correspondências e ocupa duas linhas. Surgem sete registros, mas continuam existindo seis fichas diferentes. A diferença entre 420,5 e 300,5 é exatamente a duração da ficha 006. Encontramos uma explicação para o relatório da abertura.</p>
+</section>
+<section id="simulação-investigue-a-sétima-linha" class="level3" data-number="12.7.3">
+<h3 data-number="12.7.3" class="anchored" data-anchor-id="simulação-investigue-a-sétima-linha"><span class="header-section-number">12.7.3</span> Simulação — investigue a sétima linha</h3>
+<p>Experimente cada cadastro com os dois tipos de junção. Procure um caso em que a saída tenha seis linhas, embora uma viagem esteja ausente e outra, repetida.</p>
+<div class="p12" id="juncao12">
+<label>Cadastro <select><option>Completo</option><option>Sem 008</option><option>006 duplicada</option><option selected="">Sem 008 e com 006 duplicada</option></select></label>
+<label>Junção <select><option>À esquerda</option><option>Interna</option></select></label>
+<div class="grade" style="grid-template-columns:repeat(3,1fr)"></div>
+<div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.querySelector('#juncao12'),[s,t]=e.querySelectorAll('select'),r=[['001',25.5,'Norte'],['003',40,'Norte'],['005',35,'Sul'],['006',120,'Norte'],['008',50,'Sul'],['009',30,'Norte']];
+function draw(){
+ const a=[],g=e.querySelector('.grade');g.replaceChildren();
+ for(const v of r){if(v[0]==='008'&&s.selectedIndex%2){if(!t.selectedIndex)a.push([v[0],v[1],'NA']);continue}a.push(v);if(v[0]==='006'&&s.selectedIndex>=2)a.push(v)}
+ [['Ficha','Minutos','Rota'],...a].forEach((v,i)=>v.forEach(x=>{const c=document.createElement('span');c.textContent=String(x).replace('.',',');if(!i)c.className='tit';else if(v[2]==='NA'||(v[0]==='006'&&s.selectedIndex>=2))c.className='av';g.append(c)}));
+ e.querySelector('.res').textContent='Linhas: '+a.length+'. Fichas distintas: '+new Set(a.map(v=>v[0])).size+'. Total: '+String(a.reduce((n,v)=>n+v[1],0)).replace('.',',')+' min. Rotas ausentes: '+a.filter(v=>v[2]==='NA').length+'.';
+}
+s.onchange=t.onchange=draw;draw();
+})();
+</script>
+<p>Com o cadastro que reúne os dois problemas, a junção interna devolve seis linhas e cinco fichas distintas. O total passa a 370,5 minutos. A viagem perdida retirou 50 e a duplicação acrescentou 120. Contar linhas isoladamente não detectaria o erro.</p>
+</section>
+<section id="no-rstudio-escolha-a-relação-entre-as-tabelas" class="level3" data-number="12.7.4">
+<h3 data-number="12.7.4" class="anchored" data-anchor-id="no-rstudio-escolha-a-relação-entre-as-tabelas"><span class="header-section-number">12.7.4</span> No RStudio — escolha a relação entre as tabelas</h3>
+<p>A tabela à esquerda será <code>viagens</code>. A da direita será <code>etapas</code>. Imagine uma ficha que aparece somente à esquerda e outra que aparece somente à direita.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Função</th>
+<th style="text-align: left;">Registros conservados</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>left_join</code></td>
+<td style="text-align: left;">Todas as viagens à esquerda e suas correspondências</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>inner_join</code></td>
+<td style="text-align: left;">Apenas combinações com correspondência nos dois lados</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>full_join</code></td>
+<td style="text-align: left;">Correspondências e também registros exclusivos de cada lado</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>semi_join</code></td>
+<td style="text-align: left;">Linhas da esquerda com pelo menos uma correspondência, sem acrescentar colunas</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>anti_join</code></td>
+<td style="text-align: left;">Linhas da esquerda sem correspondência</td>
+</tr>
+</tbody>
+</table>
+<p>Na relação <strong>um para um</strong>, cada chave deve identificar no máximo uma linha em cada tabela. Na relação <strong>muitos para um</strong>, várias viagens poderiam apontar para uma mesma linha de um cadastro de rotas. Na relação <strong>um para muitos</strong>, uma viagem poderia ter várias etapas registradas em linhas distintas. O significado esperado depende da unidade de cada tabela.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sem_etapa <span class="ot">&lt;-</span> <span class="fu">anti_join</span>(viagens, etapas, <span class="at">by =</span> <span class="st">"ficha"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>sem_viagem <span class="ot">&lt;-</span> <span class="fu">anti_join</span>(etapas, viagens, <span class="at">by =</span> <span class="st">"ficha"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(viagens<span class="sc">$</span>ficha), <span class="sc">!</span><span class="fu">anyNA</span>(etapas<span class="sc">$</span>ficha),</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyDuplicated</span>(viagens<span class="sc">$</span>ficha), <span class="sc">!</span><span class="fu">anyDuplicated</span>(etapas<span class="sc">$</span>ficha),</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>          <span class="fu">nrow</span>(sem_etapa) <span class="sc">==</span> <span class="dv">0</span>, <span class="fu">nrow</span>(sem_viagem) <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> viagens <span class="sc">|&gt;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(etapas, <span class="at">by =</span> <span class="st">"ficha"</span>, <span class="at">relationship =</span> <span class="st">"one-to-one"</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(base<span class="sc">$</span>ficha, viagens<span class="sc">$</span>ficha),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(base<span class="sc">$</span>espera <span class="sc">+</span> base<span class="sc">$</span>percurso, base<span class="sc">$</span>minutos)))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>base</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>A declaração <code>relationship = "one-to-one"</code> pede à função que verifique a multiplicidade dos pares encontrados. Uma ficha sem par não viola sozinha essa restrição. Os dois <code>anti_join</code> detectam faltas em sentidos diferentes. A última conta confere algo que as chaves não conseguem verificar. Em cada linha, espera mais percurso deve reconstruir o tempo total.</p>
+</section>
+</section>
+<section id="uma-viagem-em-duas-linhas" class="level2" data-number="12.8">
+<h2 data-number="12.8" class="anchored" data-anchor-id="uma-viagem-em-duas-linhas"><span class="header-section-number">12.8</span> Uma viagem em duas linhas</h2>
+<p>Na tabela <code>base</code>, uma linha corresponde a uma viagem e duas colunas contêm suas etapas. Agora queremos comparar os tempos das etapas e usar seus nomes como categorias em um gráfico. Desenhe duas versões para a ficha 001.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ficha</th>
+<th style="text-align: right;">Espera</th>
+<th style="text-align: right;">Percurso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">001</td>
+<td style="text-align: right;">5,5</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ficha</th>
+<th style="text-align: left;">Etapa</th>
+<th style="text-align: right;">Duração</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">001</td>
+<td style="text-align: left;">espera</td>
+<td style="text-align: right;">5,5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">001</td>
+<td style="text-align: left;">percurso</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table>
+<p>Na primeira representação, as etapas ocupam colunas. É o <strong>formato largo</strong> para essas medidas. Na segunda, elas ocupam linhas. É o <strong>formato longo</strong>. A chave da tabela longa passa a ser o par formado por ficha e etapa. A ficha 001 aparece duas vezes de propósito. Aplicar a regra de eliminar fichas repetidas apagaria uma medição legítima.</p>
+<section id="laboratório-11-faça-a-transformação-à-mão-e-em-r" class="level3" data-number="12.8.1">
+<h3 data-number="12.8.1" class="anchored" data-anchor-id="laboratório-11-faça-a-transformação-à-mão-e-em-r"><span class="header-section-number">12.8.1</span> Laboratório 11 — Faça a transformação à mão e em R</h3>
+<div>
+<div id="webr-11" class="exercise-cell">
+
+</div>
+<script type="webr-11-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLCBcIjAwM1wiLCBcIjAwNVwiKSxcbiAgICAgICAgICAgICAgICBlc3BlcmEgPSBjKDUuNSwgMTAsIDUpLCBwZXJjdXJzbyA9IGMoMjAsIDMwLCAzMCkpXG5hIDwtIGRhdGEuZnJhbWUoZmljaGEgPSBkJGZpY2hhLCBldGFwYSA9IFwiZXNwZXJhXCIsIGR1cmFjYW8gPSBkJGVzcGVyYSlcbmIgPC0gZGF0YS5mcmFtZShmaWNoYSA9IGQkZmljaGEsIGV0YXBhID0gXCJwZXJjdXJzb1wiLCBkdXJhY2FvID0gZCRwZXJjdXJzbylcbmxvbmdvIDwtIHJiaW5kKGEsIGIpXG5sb25nb1xuc3RvcGlmbm90KCFhbnlEdXBsaWNhdGVkKGxvbmdvW2MoXCJmaWNoYVwiLCBcImV0YXBhXCIpXSkpXG5jKGxpbmhhcyA9IG5yb3cobG9uZ28pLCB0b3RhbCA9IHN1bShsb25nbyRkdXJhY2FvKSkiLCJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2UsImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlfX0=
+</script>
+</div>
+<p>Ao empilhar os dois blocos com <code>rbind</code>, os nomes das colunas precisam ser compatíveis. A ordem exibida começa pelas três esperas. Outra implementação pode mostrar as duas etapas de cada viagem lado a lado em linhas consecutivas. Compare os pares de chaves antes de concluir que duas tabelas diferem.</p>
+</section>
+<section id="no-rstudio-transformar-e-voltar-com-tidyr" class="level3" data-number="12.8.2">
+<h3 data-number="12.8.2" class="anchored" data-anchor-id="no-rstudio-transformar-e-voltar-com-tidyr"><span class="header-section-number">12.8.2</span> No RStudio — transformar e voltar com tidyr</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>larga <span class="ot">&lt;-</span> base <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ficha, turno, rota, espera, percurso)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>longa <span class="ot">&lt;-</span> larga <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="at">cols =</span> <span class="fu">c</span>(espera, percurso),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">names_to =</span> <span class="st">"etapa"</span>, <span class="at">values_to =</span> <span class="st">"duracao"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(longa) <span class="sc">==</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">nrow</span>(larga),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyDuplicated</span>(longa[<span class="fu">c</span>(<span class="st">"ficha"</span>, <span class="st">"etapa"</span>)]),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(longa<span class="sc">$</span>duracao) <span class="sc">==</span> <span class="fu">sum</span>(base<span class="sc">$</span>minutos))</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>longa</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Em <code>pivot_longer</code>, <code>cols</code> informa quais colunas serão reunidas. Os antigos nomes dessas colunas passam a ser valores de <code>etapa</code>. Os minutos correspondentes passam para <code>duracao</code>. Repare que retiramos <code>minutos</code> antes de alongar a tabela. Se o total da viagem acompanhasse cada etapa, somá-lo nas 12 linhas produziria 601 minutos.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>reconstruida <span class="ot">&lt;-</span> longa <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">id_cols =</span> <span class="fu">c</span>(ficha, turno, rota),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">names_from =</span> etapa, <span class="at">values_from =</span> duracao) <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ficha, turno, rota, espera, percurso) <span class="sc">|&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(ficha)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>original <span class="ot">&lt;-</span> <span class="fu">arrange</span>(larga, ficha)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(<span class="fu">as.data.frame</span>(original),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                           <span class="fu">as.data.frame</span>(reconstruida))))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>O caminho inverso exige saber qual valor colocar em cada célula. Se a mesma ficha tiver dois tempos para a mesma etapa, investigue a origem antes de escolher uma média ou outra função de agregação. Uma chave repetida pode indicar erro de registro ou uma etapa que ocorreu várias vezes.</p>
+</section>
+<section id="laboratório-12-um-total-correto-pode-esconder-uma-troca" class="level3" data-number="12.8.3">
+<h3 data-number="12.8.3" class="anchored" data-anchor-id="laboratório-12-um-total-correto-pode-esconder-uma-troca"><span class="header-section-number">12.8.3</span> Laboratório 12 — Um total correto pode esconder uma troca</h3>
+<p>Considere somente duas viagens. Uma colega trocou os tempos de percurso entre elas. O total de minutos do lote detectará a troca?</p>
+<div>
+<div id="webr-12" class="exercise-cell">
+
+</div>
+<script type="webr-12-contents">
+eyJjb2RlIjoiaWQgPC0gYyhcIjAwMVwiLCBcIjAwM1wiKVxuZXNwZXJhIDwtIGMoNS41LCAxMClcbnBlcmN1cnNvIDwtIGMoMjAsIDMwKVxucmVmZXJlbmNpYSA8LSBjKDI1LjUsIDQwKVxub2JzZXJ2YWRvIDwtIGVzcGVyYSArIHJldihwZXJjdXJzbylcbmRhdGEuZnJhbWUoaWQsIHJlZmVyZW5jaWEsIG9ic2VydmFkbyxcbiAgICAgICAgICAgZGlmZXJlbmNhID0gb2JzZXJ2YWRvIC0gcmVmZXJlbmNpYSlcbmModG90YWxfaWd1YWwgPSBzdW0ob2JzZXJ2YWRvKSA9PSBzdW0ocmVmZXJlbmNpYSksXG4gIGZpY2hhc19pZ3VhaXMgPSBhbGwob2JzZXJ2YWRvID09IHJlZmVyZW5jaWEpKSIsImF0dHIiOnsidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJhdXRvcnVuIjpmYWxzZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2V9fQ==
+</script>
+</div>
+<p>Uma ficha ganhou dez minutos e a outra perdeu dez. Os desvios se cancelaram. Aqui, a comparação exata funciona com inteiros e metades. Com medidas de maior precisão, use uma tolerância compatível com a unidade de registro. Não arredonde valores apenas para fazer uma conferência passar.</p>
+</section>
+</section>
+<section id="exercícios-interativos-de-fixação" class="level2" data-number="12.9">
+<h2 data-number="12.9" class="anchored" data-anchor-id="exercícios-interativos-de-fixação"><span class="header-section-number">12.9</span> Exercícios interativos de fixação</h2>
+<p>Faça a primeira tentativa em papel. Substitua <code>NULL</code> pelo corpo da função preservando o nome, os parâmetros e a chamada. Use R base. Os exercícios recebem vetores sem nomes, de comprimentos compatíveis, e as ausências possíveis são indicadas nos enunciados. O corretor experimenta outras entradas. Se necessário, use <strong>Show Hint</strong> e depois <strong>Next Hint</strong>.</p>
+<section id="exercício-1-no-limite" class="level3" data-number="12.9.1">
+<h3 data-number="12.9.1" class="anchored" data-anchor-id="exercício-1-no-limite"><span class="header-section-number">12.9.1</span> Exercício 1 — No limite</h3>
+<p>Devolva as posições dos tempos conhecidos maiores ou iguais a limite. O vetor x pode conter NA.</p>
+<div>
+<div id="webr-13" class="exercise-cell">
+
+</div>
+<script type="webr-13-contents">
+eyJjb2RlIjoibGluaGFzIDwtIGZ1bmN0aW9uKHgsIGxpbWl0ZSkge1xuICBOVUxMXG59XG5saW5oYXMoYygzNSxOQSwzNiwyMCksMzUpIiwiYXR0ciI6eyJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImV4ZXJjaXNlIjoiY2FwMTItZXgxIiwiYXV0b3J1biI6ZmFsc2UsImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlfX0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex1">
+<p><strong>Dica 1.</strong> Pense no caso de igualdade.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex1">
+<p><strong>Dica 2.</strong> which devolve posições verdadeiras.</p>
+</div>
+<script type="exercise-check-cap12-ex1-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImxpbmhhc1wiXG4gIGlmICghZXhpc3RzKG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKSlcbiAgICByZXR1cm4oXCJEZWZpbmEgYSBmdW7Dp8OjbyBjb20gbyBub21lIHBlZGlkby5cIilcbiAgZiA8LSBnZXQobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpXG4gIGlmICghaXMuZnVuY3Rpb24oZikpIHJldHVybihcIk8gb2JqZXRvIGNyaWFkbyBwcmVjaXNhIHNlciB1bWEgZnVuw6fDo28uXCIpXG4gIGlmICghaWRlbnRpY2FsKG5hbWVzKGZvcm1hbHMoZikpLCBuYW1lcyhmb3JtYWxzKGZ1bmN0aW9uKHgsIGxpbWl0ZSkgTlVMTCkpKSlcbiAgICByZXR1cm4oXCJSZXZpc2Ugb3Mgbm9tZXMgZSBhIG9yZGVtIGRvcyBwYXLDom1ldHJvcy5cIilcbiAgY2hhbWFkYXMgPC0gbGlzdChxdW90ZShmKGMoMzUsTkEsMzYsMjApLDM1KSksXG4gICAgcXVvdGUoZihjKDAsTkEpLDIpKSxcbiAgICBxdW90ZShmKDUsNSkpKVxuICBhbHZvcyA8LSBsaXN0KGMoMUwsM0wpLCBpbnRlZ2VyKDApLCAxTClcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmICghaXNUUlVFKGFsbC5lcXVhbChyJHYsIGFsdm9zW1tqXV0pKSkgcmV0dXJuKFwiSW5jbHVhIGEgaWd1YWxkYWRlIGUgZGV2b2x2YSBwb3Npw6fDtWVzLCBuw6NvIHRlbXBvcy5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiQ29uZmlyYSBvIHZhbG9yIGRldm9sdmlkby5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksIG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkNvcnJldG8hIEFnb3JhIGV4cGVyaW1lbnRlIG91dHJvIGNhc28uXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJjaGVjayI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJleGVyY2lzZSI6ImNhcDEyLWV4MSIsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</section>
+<section id="exercício-2-dois-critérios" class="level3" data-number="12.9.2">
+<h3 data-number="12.9.2" class="anchored" data-anchor-id="exercício-2-dois-critérios"><span class="header-section-number">12.9.2</span> Exercício 2 — Dois critérios</h3>
+<p>Devolva os códigos das fichas da tarde com duração conhecida acima de 40 minutos, na ordem original. Apenas x pode ter NA.</p>
+<div>
+<div id="webr-15" class="exercise-cell">
+
+</div>
+<script type="webr-15-contents">
+eyJjb2RlIjoidGFyZGUgPC0gZnVuY3Rpb24oaWQsIHR1cm5vLCB4KSB7XG4gIE5VTExcbn1cbnRhcmRlKGMoXCJhXCIsXCJiXCIsXCJjXCIpLGMoXCJ0YXJkZVwiLFwibWFuaGFcIixcInRhcmRlXCIpLGMoNDAsNTUsNjApKSIsImF0dHIiOnsidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJleGVyY2lzZSI6ImNhcDEyLWV4MiIsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex2">
+<p><strong>Dica 1.</strong> Use a mesma condição para selecionar os códigos.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex2">
+<p><strong>Dica 2.</strong> Combine o turno e a duração dentro de which.</p>
+</div>
+<script type="exercise-check-cap12-ex2-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcInRhcmRlXCJcbiAgaWYgKCFleGlzdHMobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpKVxuICAgIHJldHVybihcIkRlZmluYSBhIGZ1bsOnw6NvIGNvbSBvIG5vbWUgcGVkaWRvLlwiKVxuICBmIDwtIGdldChub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSlcbiAgaWYgKCFpcy5mdW5jdGlvbihmKSkgcmV0dXJuKFwiTyBvYmpldG8gY3JpYWRvIHByZWNpc2Egc2VyIHVtYSBmdW7Dp8Ojby5cIilcbiAgaWYgKCFpZGVudGljYWwobmFtZXMoZm9ybWFscyhmKSksIG5hbWVzKGZvcm1hbHMoZnVuY3Rpb24oaWQsIHR1cm5vLCB4KSBOVUxMKSkpKVxuICAgIHJldHVybihcIlJldmlzZSBvcyBub21lcyBlIGEgb3JkZW0gZG9zIHBhcsOibWV0cm9zLlwiKVxuICBjaGFtYWRhcyA8LSBsaXN0KHF1b3RlKGYoYyhcImFcIixcImJcIixcImNcIiksYyhcInRhcmRlXCIsXCJtYW5oYVwiLFwidGFyZGVcIiksYyg0MCw1NSw2MCkpKSxcbiAgICBxdW90ZShmKFwielwiLFwidGFyZGVcIixOQV9yZWFsXykpLFxuICAgIHF1b3RlKGYoXCJ3XCIsXCJ0YXJkZVwiLDQxKSkpXG4gIGFsdm9zIDwtIGxpc3QoXCJjXCIsIGNoYXJhY3RlcigwKSwgXCJ3XCIpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2hhbWFkYXMpKSB7XG4gICAgciA8LSB0cnlDYXRjaChsaXN0KG9rPVRSVUUsIHY9ZXZhbChjaGFtYWRhc1tbal1dKSksZXJyb3I9ZnVuY3Rpb24oZSkgbGlzdChvaz1GQUxTRSkpXG4gICAgaWYgKCFyJG9rKSByZXR1cm4oXCJVbWEgZW50cmFkYSBwZXJtaXRpZGEgZ2Vyb3UgZXJyby4gQ29uZmlyYSBvcyB0aXBvcy5cIilcbiAgICBpZiAoIWlzVFJVRShhbGwuZXF1YWwociR2LCBhbHZvc1tbal1dKSkpIHJldHVybihcIk8gdGVtcG8gcHJlY2lzYSBzdXBlcmFyIDQwIGUgbyB0dXJubyBwcmVjaXNhIHNlciB0YXJkZS5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiQ29uZmlyYSBvIHZhbG9yIGRldm9sdmlkby5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksIG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkNvcnJldG8hIEFnb3JhIGV4cGVyaW1lbnRlIG91dHJvIGNhc28uXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJjaGVjayI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJleGVyY2lzZSI6ImNhcDEyLWV4MiIsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</section>
+<section id="exercício-3-desempatar-sem-perder-a-ficha" class="level3" data-number="12.9.3">
+<h3 data-number="12.9.3" class="anchored" data-anchor-id="exercício-3-desempatar-sem-perder-a-ficha"><span class="header-section-number">12.9.3</span> Exercício 3 — Desempatar sem perder a ficha</h3>
+<p>Devolva os códigos em ordem decrescente de duração x. Em empates, use código crescente. Os códigos são textos únicos.</p>
+<div>
+<div id="webr-17" class="exercise-cell">
+
+</div>
+<script type="webr-17-contents">
+eyJjb2RlIjoiY2xhc3NpZmljYXIgPC0gZnVuY3Rpb24oaWQsIHgpIHtcbiAgTlVMTFxufVxuY2xhc3NpZmljYXIoYyhcIjAzXCIsXCIwMVwiLFwiMDJcIiksYyg0MCw0MCw1MCkpIiwiYXR0ciI6eyJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImV4ZXJjaXNlIjoiY2FwMTItZXgzIiwiYXV0b3J1biI6ZmFsc2UsImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlfX0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex3">
+<p><strong>Dica 1.</strong> Ordene posições usando duas chaves.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex3">
+<p><strong>Dica 2.</strong> Inverta o sinal somente da duração.</p>
+</div>
+<script type="exercise-check-cap12-ex3-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImNsYXNzaWZpY2FyXCJcbiAgaWYgKCFleGlzdHMobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpKVxuICAgIHJldHVybihcIkRlZmluYSBhIGZ1bsOnw6NvIGNvbSBvIG5vbWUgcGVkaWRvLlwiKVxuICBmIDwtIGdldChub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSlcbiAgaWYgKCFpcy5mdW5jdGlvbihmKSkgcmV0dXJuKFwiTyBvYmpldG8gY3JpYWRvIHByZWNpc2Egc2VyIHVtYSBmdW7Dp8Ojby5cIilcbiAgaWYgKCFpZGVudGljYWwobmFtZXMoZm9ybWFscyhmKSksIG5hbWVzKGZvcm1hbHMoZnVuY3Rpb24oaWQsIHgpIE5VTEwpKSkpXG4gICAgcmV0dXJuKFwiUmV2aXNlIG9zIG5vbWVzIGUgYSBvcmRlbSBkb3MgcGFyw6JtZXRyb3MuXCIpXG4gIGNoYW1hZGFzIDwtIGxpc3QocXVvdGUoZihjKFwiMDNcIixcIjAxXCIsXCIwMlwiKSxjKDQwLDQwLDUwKSkpLFxuICAgIHF1b3RlKGYoXCIwOVwiLDIwKSksXG4gICAgcXVvdGUoZihjKFwiMlwiLFwiMVwiKSxjKDMsMykpKSlcbiAgYWx2b3MgPC0gbGlzdChjKFwiMDJcIixcIjAxXCIsXCIwM1wiKSwgXCIwOVwiLCBjKFwiMVwiLFwiMlwiKSlcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmICghaXNUUlVFKGFsbC5lcXVhbChyJHYsIGFsdm9zW1tqXV0pKSkgcmV0dXJuKFwiUmV2aXNlIG8gc2VudGlkbyBkYSBvcmRlbmHDp8OjbyBlIG8gY3JpdMOpcmlvIGRlIGRlc2VtcGF0ZS5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiQ29uZmlyYSBvIHZhbG9yIGRldm9sdmlkby5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksIG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkNvcnJldG8hIEFnb3JhIGV4cGVyaW1lbnRlIG91dHJvIGNhc28uXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJjaGVjayI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJleGVyY2lzZSI6ImNhcDEyLWV4MyIsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</section>
+<section id="exercício-4-contar-antes-de-calcular" class="level3" data-number="12.9.4">
+<h3 data-number="12.9.4" class="anchored" data-anchor-id="exercício-4-contar-antes-de-calcular"><span class="header-section-number">12.9.4</span> Exercício 4 — Contar antes de calcular</h3>
+<p>Para um grupo não vazio, devolva um vetor nomeado com n de durações conhecidas e media dessas durações. Se todas forem NA, devolva zero e NA_real_, evitando NaN.</p>
+<div>
+<div id="webr-19" class="exercise-cell">
+
+</div>
+<script type="webr-19-contents">
+eyJjb2RlIjoicmVzdW1vIDwtIGZ1bmN0aW9uKHgpIHtcbiAgTlVMTFxufVxucmVzdW1vKGMoTkEsMjAsNDApKSIsImF0dHIiOnsidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJleGVyY2lzZSI6ImNhcDEyLWV4NCIsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex4">
+<p><strong>Dica 1.</strong> Separe os valores conhecidos antes de contar.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex4">
+<p><strong>Dica 2.</strong> Decida o que devolver quando o comprimento for zero.</p>
+</div>
+<script type="exercise-check-cap12-ex4-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcInJlc3Vtb1wiXG4gIGlmICghZXhpc3RzKG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKSlcbiAgICByZXR1cm4oXCJEZWZpbmEgYSBmdW7Dp8OjbyBjb20gbyBub21lIHBlZGlkby5cIilcbiAgZiA8LSBnZXQobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpXG4gIGlmICghaXMuZnVuY3Rpb24oZikpIHJldHVybihcIk8gb2JqZXRvIGNyaWFkbyBwcmVjaXNhIHNlciB1bWEgZnVuw6fDo28uXCIpXG4gIGlmICghaWRlbnRpY2FsKG5hbWVzKGZvcm1hbHMoZikpLCBuYW1lcyhmb3JtYWxzKGZ1bmN0aW9uKHgpIE5VTEwpKSkpXG4gICAgcmV0dXJuKFwiUmV2aXNlIG9zIG5vbWVzIGUgYSBvcmRlbSBkb3MgcGFyw6JtZXRyb3MuXCIpXG4gIGNoYW1hZGFzIDwtIGxpc3QocXVvdGUoZihjKE5BLDIwLDQwKSkpLFxuICAgIHF1b3RlKGYoYyhOQV9yZWFsXyxOQV9yZWFsXykpKSxcbiAgICBxdW90ZShmKDE1KSkpXG4gIGFsdm9zIDwtIGxpc3QoYyhuPTIsbWVkaWE9MzApLCBjKG49MCxtZWRpYT1OQV9yZWFsXyksIGMobj0xLG1lZGlhPTE1KSlcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmICghaXNUUlVFKGFsbC5lcXVhbChyJHYsIGFsdm9zW1tqXV0pKSB8fCBhbnkoaXMubmFuKHIkdikpKSByZXR1cm4oXCJDb250ZSBhcGVuYXMgdGVtcG9zIGNvbmhlY2lkb3MgZSB0cmF0ZSBvIGdydXBvIHNlbSBkYWRvcy5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiQ29uZmlyYSBvIHZhbG9yIGRldm9sdmlkby5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksIG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkNvcnJldG8hIEFnb3JhIGV4cGVyaW1lbnRlIG91dHJvIGNhc28uXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJjaGVjayI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJleGVyY2lzZSI6ImNhcDEyLWV4NCIsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</section>
+<section id="exercício-5-reunir-médias" class="level3" data-number="12.9.5">
+<h3 data-number="12.9.5" class="anchored" data-anchor-id="exercício-5-reunir-médias"><span class="header-section-number">12.9.5</span> Exercício 5 — Reunir médias</h3>
+<p>Receba as médias m e contagens positivas n de grupos sem ausências. Devolva a média por observação, sem arredondar.</p>
+<div>
+<div id="webr-21" class="exercise-cell">
+
+</div>
+<script type="webr-21-contents">
+eyJjb2RlIjoicmV1bmlyIDwtIGZ1bmN0aW9uKG0sIG4pIHtcbiAgTlVMTFxufVxucmV1bmlyKGMoMzAsNjApLGMoMiwxKSkiLCJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiZXhlcmNpc2UiOiJjYXAxMi1leDUiLCJhdXRvcnVuIjpmYWxzZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2V9fQ==
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex5">
+<p><strong>Dica 1.</strong> Recupere o total de cada grupo.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex5">
+<p><strong>Dica 2.</strong> O denominador é a soma das contagens.</p>
+</div>
+<script type="exercise-check-cap12-ex5-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcInJldW5pclwiXG4gIGlmICghZXhpc3RzKG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKSlcbiAgICByZXR1cm4oXCJEZWZpbmEgYSBmdW7Dp8OjbyBjb20gbyBub21lIHBlZGlkby5cIilcbiAgZiA8LSBnZXQobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpXG4gIGlmICghaXMuZnVuY3Rpb24oZikpIHJldHVybihcIk8gb2JqZXRvIGNyaWFkbyBwcmVjaXNhIHNlciB1bWEgZnVuw6fDo28uXCIpXG4gIGlmICghaWRlbnRpY2FsKG5hbWVzKGZvcm1hbHMoZikpLCBuYW1lcyhmb3JtYWxzKGZ1bmN0aW9uKG0sIG4pIE5VTEwpKSkpXG4gICAgcmV0dXJuKFwiUmV2aXNlIG9zIG5vbWVzIGUgYSBvcmRlbSBkb3MgcGFyw6JtZXRyb3MuXCIpXG4gIGNoYW1hZGFzIDwtIGxpc3QocXVvdGUoZihjKDMwLDYwKSxjKDIsMSkpKSxcbiAgICBxdW90ZShmKDI1LDUpKSxcbiAgICBxdW90ZShmKGMoMiw2KSxjKDEsMykpKSlcbiAgYWx2b3MgPC0gbGlzdCg0MCwgMjUsIDUpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2hhbWFkYXMpKSB7XG4gICAgciA8LSB0cnlDYXRjaChsaXN0KG9rPVRSVUUsIHY9ZXZhbChjaGFtYWRhc1tbal1dKSksZXJyb3I9ZnVuY3Rpb24oZSkgbGlzdChvaz1GQUxTRSkpXG4gICAgaWYgKCFyJG9rKSByZXR1cm4oXCJVbWEgZW50cmFkYSBwZXJtaXRpZGEgZ2Vyb3UgZXJyby4gQ29uZmlyYSBvcyB0aXBvcy5cIilcbiAgICBpZiAoIWlzVFJVRShhbGwuZXF1YWwociR2LCBhbHZvc1tbal1dKSkpIHJldHVybihcIkNhZGEgbcOpZGlhIHByZWNpc2EgZG8gcGVzbyBkbyBzZXUgZ3J1cG8uXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIkNvbmZpcmEgbyB2YWxvciBkZXZvbHZpZG8uXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLCBtZXNzYWdlPWlmKGlzLm51bGwobXNnKSkgXCJDb3JyZXRvISBBZ29yYSBleHBlcmltZW50ZSBvdXRybyBjYXNvLlwiIGVsc2UgbXNnKSIsImF0dHIiOnsiY2hlY2siOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiZXhlcmNpc2UiOiJjYXAxMi1leDUiLCJhdXRvcnVuIjpmYWxzZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2V9fQ==
+</script>
+</section>
+<section id="exercício-6-buscar-uma-rota" class="level3" data-number="12.9.6">
+<h3 data-number="12.9.6" class="anchored" data-anchor-id="exercício-6-buscar-uma-rota"><span class="header-section-number">12.9.6</span> Exercício 6 — Buscar uma rota</h3>
+<p>Para cada ficha de id, busque a rota em um cadastro de chaves únicas chave e valores rota. Preserve a ordem de id e retorne NA de texto para códigos sem par. Todos os vetores são de texto.</p>
+<div>
+<div id="webr-23" class="exercise-cell">
+
+</div>
+<script type="webr-23-contents">
+eyJjb2RlIjoiYnVzY2FyIDwtIGZ1bmN0aW9uKGlkLCBjaGF2ZSwgcm90YSkge1xuICBOVUxMXG59XG5idXNjYXIoYyhcImJcIixcImFcIixcInpcIiksYyhcImFcIixcImJcIiksYyhcIk5cIixcIlNcIikpIiwiYXR0ciI6eyJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImV4ZXJjaXNlIjoiY2FwMTItZXg2IiwiYXV0b3J1biI6ZmFsc2UsImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlfX0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex6">
+<p><strong>Dica 1.</strong> A ordem desejada é a das consultas.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex6">
+<p><strong>Dica 2.</strong> Use match para indexar rota.</p>
+</div>
+<script type="exercise-check-cap12-ex6-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImJ1c2NhclwiXG4gIGlmICghZXhpc3RzKG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKSlcbiAgICByZXR1cm4oXCJEZWZpbmEgYSBmdW7Dp8OjbyBjb20gbyBub21lIHBlZGlkby5cIilcbiAgZiA8LSBnZXQobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpXG4gIGlmICghaXMuZnVuY3Rpb24oZikpIHJldHVybihcIk8gb2JqZXRvIGNyaWFkbyBwcmVjaXNhIHNlciB1bWEgZnVuw6fDo28uXCIpXG4gIGlmICghaWRlbnRpY2FsKG5hbWVzKGZvcm1hbHMoZikpLCBuYW1lcyhmb3JtYWxzKGZ1bmN0aW9uKGlkLCBjaGF2ZSwgcm90YSkgTlVMTCkpKSlcbiAgICByZXR1cm4oXCJSZXZpc2Ugb3Mgbm9tZXMgZSBhIG9yZGVtIGRvcyBwYXLDom1ldHJvcy5cIilcbiAgY2hhbWFkYXMgPC0gbGlzdChxdW90ZShmKGMoXCJiXCIsXCJhXCIsXCJ6XCIpLGMoXCJhXCIsXCJiXCIpLGMoXCJOXCIsXCJTXCIpKSksXG4gICAgcXVvdGUoZihcInZcIixcInhcIixcIkFcIikpLFxuICAgIHF1b3RlKGYoYyhcInhcIixcInhcIiksXCJ4XCIsXCJCXCIpKSlcbiAgYWx2b3MgPC0gbGlzdChjKFwiU1wiLFwiTlwiLE5BKSwgTkFfY2hhcmFjdGVyXywgYyhcIkJcIixcIkJcIikpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2hhbWFkYXMpKSB7XG4gICAgciA8LSB0cnlDYXRjaChsaXN0KG9rPVRSVUUsIHY9ZXZhbChjaGFtYWRhc1tbal1dKSksZXJyb3I9ZnVuY3Rpb24oZSkgbGlzdChvaz1GQUxTRSkpXG4gICAgaWYgKCFyJG9rKSByZXR1cm4oXCJVbWEgZW50cmFkYSBwZXJtaXRpZGEgZ2Vyb3UgZXJyby4gQ29uZmlyYSBvcyB0aXBvcy5cIilcbiAgICBpZiAoIWlzVFJVRShhbGwuZXF1YWwociR2LCBhbHZvc1tbal1dKSkpIHJldHVybihcIlByZXNlcnZlIGEgb3JkZW0gc29saWNpdGFkYSBlIGFzIHBvc2nDp8O1ZXMgc2VtIGNvcnJlc3BvbmTDqm5jaWEuXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIkNvbmZpcmEgbyB2YWxvciBkZXZvbHZpZG8uXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLCBtZXNzYWdlPWlmKGlzLm51bGwobXNnKSkgXCJDb3JyZXRvISBBZ29yYSBleHBlcmltZW50ZSBvdXRybyBjYXNvLlwiIGVsc2UgbXNnKSIsImF0dHIiOnsiY2hlY2siOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiZXhlcmNpc2UiOiJjYXAxMi1leDYiLCJhdXRvcnVuIjpmYWxzZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2V9fQ==
+</script>
+</section>
+<section id="exercício-7-uma-chave-composta" class="level3" data-number="12.9.7">
+<h3 data-number="12.9.7" class="anchored" data-anchor-id="exercício-7-uma-chave-composta"><span class="header-section-number">12.9.7</span> Exercício 7 — Uma chave composta</h3>
+<p>Receba dois vetores de texto. Marque com TRUE as repetições de um par ficha e etapa após a primeira ocorrência.</p>
+<div>
+<div id="webr-25" class="exercise-cell">
+
+</div>
+<script type="webr-25-contents">
+eyJjb2RlIjoiY29waWFzIDwtIGZ1bmN0aW9uKGlkLCBldGFwYSkge1xuICBOVUxMXG59XG5jb3BpYXMoYyhcImFcIixcImFcIixcImFcIiksYyhcImVcIixcInBcIixcImVcIikpIiwiYXR0ciI6eyJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImV4ZXJjaXNlIjoiY2FwMTItZXg3IiwiYXV0b3J1biI6ZmFsc2UsImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlfX0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex7">
+<p><strong>Dica 1.</strong> A mesma ficha pode ter duas etapas distintas.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex7">
+<p><strong>Dica 2.</strong> Aplique duplicated a uma tabela com os dois campos.</p>
+</div>
+<script type="exercise-check-cap12-ex7-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImNvcGlhc1wiXG4gIGlmICghZXhpc3RzKG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKSlcbiAgICByZXR1cm4oXCJEZWZpbmEgYSBmdW7Dp8OjbyBjb20gbyBub21lIHBlZGlkby5cIilcbiAgZiA8LSBnZXQobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpXG4gIGlmICghaXMuZnVuY3Rpb24oZikpIHJldHVybihcIk8gb2JqZXRvIGNyaWFkbyBwcmVjaXNhIHNlciB1bWEgZnVuw6fDo28uXCIpXG4gIGlmICghaWRlbnRpY2FsKG5hbWVzKGZvcm1hbHMoZikpLCBuYW1lcyhmb3JtYWxzKGZ1bmN0aW9uKGlkLCBldGFwYSkgTlVMTCkpKSlcbiAgICByZXR1cm4oXCJSZXZpc2Ugb3Mgbm9tZXMgZSBhIG9yZGVtIGRvcyBwYXLDom1ldHJvcy5cIilcbiAgY2hhbWFkYXMgPC0gbGlzdChxdW90ZShmKGMoXCJhXCIsXCJhXCIsXCJhXCIpLGMoXCJlXCIsXCJwXCIsXCJlXCIpKSksXG4gICAgcXVvdGUoZihjKFwiYVwiLFwiYlwiKSxjKFwiZVwiLFwiZVwiKSkpLFxuICAgIHF1b3RlKGYoXCJ4XCIsXCJwXCIpKSlcbiAgYWx2b3MgPC0gbGlzdChjKEZBTFNFLEZBTFNFLFRSVUUpLCBjKEZBTFNFLEZBTFNFKSwgRkFMU0UpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2hhbWFkYXMpKSB7XG4gICAgciA8LSB0cnlDYXRjaChsaXN0KG9rPVRSVUUsIHY9ZXZhbChjaGFtYWRhc1tbal1dKSksZXJyb3I9ZnVuY3Rpb24oZSkgbGlzdChvaz1GQUxTRSkpXG4gICAgaWYgKCFyJG9rKSByZXR1cm4oXCJVbWEgZW50cmFkYSBwZXJtaXRpZGEgZ2Vyb3UgZXJyby4gQ29uZmlyYSBvcyB0aXBvcy5cIilcbiAgICBpZiAoIWlzVFJVRShhbGwuZXF1YWwociR2LCBhbHZvc1tbal1dKSkpIHJldHVybihcIkNvbXBhcmUgY2FkYSBwYXIgY29tcGxldG8gbmEgb3JkZW0gZGUgZW50cmFkYS5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiQ29uZmlyYSBvIHZhbG9yIGRldm9sdmlkby5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksIG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkNvcnJldG8hIEFnb3JhIGV4cGVyaW1lbnRlIG91dHJvIGNhc28uXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJjaGVjayI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJleGVyY2lzZSI6ImNhcDEyLWV4NyIsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</section>
+<section id="exercício-8-conferir-cada-viagem" class="level3" data-number="12.9.8">
+<h3 data-number="12.9.8" class="anchored" data-anchor-id="exercício-8-conferir-cada-viagem"><span class="header-section-number">12.9.8</span> Exercício 8 — Conferir cada viagem</h3>
+<p>Devolva as posições nas quais o valor absoluto da diferença entre a soma das etapas e o total supera a tolerância tol. As entradas são finitas, sem ausências e tol é não negativa.</p>
+<div>
+<div id="webr-27" class="exercise-cell">
+
+</div>
+<script type="webr-27-contents">
+eyJjb2RlIjoiZGl2ZXJnZW0gPC0gZnVuY3Rpb24oZXNwZXJhLCBwZXJjdXJzbywgdG90YWwsIHRvbCkge1xuICBOVUxMXG59XG5kaXZlcmdlbShjKDIsNCw1KSxjKDgsMywxKSxjKDEwLDksNCksMSkiLCJhdHRyIjp7InRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiZXhlcmNpc2UiOiJjYXAxMi1leDgiLCJhdXRvcnVuIjpmYWxzZSwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2V9fQ==
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex8">
+<p><strong>Dica 1.</strong> Uma diferença negativa também pode ser grande.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap12-ex8">
+<p><strong>Dica 2.</strong> Teste o valor absoluto antes de localizar as posições.</p>
+</div>
+<script type="exercise-check-cap12-ex8-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImRpdmVyZ2VtXCJcbiAgaWYgKCFleGlzdHMobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpKVxuICAgIHJldHVybihcIkRlZmluYSBhIGZ1bsOnw6NvIGNvbSBvIG5vbWUgcGVkaWRvLlwiKVxuICBmIDwtIGdldChub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSlcbiAgaWYgKCFpcy5mdW5jdGlvbihmKSkgcmV0dXJuKFwiTyBvYmpldG8gY3JpYWRvIHByZWNpc2Egc2VyIHVtYSBmdW7Dp8Ojby5cIilcbiAgaWYgKCFpZGVudGljYWwobmFtZXMoZm9ybWFscyhmKSksIG5hbWVzKGZvcm1hbHMoZnVuY3Rpb24oZXNwZXJhLCBwZXJjdXJzbywgdG90YWwsIHRvbCkgTlVMTCkpKSlcbiAgICByZXR1cm4oXCJSZXZpc2Ugb3Mgbm9tZXMgZSBhIG9yZGVtIGRvcyBwYXLDom1ldHJvcy5cIilcbiAgY2hhbWFkYXMgPC0gbGlzdChxdW90ZShmKGMoMiw0LDUpLGMoOCwzLDEpLGMoMTAsOSw0KSwxKSksXG4gICAgcXVvdGUoZig1LDYsMTAsMSkpLFxuICAgIHF1b3RlKGYoMiwzLDYsMCkpKVxuICBhbHZvcyA8LSBsaXN0KGMoMkwsM0wpLCBpbnRlZ2VyKDApLCAxTClcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmICghaXNUUlVFKGFsbC5lcXVhbChyJHYsIGFsdm9zW1tqXV0pKSkgcmV0dXJuKFwiQ29uc2lkZXJlIG9zIGRvaXMgc2VudGlkb3MgZGEgZGlmZXJlbsOnYSBlIHByZXNlcnZlIGEgaWd1YWxkYWRlIG5vIGxpbWl0ZS5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiQ29uZmlyYSBvIHZhbG9yIGRldm9sdmlkby5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksIG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkNvcnJldG8hIEFnb3JhIGV4cGVyaW1lbnRlIG91dHJvIGNhc28uXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJjaGVjayI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJleGVyY2lzZSI6ImNhcDEyLWV4OCIsImF1dG9ydW4iOmZhbHNlLCJldmFsIjp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZX19
+</script>
+</section>
+</section>
+<section id="oficina-no-rstudio" class="level2" data-number="12.10">
+<h2 data-number="12.10" class="anchored" data-anchor-id="oficina-no-rstudio"><span class="header-section-number">12.10</span> Oficina no RStudio</h2>
+<p>Resolva primeiro os itens de cada bloco sem copiar as sequências do texto. Escreva uma frase com a unidade de observação de cada resposta. Escolha pelo menos uma solução em R base e reconstrua-a com os pacotes. Compare os códigos das viagens, a ordem e os totais.</p>
+<section id="consultas-e-verificações" class="level3" data-number="12.10.1">
+<h3 data-number="12.10.1" class="anchored" data-anchor-id="consultas-e-verificações"><span class="header-section-number">12.10.1</span> Consultas e verificações</h3>
+<ol type="1">
+<li>Liste, em ordem crescente de duração, as viagens com pelo menos 30 e menos de 50 minutos. Exiba apenas ficha e minutos.</li>
+<li>Descubra qual foi a primeira viagem em ordem cronológica. Compare com a primeira linha do arquivo. Por que as respostas diferem?</li>
+<li>Calcule a parcela percentual de cada viagem no tempo total das seis. Mostre duas casas decimais, mantendo o valor sem arredondamento para conferir a soma.</li>
+<li>Na cópia do laboratório 3, compare a seleção lógica direta, a seleção com <code>which</code> e <code>dplyr::filter</code>. Registre as dimensões e explique a diferença.</li>
+</ol>
+</section>
+<section id="grupos-e-denominadores" class="level3" data-number="12.10.2">
+<h3 data-number="12.10.2" class="anchored" data-anchor-id="grupos-e-denominadores"><span class="header-section-number">12.10.2</span> Grupos e denominadores</h3>
+<ol start="5" type="1">
+<li>Encontre a mediana de cada turno. Qual das duas medidas, média ou mediana, muda mais quando o valor de 120 passa para 90 numa cópia?</li>
+<li>Em cada turno, liste as viagens estritamente acima da média do próprio grupo. Depois faça a comparação com a média global. Localize uma ficha que mudou de classificação.</li>
+<li>Remova temporariamente a medição da ficha 006. Compare a média dos dois turnos com a média das cinco viagens medidas. Registre os pesos usados.</li>
+<li>Calcule o desvio de cada duração em relação à média do próprio turno. Some os desvios por turno. Explique por que o resultado deve ser zero, admitindo pequenas diferenças de arredondamento computacional.</li>
+</ol>
+</section>
+<section id="chaves-e-formatos" class="level3" data-number="12.10.3">
+<h3 data-number="12.10.3" class="anchored" data-anchor-id="chaves-e-formatos"><span class="header-section-number">12.10.3</span> Chaves e formatos</h3>
+<ol start="9" type="1">
+<li>Exclua a ficha 008 de uma cópia de <code>etapas</code> e acrescente uma cópia da 006. Inspecione as chaves antes de tentar <code>left_join</code> com <code>relationship = "one-to-one"</code>. Explique a mensagem obtida.</li>
+<li>Use <code>anti_join</code> nos dois sentidos com o cadastro do item 9. Qual dos dois problemas do cadastro não aparece nesses resultados? Qual comando adicional o revela?</li>
+<li>Na tabela longa correta, calcule a soma de minutos por etapa. Compare a soma desses dois resultados com o total de <code>viagens</code>.</li>
+<li>Faça uma cópia de <code>longa</code>, acrescente novamente a primeira linha e procure a chave repetida antes de aplicar <code>pivot_wider</code>. Consulte <code>?tidyr::pivot_wider</code> e explique em que situação uma função de agregação seria justificável.</li>
+</ol>
+</section>
+</section>
+<section id="desafio-integrador-da-parte-iv-o-relatório-das-rotas" class="level2" data-number="12.11">
+<h2 data-number="12.11" class="anchored" data-anchor-id="desafio-integrador-da-parte-iv-o-relatório-das-rotas"><span class="header-section-number">12.11</span> Desafio integrador da Parte IV — o relatório das rotas</h2>
+<p>A coordenação quer saber em qual rota a espera representa a maior parcela do tempo total. Um colega sugere calcular o percentual de espera em cada viagem e tirar a média. Outro prefere somar os minutos de espera da rota e dividir pela soma das durações. Eles respondem à mesma pergunta?</p>
+<p>Comece por uma situação pequena. Uma viagem de 10 minutos teve 5 minutos de espera. Outra, de 90 minutos, teve 9 minutos de espera. Faça as duas contas no papel e escreva qual delas responde à pergunta “de cada 100 minutos registrados, quantos foram de espera?”.</p>
+<section id="o-que-o-programa-deve-entregar" class="level3" data-number="12.11.1">
+<h3 data-number="12.11.1" class="anchored" data-anchor-id="o-que-o-programa-deve-entregar"><span class="header-section-number">12.11.1</span> O que o programa deve entregar</h3>
+<p>Crie o arquivo <code>relatorio-rotas.R</code>. Use o lote retificado e o arquivo de etapas. A versão entregue precisa funcionar em uma sessão limpa iniciada na raiz do projeto.</p>
+<ol type="1">
+<li>Escreva uma função que receba as duas tabelas e verifique chaves vazias, ausentes, repetidas e sem correspondência em ambos os sentidos. Interrompa a execução com uma mensagem compreensível se encontrar um problema.</li>
+<li>Combine as tabelas. Rejeite medições ausentes, não finitas ou negativas, duração total nula e qualquer viagem cuja soma de etapas difira da duração por mais de 0,001 minuto. Uma espera igual a zero é permitida.</li>
+<li>Para cada rota, apresente número de viagens, total de minutos, total de espera, duração média e os dois percentuais de espera. Identifique as unidades nos nomes das colunas.</li>
+<li>Construa a tabela longa das duas etapas. Confira a unicidade de cada par ficha e etapa, reconstrua o formato largo e compare os valores por ficha.</li>
+<li>Exporte o resumo em CSV e a tabela longa em RDS. Reabra ambos e verifique os resultados. Entregue o script, os arquivos produzidos e um parecer de até oito linhas sobre os dois percentuais.</li>
+</ol>
+</section>
+<section id="como-tentar-derrubar-o-próprio-programa" class="level3" data-number="12.11.2">
+<h3 data-number="12.11.2" class="anchored" data-anchor-id="como-tentar-derrubar-o-próprio-programa"><span class="header-section-number">12.11.2</span> Como tentar derrubar o próprio programa</h3>
+<p>Em uma cópia dos dados, troque a ordem das linhas do cadastro. Em outra, repita a ficha 006. Em uma terceira, acrescente dez minutos de percurso à ficha 001 e subtraia dez da 003. Antes de executar, escreva em qual teste espera uma resposta igual e em quais espera uma interrupção.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Pista para conferir os pesos
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>No exemplo de duas viagens, os percentuais individuais são 50% e 10%. A média desses percentuais é 30%. Somando o tempo de espera, obtemos 14 dos 100 minutos, isto é, 14%. Na primeira conta cada viagem tem o mesmo peso. Na segunda, a viagem de 90 minutos contribui com nove vezes o peso da viagem de 10 minutos.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="antes-de-encerrar-a-parte-iv" class="level2" data-number="12.12">
+<h2 data-number="12.12" class="anchored" data-anchor-id="antes-de-encerrar-a-parte-iv"><span class="header-section-number">12.12</span> Antes de encerrar a Parte IV</h2>
+<p>Volte à mesa com os cartões. Para cada instrução, diga se o número de linhas deveria diminuir, permanecer o mesmo ou aumentar. Se depender dos dados, construa dois exemplos que mostrem resultados diferentes.</p>
+<ul>
+<li>Selecionar apenas as colunas de código e duração.</li>
+<li>Manter apenas viagens com mais de uma hora.</li>
+<li>Acrescentar a rota a partir de um cadastro com uma correspondência por ficha.</li>
+<li>Resumir a duração por turno.</li>
+<li>Passar duas etapas de colunas para linhas.</li>
+</ul>
+<p>No Capítulo 11, uma ficha repetida podia indicar uma retransmissão ou uma divergência. Neste capítulo, a mesma ficha passou a aparecer legitimamente em duas linhas da tabela longa. A pergunta que resolve a aparente contradição é simples. <strong>O que representa uma linha nesta etapa do trabalho?</strong></p>
+<p>Guarde a tabela longa para a Parte V. No próximo capítulo vamos construir gráficos com R base. Antes de desenhar a primeira barra, precisaremos decidir se sua altura corresponde a viagens, etapas ou minutos. Cada escolha conta uma história diferente sobre o mesmo lote.</p>
+</section>
+<section id="para-consultar-e-aprofundar" class="level2" data-number="12.13">
+<h2 data-number="12.13" class="anchored" data-anchor-id="para-consultar-e-aprofundar"><span class="header-section-number">12.13</span> Para consultar e aprofundar</h2>
+<p>No RStudio, consulte <code>?order</code>, <code>?match</code>, <code>?merge</code> e <code>?split</code>. Procure <code>help("mutate", package = "dplyr")</code>, <code>help("left_join", package = "dplyr")</code> e <code>help("pivot_longer", package = "tidyr")</code>. Escolha um exemplo da ajuda, reduza-o a três fichas e explique a saída a um colega. Para aprofundar a transformação de dados, as junções e a organização de tabelas, consulte <span class="citation" data-cites="wickham2023">Wickham, Çetinkaya-Rundel, e Grolemund (<a href="referencias.html#ref-wickham2023" role="doc-biblioref">2023</a>)</span>.</p>
+
+
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInBhY2thZ2VzIjp7InBrZ3MiOlsiZXZhbHVhdGUiLCJrbml0ciIsImh0bWx0b29scyJdLCJyZXBvcyI6W119LCJyZW5kZXJfZGYiOiJkZWZhdWx0In0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yNztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMjcifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMjcgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0yNy1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXhlcmNpc2UgY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbihcbiAgICB7XG4gICAgICBpZDogXCJ3ZWJyLTI3LWNvbnRlbnRzXCIsXG4gICAgICBlbnZpcjogYGV4ZXJjaXNlLWVudi0ke2Jsb2NrLmF0dHIuZXhlcmNpc2V9YCxcbiAgICAgIGVycm9yOiBmYWxzZSxcbiAgICAgIGNhcHRpb246ICdFeGVyY2lzZScsXG4gICAgfSxcbiAgICBibG9jay5hdHRyXG4gICk7XG5cbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG52aWV3b2YgX3dlYnJfdmFsdWVfMjcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzI3LCB7fSk7XG5fd2Vicl9mZWVkYmFja18yNyA9IHtcbiAgY29uc3QgeyBXZWJSR3JhZGVyIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBlbXB0eUZlZWRiYWNrID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7XG5cbiAgY29uc3QgZ3JhZGVyID0gbmV3IFdlYlJHcmFkZXIoX3dlYnJfdmFsdWVfMjcuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0yNyJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMjUifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMjUgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0yNS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXhlcmNpc2UgY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbihcbiAgICB7XG4gICAgICBpZDogXCJ3ZWJyLTI1LWNvbnRlbnRzXCIsXG4gICAgICBlbnZpcjogYGV4ZXJjaXNlLWVudi0ke2Jsb2NrLmF0dHIuZXhlcmNpc2V9YCxcbiAgICAgIGVycm9yOiBmYWxzZSxcbiAgICAgIGNhcHRpb246ICdFeGVyY2lzZScsXG4gICAgfSxcbiAgICBibG9jay5hdHRyXG4gICk7XG5cbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG52aWV3b2YgX3dlYnJfdmFsdWVfMjUgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzI1LCB7fSk7XG5fd2Vicl9mZWVkYmFja18yNSA9IHtcbiAgY29uc3QgeyBXZWJSR3JhZGVyIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBlbXB0eUZlZWRiYWNrID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7XG5cbiAgY29uc3QgZ3JhZGVyID0gbmV3IFdlYlJHcmFkZXIoX3dlYnJfdmFsdWVfMjUuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0yNSJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yMztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMjMifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMjMgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0yMy1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXhlcmNpc2UgY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbihcbiAgICB7XG4gICAgICBpZDogXCJ3ZWJyLTIzLWNvbnRlbnRzXCIsXG4gICAgICBlbnZpcjogYGV4ZXJjaXNlLWVudi0ke2Jsb2NrLmF0dHIuZXhlcmNpc2V9YCxcbiAgICAgIGVycm9yOiBmYWxzZSxcbiAgICAgIGNhcHRpb246ICdFeGVyY2lzZScsXG4gICAgfSxcbiAgICBibG9jay5hdHRyXG4gICk7XG5cbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG52aWV3b2YgX3dlYnJfdmFsdWVfMjMgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzIzLCB7fSk7XG5fd2Vicl9mZWVkYmFja18yMyA9IHtcbiAgY29uc3QgeyBXZWJSR3JhZGVyIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBlbXB0eUZlZWRiYWNrID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7XG5cbiAgY29uc3QgZ3JhZGVyID0gbmV3IFdlYlJHcmFkZXIoX3dlYnJfdmFsdWVfMjMuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0yMyJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yMTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMjEifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMjEgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0yMS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXhlcmNpc2UgY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbihcbiAgICB7XG4gICAgICBpZDogXCJ3ZWJyLTIxLWNvbnRlbnRzXCIsXG4gICAgICBlbnZpcjogYGV4ZXJjaXNlLWVudi0ke2Jsb2NrLmF0dHIuZXhlcmNpc2V9YCxcbiAgICAgIGVycm9yOiBmYWxzZSxcbiAgICAgIGNhcHRpb246ICdFeGVyY2lzZScsXG4gICAgfSxcbiAgICBibG9jay5hdHRyXG4gICk7XG5cbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG52aWV3b2YgX3dlYnJfdmFsdWVfMjEgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzIxLCB7fSk7XG5fd2Vicl9mZWVkYmFja18yMSA9IHtcbiAgY29uc3QgeyBXZWJSR3JhZGVyIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBlbXB0eUZlZWRiYWNrID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7XG5cbiAgY29uc3QgZ3JhZGVyID0gbmV3IFdlYlJHcmFkZXIoX3dlYnJfdmFsdWVfMjEuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0yMSJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xOTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTkifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMTkgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xOS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXhlcmNpc2UgY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbihcbiAgICB7XG4gICAgICBpZDogXCJ3ZWJyLTE5LWNvbnRlbnRzXCIsXG4gICAgICBlbnZpcjogYGV4ZXJjaXNlLWVudi0ke2Jsb2NrLmF0dHIuZXhlcmNpc2V9YCxcbiAgICAgIGVycm9yOiBmYWxzZSxcbiAgICAgIGNhcHRpb246ICdFeGVyY2lzZScsXG4gICAgfSxcbiAgICBibG9jay5hdHRyXG4gICk7XG5cbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG52aWV3b2YgX3dlYnJfdmFsdWVfMTkgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzE5LCB7fSk7XG5fd2Vicl9mZWVkYmFja18xOSA9IHtcbiAgY29uc3QgeyBXZWJSR3JhZGVyIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBlbXB0eUZlZWRiYWNrID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7XG5cbiAgY29uc3QgZ3JhZGVyID0gbmV3IFdlYlJHcmFkZXIoX3dlYnJfdmFsdWVfMTkuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xOSJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xNztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTcifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMTcgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xNy1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXhlcmNpc2UgY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbihcbiAgICB7XG4gICAgICBpZDogXCJ3ZWJyLTE3LWNvbnRlbnRzXCIsXG4gICAgICBlbnZpcjogYGV4ZXJjaXNlLWVudi0ke2Jsb2NrLmF0dHIuZXhlcmNpc2V9YCxcbiAgICAgIGVycm9yOiBmYWxzZSxcbiAgICAgIGNhcHRpb246ICdFeGVyY2lzZScsXG4gICAgfSxcbiAgICBibG9jay5hdHRyXG4gICk7XG5cbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG52aWV3b2YgX3dlYnJfdmFsdWVfMTcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzE3LCB7fSk7XG5fd2Vicl9mZWVkYmFja18xNyA9IHtcbiAgY29uc3QgeyBXZWJSR3JhZGVyIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBlbXB0eUZlZWRiYWNrID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7XG5cbiAgY29uc3QgZ3JhZGVyID0gbmV3IFdlYlJHcmFkZXIoX3dlYnJfdmFsdWVfMTcuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xNyJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTUifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMTUgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xNS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXhlcmNpc2UgY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbihcbiAgICB7XG4gICAgICBpZDogXCJ3ZWJyLTE1LWNvbnRlbnRzXCIsXG4gICAgICBlbnZpcjogYGV4ZXJjaXNlLWVudi0ke2Jsb2NrLmF0dHIuZXhlcmNpc2V9YCxcbiAgICAgIGVycm9yOiBmYWxzZSxcbiAgICAgIGNhcHRpb246ICdFeGVyY2lzZScsXG4gICAgfSxcbiAgICBibG9jay5hdHRyXG4gICk7XG5cbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG52aWV3b2YgX3dlYnJfdmFsdWVfMTUgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzE1LCB7fSk7XG5fd2Vicl9mZWVkYmFja18xNSA9IHtcbiAgY29uc3QgeyBXZWJSR3JhZGVyIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBlbXB0eUZlZWRiYWNrID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7XG5cbiAgY29uc3QgZ3JhZGVyID0gbmV3IFdlYlJHcmFkZXIoX3dlYnJfdmFsdWVfMTUuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xNSJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xMztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTMifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMTMgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xMy1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXhlcmNpc2UgY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbihcbiAgICB7XG4gICAgICBpZDogXCJ3ZWJyLTEzLWNvbnRlbnRzXCIsXG4gICAgICBlbnZpcjogYGV4ZXJjaXNlLWVudi0ke2Jsb2NrLmF0dHIuZXhlcmNpc2V9YCxcbiAgICAgIGVycm9yOiBmYWxzZSxcbiAgICAgIGNhcHRpb246ICdFeGVyY2lzZScsXG4gICAgfSxcbiAgICBibG9jay5hdHRyXG4gICk7XG5cbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG52aWV3b2YgX3dlYnJfdmFsdWVfMTMgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzEzLCB7fSk7XG5fd2Vicl9mZWVkYmFja18xMyA9IHtcbiAgY29uc3QgeyBXZWJSR3JhZGVyIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBlbXB0eUZlZWRiYWNrID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7XG5cbiAgY29uc3QgZ3JhZGVyID0gbmV3IFdlYlJHcmFkZXIoX3dlYnJfdmFsdWVfMTMuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xMyJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTIifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMTIgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xMi1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTEyLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzEyID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xMiwge30pO1xuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xMiJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xMTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTEifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMTEgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xMS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTExLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzExID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xMSwge30pO1xuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xMSJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xMDtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTAifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMTAgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xMC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTEwLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzEwID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xMCwge30pO1xuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xMCJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV85O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0IiwiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC05In0seyJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzkgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici05LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItOS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV85ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl85LCB7fSk7XG4iLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLTkifSx7InNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfODtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtOCJ9LHsic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl84ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItOC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTgtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfOCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfOCwge30pO1xuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici04In0seyJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTcifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNyA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici03LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzcsIHt9KTtcbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItNyJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV82O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0IiwiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC02In0seyJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzYgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici02LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV82ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl82LCB7fSk7XG4iLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLTYifSx7InNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtNSJ9LHsic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl81ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTUtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfNSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNSwge30pO1xuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici01In0seyJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTQifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNCA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici00LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzQgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzQsIHt9KTtcbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItNCJ9LHsic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8zO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0IiwiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zIn0seyJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzMgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0zLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8zID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8zLCB7fSk7XG4iLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLTMifSx7InNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMiJ9LHsic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8yID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMi1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTItY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMiwge30pO1xuIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0yIn0seyJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTEifSx7InNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMSA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzEgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzEsIHt9KTtcbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItMSJ9LHsic291cmNlIjoid2ViUk9qcyA9IHtcbiAgY29uc3QgeyBXZWJSLCBDaGFubmVsVHlwZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZS5XZWJSO1xuICBjb25zdCB7XG4gICAgV2ViUkV2YWx1YXRvcixcbiAgICBXZWJSRW52aXJvbm1lbnRNYW5hZ2VyLFxuICAgIHNldHVwUixcbiAgICBiNjREZWNvZGUsXG4gICAgY29sbGFwc2VQYXRoXG4gIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuXG4gIGNvbnN0IHN0YXR1c0NvbnRhaW5lciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwiZXhlcmNpc2UtbG9hZGluZy1zdGF0dXNcIik7XG4gIGNvbnN0IGluZGljYXRvckNvbnRhaW5lciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwiZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGluZGljYXRvckNvbnRhaW5lci5jbGFzc0xpc3QucmVtb3ZlKFwiZC1ub25lXCIpO1xuXG4gIGxldCBzdGF0dXNUZXh0ID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcImRpdlwiKVxuICBzdGF0dXNUZXh0LmNsYXNzTGlzdCA9IFwiZXhlcmNpc2UtbG9hZGluZy1kZXRhaWxzXCI7XG4gIHN0YXR1c1RleHQgPSBzdGF0dXNDb250YWluZXIuYXBwZW5kQ2hpbGQoc3RhdHVzVGV4dCk7XG4gIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5pdGlhbGlzZWA7XG5cbiAgLy8gSG9pc3QgaW5kaWNhdG9yIG91dCBmcm9tIGZpbmFsIHNsaWRlIHdoZW4gcnVubmluZyB1bmRlciByZXZlYWxcbiAgY29uc3QgcmV2ZWFsU3RhdHVzID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgLmV4ZXJjaXNlLWxvYWRpbmctaW5kaWNhdG9yXCIpO1xuICBpZiAocmV2ZWFsU3RhdHVzKSB7XG4gICAgcmV2ZWFsU3RhdHVzLnJlbW92ZSgpO1xuICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoXCIucmV2ZWFsID4gLnNsaWRlc1wiKS5hcHBlbmRDaGlsZChyZXZlYWxTdGF0dXMpO1xuICB9XG5cbiAgLy8gTWFrZSBhbnkgcmV2ZWFsIHNsaWRlcyB3aXRoIGxpdmUgY2VsbHMgc2Nyb2xsYWJsZVxuICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKFwiLnJldmVhbCAuZXhlcmNpc2UtY2VsbFwiKS5mb3JFYWNoKChlbCkgPT4ge1xuICAgIGVsLmNsb3Nlc3QoJ3NlY3Rpb24uc2xpZGUnKS5jbGFzc0xpc3QuYWRkKFwic2Nyb2xsYWJsZVwiKTtcbiAgfSlcblxuICAvLyB3ZWJSIHN1cHBsZW1lbnRhbCBkYXRhIGFuZCBvcHRpb25zXG4gIGNvbnN0IGRhdGFDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItZGF0YVxcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGRhdGEgPSBKU09OLnBhcnNlKGI2NERlY29kZShkYXRhQ29udGVudCkpO1xuXG4gIC8vIEdyYWIgbGlzdCBvZiByZXNvdXJjZXMgdG8gYmUgZG93bmxvYWRlZFxuICBjb25zdCBmaWxlc0NvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwidmZzLWZpbGVcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBmaWxlcyA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGZpbGVzQ29udGVudCkpO1xuXG4gIC8vIEluaXRpYWxpc2Ugd2ViUiBhbmQgc2V0dXAgZm9yIFIgY29kZSBldmFsdWF0aW9uXG4gIGxldCB3ZWJSUHJvbWlzZSA9IChhc3luYyAod2ViUikgPT4ge1xuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgd2ViUmA7XG4gICAgYXdhaXQgd2ViUi5pbml0KCk7XG5cbiAgICAvLyBJbnN0YWxsIHByb3ZpZGVkIGxpc3Qgb2YgcGFja2FnZXNcbiAgICAvLyBFbnN1cmUgd2ViUiBkZWZhdWx0IHJlcG8gaXMgaW5jbHVkZWRcbiAgICBkYXRhLnBhY2thZ2VzLnJlcG9zLnB1c2goXCJodHRwczovL3JlcG8uci13YXNtLm9yZ1wiKVxuICAgIGF3YWl0IGRhdGEucGFja2FnZXMucGtncy5tYXAoKHBrZykgPT4gKCkgPT4ge1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyBwYWNrYWdlOiAke3BrZ31gO1xuICAgICAgcmV0dXJuIHdlYlIuZXZhbFJWb2lkKGBcbiAgICAgICAgd2Vicjo6aW5zdGFsbChwa2csIHJlcG9zID0gcmVwb3MpXG4gICAgICAgIGxpYnJhcnkocGtnLCBjaGFyYWN0ZXIub25seSA9IFRSVUUpXG4gICAgICBgLCB7IGVudjoge1xuICAgICAgICBwa2c6IHBrZyxcbiAgICAgICAgcmVwb3M6IGRhdGEucGFja2FnZXMucmVwb3MsXG4gICAgICB9fSk7XG4gICAgfSkucmVkdWNlKChjdXIsIG5leHQpID0+IGN1ci50aGVuKG5leHQpLCBQcm9taXNlLnJlc29sdmUoKSk7XG5cbiAgICAvLyBEb3dubG9hZCBhbmQgaW5zdGFsbCByZXNvdXJjZXNcbiAgICBhd2FpdCBmaWxlcy5tYXAoKGZpbGUpID0+IGFzeW5jICgpID0+IHtcbiAgICAgIGNvbnN0IG5hbWUgPSBmaWxlLnN1YnN0cmluZyhmaWxlLmxhc3RJbmRleE9mKCcvJykgKyAxKTtcbiAgICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgcmVzb3VyY2U6ICR7bmFtZX1gO1xuICAgICAgY29uc3QgcmVzcG9uc2UgPSBhd2FpdCBmZXRjaChmaWxlKTtcbiAgICAgIGlmICghcmVzcG9uc2Uub2spIHtcbiAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBDYW4ndCBkb3dubG9hZCBcXGAke2ZpbGV9XFxgLiBFcnJvciAke3Jlc3BvbnNlLnN0YXR1c306IFwiJHtyZXNwb25zZS5zdGF0dXNUZXh0fVwiLmApO1xuICAgICAgfVxuICAgICAgY29uc3QgZGF0YSA9IGF3YWl0IHJlc3BvbnNlLmFycmF5QnVmZmVyKCk7XG5cbiAgICAgIC8vIFN0b3JlIFVSTHMgaW4gdGhlIGN3ZCB3aXRob3V0IGFueSBzdWJkaXJlY3Rvcnkgc3RydWN0dXJlXG4gICAgICBpZiAoZmlsZS5pbmNsdWRlcyhcIjovL1wiKSkge1xuICAgICAgICBmaWxlID0gbmFtZTtcbiAgICAgIH1cblxuICAgICAgLy8gQ29sbGFwc2UgaGlnaGVyIGRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGZpbGUgPSBjb2xsYXBzZVBhdGgoZmlsZSk7XG5cbiAgICAgIC8vIENyZWF0ZSBkaXJlY3RvcnkgdHJlZSwgaWdub3JpbmcgXCJkaXJlY3RvcnkgZXhpc3RzXCIgVkZTIGVycm9yc1xuICAgICAgY29uc3QgcGFydHMgPSBmaWxlLnNwbGl0KCcvJykuc2xpY2UoMCwgLTEpO1xuICAgICAgbGV0IHBhdGggPSAnJztcbiAgICAgIHdoaWxlIChwYXJ0cy5sZW5ndGggPiAwKSB7XG4gICAgICAgIHBhdGggKz0gcGFydHMuc2hpZnQoKSArICcvJztcbiAgICAgICAgY29uc3QgYW5hbHlzaXMgPSBhd2FpdCB3ZWJSLkZTLmFuYWx5emVQYXRoKHBhdGgpO1xuICAgICAgICBpZiAoIWFuYWx5c2lzLmV4aXN0cykge1xuICAgICAgICAgIHRyeSB7XG4gICAgICAgICAgICBhd2FpdCB3ZWJSLkZTLm1rZGlyKHBhdGgpO1xuICAgICAgICAgIH0gY2F0Y2ggKGUpIHtcbiAgICAgICAgICAgIHRocm93IG5ldyBFcnJvcihgRmlsZXN5c3RlbSBFcnJvcjogXCIke2UubWVzc2FnZX1cIi5gKTtcbiAgICAgICAgICB9XG4gICAgICAgIH1cbiAgICAgIH1cblxuICAgICAgLy8gV3JpdGUgdGhpcyBmaWxlIHRvIHRoZSBWRlNcbiAgICAgIHJldHVybiBhd2FpdCB3ZWJSLkZTLndyaXRlRmlsZShmaWxlLCBuZXcgVWludDhBcnJheShkYXRhKSk7XG4gICAgfSkucmVkdWNlKChjdXIsIG5leHQpID0+IGN1ci50aGVuKG5leHQpLCBQcm9taXNlLnJlc29sdmUoKSk7XG5cbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYEluc3RhbGxpbmcgd2ViUiBzaGltc2A7XG4gICAgYXdhaXQgd2ViUi5ldmFsUlZvaWQoYHdlYnI6OnNoaW1faW5zdGFsbCgpYCk7XG5cbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYFdlYlIgZW52aXJvbm1lbnQgc2V0dXBgO1xuICAgIGF3YWl0IHNldHVwUih3ZWJSLCBkYXRhKTtcblxuICAgIHN0YXR1c1RleHQucmVtb3ZlKCk7XG4gICAgaWYgKHN0YXR1c0NvbnRhaW5lci5jaGlsZHJlbi5sZW5ndGggPT0gMCkge1xuICAgICAgc3RhdHVzQ29udGFpbmVyLnBhcmVudE5vZGUucmVtb3ZlKCk7XG4gICAgfVxuICAgIHJldHVybiB3ZWJSO1xuICB9KShuZXcgV2ViUihkYXRhLm9wdGlvbnMpKTtcblxuICAvLyBLZWVwIHRyYWNrIG9mIGluaXRpYWwgT0pTIGJsb2NrIHJlbmRlclxuICBjb25zdCByZW5kZXJlZE9qcyA9IHt9O1xuXG4gIGNvbnN0IHByb2Nlc3MgPSBhc3luYyAoY29udGV4dCwgaW5wdXRzKSA9PiB7XG4gICAgY29uc3Qgd2ViUiA9IGF3YWl0IHdlYlJQcm9taXNlO1xuICAgIGNvbnN0IGV2YWx1YXRvciA9IG5ldyBXZWJSRXZhbHVhdG9yKHdlYlIsIGNvbnRleHQpXG4gICAgYXdhaXQgZXZhbHVhdG9yLnByb2Nlc3MoaW5wdXRzKTtcbiAgICByZXR1cm4gZXZhbHVhdG9yLmNvbnRhaW5lcjtcbiAgfVxuXG4gIHJldHVybiB7XG4gICAgcHJvY2VzcyxcbiAgICB3ZWJSUHJvbWlzZSxcbiAgICByZW5kZXJlZE9qcyxcbiAgfTtcbn1cbiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici1wcmVsdWRlIn1dfQ==
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list" style="display: none">
+<div id="ref-wickham2023" class="csl-entry" role="listitem">
+Wickham, Hadley, Mine Çetinkaya-Rundel, e Garrett Grolemund. 2023. <em>R for Data Science</em>. 2º ed. O’Reilly Media. <a href="https://r4ds.hadley.nz/">https://r4ds.hadley.nz/</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copiada");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copiada");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./11-importacao.html" class="pagination-link" aria-label="Importação, exportação e preparação de dados">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Importação, exportação e preparação de dados</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./referencias.html" class="pagination-link" aria-label="Referências">
+        <span class="nav-page-text">Referências</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>IEE045 · Departamento de Estatística · UFAM</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>2027 · Edição em desenvolvimento</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

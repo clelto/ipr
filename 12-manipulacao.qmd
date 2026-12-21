@@ -1,0 +1,986 @@
+# Manipulação e transformação de dados {#sec-manipulacao}
+
+## O que aconteceu com a sétima viagem?
+
+No fim da aula, duas equipes entregaram relatórios sobre o mesmo lote. Uma encontrou seis viagens e 300,5 minutos de deslocamento. A outra encontrou sete viagens e 420,5 minutos. As duas começaram com o arquivo retificado do capítulo anterior. Ninguém coletou dados novos.
+
+A segunda equipe acrescentou uma coluna com o nome da rota. Como uma operação que deveria apenas informar o trajeto conseguiu acrescentar duas horas ao tempo total?
+
+Anote uma hipótese. Antes de abrir o R, vamos reconstruir o que cada equipe recebeu.
+
+### Lápis e papel — uma linha representa o quê?
+
+Esta é a tabela das viagens aptas **depois das duas retificações**. A data da ficha 008 foi corrigida e a divergência na ficha 005 foi resolvida. Se você guardou a primeira versão, de quatro viagens, deixe-a separada para uma comparação no fim da aula.
+
+| Ficha | Data | Turno | Minutos |
+|:---|:---|:---|---:|
+| 001 | 03/04/2027 | manha | 25,5 |
+| 003 | 04/04/2027 | manha | 40 |
+| 005 | 05/04/2027 | manha | 35 |
+| 006 | 06/04/2027 | tarde | 120 |
+| 008 | 28/02/2027 | tarde | 50 |
+| 009 | 07/04/2027 | tarde | 30 |
+
+Escreva cada viagem em um pedaço de papel com os quatro campos. Separe as fichas da manhã, ordene-as da mais demorada para a mais rápida e copie apenas o código e a duração. Depois calcule a média do grupo.
+
+1. Em qual operação você retirou viagens?
+2. Em qual operação deixou de registrar algumas características?
+3. Ao ordenar os tempos, por que precisou mover o cartão inteiro?
+4. Depois de calcular a média, ainda é possível descobrir, apenas pelo resultado, quanto durou a viagem 003?
+
+::: {.callout-tip collapse="true"}
+## Confira sua mesa
+
+Restaram as fichas 003, 005 e 001, nessa ordem. A soma é 100,5 minutos e a média é 33,5. A seleção dos campos conservou as três viagens. O resumo transformou três observações em uma medida do grupo. Vários conjuntos de tempos diferentes poderiam produzir essa mesma média.
+:::
+
+## Objetivos de aprendizagem
+
+Ao concluir a Parte IV, procure demonstrar que consegue
+
+- traduzir uma pergunta em operações sobre linhas e colunas,
+- filtrar, selecionar, ordenar e criar variáveis em R base e com `dplyr`,
+- acompanhar o objeto que passa de uma função à seguinte pelo operador `|>`,
+- calcular e conferir resumos por grupo, explicitando os denominadores,
+- combinar tabelas por uma chave e detectar correspondências ausentes ou múltiplas,
+- passar do formato largo ao longo e reconstruir a tabela inicial com `tidyr`.
+
+## Um roteiro para investigar tabelas
+
+Uma transformação é uma operação que recebe dados e produz uma nova organização ou novos valores. Antes de escrever o código, esboce o cabeçalho da saída e estime o número de linhas. Depois da execução, compare a previsão com `dim()`, `names()` e uma conta feita à mão.
+
+| Pergunta | Operação | O que conferir |
+|:---|:---|:---|
+| Quais viagens ocorreram à tarde? | Filtrar linhas | Códigos que permaneceram |
+| Quais campos vou entregar? | Selecionar colunas | Nomes, ordem e quantidade de linhas |
+| Qual foi a viagem mais longa? | Ordenar registros | Vínculo entre a ficha e seu tempo |
+| Quanto durou em horas? | Criar variável | Unidade e valor original |
+| Quanto durou, em média, cada turno? | Agrupar e resumir | Número de grupos e observações |
+| Qual rota corresponde a cada ficha? | Juntar tabelas | Chaves, correspondências e totais |
+
+### Arquivos e ambientes de trabalho
+
+Baixe a [tabela retificada em RDS](dados/cap12/retificadas.rds) ou a [mesma tabela em CSV](dados/cap12/retificadas.csv) e o [registro complementar das etapas](dados/cap12/etapas.csv). Os dois primeiros arquivos representam as mesmas viagens. O terceiro traz novas informações fictícias sobre cada uma delas.
+
+No RStudio, salve os arquivos em `dados/cap12` dentro do projeto e crie o script `capitulo-12.R`. Os blocos identificados como atividades no RStudio formam uma sequência. Execute-os na ordem do texto. Nos 12 laboratórios do navegador, cada editor contém os dados necessários para que você possa repetir uma experiência isoladamente. Esses editores usam R base. A oficina com pacotes será feita no RStudio.
+
+```r
+pasta <- file.path("dados", "cap12")
+viagens <- readRDS(file.path(pasta, "retificadas.rds"))
+etapas <- read.csv2(file.path(pasta, "etapas.csv"),
+                    colClasses = c("character", "character",
+                                   "numeric", "numeric"))
+str(viagens)
+str(etapas)
+stopifnot(nrow(viagens) == 6, !anyDuplicated(viagens$ficha),
+          sum(viagens$minutos) == 300.5)
+```
+
+Se estiver usando apenas o CSV, substitua a linha com `readRDS` por `viagens <- read.csv2(file.path(pasta, "retificadas.csv"), colClasses = c("character", "Date", "character", "numeric"))`. As datas foram exportadas no padrão ano-mês-dia.
+
+## Trabalhar com linhas e colunas em R base
+
+### Laboratório 1 — A vírgula que separa duas decisões
+
+Leia `d[linhas, colunas]` como duas perguntas independentes. Uma posição vazia indica que desejamos conservar tudo naquela dimensão. Antes de executar, desenhe a saída de cada seleção.
+
+```{.webr}
+d <- data.frame(ficha = c("001","003","005","006","008","009"),
+                turno = rep(c("manha","tarde"), each = 3),
+                minutos = c(25.5, 40, 35, 120, 50, 30))
+d[1:3, ]
+d[, c("ficha", "minutos")]
+d[1:3, c("ficha", "minutos")]
+dim(d[, "minutos", drop = FALSE])
+```
+
+Compare `d[, "minutos"]` com `d[, "minutos", drop = FALSE]`. No primeiro caso obtemos um vetor. No segundo, um data frame de seis linhas e uma coluna. Se a próxima função espera receber uma tabela, conservar a dimensão pode ser essencial.
+
+### Laboratório 2 — A condição é uma pergunta feita a cada linha
+
+A coordenação solicitou viagens da manhã com duração de **pelo menos 35 minutos**. A ficha 005 deve entrar? Escreva dois vetores de seis valores lógicos e combine-os posição por posição.
+
+```{.webr}
+d <- data.frame(ficha = c("001","003","005","006","008","009"),
+                turno = rep(c("manha","tarde"), each = 3),
+                minutos = c(25.5, 40, 35, 120, 50, 30))
+cedo <- d$turno == "manha"
+demorada <- d$minutos >= 35
+data.frame(d, cedo, demorada, manter = cedo & demorada)
+d$ficha[cedo & demorada]
+```
+
+As fichas 003 e 005 atendem simultaneamente às duas condições. Troque `&` por `|`. Agora basta atender a uma delas. Só a ficha 009 fica de fora. Troque também `>=` por `>` na consulta original e indique qual observação mudou de situação.
+
+### Simulação — construa uma consulta
+
+Escolha o turno e a duração mínima. Antes de mover o controle de 35 para 36, localize a ficha que deve desaparecer. Em seguida, esconda a coluna de turno. O filtro continua valendo?
+
+```{=html}
+<style>
+.p12{background:#f0f5ef;border:1px solid #a2b8b2;border-radius:8px;padding:clamp(.55em,2vw,1em);margin:1.1em 0;font-size:clamp(16px,1.7vw,19px);line-height:1.4;color:#173f3a;overflow-wrap:anywhere}
+.p12 label{display:inline-block;margin:0 .55em .55em 0}
+.p12 select,.p12 button{font:inherit;border:1px solid #47746e;border-radius:5px;color:#184841;background:#fffefa;max-width:100%;padding:.25em .4em}
+.p12 input{accent-color:#165348;max-width:100%;vertical-align:middle}
+.p12 .grade{display:grid;gap:1px;background:#b9cbc6;border:1px solid #b9cbc6;margin:.35em 0}
+.p12 .grade span{background:#fffefa;text-align:center;padding:.28em .1em;min-width:0}
+.p12 .grade .tit{font-weight:bold;background:#dbeae5}
+.p12 .grade .av{background:#ffebbf;color:#633900}
+.p12 .res{background:#fffdf8;margin-top:.55em;border-left:4px solid #ae752e;padding:.6em}
+</style>
+<div id="filtro12" class="p12">
+<label>Turno <select><option value="manha">Manhã</option><option value="tarde">Tarde</option><option value="">Ambos</option></select></label>
+<label>Mínimo <output>35</output> min <input type="range" min="0" max="120" value="35"></label>
+<label><input type="checkbox" checked> Exibir turno</label>
+<div class="grade"></div><div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.getElementById('filtro12'),s=e.querySelector('select'),[lim,col]=e.querySelectorAll('input');
+const rows=[['001','manha',25.5],['003','manha',40],['005','manha',35],['006','tarde',120],['008','tarde',50],['009','tarde',30]];
+function show(){
+ const a=rows.filter(r=>(!s.value||s.value===r[1])&&r[2]>=Number(lim.value)),g=e.querySelector('.grade');
+ e.querySelector('output').value=lim.value;g.replaceChildren();g.style.gridTemplateColumns='repeat('+(col.checked?3:2)+',1fr)';
+ [['Ficha','Turno','Minutos'],...a].forEach((r,i)=>r.forEach((v,j)=>{if(!col.checked&&j===1)return;const t=document.createElement('span');t.textContent=String(v).replace('.',',');if(!i)t.className='tit';g.append(t)}));
+ e.querySelector('.res').textContent='Linhas selecionadas: '+a.length+' de 6. '+(a.length?'Total de minutos: '+String(a.reduce((t,r)=>t+r[2],0)).replace('.',',')+'.':'Nenhuma viagem satisfaz a condição.');
+}
+s.onchange=lim.oninput=col.onchange=show;show();
+})();
+</script>
+```
+
+### Laboratório 3 — Quando a condição não tem resposta
+
+Neste ensaio, uma duração ainda não foi informada. O que significa perguntar se um tempo desconhecido é maior que 30?
+
+```{.webr}
+d <- data.frame(ficha = c("001", "003", "005"),
+                minutos = c(25.5, NA, 35))
+ok <- d$minutos > 30
+ok
+d[ok, ]
+d[is.na(d$minutos), ]
+d$ficha[!is.na(d$minutos) & ok]
+```
+
+O vetor de seleção contém `FALSE`, `NA` e `TRUE`. Ao usar esse vetor diretamente no índice de linhas, o R produz uma linha de valores ausentes para a posição indeterminada. Essa linha não identifica a ficha com problema. Para localizá-la, use a condição explícita `is.na(d$minutos)`. A seleção final devolve apenas a ficha 005.
+
+### Laboratório 4 — Ordenar uma coluna pode destruir uma tabela
+
+Um estudante escreveu `d$minutos <- sort(d$minutos)`. Compare a duração da ficha 006 antes e depois de fazer isso em uma cópia.
+
+```{.webr}
+d <- data.frame(ficha = c("001","003","005","006","008","009"),
+                turno = rep(c("manha","tarde"), each = 3),
+                minutos = c(25.5, 40, 35, 120, 50, 30))
+erro <- d
+erro$minutos <- sort(erro$minutos)
+data.frame(ficha = d$ficha, original = d$minutos,
+           atribuido = erro$minutos)
+pos <- order(-d$minutos, d$ficha)
+pos
+d[pos, ]
+d$ficha[pos]
+```
+
+`sort` devolve os valores ordenados. `order` devolve as posições necessárias para ordenar. O sinal negativo aplicado a uma coluna numérica permite ordenar do maior para o menor. A segunda chave, `ficha`, resolve empates em ordem crescente. Ao usar as posições nas linhas da tabela, movemos os cartões inteiros.
+
+A soma da coluna na tabela incorreta continua sendo 300,5. **Conferir o total é necessário em muitas tarefas, mas não detecta uma troca de tempos entre fichas.** Verifique também a associação entre chave e valor.
+
+### Laboratório 5 — Acrescentar informação sem perder a medida original
+
+O relatório pede uma coluna em horas decimais e outra que identifique viagens acima de uma hora. Uma viagem de meia hora dura 0,5 hora. O que significa 1,25 hora?
+
+```{.webr}
+d <- data.frame(ficha = c("001","003","005","006","008","009"),
+                turno = rep(c("manha","tarde"), each = 3),
+                minutos = c(25.5, 40, 35, 120, 50, 30))
+d$horas <- d$minutos / 60
+d$acima_1h <- d$minutos > 60
+d
+stopifnot(isTRUE(all.equal(d$horas * 60, d$minutos)))
+sum(d$acima_1h)
+```
+
+Uma hora e quinze minutos correspondem a 1,25 hora. A unidade mudou e a quantidade de viagens permaneceu igual. Preserve os minutos originais para as contas. Arredonde apenas quando precisar apresentar o resultado.
+
+## Do resultado intermediário ao pipe
+
+Observe o que você faz ao pedir a média das viagens da manhã. Primeiro seleciona os tempos e depois calcula a média. Em R, podemos escrever essas duas instruções separadamente, encaixar uma chamada em outra ou encaminhar o resultado da primeira para a segunda.
+
+### Laboratório 6 — Três escritas para a mesma pergunta
+
+```{.webr}
+d <- data.frame(ficha = c("001","003","005","006","008","009"),
+                turno = rep(c("manha","tarde"), each = 3),
+                minutos = c(25.5, 40, 35, 120, 50, 30))
+x <- d$minutos[d$turno == "manha"]
+a <- mean(x)
+b <- mean(d$minutos[d$turno == "manha"])
+caminho <- d$minutos[d$turno == "manha"] |>
+  mean()
+c(a, b, caminho)
+```
+
+O operador nativo `|>`, disponível a partir do R 4.1, encaminha o valor à esquerda para o primeiro argumento da chamada à direita. Assim, `x |> round(digits = 1)` equivale a `round(x, digits = 1)`. Leia o operador como “em seguida”. A expressão à direita precisa ser uma chamada, daí os parênteses em `mean()`.
+
+Uma sequência encadeada não altera automaticamente o objeto inicial. Para guardar o resultado, faça uma atribuição. Se uma etapa parecer misteriosa, interrompa a sequência naquele ponto e inspecione o objeto produzido. Essa é uma boa razão para conservar algumas variáveis intermediárias enquanto aprende.
+
+### No RStudio — os verbos do dplyr
+
+O pacote `dplyr` fornece funções que recebem tabelas e permitem expressar operações pelos nomes das variáveis. O pacote `tidyr` ajuda a reorganizar a disposição dos dados. Se necessário, instale-os uma vez pelo console com `install.packages(c("dplyr", "tidyr"))`. Use `dplyr` 1.1.1 ou posterior para declarar a relação entre as chaves nas junções deste capítulo.
+
+```r
+library(dplyr)
+library(tidyr)
+
+consulta <- viagens |>
+  filter(turno == "manha", minutos >= 35) |>
+  mutate(horas = minutos / 60) |>
+  arrange(desc(minutos), ficha) |>
+  select(ficha, minutos, horas)
+consulta
+```
+
+Cubra a tela abaixo de cada linha e preveja a dimensão seguinte. A entrada tem seis linhas e quatro colunas. `filter` deixa duas linhas. `mutate` acrescenta uma coluna. `arrange` ordena os registros. `select` conserva três colunas. A primeira ficha é 003 e a segunda é 005.
+
+| Finalidade | R base | dplyr |
+|:---|:---|:---|
+| Escolher linhas | `d[d$minutos > 30, ]`, sem ausências | `filter(d, minutos > 30)` |
+| Escolher campos | `d[c("ficha", "turno")]` | `select(d, ficha, turno)` |
+| Ordenar | `d[order(d$minutos), ]` | `arrange(d, minutos)` |
+| Acrescentar horas | `d$horas <- d$minutos / 60` | `mutate(d, horas = minutos / 60)` |
+
+Dois detalhes merecem um teste. Em `filter`, condições separadas por vírgulas devem ser atendidas simultaneamente. A função conserva apenas resultados `TRUE`. Se o teste produzir `NA`, aquela linha fica fora. Para preservar os casos desconhecidos, peça isso explicitamente com `filter(d, is.na(minutos) | minutos > 30)`.
+
+O nome `filter` também existe no pacote `stats`. Se houver dúvida sobre qual função está sendo chamada, escreva `dplyr::filter`. Dentro desses verbos, podemos escrever `minutos` diretamente porque a função procura a coluna na tabela recebida.
+
+## Uma viagem por linha ou um turno por linha?
+
+A pergunta que encerrou o capítulo anterior foi quanto tempo duraram, em média, as viagens de cada turno. Para responder, precisamos separar as observações, aplicar a mesma operação a cada conjunto e reunir os resultados.
+
+### Laboratório 7 — Separe antes de resumir
+
+```{.webr}
+d <- data.frame(ficha = c("001","003","005","006","008","009"),
+                turno = rep(c("manha","tarde"), each = 3),
+                minutos = c(25.5, 40, 35, 120, 50, 30))
+grupos <- split(d$minutos, d$turno)
+grupos
+n <- lengths(grupos)
+total <- vapply(grupos, sum, numeric(1))
+media <- vapply(grupos, mean, numeric(1))
+data.frame(n, total, media)
+stopifnot(sum(n) == nrow(d), sum(total) == sum(d$minutos))
+media
+```
+
+`split` organiza os tempos em uma lista. Cada elemento contém os tempos de um turno. `lengths` conta quantos valores há em cada elemento. Retomamos `vapply` para calcular um número por grupo.
+
+| Turno | Viagens | Total em minutos | Média em minutos |
+|:---|---:|---:|---:|
+| Manhã | 3 | 100,5 | 33,50 |
+| Tarde | 3 | 200,0 | 66,67 |
+
+A diferença observada é de aproximadamente 33,17 minutos. A viagem de 120 minutos tem grande influência na média da tarde. A tabela descreve seis viagens fictícias. Ela não permite afirmar que mudar o turno de uma viagem faria seu tempo aumentar nessa quantidade.
+
+### No RStudio — agrupar, criar e resumir
+
+```r
+por_turno <- viagens |>
+  group_by(turno) |>
+  summarise(n = n(), total = sum(minutos),
+            media = mean(minutos), .groups = "drop")
+
+comparacao <- viagens |>
+  group_by(turno) |>
+  mutate(media_turno = mean(minutos),
+         desvio = minutos - media_turno) |>
+  ungroup()
+por_turno
+comparacao
+```
+
+`group_by` define os grupos para as operações seguintes. `summarise` produz aqui uma linha por turno. Já `mutate` conserva cada viagem e anota ao lado dela a média do grupo. A ficha 003 tem 40 minutos, ou 6,5 acima da média da manhã.
+
+Por que usar `ungroup()`? Uma nova média calculada enquanto a tabela estiver agrupada continuará respeitando os turnos. Use `ungroup()` quando a próxima pergunta disser respeito ao conjunto inteiro. Em `summarise`, a opção `.groups = "drop"` já remove esse agrupamento.
+
+### Laboratório 8 — Qual é o denominador?
+
+Considere uma cópia em que a duração da viagem 008 se perdeu. A ficha continua presente. Quantas linhas e quantas durações conhecidas existem à tarde?
+
+```{.webr}
+d <- data.frame(ficha = c("001","003","005","006","008","009"),
+                turno = rep(c("manha","tarde"), each = 3),
+                minutos = c(25.5, 40, 35, 120, 50, 30))
+d$minutos[d$ficha == "008"] <- NA_real_
+g <- split(d$minutos, d$turno)
+n_valido <- vapply(g, function(x) sum(!is.na(x)), numeric(1))
+medias <- vapply(g, mean, numeric(1), na.rm = TRUE)
+data.frame(linhas = lengths(g), n_valido, medias)
+c(por_turno = mean(medias),
+  por_viagem = weighted.mean(medias, n_valido),
+  diretamente = mean(d$minutos, na.rm = TRUE))
+```
+
+A tarde tem três linhas e apenas dois tempos conhecidos. A média da manhã é 33,5 e a da tarde é 75. Se dermos o mesmo peso aos turnos, o resultado será 54,25. Se dermos o mesmo peso a cada uma das cinco viagens medidas, o resultado será 50,1.
+
+$$
+\bar{x}=\frac{3\times 33{,}5+2\times 75}{3+2}=50{,}1.
+$$
+
+Quando o objetivo é recuperar a média das observações individuais, o peso de cada média é o número de observações usadas para calculá-la. Se um grupo não tiver tempo conhecido, informe a contagem zero e a média ausente. Para a média geral, use as observações conhecidas diretamente ou combine apenas os grupos com denominador positivo.
+
+### Simulação — uma viagem ou um turno com o mesmo peso?
+
+A tabela começa completa. Retire temporariamente uma medição, mantendo a respectiva ficha. Escolha primeiro a 008 e depois a 006. Observe quando as duas médias coincidem e explique por quê.
+
+```{=html}
+<div class="p12" id="pesos12">
+<label>Medição ausente <select><option value="">Nenhuma</option><option>001</option><option>003</option><option>005</option><option>006</option><option>008</option><option>009</option></select></label>
+<div class="grade" style="grid-template-columns:repeat(3,1fr)"></div><div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.querySelector('#pesos12'),s=e.querySelector('select'),fmt=x=>x.toFixed(3).replace('.',','),sum=a=>a.reduce((x,y)=>x+y,0);
+function draw(){
+ const groups=[[25.5,40,35],[120,50,30]].map((a,j)=>a.filter((x,i)=>3*j+i+1!==s.selectedIndex)),m=groups.map(a=>sum(a)/a.length),g=e.querySelector('.grade');g.replaceChildren();
+ ['Turno','Tempos','Média','Manhã',groups[0].length,fmt(m[0]),'Tarde',groups[1].length,fmt(m[1])].forEach((x,i)=>{const t=document.createElement('span');t.textContent=x;if(i<3)t.className='tit';g.append(t)});
+ e.querySelector('.res').textContent='Mesmo peso por turno: '+fmt(sum(m)/2)+' min. Mesmo peso por viagem medida: '+fmt(sum(groups.flat())/groups.flat().length)+' min.';
+}
+s.onchange=draw;draw();
+})();
+</script>
+```
+
+Na tabela completa, cada turno contribui com três viagens. Por isso a média simples das duas médias coincide com a média das seis durações. Guarde os valores sem arredondar durante a conta.
+
+## Combinar tabelas sem multiplicar viagens
+
+A equipe enviou um segundo arquivo. Para cada viagem, informou a rota, os minutos de espera e o tempo em percurso, já descontada a espera. As linhas estão em outra ordem.
+
+| Ficha | Rota | Espera | Percurso |
+|:---|:---|---:|---:|
+| 008 | Sul | 15 | 35 |
+| 003 | Norte | 10 | 30 |
+| 001 | Norte | 5,5 | 20 |
+| 009 | Norte | 0 | 30 |
+| 005 | Sul | 5 | 30 |
+| 006 | Norte | 20 | 100 |
+
+Escreva os códigos em duas colunas, respeitando a ordem de cada arquivo. Trace uma linha ligando cada ficha à sua correspondente. Se você apenas copiasse a coluna `rota` ao lado das viagens, a ficha 001 receberia a rota Sul, que pertence à 008. A chave `ficha` é o que permite estabelecer a correspondência.
+
+### Laboratório 9 — Localize antes de copiar
+
+```{.webr}
+d <- data.frame(ficha = c("001","003","005","006","008","009"),
+                turno = rep(c("manha","tarde"), each = 3),
+                minutos = c(25.5, 40, 35, 120, 50, 30))
+cad <- data.frame(ficha = c("008","003","001","009","005","006"),
+                  rota = c("Sul","Norte","Norte","Norte","Sul","Norte"))
+stopifnot(!anyDuplicated(cad$ficha))
+posicao <- match(d$ficha, cad$ficha)
+posicao
+d$rota <- cad$rota[posicao]
+d
+d$rota
+```
+
+A ficha 001 ocupa a terceira posição no cadastro. A função `match` devolve a posição da primeira correspondência e, por padrão, `NA` quando não encontra nenhuma. Se houver duas linhas para a mesma chave no cadastro, a segunda será ignorada. É por isso que verificamos a unicidade antes de usar essa solução.
+
+### Laboratório 10 — Uma linha que se desdobra
+
+Nesta experiência, a ficha 006 aparece duas vezes no cadastro e a 008 está ausente. Há seis linhas em cada tabela. Preveja quantas linhas resultarão de uma junção que preserve todas as viagens e todas as correspondências.
+
+```{.webr}
+d <- data.frame(ficha = c("001","003","005","006","008","009"),
+                turno = rep(c("manha","tarde"), each = 3),
+                minutos = c(25.5, 40, 35, 120, 50, 30))
+cad <- data.frame(ficha = c("001","003","005","006","006","009"),
+                  rota = c("Norte","Norte","Sul","Norte","Norte","Norte"))
+setdiff(d$ficha, cad$ficha)
+cad$ficha[duplicated(cad$ficha)]
+j <- merge(d, cad, by = "ficha", all.x = TRUE)
+j
+c(linhas = nrow(j), fichas = length(unique(j$ficha)),
+  total = sum(j$minutos))
+```
+
+A viagem 008 permanece com rota ausente. A 006 encontra duas correspondências e ocupa duas linhas. Surgem sete registros, mas continuam existindo seis fichas diferentes. A diferença entre 420,5 e 300,5 é exatamente a duração da ficha 006. Encontramos uma explicação para o relatório da abertura.
+
+### Simulação — investigue a sétima linha
+
+Experimente cada cadastro com os dois tipos de junção. Procure um caso em que a saída tenha seis linhas, embora uma viagem esteja ausente e outra, repetida.
+
+```{=html}
+<div class="p12" id="juncao12">
+<label>Cadastro <select><option>Completo</option><option>Sem 008</option><option>006 duplicada</option><option selected>Sem 008 e com 006 duplicada</option></select></label>
+<label>Junção <select><option>À esquerda</option><option>Interna</option></select></label>
+<div class="grade" style="grid-template-columns:repeat(3,1fr)"></div>
+<div class="res" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.querySelector('#juncao12'),[s,t]=e.querySelectorAll('select'),r=[['001',25.5,'Norte'],['003',40,'Norte'],['005',35,'Sul'],['006',120,'Norte'],['008',50,'Sul'],['009',30,'Norte']];
+function draw(){
+ const a=[],g=e.querySelector('.grade');g.replaceChildren();
+ for(const v of r){if(v[0]==='008'&&s.selectedIndex%2){if(!t.selectedIndex)a.push([v[0],v[1],'NA']);continue}a.push(v);if(v[0]==='006'&&s.selectedIndex>=2)a.push(v)}
+ [['Ficha','Minutos','Rota'],...a].forEach((v,i)=>v.forEach(x=>{const c=document.createElement('span');c.textContent=String(x).replace('.',',');if(!i)c.className='tit';else if(v[2]==='NA'||(v[0]==='006'&&s.selectedIndex>=2))c.className='av';g.append(c)}));
+ e.querySelector('.res').textContent='Linhas: '+a.length+'. Fichas distintas: '+new Set(a.map(v=>v[0])).size+'. Total: '+String(a.reduce((n,v)=>n+v[1],0)).replace('.',',')+' min. Rotas ausentes: '+a.filter(v=>v[2]==='NA').length+'.';
+}
+s.onchange=t.onchange=draw;draw();
+})();
+</script>
+```
+
+Com o cadastro que reúne os dois problemas, a junção interna devolve seis linhas e cinco fichas distintas. O total passa a 370,5 minutos. A viagem perdida retirou 50 e a duplicação acrescentou 120. Contar linhas isoladamente não detectaria o erro.
+
+### No RStudio — escolha a relação entre as tabelas
+
+A tabela à esquerda será `viagens`. A da direita será `etapas`. Imagine uma ficha que aparece somente à esquerda e outra que aparece somente à direita.
+
+| Função | Registros conservados |
+|:---|:---|
+| `left_join` | Todas as viagens à esquerda e suas correspondências |
+| `inner_join` | Apenas combinações com correspondência nos dois lados |
+| `full_join` | Correspondências e também registros exclusivos de cada lado |
+| `semi_join` | Linhas da esquerda com pelo menos uma correspondência, sem acrescentar colunas |
+| `anti_join` | Linhas da esquerda sem correspondência |
+
+Na relação **um para um**, cada chave deve identificar no máximo uma linha em cada tabela. Na relação **muitos para um**, várias viagens poderiam apontar para uma mesma linha de um cadastro de rotas. Na relação **um para muitos**, uma viagem poderia ter várias etapas registradas em linhas distintas. O significado esperado depende da unidade de cada tabela.
+
+```r
+sem_etapa <- anti_join(viagens, etapas, by = "ficha")
+sem_viagem <- anti_join(etapas, viagens, by = "ficha")
+stopifnot(!anyNA(viagens$ficha), !anyNA(etapas$ficha),
+          !anyDuplicated(viagens$ficha), !anyDuplicated(etapas$ficha),
+          nrow(sem_etapa) == 0, nrow(sem_viagem) == 0)
+
+base <- viagens |>
+  left_join(etapas, by = "ficha", relationship = "one-to-one")
+stopifnot(identical(base$ficha, viagens$ficha),
+          isTRUE(all.equal(base$espera + base$percurso, base$minutos)))
+base
+```
+
+A declaração `relationship = "one-to-one"` pede à função que verifique a multiplicidade dos pares encontrados. Uma ficha sem par não viola sozinha essa restrição. Os dois `anti_join` detectam faltas em sentidos diferentes. A última conta confere algo que as chaves não conseguem verificar. Em cada linha, espera mais percurso deve reconstruir o tempo total.
+
+## Uma viagem em duas linhas
+
+Na tabela `base`, uma linha corresponde a uma viagem e duas colunas contêm suas etapas. Agora queremos comparar os tempos das etapas e usar seus nomes como categorias em um gráfico. Desenhe duas versões para a ficha 001.
+
+| Ficha | Espera | Percurso |
+|:---|---:|---:|
+| 001 | 5,5 | 20 |
+
+| Ficha | Etapa | Duração |
+|:---|:---|---:|
+| 001 | espera | 5,5 |
+| 001 | percurso | 20 |
+
+Na primeira representação, as etapas ocupam colunas. É o **formato largo** para essas medidas. Na segunda, elas ocupam linhas. É o **formato longo**. A chave da tabela longa passa a ser o par formado por ficha e etapa. A ficha 001 aparece duas vezes de propósito. Aplicar a regra de eliminar fichas repetidas apagaria uma medição legítima.
+
+### Laboratório 11 — Faça a transformação à mão e em R
+
+```{.webr}
+d <- data.frame(ficha = c("001", "003", "005"),
+                espera = c(5.5, 10, 5), percurso = c(20, 30, 30))
+a <- data.frame(ficha = d$ficha, etapa = "espera", duracao = d$espera)
+b <- data.frame(ficha = d$ficha, etapa = "percurso", duracao = d$percurso)
+longo <- rbind(a, b)
+longo
+stopifnot(!anyDuplicated(longo[c("ficha", "etapa")]))
+c(linhas = nrow(longo), total = sum(longo$duracao))
+```
+
+Ao empilhar os dois blocos com `rbind`, os nomes das colunas precisam ser compatíveis. A ordem exibida começa pelas três esperas. Outra implementação pode mostrar as duas etapas de cada viagem lado a lado em linhas consecutivas. Compare os pares de chaves antes de concluir que duas tabelas diferem.
+
+### No RStudio — transformar e voltar com tidyr
+
+```r
+larga <- base |>
+  select(ficha, turno, rota, espera, percurso)
+longa <- larga |>
+  pivot_longer(cols = c(espera, percurso),
+               names_to = "etapa", values_to = "duracao")
+
+stopifnot(nrow(longa) == 2 * nrow(larga),
+          !anyDuplicated(longa[c("ficha", "etapa")]),
+          sum(longa$duracao) == sum(base$minutos))
+longa
+```
+
+Em `pivot_longer`, `cols` informa quais colunas serão reunidas. Os antigos nomes dessas colunas passam a ser valores de `etapa`. Os minutos correspondentes passam para `duracao`. Repare que retiramos `minutos` antes de alongar a tabela. Se o total da viagem acompanhasse cada etapa, somá-lo nas 12 linhas produziria 601 minutos.
+
+```r
+reconstruida <- longa |>
+  pivot_wider(id_cols = c(ficha, turno, rota),
+              names_from = etapa, values_from = duracao) |>
+  select(ficha, turno, rota, espera, percurso) |>
+  arrange(ficha)
+
+original <- arrange(larga, ficha)
+stopifnot(isTRUE(all.equal(as.data.frame(original),
+                           as.data.frame(reconstruida))))
+```
+
+O caminho inverso exige saber qual valor colocar em cada célula. Se a mesma ficha tiver dois tempos para a mesma etapa, investigue a origem antes de escolher uma média ou outra função de agregação. Uma chave repetida pode indicar erro de registro ou uma etapa que ocorreu várias vezes.
+
+### Laboratório 12 — Um total correto pode esconder uma troca
+
+Considere somente duas viagens. Uma colega trocou os tempos de percurso entre elas. O total de minutos do lote detectará a troca?
+
+```{.webr}
+id <- c("001", "003")
+espera <- c(5.5, 10)
+percurso <- c(20, 30)
+referencia <- c(25.5, 40)
+observado <- espera + rev(percurso)
+data.frame(id, referencia, observado,
+           diferenca = observado - referencia)
+c(total_igual = sum(observado) == sum(referencia),
+  fichas_iguais = all(observado == referencia))
+```
+
+Uma ficha ganhou dez minutos e a outra perdeu dez. Os desvios se cancelaram. Aqui, a comparação exata funciona com inteiros e metades. Com medidas de maior precisão, use uma tolerância compatível com a unidade de registro. Não arredonde valores apenas para fazer uma conferência passar.
+
+## Exercícios interativos de fixação
+
+Faça a primeira tentativa em papel. Substitua `NULL` pelo corpo da função preservando o nome, os parâmetros e a chamada. Use R base. Os exercícios recebem vetores sem nomes, de comprimentos compatíveis, e as ausências possíveis são indicadas nos enunciados. O corretor experimenta outras entradas. Se necessário, use **Show Hint** e depois **Next Hint**.
+
+### Exercício 1 — No limite
+
+Devolva as posições dos tempos conhecidos maiores ou iguais a limite. O vetor x pode conter NA.
+
+```{.webr}
+#| exercise: cap12-ex1
+linhas <- function(x, limite) {
+  NULL
+}
+linhas(c(35,NA,36,20),35)
+```
+
+::: {.hint exercise="cap12-ex1"}
+**Dica 1.** Pense no caso de igualdade.
+:::
+
+::: {.hint exercise="cap12-ex1"}
+**Dica 2.** which devolve posições verdadeiras.
+:::
+
+```{.webr}
+#| exercise: cap12-ex1
+#| check: true
+avaliar <- function() {
+  nome <- "linhas"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, limite) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(35,NA,36,20),35)),
+    quote(f(c(0,NA),2)),
+    quote(f(5,5)))
+  alvos <- list(c(1L,3L), integer(0), 1L)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Inclua a igualdade e devolva posições, não tempos.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 2 — Dois critérios
+
+Devolva os códigos das fichas da tarde com duração conhecida acima de 40 minutos, na ordem original. Apenas x pode ter NA.
+
+```{.webr}
+#| exercise: cap12-ex2
+tarde <- function(id, turno, x) {
+  NULL
+}
+tarde(c("a","b","c"),c("tarde","manha","tarde"),c(40,55,60))
+```
+
+::: {.hint exercise="cap12-ex2"}
+**Dica 1.** Use a mesma condição para selecionar os códigos.
+:::
+
+::: {.hint exercise="cap12-ex2"}
+**Dica 2.** Combine o turno e a duração dentro de which.
+:::
+
+```{.webr}
+#| exercise: cap12-ex2
+#| check: true
+avaliar <- function() {
+  nome <- "tarde"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(id, turno, x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("a","b","c"),c("tarde","manha","tarde"),c(40,55,60))),
+    quote(f("z","tarde",NA_real_)),
+    quote(f("w","tarde",41)))
+  alvos <- list("c", character(0), "w")
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("O tempo precisa superar 40 e o turno precisa ser tarde.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 3 — Desempatar sem perder a ficha
+
+Devolva os códigos em ordem decrescente de duração x. Em empates, use código crescente. Os códigos são textos únicos.
+
+```{.webr}
+#| exercise: cap12-ex3
+classificar <- function(id, x) {
+  NULL
+}
+classificar(c("03","01","02"),c(40,40,50))
+```
+
+::: {.hint exercise="cap12-ex3"}
+**Dica 1.** Ordene posições usando duas chaves.
+:::
+
+::: {.hint exercise="cap12-ex3"}
+**Dica 2.** Inverta o sinal somente da duração.
+:::
+
+```{.webr}
+#| exercise: cap12-ex3
+#| check: true
+avaliar <- function() {
+  nome <- "classificar"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(id, x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("03","01","02"),c(40,40,50))),
+    quote(f("09",20)),
+    quote(f(c("2","1"),c(3,3))))
+  alvos <- list(c("02","01","03"), "09", c("1","2"))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Revise o sentido da ordenação e o critério de desempate.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 4 — Contar antes de calcular
+
+Para um grupo não vazio, devolva um vetor nomeado com n de durações conhecidas e media dessas durações. Se todas forem NA, devolva zero e NA_real_, evitando NaN.
+
+```{.webr}
+#| exercise: cap12-ex4
+resumo <- function(x) {
+  NULL
+}
+resumo(c(NA,20,40))
+```
+
+::: {.hint exercise="cap12-ex4"}
+**Dica 1.** Separe os valores conhecidos antes de contar.
+:::
+
+::: {.hint exercise="cap12-ex4"}
+**Dica 2.** Decida o que devolver quando o comprimento for zero.
+:::
+
+```{.webr}
+#| exercise: cap12-ex4
+#| check: true
+avaliar <- function() {
+  nome <- "resumo"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(NA,20,40))),
+    quote(f(c(NA_real_,NA_real_))),
+    quote(f(15)))
+  alvos <- list(c(n=2,media=30), c(n=0,media=NA_real_), c(n=1,media=15))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]])) || any(is.nan(r$v))) return("Conte apenas tempos conhecidos e trate o grupo sem dados.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 5 — Reunir médias
+
+Receba as médias m e contagens positivas n de grupos sem ausências. Devolva a média por observação, sem arredondar.
+
+```{.webr}
+#| exercise: cap12-ex5
+reunir <- function(m, n) {
+  NULL
+}
+reunir(c(30,60),c(2,1))
+```
+
+::: {.hint exercise="cap12-ex5"}
+**Dica 1.** Recupere o total de cada grupo.
+:::
+
+::: {.hint exercise="cap12-ex5"}
+**Dica 2.** O denominador é a soma das contagens.
+:::
+
+```{.webr}
+#| exercise: cap12-ex5
+#| check: true
+avaliar <- function() {
+  nome <- "reunir"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(m, n) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(30,60),c(2,1))),
+    quote(f(25,5)),
+    quote(f(c(2,6),c(1,3))))
+  alvos <- list(40, 25, 5)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Cada média precisa do peso do seu grupo.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 6 — Buscar uma rota
+
+Para cada ficha de id, busque a rota em um cadastro de chaves únicas chave e valores rota. Preserve a ordem de id e retorne NA de texto para códigos sem par. Todos os vetores são de texto.
+
+```{.webr}
+#| exercise: cap12-ex6
+buscar <- function(id, chave, rota) {
+  NULL
+}
+buscar(c("b","a","z"),c("a","b"),c("N","S"))
+```
+
+::: {.hint exercise="cap12-ex6"}
+**Dica 1.** A ordem desejada é a das consultas.
+:::
+
+::: {.hint exercise="cap12-ex6"}
+**Dica 2.** Use match para indexar rota.
+:::
+
+```{.webr}
+#| exercise: cap12-ex6
+#| check: true
+avaliar <- function() {
+  nome <- "buscar"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(id, chave, rota) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("b","a","z"),c("a","b"),c("N","S"))),
+    quote(f("v","x","A")),
+    quote(f(c("x","x"),"x","B")))
+  alvos <- list(c("S","N",NA), NA_character_, c("B","B"))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Preserve a ordem solicitada e as posições sem correspondência.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 7 — Uma chave composta
+
+Receba dois vetores de texto. Marque com TRUE as repetições de um par ficha e etapa após a primeira ocorrência.
+
+```{.webr}
+#| exercise: cap12-ex7
+copias <- function(id, etapa) {
+  NULL
+}
+copias(c("a","a","a"),c("e","p","e"))
+```
+
+::: {.hint exercise="cap12-ex7"}
+**Dica 1.** A mesma ficha pode ter duas etapas distintas.
+:::
+
+::: {.hint exercise="cap12-ex7"}
+**Dica 2.** Aplique duplicated a uma tabela com os dois campos.
+:::
+
+```{.webr}
+#| exercise: cap12-ex7
+#| check: true
+avaliar <- function() {
+  nome <- "copias"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(id, etapa) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("a","a","a"),c("e","p","e"))),
+    quote(f(c("a","b"),c("e","e"))),
+    quote(f("x","p")))
+  alvos <- list(c(FALSE,FALSE,TRUE), c(FALSE,FALSE), FALSE)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Compare cada par completo na ordem de entrada.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 8 — Conferir cada viagem
+
+Devolva as posições nas quais o valor absoluto da diferença entre a soma das etapas e o total supera a tolerância tol. As entradas são finitas, sem ausências e tol é não negativa.
+
+```{.webr}
+#| exercise: cap12-ex8
+divergem <- function(espera, percurso, total, tol) {
+  NULL
+}
+divergem(c(2,4,5),c(8,3,1),c(10,9,4),1)
+```
+
+::: {.hint exercise="cap12-ex8"}
+**Dica 1.** Uma diferença negativa também pode ser grande.
+:::
+
+::: {.hint exercise="cap12-ex8"}
+**Dica 2.** Teste o valor absoluto antes de localizar as posições.
+:::
+
+```{.webr}
+#| exercise: cap12-ex8
+#| check: true
+avaliar <- function() {
+  nome <- "divergem"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(espera, percurso, total, tol) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(2,4,5),c(8,3,1),c(10,9,4),1)),
+    quote(f(5,6,10,1)),
+    quote(f(2,3,6,0)))
+  alvos <- list(c(2L,3L), integer(0), 1L)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (!isTRUE(all.equal(r$v, alvos[[j]]))) return("Considere os dois sentidos da diferença e preserve a igualdade no limite.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+## Oficina no RStudio
+
+Resolva primeiro os itens de cada bloco sem copiar as sequências do texto. Escreva uma frase com a unidade de observação de cada resposta. Escolha pelo menos uma solução em R base e reconstrua-a com os pacotes. Compare os códigos das viagens, a ordem e os totais.
+
+### Consultas e verificações
+
+1. Liste, em ordem crescente de duração, as viagens com pelo menos 30 e menos de 50 minutos. Exiba apenas ficha e minutos.
+2. Descubra qual foi a primeira viagem em ordem cronológica. Compare com a primeira linha do arquivo. Por que as respostas diferem?
+3. Calcule a parcela percentual de cada viagem no tempo total das seis. Mostre duas casas decimais, mantendo o valor sem arredondamento para conferir a soma.
+4. Na cópia do laboratório 3, compare a seleção lógica direta, a seleção com `which` e `dplyr::filter`. Registre as dimensões e explique a diferença.
+
+### Grupos e denominadores
+
+5. Encontre a mediana de cada turno. Qual das duas medidas, média ou mediana, muda mais quando o valor de 120 passa para 90 numa cópia?
+6. Em cada turno, liste as viagens estritamente acima da média do próprio grupo. Depois faça a comparação com a média global. Localize uma ficha que mudou de classificação.
+7. Remova temporariamente a medição da ficha 006. Compare a média dos dois turnos com a média das cinco viagens medidas. Registre os pesos usados.
+8. Calcule o desvio de cada duração em relação à média do próprio turno. Some os desvios por turno. Explique por que o resultado deve ser zero, admitindo pequenas diferenças de arredondamento computacional.
+
+### Chaves e formatos
+
+9. Exclua a ficha 008 de uma cópia de `etapas` e acrescente uma cópia da 006. Inspecione as chaves antes de tentar `left_join` com `relationship = "one-to-one"`. Explique a mensagem obtida.
+10. Use `anti_join` nos dois sentidos com o cadastro do item 9. Qual dos dois problemas do cadastro não aparece nesses resultados? Qual comando adicional o revela?
+11. Na tabela longa correta, calcule a soma de minutos por etapa. Compare a soma desses dois resultados com o total de `viagens`.
+12. Faça uma cópia de `longa`, acrescente novamente a primeira linha e procure a chave repetida antes de aplicar `pivot_wider`. Consulte `?tidyr::pivot_wider` e explique em que situação uma função de agregação seria justificável.
+
+## Desafio integrador da Parte IV — o relatório das rotas
+
+A coordenação quer saber em qual rota a espera representa a maior parcela do tempo total. Um colega sugere calcular o percentual de espera em cada viagem e tirar a média. Outro prefere somar os minutos de espera da rota e dividir pela soma das durações. Eles respondem à mesma pergunta?
+
+Comece por uma situação pequena. Uma viagem de 10 minutos teve 5 minutos de espera. Outra, de 90 minutos, teve 9 minutos de espera. Faça as duas contas no papel e escreva qual delas responde à pergunta “de cada 100 minutos registrados, quantos foram de espera?”.
+
+### O que o programa deve entregar
+
+Crie o arquivo `relatorio-rotas.R`. Use o lote retificado e o arquivo de etapas. A versão entregue precisa funcionar em uma sessão limpa iniciada na raiz do projeto.
+
+1. Escreva uma função que receba as duas tabelas e verifique chaves vazias, ausentes, repetidas e sem correspondência em ambos os sentidos. Interrompa a execução com uma mensagem compreensível se encontrar um problema.
+2. Combine as tabelas. Rejeite medições ausentes, não finitas ou negativas, duração total nula e qualquer viagem cuja soma de etapas difira da duração por mais de 0,001 minuto. Uma espera igual a zero é permitida.
+3. Para cada rota, apresente número de viagens, total de minutos, total de espera, duração média e os dois percentuais de espera. Identifique as unidades nos nomes das colunas.
+4. Construa a tabela longa das duas etapas. Confira a unicidade de cada par ficha e etapa, reconstrua o formato largo e compare os valores por ficha.
+5. Exporte o resumo em CSV e a tabela longa em RDS. Reabra ambos e verifique os resultados. Entregue o script, os arquivos produzidos e um parecer de até oito linhas sobre os dois percentuais.
+
+### Como tentar derrubar o próprio programa
+
+Em uma cópia dos dados, troque a ordem das linhas do cadastro. Em outra, repita a ficha 006. Em uma terceira, acrescente dez minutos de percurso à ficha 001 e subtraia dez da 003. Antes de executar, escreva em qual teste espera uma resposta igual e em quais espera uma interrupção.
+
+::: {.callout-tip collapse="true"}
+## Pista para conferir os pesos
+
+No exemplo de duas viagens, os percentuais individuais são 50% e 10%. A média desses percentuais é 30%. Somando o tempo de espera, obtemos 14 dos 100 minutos, isto é, 14%. Na primeira conta cada viagem tem o mesmo peso. Na segunda, a viagem de 90 minutos contribui com nove vezes o peso da viagem de 10 minutos.
+:::
+
+## Antes de encerrar a Parte IV
+
+Volte à mesa com os cartões. Para cada instrução, diga se o número de linhas deveria diminuir, permanecer o mesmo ou aumentar. Se depender dos dados, construa dois exemplos que mostrem resultados diferentes.
+
+- Selecionar apenas as colunas de código e duração.
+- Manter apenas viagens com mais de uma hora.
+- Acrescentar a rota a partir de um cadastro com uma correspondência por ficha.
+- Resumir a duração por turno.
+- Passar duas etapas de colunas para linhas.
+
+No Capítulo 11, uma ficha repetida podia indicar uma retransmissão ou uma divergência. Neste capítulo, a mesma ficha passou a aparecer legitimamente em duas linhas da tabela longa. A pergunta que resolve a aparente contradição é simples. **O que representa uma linha nesta etapa do trabalho?**
+
+Guarde a tabela longa para a Parte V. No próximo capítulo vamos construir gráficos com R base. Antes de desenhar a primeira barra, precisaremos decidir se sua altura corresponde a viagens, etapas ou minutos. Cada escolha conta uma história diferente sobre o mesmo lote.
+
+## Para consultar e aprofundar
+
+No RStudio, consulte `?order`, `?match`, `?merge` e `?split`. Procure `help("mutate", package = "dplyr")`, `help("left_join", package = "dplyr")` e `help("pivot_longer", package = "tidyr")`. Escolha um exemplo da ajuda, reduza-o a três fichas e explique a saída a um colega. Para aprofundar a transformação de dados, as junções e a organização de tabelas, consulte @wickham2023.

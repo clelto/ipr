@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.43">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Introdução à Programação em R – 11&nbsp; Importação, exportação e preparação de dados</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./12-manipulacao.html" rel="next">
+<link href="./10-simulacao.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./11-importacao.html">Parte IV — Manipulação de dados</a></li><li class="breadcrumb-item"><a href="./11-importacao.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Importação, exportação e preparação de dados</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introdução à Programação em R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Apresentação</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prefacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./disciplina.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sobre a disciplina</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./como-estudar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Como estudar por este livro</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./autonomia-ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aprender a programar na era da inteligência artificial</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./percurso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Percurso de aprendizagem</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte I — Introdução ao ambiente R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-ambiente-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Conhecendo a linguagem R e o RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-primeiros-passos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Primeiros passos em R</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte II — Fundamentos da linguagem R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-vetores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Tipos de dados e vetores</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-matrizes-arrays.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Matrizes e arrays</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-estruturas-dados.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Listas, fatores e data frames</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte III — Lógica e programação em R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-condicionais.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Pensamento computacional, algoritmos e estruturas condicionais</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-repeticoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Estruturas de repetição</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-funcoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Desenvolvimento de funções</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-vetorizacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Programação vetorizada e programação funcional</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-simulacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introdução à simulação computacional</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte IV — Manipulação de dados</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-importacao.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Importação, exportação e preparação de dados</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-manipulacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Manipulação e transformação de dados</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referências</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Índice</h2>
+   
+  <ul>
+  <li><a href="#qual-dos-dois-tempos-você-usaria" id="toc-qual-dos-dois-tempos-você-usaria" class="nav-link active" data-scroll-target="#qual-dos-dois-tempos-você-usaria"><span class="header-section-number">11.1</span> Qual dos dois tempos você usaria?</a>
+  <ul class="collapse">
+  <li><a href="#lápis-e-papel-quantas-viagens" id="toc-lápis-e-papel-quantas-viagens" class="nav-link" data-scroll-target="#lápis-e-papel-quantas-viagens"><span class="header-section-number">11.1.1</span> Lápis e papel — quantas viagens?</a></li>
+  </ul></li>
+  <li><a href="#o-que-você-deverá-conseguir-fazer" id="toc-o-que-você-deverá-conseguir-fazer" class="nav-link" data-scroll-target="#o-que-você-deverá-conseguir-fazer"><span class="header-section-number">11.2</span> O que você deverá conseguir fazer</a></li>
+  <li><a href="#antes-do-código-um-acordo-sobre-os-dados" id="toc-antes-do-código-um-acordo-sobre-os-dados" class="nav-link" data-scroll-target="#antes-do-código-um-acordo-sobre-os-dados"><span class="header-section-number">11.3</span> Antes do código, um acordo sobre os dados</a></li>
+  <li><a href="#os-arquivos-da-oficina" id="toc-os-arquivos-da-oficina" class="nav-link" data-scroll-target="#os-arquivos-da-oficina"><span class="header-section-number">11.4</span> Os arquivos da oficina</a></li>
+  <li><a href="#quando-uma-tabela-vira-uma-coluna" id="toc-quando-uma-tabela-vira-uma-coluna" class="nav-link" data-scroll-target="#quando-uma-tabela-vira-uma-coluna"><span class="header-section-number">11.5</span> Quando uma tabela vira uma coluna</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-1-o-primeiro-diagnóstico" id="toc-laboratório-1-o-primeiro-diagnóstico" class="nav-link" data-scroll-target="#laboratório-1-o-primeiro-diagnóstico"><span class="header-section-number">11.5.1</span> Laboratório 1 — O primeiro diagnóstico</a></li>
+  <li><a href="#simulação-onde-termina-cada-campo" id="toc-simulação-onde-termina-cada-campo" class="nav-link" data-scroll-target="#simulação-onde-termina-cada-campo"><span class="header-section-number">11.5.2</span> Simulação — onde termina cada campo?</a></li>
+  <li><a href="#laboratório-2-o-custo-de-perder-um-zero" id="toc-laboratório-2-o-custo-de-perder-um-zero" class="nav-link" data-scroll-target="#laboratório-2-o-custo-de-perder-um-zero"><span class="header-section-number">11.5.3</span> Laboratório 2 — O custo de perder um zero</a></li>
+  <li><a href="#laboratório-3-duas-decisões-sobre-ausências" id="toc-laboratório-3-duas-decisões-sobre-ausências" class="nav-link" data-scroll-target="#laboratório-3-duas-decisões-sobre-ausências"><span class="header-section-number">11.5.4</span> Laboratório 3 — Duas decisões sobre ausências</a></li>
+  </ul></li>
+  <li><a href="#três-portas-de-entrada-para-o-mesmo-lote" id="toc-três-portas-de-entrada-para-o-mesmo-lote" class="nav-link" data-scroll-target="#três-portas-de-entrada-para-o-mesmo-lote"><span class="header-section-number">11.6</span> Três portas de entrada para o mesmo lote</a>
+  <ul class="collapse">
+  <li><a href="#csv-e-texto-tabulado-no-rstudio" id="toc-csv-e-texto-tabulado-no-rstudio" class="nav-link" data-scroll-target="#csv-e-texto-tabulado-no-rstudio"><span class="header-section-number">11.6.1</span> CSV e texto tabulado no RStudio</a></li>
+  <li><a href="#planilha-excel-no-rstudio" id="toc-planilha-excel-no-rstudio" class="nav-link" data-scroll-target="#planilha-excel-no-rstudio"><span class="header-section-number">11.6.2</span> Planilha Excel no RStudio</a></li>
+  <li><a href="#laboratório-4-a-forma-da-tabela" id="toc-laboratório-4-a-forma-da-tabela" class="nav-link" data-scroll-target="#laboratório-4-a-forma-da-tabela"><span class="header-section-number">11.6.3</span> Laboratório 4 — A forma da tabela</a></li>
+  </ul></li>
+  <li><a href="#uma-preparação-que-deixa-pistas" id="toc-uma-preparação-que-deixa-pistas" class="nav-link" data-scroll-target="#uma-preparação-que-deixa-pistas"><span class="header-section-number">11.7</span> Uma preparação que deixa pistas</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-5-espaços-acentos-e-categorias" id="toc-laboratório-5-espaços-acentos-e-categorias" class="nav-link" data-scroll-target="#laboratório-5-espaços-acentos-e-categorias"><span class="header-section-number">11.7.1</span> Laboratório 5 — Espaços, acentos e categorias</a></li>
+  <li><a href="#laboratório-6-um-na-que-não-veio-da-fonte" id="toc-laboratório-6-um-na-que-não-veio-da-fonte" class="nav-link" data-scroll-target="#laboratório-6-um-na-que-não-veio-da-fonte"><span class="header-section-number">11.7.2</span> Laboratório 6 — Um NA que não veio da fonte</a></li>
+  <li><a href="#laboratório-7-o-dia-que-mudou-de-mês" id="toc-laboratório-7-o-dia-que-mudou-de-mês" class="nav-link" data-scroll-target="#laboratório-7-o-dia-que-mudou-de-mês"><span class="header-section-number">11.7.3</span> Laboratório 7 — O dia que mudou de mês</a></li>
+  <li><a href="#simulação-uma-data-válida-pode-estar-errada" id="toc-simulação-uma-data-válida-pode-estar-errada" class="nav-link" data-scroll-target="#simulação-uma-data-válida-pode-estar-errada"><span class="header-section-number">11.7.4</span> Simulação — uma data válida pode estar errada?</a></li>
+  </ul></li>
+  <li><a href="#o-que-se-repetiu" id="toc-o-que-se-repetiu" class="nav-link" data-scroll-target="#o-que-se-repetiu"><span class="header-section-number">11.8</span> O que se repetiu?</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-8-linhas-iguais-ou-chaves-iguais" id="toc-laboratório-8-linhas-iguais-ou-chaves-iguais" class="nav-link" data-scroll-target="#laboratório-8-linhas-iguais-ou-chaves-iguais"><span class="header-section-number">11.8.1</span> Laboratório 8 — Linhas iguais ou chaves iguais?</a></li>
+  <li><a href="#laboratório-9-localize-o-grupo-inteiro" id="toc-laboratório-9-localize-o-grupo-inteiro" class="nav-link" data-scroll-target="#laboratório-9-localize-o-grupo-inteiro"><span class="header-section-number">11.8.2</span> Laboratório 9 — Localize o grupo inteiro</a></li>
+  <li><a href="#simulação-uma-escolha-que-muda-a-média" id="toc-simulação-uma-escolha-que-muda-a-média" class="nav-link" data-scroll-target="#simulação-uma-escolha-que-muda-a-média"><span class="header-section-number">11.8.3</span> Simulação — uma escolha que muda a média</a></li>
+  </ul></li>
+  <li><a href="#doze-registros-dez-fichas-e-quatro-viagens-conferidas" id="toc-doze-registros-dez-fichas-e-quatro-viagens-conferidas" class="nav-link" data-scroll-target="#doze-registros-dez-fichas-e-quatro-viagens-conferidas"><span class="header-section-number">11.9</span> Doze registros, dez fichas e quatro viagens conferidas</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-10-uma-decisão-por-registro" id="toc-laboratório-10-uma-decisão-por-registro" class="nav-link" data-scroll-target="#laboratório-10-uma-decisão-por-registro"><span class="header-section-number">11.9.1</span> Laboratório 10 — Uma decisão por registro</a></li>
+  <li><a href="#laboratório-11-o-denominador-também-precisa-de-nome" id="toc-laboratório-11-o-denominador-também-precisa-de-nome" class="nav-link" data-scroll-target="#laboratório-11-o-denominador-também-precisa-de-nome"><span class="header-section-number">11.9.2</span> Laboratório 11 — O denominador também precisa de nome</a></li>
+  </ul></li>
+  <li><a href="#a-exportação-termina-quando-conseguimos-ler-de-volta" id="toc-a-exportação-termina-quando-conseguimos-ler-de-volta" class="nav-link" data-scroll-target="#a-exportação-termina-quando-conseguimos-ler-de-volta"><span class="header-section-number">11.10</span> A exportação termina quando conseguimos ler de volta</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-12-escrever-fechar-e-reabrir" id="toc-laboratório-12-escrever-fechar-e-reabrir" class="nav-link" data-scroll-target="#laboratório-12-escrever-fechar-e-reabrir"><span class="header-section-number">11.10.1</span> Laboratório 12 — Escrever, fechar e reabrir</a></li>
+  </ul></li>
+  <li><a href="#exercícios-interativos-de-fixação" id="toc-exercícios-interativos-de-fixação" class="nav-link" data-scroll-target="#exercícios-interativos-de-fixação"><span class="header-section-number">11.11</span> Exercícios interativos de fixação</a>
+  <ul class="collapse">
+  <li><a href="#exercício-1-campos-ausentes" id="toc-exercício-1-campos-ausentes" class="nav-link" data-scroll-target="#exercício-1-campos-ausentes"><span class="header-section-number">11.11.1</span> Exercício 1 — Campos ausentes</a></li>
+  <li><a href="#exercício-2-uma-chave-com-três-posições" id="toc-exercício-2-uma-chave-com-três-posições" class="nav-link" data-scroll-target="#exercício-2-uma-chave-com-três-posições"><span class="header-section-number">11.11.2</span> Exercício 2 — Uma chave com três posições</a></li>
+  <li><a href="#exercício-3-marcadores-de-ausência" id="toc-exercício-3-marcadores-de-ausência" class="nav-link" data-scroll-target="#exercício-3-marcadores-de-ausência"><span class="header-section-number">11.11.3</span> Exercício 3 — Marcadores de ausência</a></li>
+  <li><a href="#exercício-4-durações-decimais" id="toc-exercício-4-durações-decimais" class="nav-link" data-scroll-target="#exercício-4-durações-decimais"><span class="header-section-number">11.11.4</span> Exercício 4 — Durações decimais</a></li>
+  <li><a href="#exercício-5-datas-no-calendário" id="toc-exercício-5-datas-no-calendário" class="nav-link" data-scroll-target="#exercício-5-datas-no-calendário"><span class="header-section-number">11.11.5</span> Exercício 5 — Datas no calendário</a></li>
+  <li><a href="#exercício-6-as-duas-pontas-da-repetição" id="toc-exercício-6-as-duas-pontas-da-repetição" class="nav-link" data-scroll-target="#exercício-6-as-duas-pontas-da-repetição"><span class="header-section-number">11.11.6</span> Exercício 6 — As duas pontas da repetição</a></li>
+  <li><a href="#exercício-7-o-intervalo-de-coleta" id="toc-exercício-7-o-intervalo-de-coleta" class="nav-link" data-scroll-target="#exercício-7-o-intervalo-de-coleta"><span class="header-section-number">11.11.7</span> Exercício 7 — O intervalo de coleta</a></li>
+  <li><a href="#exercício-8-conferir-o-lote" id="toc-exercício-8-conferir-o-lote" class="nav-link" data-scroll-target="#exercício-8-conferir-o-lote"><span class="header-section-number">11.11.8</span> Exercício 8 — Conferir o lote</a></li>
+  </ul></li>
+  <li><a href="#oficina-no-rstudio-entregue-evidências-da-leitura" id="toc-oficina-no-rstudio-entregue-evidências-da-leitura" class="nav-link" data-scroll-target="#oficina-no-rstudio-entregue-evidências-da-leitura"><span class="header-section-number">11.12</span> Oficina no RStudio — entregue evidências da leitura</a>
+  <ul class="collapse">
+  <li><a href="#inspecionar-antes-de-transformar" id="toc-inspecionar-antes-de-transformar" class="nav-link" data-scroll-target="#inspecionar-antes-de-transformar"><span class="header-section-number">11.12.1</span> Inspecionar antes de transformar</a></li>
+  <li><a href="#investigar-inconsistências" id="toc-investigar-inconsistências" class="nav-link" data-scroll-target="#investigar-inconsistências"><span class="header-section-number">11.12.2</span> Investigar inconsistências</a></li>
+  <li><a href="#conferir-a-saída" id="toc-conferir-a-saída" class="nav-link" data-scroll-target="#conferir-a-saída"><span class="header-section-number">11.12.3</span> Conferir a saída</a></li>
+  </ul></li>
+  <li><a href="#desafio-integrador-a-equipe-enviou-uma-retificação" id="toc-desafio-integrador-a-equipe-enviou-uma-retificação" class="nav-link" data-scroll-target="#desafio-integrador-a-equipe-enviou-uma-retificação"><span class="header-section-number">11.13</span> Desafio integrador — a equipe enviou uma retificação</a></li>
+  <li><a href="#antes-de-encerrar-o-capítulo" id="toc-antes-de-encerrar-o-capítulo" class="nav-link" data-scroll-target="#antes-de-encerrar-o-capítulo"><span class="header-section-number">11.14</span> Antes de encerrar o capítulo</a></li>
+  <li><a href="#para-consultar-e-aprofundar" id="toc-para-consultar-e-aprofundar" class="nav-link" data-scroll-target="#para-consultar-e-aprofundar"><span class="header-section-number">11.15</span> Para consultar e aprofundar</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./11-importacao.html">Parte IV — Manipulação de dados</a></li><li class="breadcrumb-item"><a href="./11-importacao.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Importação, exportação e preparação de dados</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-importacao" class="quarto-section-identifier"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Importação, exportação e preparação de dados</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="qual-dos-dois-tempos-você-usaria" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="qual-dos-dois-tempos-você-usaria"><span class="header-section-number">11.1</span> Qual dos dois tempos você usaria?</h2>
+<p>A ficha 005 chegou duas vezes. Na primeira linha que a menciona, o percurso durou 35 minutos. Na segunda, 55. Um colega sugeriu ficar com o primeiro registro. Outra colega propôs calcular a média e anotar 45 minutos. Antes de abrir o R, escreva no caderno o que você precisaria saber para aceitar uma dessas soluções.</p>
+<p>No capítulo anterior, a equipe sorteava fichas de uma urna. Agora ela recebeu um arquivo e precisa decidir o que entrará na urna. Se uma ficha aparecer duas vezes, terá mais chances de ser sorteada? E se a repetição for uma correção enviada pelo responsável pela coleta?</p>
+<p>A tarefa desta vez é preparar uma tabela com <strong>uma linha por viagem identificada e conferida</strong>. Os registros são fictícios. O problema que representam é comum em trabalhos de Estatística. Uma tabela pode abrir sem qualquer mensagem de erro e ainda assim representar incorretamente as observações.</p>
+<section id="lápis-e-papel-quantas-viagens" class="level3" data-number="11.1.1">
+<h3 data-number="11.1.1" class="anchored" data-anchor-id="lápis-e-papel-quantas-viagens"><span class="header-section-number">11.1.1</span> Lápis e papel — quantas viagens?</h3>
+<p>Leia o trecho como ele aparece em um editor de texto. O cabeçalho informa os nomes dos campos. As seis linhas seguintes são registros.</p>
+<pre class="text"><code>ficha;data;turno;minutos
+001;03/04/2027; Manhã ;25,5
+003;04/04/2027;manha;40
+004;04/04/2027;Tarde;-
+005;05/04/2027;MANHA;35
+003;04/04/2027;manha;40
+005;05/04/2027;MANHA;55</code></pre>
+<ol type="1">
+<li>Circule os caracteres que separam os campos. Sublinhe o caractere que separa a parte inteira da parte decimal.</li>
+<li>Quantas linhas de dados, quantas fichas diferentes e quantos textos diferentes para o turno da manhã você encontrou?</li>
+<li>Identifique duas linhas que poderia comparar caractere por caractere e duas que exigiriam voltar à fonte.</li>
+<li>Se o primeiro campo fosse lido como número, o que aconteceria com <code>001</code>?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Confira o trecho
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>São seis linhas, quatro fichas e três grafias para o turno da manhã. A ficha 003 se repete integralmente. A ficha 005 tem duas durações. A conversão numérica de 001 produz 1. O código original tinha três posições, informação que não está guardada no número.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="o-que-você-deverá-conseguir-fazer" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="o-que-você-deverá-conseguir-fazer"><span class="header-section-number">11.2</span> O que você deverá conseguir fazer</h2>
+<p>Ao final deste capítulo, procure demonstrar que consegue</p>
+<ul>
+<li>localizar um arquivo em um projeto e verificar sua estrutura antes da leitura completa,</li>
+<li>escolher a função de importação e justificar o separador, a marca decimal e os tipos das colunas,</li>
+<li>preservar identificadores, reconhecer ausências e investigar conversões que falharam,</li>
+<li>padronizar textos e datas conforme regras explícitas,</li>
+<li>distinguir cópia integral de conflito entre registros,</li>
+<li>exportar a tabela preparada, reabri-la e conferir se os dados foram preservados.</li>
+</ul>
+</section>
+<section id="antes-do-código-um-acordo-sobre-os-dados" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="antes-do-código-um-acordo-sobre-os-dados"><span class="header-section-number">11.3</span> Antes do código, um acordo sobre os dados</h2>
+<p>Uma <strong>observação</strong> é a unidade sobre a qual registramos informações. Aqui, uma viagem. Um <strong>registro</strong> é a representação dessa observação em uma linha do arquivo. A diferença importa porque uma mesma observação pode ter sido registrada mais de uma vez. Uma <strong>variável</strong> descreve uma característica da observação. Um <strong>campo</strong> é o espaço destinado a um valor em determinado registro.</p>
+<p>A equipe informou que cada viagem recebe um único código, sem reaproveitamento. Com isso, <code>ficha</code> deveria identificar uma viagem de maneira única. Chamamos esse identificador de <strong>chave</strong>. Se o código identificasse o passageiro e ele pudesse viajar em vários dias, a repetição teria outro significado.</p>
+<p>O pequeno dicionário abaixo registra as regras desta coleta. O limite de 120 minutos é uma decisão do estudo. Em outra investigação, uma viagem mais longa poderia ser perfeitamente legítima.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Campo</th>
+<th style="text-align: left;">Tipo desejado</th>
+<th style="text-align: left;">Regra de conferência</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ficha</code></td>
+<td style="text-align: left;">Texto</td>
+<td style="text-align: left;">Três algarismos, inclusive zeros à esquerda</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>data</code></td>
+<td style="text-align: left;">Data</td>
+<td style="text-align: left;">Dia, mês e ano com quatro algarismos, no formato DD/MM/AAAA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>turno</code></td>
+<td style="text-align: left;">Texto</td>
+<td style="text-align: left;">Manhã ou tarde, considerando as grafias documentadas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>minutos</code></td>
+<td style="text-align: left;">Numérico</td>
+<td style="text-align: left;">Duração finita, maior que zero e de até 120 minutos</td>
+</tr>
+</tbody>
+</table>
+<p>No campo de duração, um espaço vazio após retirar os espaços das extremidades, um traço isolado e <code>N/D</code> indicam ausência. O número zero está registrado, mas viola a regra. Uma sequência como <code>quarenta</code> indica um problema de conversão. As três situações pedem providências diferentes.</p>
+<p>Para este lote, a equipe confirmou que as cópias integrais são retransmissões. Conservará a primeira ocorrência de cada linha idêntica e registrará as demais. Se, depois disso, houver versões diferentes de uma ficha, <strong>todas as versões ficarão pendentes de verificação</strong>. Nenhum tempo será inventado para preencher uma lacuna.</p>
+</section>
+<section id="os-arquivos-da-oficina" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="os-arquivos-da-oficina"><span class="header-section-number">11.4</span> Os arquivos da oficina</h2>
+<p>Use o arquivo <a href="dados/cap11/viagens.csv">viagens.csv</a>, o <a href="dados/cap11/viagens.txt">viagens.txt</a> e a planilha <a href="dados/cap11/viagens.xlsx">viagens.xlsx</a>. Os três representam os mesmos 12 registros. São formatos alternativos para a prática. Empilhá-los triplicaria o lote.</p>
+<p>No RStudio, abra o projeto do livro ou crie um projeto com a pasta <code>dados/cap11</code> e coloque os arquivos nela. Salve seu trabalho em <code>capitulo-11.R</code>. Preserve os originais e use uma pasta separada para os resultados.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">getwd</span>()</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pasta <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="st">"dados"</span>, <span class="st">"cap11"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">list.files</span>(pasta)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>arquivo <span class="ot">&lt;-</span> <span class="fu">file.path</span>(pasta, <span class="st">"viagens.csv"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">file.exists</span>(arquivo)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">readLines</span>(arquivo, <span class="at">n =</span> <span class="dv">4</span>, <span class="at">encoding =</span> <span class="st">"UTF-8"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Se <code>file.exists</code> devolver <code>FALSE</code>, compare as pastas indicadas por <code>getwd()</code> e <code>list.files()</code> com o caminho que escreveu. Procure uma extensão duplicada, como <code>viagens.csv.csv</code>. Não prossiga enquanto o R não localizar a entrada correta.</p>
+<p><strong>Como estudar no navegador.</strong> Os 12 laboratórios a seguir são independentes. Cada editor traz os valores que utiliza. Quando uma função recebe <code>text =</code>, o R lê o conteúdo fornecido no próprio código. No laboratório de exportação, o arquivo temporário pertence à sessão do R. Para trabalhar com os três arquivos reais e guardar o resultado no seu computador, use o RStudio.</p>
+</section>
+<section id="quando-uma-tabela-vira-uma-coluna" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="quando-uma-tabela-vira-uma-coluna"><span class="header-section-number">11.5</span> Quando uma tabela vira uma coluna</h2>
+<p>CSV é uma convenção para representar tabelas em texto. É comum encontrar arquivos com extensão <code>.csv</code> separados por vírgula ou por ponto e vírgula. Um arquivo <code>.txt</code> também pode conter uma tabela. Precisamos descobrir como o produtor escreveu os campos.</p>
+<section id="laboratório-1-o-primeiro-diagnóstico" class="level3" data-number="11.5.1">
+<h3 data-number="11.5.1" class="anchored" data-anchor-id="laboratório-1-o-primeiro-diagnóstico"><span class="header-section-number">11.5.1</span> Laboratório 1 — O primeiro diagnóstico</h3>
+<p>Preveja o número de colunas. Desta vez, a duração é inteira para que possamos observar apenas o efeito do separador.</p>
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJjb2RlIjoidGV4dG8gPC0gXCJmaWNoYTttaW51dG9zXFxuMDAzOzQwXFxuMDA2OzEyMFwiXG5hIDwtIHJlYWQuY3N2KHRleHQgPSB0ZXh0bylcbmIgPC0gcmVhZC5jc3YyKHRleHQgPSB0ZXh0bywgY29sQ2xhc3NlcyA9IFwiY2hhcmFjdGVyXCIpXG5uYW1lcyhhKVxubmFtZXMoYilcbmMobmNvbChhKSwgbmNvbChiKSkiLCJhdHRyIjp7ImV2YWwiOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlfX0=
+</script>
+</div>
+<p>A primeira leitura encontrou uma coluna. A segunda encontrou duas. Mesmo sem uma mensagem de erro, a primeira não atende ao dicionário. Inspecionar a dimensão esperada é uma verificação barata que evita muitas horas de análise equivocada.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Função</th>
+<th style="text-align: left;">Separador usual</th>
+<th style="text-align: left;">Decimal padrão</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>read.csv()</code></td>
+<td style="text-align: left;">vírgula</td>
+<td style="text-align: left;">ponto</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>read.csv2()</code></td>
+<td style="text-align: left;">ponto e vírgula</td>
+<td style="text-align: left;">vírgula</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>read.delim()</code></td>
+<td style="text-align: left;">tabulação</td>
+<td style="text-align: left;">ponto</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>read.delim2()</code></td>
+<td style="text-align: left;">tabulação</td>
+<td style="text-align: left;">vírgula</td>
+</tr>
+</tbody>
+</table>
+<p>Essas funções usam <code>read.table()</code> com diferentes valores padrão. <code>sep</code> indica onde termina um campo. <code>dec</code> informa como interpretar a parte decimal de um número. <code>header = TRUE</code> indica que a primeira linha contém nomes. A escolha de <code>dec</code> só afeta a interpretação numérica, nunca o conteúdo de uma coluna que decidimos manter como texto.</p>
+</section>
+<section id="simulação-onde-termina-cada-campo" class="level3" data-number="11.5.2">
+<h3 data-number="11.5.2" class="anchored" data-anchor-id="simulação-onde-termina-cada-campo"><span class="header-section-number">11.5.2</span> Simulação — onde termina cada campo?</h3>
+<p>Mude uma opção por vez. Procure uma configuração que produza quatro campos, preserve o código e reconheça a duração como número.</p>
+<style>
+.c11{margin:1.2em 0;padding:1em;background:#eff5f1;border:1px solid #a6bdb7;border-radius:8px;color:#1c403c;font-size:clamp(16px,1.6vw,19px);overflow-wrap:anywhere}
+.c11 label{display:inline-block;margin:.35em .6em .35em 0}
+.c11 select,.c11 button{font:inherit;padding:.3em .45em;background:#fffef9;border:1px solid #48756e;border-radius:5px;color:#174941;max-width:100%}
+.c11 .out{background:#fffdf8;border-left:4px solid #b17527;margin:.6em 0 0;padding:.7em}
+.c11 .cells{display:flex;gap:.35em;flex-wrap:wrap;margin:.6em 0}
+.c11 .cells span{flex:1 1 80px;background:white;border:1px solid #9db5af;padding:.45em;text-align:center}
+.c11 .cells .warn{background:#ffebc6;border-color:#9a6014}
+</style>
+<div class="c11" id="sep11">
+<code>001;03/04/2027;Manhã;25,5</code><br>
+<label>Separador <select><option>,</option><option>;</option></select></label>
+<label>Decimal <select><option>.</option><option>,</option></select></label>
+<label>Ficha <select><option>Número</option><option>Texto</option></select></label>
+<div class="cells"></div><div class="out" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.querySelector('#sep11'),s=e.querySelectorAll('select');
+function show(){
+ const a=e.querySelector('code').textContent.split(s[0].value),box=e.querySelector('.cells');box.replaceChildren();
+ if(a.length===4&&!s[2].selectedIndex)a[0]='1';
+ for(const v of a){let x=document.createElement('span');x.textContent=v;box.append(x)}
+ e.querySelector('.out').textContent=a.length!==4?'Dois campos. A vírgula cortou a duração.':'Quatro campos. '+(s[1].selectedIndex?'Duração numérica de 25,5 minutos. ':'Duração ainda em texto. ')+(s[2].selectedIndex?'Código 001 preservado.':'Zeros iniciais perdidos.');
+}
+s.forEach(x=>x.onchange=show);show();
+})();
+</script>
+<p>O painel ilustra a divisão desta linha sem aspas. Um leitor de CSV também precisa interpretar aspas e outros detalhes. Por exemplo, em <code>"Terminal; setor A";25</code> o primeiro ponto e vírgula faz parte do nome. Separar cegamente todos os caracteres <code>;</code> dividiria o nome. Para importar o arquivo, use uma função de leitura.</p>
+</section>
+<section id="laboratório-2-o-custo-de-perder-um-zero" class="level3" data-number="11.5.3">
+<h3 data-number="11.5.3" class="anchored" data-anchor-id="laboratório-2-o-custo-de-perder-um-zero"><span class="header-section-number">11.5.3</span> Laboratório 2 — O custo de perder um zero</h3>
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJjb2RlIjoidGV4dG8gPC0gXCJmaWNoYTttaW51dG9zXFxuMDAxOzI1LDVcXG4wMDk7MzBcIlxuYXV0byA8LSByZWFkLmNzdjIodGV4dCA9IHRleHRvKVxuZml4byA8LSByZWFkLmNzdjIodGV4dCA9IHRleHRvLFxuICAgICAgICAgICAgICAgICAgY29sQ2xhc3NlcyA9IGMoXCJjaGFyYWN0ZXJcIiwgXCJudW1lcmljXCIpKVxuc3RyKGF1dG8pXG5zdHIoZml4bylcbmZpeG8kZmljaGEiLCJhdHRyIjp7ImV2YWwiOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlfX0=
+</script>
+</div>
+<p>O R pode interpretar uma coluna composta apenas de algarismos como numérica. Se os códigos <code>1</code> e <code>001</code> existirem na mesma base e identificarem pessoas diferentes, essa conversão fará os dois parecerem iguais. A melhor ocasião para proteger uma chave é a leitura. Repor zeros depois exige conhecer uma regra externa confiável.</p>
+</section>
+<section id="laboratório-3-duas-decisões-sobre-ausências" class="level3" data-number="11.5.4">
+<h3 data-number="11.5.4" class="anchored" data-anchor-id="laboratório-3-duas-decisões-sobre-ausências"><span class="header-section-number">11.5.4</span> Laboratório 3 — Duas decisões sobre ausências</h3>
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJjb2RlIjoidGV4dG8gPC0gXCJmaWNoYTttaW51dG9zXFxuMDAxOzI1LDVcXG4wMDQ7LVxcbjAxMDtOL0RcIlxuYnJ1dG8gPC0gcmVhZC5jc3YyKHRleHQgPSB0ZXh0bywgY29sQ2xhc3NlcyA9IFwiY2hhcmFjdGVyXCIsXG4gICAgICAgICAgICAgICAgICAgbmEuc3RyaW5ncyA9IGNoYXJhY3RlcigwKSlcbmRpcmV0byA8LSByZWFkLmNzdjIodGV4dCA9IHRleHRvLCBuYS5zdHJpbmdzID0gYyhcIi1cIiwgXCJOL0RcIiksXG4gICAgICAgICAgICAgICAgICAgIGNvbENsYXNzZXMgPSBjKFwiY2hhcmFjdGVyXCIsIFwibnVtZXJpY1wiKSlcbmJydXRvXG5kaXJldG9cbmlzLm5hKGRpcmV0byRtaW51dG9zKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2V9fQ==
+</script>
+</div>
+<p>Na leitura direta, os dois marcadores passam a <code>NA</code>. Isso facilita o cálculo, mas já não sabemos qual marcador estava em cada linha apenas olhando para <code>direto</code>. Na oficina, leremos primeiro todos os campos como texto. Assim poderemos localizar o registro original quando precisarmos explicar uma alteração.</p>
+</section>
+</section>
+<section id="três-portas-de-entrada-para-o-mesmo-lote" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="três-portas-de-entrada-para-o-mesmo-lote"><span class="header-section-number">11.6</span> Três portas de entrada para o mesmo lote</h2>
+<section id="csv-e-texto-tabulado-no-rstudio" class="level3" data-number="11.6.1">
+<h3 data-number="11.6.1" class="anchored" data-anchor-id="csv-e-texto-tabulado-no-rstudio"><span class="header-section-number">11.6.1</span> CSV e texto tabulado no RStudio</h3>
+<p>Abra o CSV em um editor de texto. Compare-o com o TXT. Entre dois campos do segundo arquivo há uma tabulação. No código, escrevemos esse caractere como <code>"\t"</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pasta <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="st">"dados"</span>, <span class="st">"cap11"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>ler_texto <span class="ot">&lt;-</span> <span class="cf">function</span>(nome, separador) {</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read.table</span>(<span class="fu">file.path</span>(pasta, nome), <span class="at">header =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">sep =</span> separador, <span class="at">dec =</span> <span class="st">","</span>, <span class="at">quote =</span> <span class="st">"</span><span class="sc">\"</span><span class="st">"</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">colClasses =</span> <span class="st">"character"</span>, <span class="at">na.strings =</span> <span class="fu">character</span>(<span class="dv">0</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>             <span class="at">comment.char =</span> <span class="st">""</span>, <span class="at">fileEncoding =</span> <span class="st">"UTF-8"</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>bruto <span class="ot">&lt;-</span> <span class="fu">ler_texto</span>(<span class="st">"viagens.csv"</span>, <span class="st">";"</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>tabulado <span class="ot">&lt;-</span> <span class="fu">ler_texto</span>(<span class="st">"viagens.txt"</span>, <span class="st">"</span><span class="sc">\t</span><span class="st">"</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">identical</span>(bruto, tabulado)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(bruto)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(bruto)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(bruto, <span class="dv">3</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(bruto, <span class="dv">2</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(bruto)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>A comparação deve devolver <code>TRUE</code>. A tabela tem 12 linhas e quatro colunas de texto. Observe se a palavra “Manhã” aparece legível. A codificação informa como os bytes representam caracteres. Diante de acentos estranhos, confirme a codificação usada na origem antes de substituir letras. Os dois arquivos deste exercício foram gravados em UTF-8.</p>
+</section>
+<section id="planilha-excel-no-rstudio" class="level3" data-number="11.6.2">
+<h3 data-number="11.6.2" class="anchored" data-anchor-id="planilha-excel-no-rstudio"><span class="header-section-number">11.6.2</span> Planilha Excel no RStudio</h3>
+<p>Um arquivo de planilha pode conter várias abas, títulos antes da tabela, notas de rodapé e células com tipos diferentes. A pasta de trabalho desta atividade possui as abas <code>Leia_me</code> e <code>Viagens</code>. Abra a primeira e identifique qual é a unidade de observação.</p>
+<p>Se ainda precisar do pacote <code>readxl</code>, execute <code>install.packages("readxl")</code> uma vez no console do computador. O operador <code>::</code> permite indicar o pacote de uma função sem anexá-lo à sessão.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>planilha <span class="ot">&lt;-</span> <span class="fu">file.path</span>(pasta, <span class="st">"viagens.xlsx"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>readxl<span class="sc">::</span><span class="fu">excel_sheets</span>(planilha)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>excel <span class="ot">&lt;-</span> readxl<span class="sc">::</span><span class="fu">read_excel</span>(planilha, <span class="at">sheet =</span> <span class="st">"Viagens"</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                            <span class="at">col_types =</span> <span class="st">"text"</span>, <span class="at">trim_ws =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>excel <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(excel)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">identical</span>(bruto, excel)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Nesta planilha didática, as células da aba de dados foram gravadas como texto para comparar as três leituras. Em uma planilha comum, uma célula pode armazenar o número 1 e exibir 001 por formatação. Pedir texto na importação não garante a recuperação desse formato visual. Datas de planilhas também podem estar armazenadas como números com formatação de calendário. Examine os tipos originais antes de aplicar a conversão usada nesta oficina.</p>
+</section>
+<section id="laboratório-4-a-forma-da-tabela" class="level3" data-number="11.6.3">
+<h3 data-number="11.6.3" class="anchored" data-anchor-id="laboratório-4-a-forma-da-tabela"><span class="header-section-number">11.6.3</span> Laboratório 4 — A forma da tabela</h3>
+<p>Uma colega garante que recebeu as quatro colunas. Outra informa que o programa não encontra <code>minutos</code>. Elas podem ter razão ao mesmo tempo?</p>
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJjb2RlIjoidGV4dG8gPC0gXCJmaWNoYTtkYXRhO3R1cm5vO3RlbXBvXFxuMDAxOzAzLzA0LzIwMjc7TWFuaMOjOzI1LDVcIlxuZCA8LSByZWFkLmNzdjIodGV4dCA9IHRleHRvLCBjb2xDbGFzc2VzID0gXCJjaGFyYWN0ZXJcIilcbmVzcGVyYWRvIDwtIGMoXCJmaWNoYVwiLCBcImRhdGFcIiwgXCJ0dXJub1wiLCBcIm1pbnV0b3NcIilcbmRpbShkKVxuc2V0ZGlmZihlc3BlcmFkbywgbmFtZXMoZCkpXG5zZXRkaWZmKG5hbWVzKGQpLCBlc3BlcmFkbylcbmlkZW50aWNhbChuYW1lcyhkKSwgZXNwZXJhZG8pIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</div>
+<p><code>setdiff(a, b)</code> mostra os elementos de <code>a</code> que não aparecem em <code>b</code>. Faltou <code>minutos</code> e apareceu <code>tempo</code>. Antes de alterar o nome, confirme se <code>tempo</code> representa a duração em minutos ou um horário de chegada. <code>identical</code> também verifica a ordem, que importa quando definimos os tipos pela posição.</p>
+</section>
+</section>
+<section id="uma-preparação-que-deixa-pistas" class="level2" data-number="11.7">
+<h2 data-number="11.7" class="anchored" data-anchor-id="uma-preparação-que-deixa-pistas"><span class="header-section-number">11.7</span> Uma preparação que deixa pistas</h2>
+<p>Crie uma cópia para trabalhar e acrescente um número de registro. A coluna <code>origem</code> identificará a posição entre as linhas de dados importadas, sem contar o cabeçalho. Se a tabela for reordenada, esse número continuará apontando para o registro de entrada.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dados <span class="ot">&lt;-</span> bruto</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>dados<span class="sc">$</span>origem <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(bruto))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Ao longo das próximas seções, faça uma tabela no caderno com quatro colunas. Registre o valor recebido, a regra aplicada, o valor produzido e a razão da mudança. Comece com o turno da ficha 001.</p>
+<section id="laboratório-5-espaços-acentos-e-categorias" class="level3" data-number="11.7.1">
+<h3 data-number="11.7.1" class="anchored" data-anchor-id="laboratório-5-espaços-acentos-e-categorias"><span class="header-section-number">11.7.1</span> Laboratório 5 — Espaços, acentos e categorias</h3>
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJjb2RlIjoieCA8LSBjKFwiIE1hbmjDoyBcIiwgXCJNQU5IQVwiLCBcIm1hbmhhXCIsIFwiVGFyZGVcIiwgXCJOb2l0ZVwiLCBOQSlcbnogPC0gdG9sb3dlcih0cmltd3MoeCkpXG56W3ogJWluJSBjKFwibWFuaMOjXCIsIFwibWFuaGFcIildIDwtIFwibWFuaGFcIlxuZGF0YS5mcmFtZShvcmlnaW5hbCA9IHgsIHRyYXRhZG8gPSB6KVxueiAlaW4lIGMoXCJtYW5oYVwiLCBcInRhcmRlXCIpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</div>
+<p><code>trimws</code> retira espaços das extremidades. <code>tolower</code> converte letras para minúsculas. Nenhuma dessas operações decide se duas palavras são sinônimas. Essa decisão veio do dicionário. O operador <code>%in%</code> pergunta, para cada elemento, se ele pertence ao conjunto informado. “Noite” continua visível para conferência.</p>
+<p>Uma solução tentadora seria classificar tudo o que não é manhã como tarde. Teste essa ideia com “Noite”. O programa produziria uma categoria autorizada para uma informação que ninguém confirmou.</p>
+</section>
+<section id="laboratório-6-um-na-que-não-veio-da-fonte" class="level3" data-number="11.7.2">
+<h3 data-number="11.7.2" class="anchored" data-anchor-id="laboratório-6-um-na-que-não-veio-da-fonte"><span class="header-section-number">11.7.2</span> Laboratório 6 — Um NA que não veio da fonte</h3>
+<p>Qual é a diferença entre um campo em branco e a palavra “erro”? Observe em que etapa cada um deixa de ter valor numérico.</p>
+<div>
+<div id="webr-6" class="exercise-cell">
+
+</div>
+<script type="webr-6-contents">
+eyJjb2RlIjoieCA8LSBjKFwiMjUsNVwiLCBcIi1cIiwgXCJOL0RcIiwgXCIgXCIsIFwiZXJyb1wiLCBcIjBcIiwgXCIxMjBcIiwgXCIxMjFcIilcbnogPC0gdHJpbXdzKHgpXG5hdXNlbnRlIDwtIGlzLm5hKHopIHwgeiAlaW4lIGMoXCJcIiwgXCItXCIsIFwiTi9EXCIpXG56W2F1c2VudGVdIDwtIE5BX2NoYXJhY3Rlcl9cbnZhbG9yIDwtIGFzLm51bWVyaWMoc3ViKFwiLFwiLCBcIi5cIiwgeiwgZml4ZWQgPSBUUlVFKSlcbmZhbGhhIDwtICFhdXNlbnRlICYgaXMubmEodmFsb3IpXG52YWxpZG8gPC0gaXMuZmluaXRlKHZhbG9yKSAmIHZhbG9yID4gMCAmIHZhbG9yIDw9IDEyMFxuZGF0YS5mcmFtZSh4LCBhdXNlbnRlLCB2YWxvciwgZmFsaGEsIHZhbGlkbylcbndoaWNoKGZhbGhhKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2V9fQ==
+</script>
+</div>
+<p>A mensagem de aviso sobre conversão é esperada. Somente a quinta posição recebeu <code>NA</code> por causa do texto inesperado. <code>which</code> devolve as posições verdadeiras. Zero e 121 foram convertidos com sucesso, mas estão fora do intervalo. Um programa que conferisse apenas <code>is.na</code> deixaria ambos passar.</p>
+<p>A substituição da vírgula funciona aqui porque os tempos usam apenas uma marca decimal e não há separador de milhar. Diante de <code>1.234,50</code>, descubra primeiro a convenção do arquivo. Alterar todos os pontos e vírgulas indiscriminadamente pode mudar a escala dos valores.</p>
+</section>
+<section id="laboratório-7-o-dia-que-mudou-de-mês" class="level3" data-number="11.7.3">
+<h3 data-number="11.7.3" class="anchored" data-anchor-id="laboratório-7-o-dia-que-mudou-de-mês"><span class="header-section-number">11.7.3</span> Laboratório 7 — O dia que mudou de mês</h3>
+<div>
+<div id="webr-7" class="exercise-cell">
+
+</div>
+<script type="webr-7-contents">
+eyJjb2RlIjoieCA8LSBjKFwiMDMvMDQvMjAyN1wiLCBcIjMxLzAyLzIwMjdcIiwgXCIwNy8wNC8yMDI3XCIpXG5kaWEgPC0gYXMuRGF0ZSh4LCBmb3JtYXQgPSBcIiVkLyVtLyVZXCIpXG5kaWFcbmFzLkRhdGUoeFsxXSwgZm9ybWF0ID0gXCIlbS8lZC8lWVwiKVxuZm9ybWF0KGRpYSwgXCIlZC8lbS8lWVwiKVxud2hpY2goaXMubmEoZGlhKSkiLCJhdHRyIjp7ImV2YWwiOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlfX0=
+</script>
+</div>
+<p>O primeiro texto é 3 de abril na convenção declarada e 4 de março na outra. As duas leituras podem gerar datas válidas. Apenas a documentação permite decidir. Já o dia 31 de fevereiro não existe. <code>as.Date</code> produz objetos de classe <code>Date</code> e <code>format</code> volta a produzir texto.</p>
+</section>
+<section id="simulação-uma-data-válida-pode-estar-errada" class="level3" data-number="11.7.4">
+<h3 data-number="11.7.4" class="anchored" data-anchor-id="simulação-uma-data-válida-pode-estar-errada"><span class="header-section-number">11.7.4</span> Simulação — uma data válida pode estar errada?</h3>
+<div class="c11" id="data11">
+<label>Texto recebido <select><option>03/04/2027</option><option>13/04/2027</option><option>31/02/2027</option></select></label>
+<label>Ordem <select><option>dia/mês/ano</option><option>mês/dia/ano</option></select></label>
+<div class="out" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.querySelector('#data11'),s=e.querySelectorAll('select');
+function draw(){
+ const i=s[0].selectedIndex,j=s[1].selectedIndex;
+ const ans=[['2027-04-03 · 3 de abril','2027-03-04 · 4 de março'],['2027-04-13 · 13 de abril','NA · mês 13'],['NA · fevereiro não tem 31 dias','NA · mês 31']];
+ e.querySelector('.out').textContent=ans[i][j]+(j===1?' · Ordem diferente da indicada no dicionário.':' · Ordem do dicionário.');
+}
+s.forEach(x=>x.onchange=draw);draw();
+})();
+</script>
+<p>Para exigir exatamente dois algarismos no dia e no mês, compare o texto recebido com o que volta de <code>format</code> após a conversão. Esse teste também impede que um trecho extra ao final da data passe despercebido.</p>
+</section>
+</section>
+<section id="o-que-se-repetiu" class="level2" data-number="11.8">
+<h2 data-number="11.8" class="anchored" data-anchor-id="o-que-se-repetiu"><span class="header-section-number">11.8</span> O que se repetiu?</h2>
+<section id="laboratório-8-linhas-iguais-ou-chaves-iguais" class="level3" data-number="11.8.1">
+<h3 data-number="11.8.1" class="anchored" data-anchor-id="laboratório-8-linhas-iguais-ou-chaves-iguais"><span class="header-section-number">11.8.1</span> Laboratório 8 — Linhas iguais ou chaves iguais?</h3>
+<div>
+<div id="webr-8" class="exercise-cell">
+
+</div>
+<script type="webr-8-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwM1wiLCBcIjAwNVwiLCBcIjAwM1wiLCBcIjAwNVwiKSxcbiAgICAgICAgICAgICAgICBtaW51dG9zID0gYyg0MCwgMzUsIDQwLCA1NSkpXG5kYXRhLmZyYW1lKGQsIGNvcGlhID0gZHVwbGljYXRlZChkKSxcbiAgICAgICAgICAgY2hhdmVfcmVwZXRpZGEgPSBkdXBsaWNhdGVkKGQkZmljaGEpKVxuZFshZHVwbGljYXRlZChkKSwgXVxuZFshZHVwbGljYXRlZChkJGZpY2hhKSwgXSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2V9fQ==
+</script>
+</div>
+<p><code>duplicated(d)</code> compara todas as colunas e marca cada repetição após a primeira. <code>duplicated(d$ficha)</code> considera somente a chave. A última seleção faz desaparecer o registro de 55 minutos. Se invertermos as linhas, desaparecerá o de 35. A ordem do arquivo estaria decidindo o que a equipe considera verdadeiro.</p>
+<p><strong>Cuidado com a coluna de origem.</strong> Se acrescentarmos a cada linha um número diferente e chamarmos <code>duplicated</code> sobre a tabela inteira, nenhuma das linhas será idêntica. Compare os campos originais antes de incorporar identificadores técnicos.</p>
+</section>
+<section id="laboratório-9-localize-o-grupo-inteiro" class="level3" data-number="11.8.2">
+<h3 data-number="11.8.2" class="anchored" data-anchor-id="laboratório-9-localize-o-grupo-inteiro"><span class="header-section-number">11.8.2</span> Laboratório 9 — Localize o grupo inteiro</h3>
+<div>
+<div id="webr-9" class="exercise-cell">
+
+</div>
+<script type="webr-9-contents">
+eyJjb2RlIjoiaWQgPC0gYyhcIjAwMVwiLCBcIjAwM1wiLCBcIjAwNVwiLCBcIjAwNVwiLCBcIjAwNlwiKVxuZGVwb2lzIDwtIGR1cGxpY2F0ZWQoaWQpXG5hbnRlcyA8LSBkdXBsaWNhdGVkKGlkLCBmcm9tTGFzdCA9IFRSVUUpXG5jb25mbGl0byA8LSBkZXBvaXMgfCBhbnRlc1xuZGF0YS5mcmFtZShpZCwgZGVwb2lzLCBhbnRlcywgY29uZmxpdG8pXG53aGljaChjb25mbGl0bykiLCJhdHRyIjp7ImV2YWwiOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlfX0=
+</script>
+</div>
+<p>Um percurso identifica a segunda ocorrência da ficha 005. O percurso inverso identifica a primeira. A união das duas marca as posições 3 e 4. A interpretação como conflito pressupõe que já removemos cópias integrais e que a chave deve ser única.</p>
+</section>
+<section id="simulação-uma-escolha-que-muda-a-média" class="level3" data-number="11.8.3">
+<h3 data-number="11.8.3" class="anchored" data-anchor-id="simulação-uma-escolha-que-muda-a-média"><span class="header-section-number">11.8.3</span> Simulação — uma escolha que muda a média</h3>
+<p>Compare as políticas no subconjunto das fichas 003 e 005. Inverta a ordem e observe as linhas conservadas. A média exibida usa somente as linhas mantidas em cada cenário.</p>
+<div class="c11" id="dup11">
+<label>Política <select><option>Manter tudo</option><option>Primeira por ficha</option><option>Remover cópias</option><option>Separar conflitos após cópias</option></select></label>
+<button type="button">Inverter ordem</button>
+<div class="cells"></div><div class="out" role="status"></div>
+</div>
+<script>
+(()=>{
+const e=document.querySelector('#dup11'),s=e.querySelector('select'),r=[[3,'003',40],[5,'005',35],[6,'003',40],[7,'005',55]];
+function draw(){
+ const p=s.selectedIndex,box=e.querySelector('.cells');box.replaceChildren();
+ const unique=r.filter((v,i)=>r.findIndex(w=>w[1]===v[1]&&w[2]===v[2])===i);
+ const keep=[r,r.filter((v,i)=>r.findIndex(w=>w[1]===v[1])===i),unique,unique.filter(v=>unique.filter(w=>v[1]===w[1]).length===1)][p];
+ for(const v of r){let t=document.createElement('span');t.textContent='Linha '+v[0]+' · '+v[1]+' · '+v[2]+' min · '+(keep.includes(v)?'mantida':'separada');if(!keep.includes(v))t.className='warn';box.append(t)}
+ e.querySelector('.out').textContent=keep.length+' de 4 na conta. Média em minutos = '+(keep.reduce((n,x)=>n+x[2],0)/keep.length).toFixed(2).replace('.',',')+'.';
+}
+e.querySelector('button').onclick=()=>{r.reverse();draw()};s.onchange=draw;draw();
+})();
+</script>
+<p>Na política “Primeira por ficha”, a média passa de 37,5 para 47,5 minutos quando invertemos a ordem. Separar o conflito deixa apenas a viagem 003. A média de 40 descreve essa única observação. Não sabemos ainda quanto durou a viagem 005.</p>
+</section>
+</section>
+<section id="doze-registros-dez-fichas-e-quatro-viagens-conferidas" class="level2" data-number="11.9">
+<h2 data-number="11.9" class="anchored" data-anchor-id="doze-registros-dez-fichas-e-quatro-viagens-conferidas"><span class="header-section-number">11.9</span> Doze registros, dez fichas e quatro viagens conferidas</h2>
+<section id="laboratório-10-uma-decisão-por-registro" class="level3" data-number="11.9.1">
+<h3 data-number="11.9.1" class="anchored" data-anchor-id="laboratório-10-uma-decisão-por-registro"><span class="header-section-number">11.9.1</span> Laboratório 10 — Uma decisão por registro</h3>
+<p>Reúna as verificações. Antes de executar, copie os números de 1 a 12 e anote uma decisão para cada linha. Quando houver mais de um problema, o procedimento abaixo informa um motivo principal. O arquivo original continua disponível para investigar os demais.</p>
+<div>
+<div id="webr-10" class="exercise-cell">
+
+</div>
+<script type="webr-10-contents">
+eyJjb2RlIjoibGluaGFzIDwtIGMoXG4gIFwiZmljaGE7ZGF0YTt0dXJubzttaW51dG9zXCIsXG4gIFwiMDAxOzAzLzA0LzIwMjc7IE1hbmjDoyA7MjUsNVwiLFxuICBcIjAwMjswMy8wNC8yMDI3O1RBUkRFOzBcIixcbiAgXCIwMDM7MDQvMDQvMjAyNzttYW5oYTs0MFwiLFxuICBcIjAwNDswNC8wNC8yMDI3O1RhcmRlOy1cIixcbiAgXCIwMDU7MDUvMDQvMjAyNztNQU5IQTszNVwiLFxuICBcIjAwMzswNC8wNC8yMDI3O21hbmhhOzQwXCIsXG4gIFwiMDA1OzA1LzA0LzIwMjc7TUFOSEE7NTVcIixcbiAgXCIwMDY7MDYvMDQvMjAyNzt0YXJkZTsxMjBcIixcbiAgXCIwMDc7MDYvMDQvMjAyNztNYW5ow6M7MTIxXCIsXG4gIFwiMDA4OzMxLzAyLzIwMjc7VGFyZGU7NTBcIixcbiAgXCIwMDk7MDcvMDQvMjAyNztUQVJERTszMFwiLFxuICBcIjAxMDswNy8wNC8yMDI3O01hbmjDoztOL0RcIlxuKVxuYnJ1dG8gPC0gcmVhZC5jc3YyKHRleHQgPSBwYXN0ZShsaW5oYXMsIGNvbGxhcHNlID0gXCJcXG5cIiksXG4gICAgICAgICAgICAgICAgICAgY29sQ2xhc3NlcyA9IFwiY2hhcmFjdGVyXCIsXG4gICAgICAgICAgICAgICAgICAgbmEuc3RyaW5ncyA9IGNoYXJhY3RlcigwKSlcbnByZXBhcmFyIDwtIGZ1bmN0aW9uKGJydXRvKSB7XG4gIGNhbXBvcyA8LSBjKFwiZmljaGFcIiwgXCJkYXRhXCIsIFwidHVybm9cIiwgXCJtaW51dG9zXCIpXG4gIHN0b3BpZm5vdChpZGVudGljYWwobmFtZXMoYnJ1dG8pLCBjYW1wb3MpKVxuICBuIDwtIG5yb3coYnJ1dG8pXG4gIGNvcGlhIDwtIGR1cGxpY2F0ZWQoYnJ1dG8pXG4gIGlkIDwtIGJydXRvJGZpY2hhXG4gIGNvbmZsaXRvIDwtIHJlcChGQUxTRSwgbilcbiAgY2hhdmUgPC0gaWRbIWNvcGlhXVxuICBjb25mbGl0b1shY29waWFdIDwtIGR1cGxpY2F0ZWQoY2hhdmUpIHxcbiAgICBkdXBsaWNhdGVkKGNoYXZlLCBmcm9tTGFzdCA9IFRSVUUpXG5cbiAgdHVybm8gPC0gdG9sb3dlcih0cmltd3MoYnJ1dG8kdHVybm8pKVxuICB0dXJub1t0dXJubyAlaW4lIGMoXCJtYW5oYVwiLCBcIm1hbmjDo1wiKV0gPC0gXCJtYW5oYVwiXG4gIGRpYSA8LSBhcy5EYXRlKGJydXRvJGRhdGEsIGZvcm1hdCA9IFwiJWQvJW0vJVlcIilcbiAgZGF0YV9ydWltIDwtIGlzLm5hKGRpYSkgfFxuICAgIGZvcm1hdChkaWEsIFwiJWQvJW0vJVlcIikgIT0gYnJ1dG8kZGF0YVxuICB6IDwtIHRyaW13cyhicnV0byRtaW51dG9zKVxuICBhdXNlbnRlIDwtIGlzLm5hKHopIHwgeiAlaW4lIGMoXCJcIiwgXCItXCIsIFwiTi9EXCIpXG4gIHpbYXVzZW50ZV0gPC0gTkFfY2hhcmFjdGVyX1xuICBtIDwtIGFzLm51bWVyaWMoc3ViKFwiLFwiLCBcIi5cIiwgeiwgZml4ZWQgPSBUUlVFKSlcblxuICBtb3Rpdm8gPC0gcmVwKFwiYXB0YVwiLCBuKVxuICBtb3Rpdm9bY29waWFdIDwtIFwiY29waWFcIlxuICBtb3Rpdm9bY29uZmxpdG9dIDwtIFwiY29uZmxpdG9cIlxuICBtb3Rpdm9bbW90aXZvID09IFwiYXB0YVwiICYgIWdyZXBsKFwiXlswLTldezN9JFwiLCBpZCldIDwtIFwiY2hhdmVcIlxuICBtb3Rpdm9bbW90aXZvID09IFwiYXB0YVwiICYgZGF0YV9ydWltXSA8LSBcImRhdGFcIlxuICBtb3Rpdm9bbW90aXZvID09IFwiYXB0YVwiICZcbiAgICAgICAgICAgIXR1cm5vICVpbiUgYyhcIm1hbmhhXCIsIFwidGFyZGVcIildIDwtIFwidHVybm9cIlxuICBtb3Rpdm9bbW90aXZvID09IFwiYXB0YVwiICYgYXVzZW50ZV0gPC0gXCJhdXNlbmNpYVwiXG4gIG1vdGl2b1ttb3Rpdm8gPT0gXCJhcHRhXCIgJiBpcy5uYShtKV0gPC0gXCJjb252ZXJzYW9cIlxuICBmb3JhIDwtICFpcy5maW5pdGUobSkgfCBtIDw9IDAgfCBtID4gMTIwXG4gIG1vdGl2b1ttb3Rpdm8gPT0gXCJhcHRhXCIgJiBmb3JhXSA8LSBcImZhaXhhXCJcbiAgZGF0YS5mcmFtZShvcmlnZW0gPSBzZXFfbGVuKG4pLCBmaWNoYSA9IGlkLCBkYXRhID0gZGlhLFxuICAgICAgICAgICAgIHR1cm5vID0gdHVybm8sIG1pbnV0b3MgPSBtLCBtb3Rpdm8gPSBtb3Rpdm8pXG59XG5hdWRpdG9yaWEgPC0gcHJlcGFyYXIoYnJ1dG8pXG5hdWRpdG9yaWFcbnRhYmxlKGF1ZGl0b3JpYSRtb3Rpdm8pIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</div>
+<p>Leia a função em três passagens. Na primeira, acompanhe a retirada de cópias e a identificação dos conflitos. Na segunda, localize as conversões de texto, data e duração. Na terceira, observe a condição <code>motivo == "apta"</code>. Ela impede que uma verificação posterior substitua um motivo já registrado.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Posição original</th>
+<th style="text-align: left;">Ficha</th>
+<th style="text-align: left;">Decisão</th>
+<th style="text-align: left;">Justificativa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1, 3, 8 e 11</td>
+<td style="text-align: left;">001, 003, 006 e 009</td>
+<td style="text-align: left;">Apta</td>
+<td style="text-align: left;">Passaram pelas verificações</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">003</td>
+<td style="text-align: left;">Cópia</td>
+<td style="text-align: left;">Repete os quatro campos da posição 3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5 e 7</td>
+<td style="text-align: left;">005</td>
+<td style="text-align: left;">Conflito</td>
+<td style="text-align: left;">Duas durações para a mesma viagem</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4 e 12</td>
+<td style="text-align: left;">004 e 010</td>
+<td style="text-align: left;">Ausência</td>
+<td style="text-align: left;">A duração não foi informada</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2 e 9</td>
+<td style="text-align: left;">002 e 007</td>
+<td style="text-align: left;">Fora da faixa</td>
+<td style="text-align: left;">Zero e 121 minutos</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">008</td>
+<td style="text-align: left;">Data inválida</td>
+<td style="text-align: left;">31 de fevereiro</td>
+</tr>
+</tbody>
+</table>
+<p>A soma das quantidades deve devolver 12. Há oito <strong>registros</strong> fora da tabela preparada. Seria incorreto dizer que oito <strong>viagens</strong> foram excluídas. Há dez códigos distintos e quatro viagens aptas. Uma das linhas separadas é cópia de uma viagem que entrou na análise.</p>
+</section>
+<section id="laboratório-11-o-denominador-também-precisa-de-nome" class="level3" data-number="11.9.2">
+<h3 data-number="11.9.2" class="anchored" data-anchor-id="laboratório-11-o-denominador-também-precisa-de-nome"><span class="header-section-number">11.9.2</span> Laboratório 11 — O denominador também precisa de nome</h3>
+<div>
+<div id="webr-11" class="exercise-cell">
+
+</div>
+<script type="webr-11-contents">
+eyJjb2RlIjoiaWQgPC0gYyhcIjAwMVwiLFwiMDAyXCIsXCIwMDNcIixcIjAwNFwiLFwiMDA1XCIsXCIwMDNcIixcbiAgICAgICAgXCIwMDVcIixcIjAwNlwiLFwiMDA3XCIsXCIwMDhcIixcIjAwOVwiLFwiMDEwXCIpXG5taW51dG9zIDwtIGMoMjUuNSwgMCwgNDAsIE5BLCAzNSwgNDAsXG4gICAgICAgICAgICAgNTUsIDEyMCwgMTIxLCA1MCwgMzAsIE5BKVxuYXB0YSA8LSBjKDEsIDMsIDgsIDExKVxuYyhyZWdpc3Ryb3MgPSBsZW5ndGgoaWQpLCBmaWNoYXMgPSBsZW5ndGgodW5pcXVlKGlkKSksXG4gIG1lZGlhX2luZ2VudWEgPSBtZWFuKG1pbnV0b3MsIG5hLnJtID0gVFJVRSksXG4gIG1lZGlhX2NvbmZlcmlkYSA9IG1lYW4obWludXRvc1thcHRhXSkpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</div>
+<p>A primeira média usa dez números. Coincidentemente, esse também é o número de fichas distintas. Identifique quais números foram contados duas vezes ou pertencem à mesma ficha. O argumento <code>na.rm = TRUE</code> exclui ausências do cálculo, mas não conhece o protocolo da pesquisa.</p>
+<p>Para conferir a segunda média, some 25,5, 40, 120 e 30. O total de 215,5 minutos dividido por quatro resulta em <strong>53,875 minutos</strong>. Esse valor descreve as quatro viagens aptas. Se as viagens com medições problemáticas forem sistematicamente mais longas, a média das aptas poderá diferir da média de todas as viagens. Guarde a contagem de pendências junto do resultado.</p>
+<p>Em um script reutilizável, selecione pelo motivo. As posições do laboratório serviram para reproduzir a conta do caderno. Uma nova ordenação tornaria esses números de linha inadequados.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>auditoria <span class="ot">&lt;-</span> <span class="fu">preparar</span>(bruto)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>campos <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ficha"</span>, <span class="st">"data"</span>, <span class="st">"turno"</span>, <span class="st">"minutos"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>limpa <span class="ot">&lt;-</span> auditoria[auditoria<span class="sc">$</span>motivo <span class="sc">==</span> <span class="st">"apta"</span>, campos]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>pendentes <span class="ot">&lt;-</span> auditoria[auditoria<span class="sc">$</span>motivo <span class="sc">!=</span> <span class="st">"apta"</span>, ]</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(limpa) <span class="sc">+</span> <span class="fu">nrow</span>(pendentes) <span class="sc">==</span> <span class="fu">nrow</span>(bruto),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyDuplicated</span>(limpa<span class="sc">$</span>ficha))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+</section>
+<section id="a-exportação-termina-quando-conseguimos-ler-de-volta" class="level2" data-number="11.10">
+<h2 data-number="11.10" class="anchored" data-anchor-id="a-exportação-termina-quando-conseguimos-ler-de-volta"><span class="header-section-number">11.10</span> A exportação termina quando conseguimos ler de volta</h2>
+<p>Imagine que você enviou a tabela a outra equipe. Ela abriu o CSV e encontrou a ficha 1 em vez de 001. Onde ocorreu a perda? Primeiro abra o CSV em um editor de texto. Se estiver escrito <code>"001"</code>, os zeros chegaram ao arquivo. A conversão aconteceu durante a leitura seguinte.</p>
+<section id="laboratório-12-escrever-fechar-e-reabrir" class="level3" data-number="11.10.1">
+<h3 data-number="11.10.1" class="anchored" data-anchor-id="laboratório-12-escrever-fechar-e-reabrir"><span class="header-section-number">11.10.1</span> Laboratório 12 — Escrever, fechar e reabrir</h3>
+<div>
+<div id="webr-12" class="exercise-cell">
+
+</div>
+<script type="webr-12-contents">
+eyJjb2RlIjoiZCA8LSBkYXRhLmZyYW1lKGZpY2hhID0gYyhcIjAwMVwiLCBcIjAwNlwiKSxcbiAgICAgICAgICAgICAgICBkYXRhID0gYXMuRGF0ZShjKFwiMjAyNy0wNC0wM1wiLCBcIjIwMjctMDQtMDZcIikpLFxuICAgICAgICAgICAgICAgIHR1cm5vID0gYyhcIm1hbmhhXCIsIFwidGFyZGVcIiksXG4gICAgICAgICAgICAgICAgbWludXRvcyA9IGMoMjUuNSwgMTIwKSlcbmRlc3Rpbm8gPC0gdGVtcGZpbGUoZmlsZWV4dCA9IFwiLmNzdlwiKVxud3JpdGUuY3N2MihkLCBkZXN0aW5vLCByb3cubmFtZXMgPSBGQUxTRSwgbmEgPSBcIlwiKVxucmVhZExpbmVzKGRlc3Rpbm8pXG52b2x0YSA8LSByZWFkLmNzdjIoZGVzdGlubyxcbiAgICAgICAgICAgICAgICAgICBjb2xDbGFzc2VzID0gYyhcImNoYXJhY3RlclwiLCBcImNoYXJhY3RlclwiLFxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFwiY2hhcmFjdGVyXCIsIFwibnVtZXJpY1wiKSlcbnZvbHRhJGRhdGEgPC0gYXMuRGF0ZSh2b2x0YSRkYXRhLCBmb3JtYXQgPSBcIiVZLSVtLSVkXCIpXG51bmxpbmsoZGVzdGlubylcbmlkZW50aWNhbChkLCB2b2x0YSkiLCJhdHRyIjp7ImV2YWwiOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlfX0=
+</script>
+</div>
+<p><code>tempfile</code> fornece um caminho temporário. <code>unlink</code> remove somente o arquivo temporário recém-criado neste exemplo. A opção <code>row.names = FALSE</code> evita exportar os nomes das linhas como uma coluna adicional. A data agora segue a convenção ano-mês-dia. A equipe que receber o arquivo precisa conhecer esse detalhe.</p>
+<p>O CSV transporta valores em texto. Se a próxima etapa também ocorrer em R, podemos conservar classes, nomes e outros atributos com <code>saveRDS</code> e restaurar o objeto com <code>readRDS</code>. Experimente as duas formas no RStudio.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"resultados"</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>saida <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="st">"resultados"</span>, <span class="st">"viagens_conferidas.csv"</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv2</span>(limpa, saida, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">na =</span> <span class="st">""</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">fileEncoding =</span> <span class="st">"UTF-8"</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(limpa, <span class="st">"resultados/viagens_conferidas.rds"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv2</span>(auditoria, <span class="st">"resultados/auditoria.csv"</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">na =</span> <span class="st">""</span>, <span class="at">fileEncoding =</span> <span class="st">"UTF-8"</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>retorno <span class="ot">&lt;-</span> <span class="fu">read.csv2</span>(saida, <span class="at">fileEncoding =</span> <span class="st">"UTF-8"</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>                     <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="st">"character"</span>, <span class="st">"character"</span>,</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>                                    <span class="st">"character"</span>, <span class="st">"numeric"</span>))</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>retorno<span class="sc">$</span>data <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(retorno<span class="sc">$</span>data, <span class="at">format =</span> <span class="st">"%Y-%m-%d"</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>copia_r <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"resultados/viagens_conferidas.rds"</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(limpa, copia_r))</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>comparar <span class="ot">&lt;-</span> limpa</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="fu">row.names</span>(comparar) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(comparar, retorno))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Ao selecionar as posições 1, 3, 8 e 11, os nomes de linha originais podem acompanhar a seleção. Ao reabrir o CSV, o R cria novos nomes de linha. Por isso redefinimos os nomes apenas na cópia usada para a comparação. A coluna <code>ficha</code> continua intacta. Em medições com muitas casas decimais, investigue diferenças de precisão com <code>all.equal</code> e explicite a tolerância adotada.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+A próxima execução
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Os comandos de escrita substituem arquivos de mesmo nome. Reserve a pasta <code>resultados</code> para produtos que possam ser reconstruídos. Se precisar guardar versões anteriores, escolha um novo destino. Preserve a entrada original e a relação entre cada posição de origem e a decisão registrada.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="exercícios-interativos-de-fixação" class="level2" data-number="11.11">
+<h2 data-number="11.11" class="anchored" data-anchor-id="exercícios-interativos-de-fixação"><span class="header-section-number">11.11</span> Exercícios interativos de fixação</h2>
+<p>Comece com uma previsão para a chamada de exemplo. Substitua <code>NULL</code> pelo corpo da função e mantenha a assinatura apresentada. As entradas são vetores sem nomes, salvo indicação de tabela. O corretor usa outros casos de teste. Se precisar, consulte <strong>Show Hint</strong> e depois <strong>Next Hint</strong>. Anote qual mudança faria a solução falhar.</p>
+<section id="exercício-1-campos-ausentes" class="level3" data-number="11.11.1">
+<h3 data-number="11.11.1" class="anchored" data-anchor-id="exercício-1-campos-ausentes"><span class="header-section-number">11.11.1</span> Exercício 1 — Campos ausentes</h3>
+<p>Receba os nomes encontrados e os exigidos, ambos de texto. Devolva os nomes exigidos que faltam na ordem do dicionário. Não há repetições.</p>
+<div>
+<div id="webr-13" class="exercise-cell">
+
+</div>
+<script type="webr-13-contents">
+eyJjb2RlIjoiZmFsdGFtIDwtIGZ1bmN0aW9uKGxpZG9zLCBleGlnaWRvcykge1xuICBOVUxMXG59XG5mYWx0YW0oYyhcImlkXCIsXCJkaWFcIiksYyhcImlkXCIsXCJkYXRhXCIpKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDExLWV4MSIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex1">
+<p><strong>Dica 1.</strong> Quais nomes você precisa procurar?</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex1">
+<p><strong>Dica 2.</strong> Em setdiff, a ordem dos dois argumentos importa.</p>
+</div>
+<script type="exercise-check-cap11-ex1-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImZhbHRhbVwiXG4gIGlmICghZXhpc3RzKG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKSlcbiAgICByZXR1cm4oXCJEZWZpbmEgYSBmdW7Dp8OjbyBjb20gbyBub21lIHBlZGlkby5cIilcbiAgZiA8LSBnZXQobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpXG4gIGlmICghaXMuZnVuY3Rpb24oZikpIHJldHVybihcIk8gb2JqZXRvIGNyaWFkbyBwcmVjaXNhIHNlciB1bWEgZnVuw6fDo28uXCIpXG4gIGlmICghaWRlbnRpY2FsKG5hbWVzKGZvcm1hbHMoZikpLCBuYW1lcyhmb3JtYWxzKGZ1bmN0aW9uKGxpZG9zLCBleGlnaWRvcykgTlVMTCkpKSlcbiAgICByZXR1cm4oXCJSZXZpc2Ugb3Mgbm9tZXMgZSBhIG9yZGVtIGRvcyBwYXLDom1ldHJvcy5cIilcbiAgY2hhbWFkYXMgPC0gbGlzdChxdW90ZShmKGMoXCJpZFwiLFwiZGlhXCIpLGMoXCJpZFwiLFwiZGF0YVwiKSkpLFxuICAgIHF1b3RlKGYoXCJ4XCIsXCJ4XCIpKSxcbiAgICBxdW90ZShmKFwieFwiLGMoXCJiXCIsXCJhXCIpKSkpXG4gIGFsdm9zIDwtIGxpc3QoXCJkYXRhXCIsIGNoYXJhY3RlcigwKSwgYyhcImJcIixcImFcIikpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2hhbWFkYXMpKSB7XG4gICAgciA8LSB0cnlDYXRjaChsaXN0KG9rPVRSVUUsIHY9ZXZhbChjaGFtYWRhc1tbal1dKSksZXJyb3I9ZnVuY3Rpb24oZSkgbGlzdChvaz1GQUxTRSkpXG4gICAgaWYgKCFyJG9rKSByZXR1cm4oXCJVbWEgZW50cmFkYSBwZXJtaXRpZGEgZ2Vyb3UgZXJyby4gQ29uZmlyYSBvcyB0aXBvcy5cIilcbiAgICBpZiAoIWlzVFJVRShhbGwuZXF1YWwociR2LCBhbHZvc1tbal1dKSkpIHJldHVybihcIkNvbWVjZSBwZWxvIGNvbmp1bnRvIGRvcyBub21lcyBleGlnaWRvcy5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiQ29uZmlyYSBvIHZhbG9yIGRldm9sdmlkby5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksIG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkNvcnJldG8hIEFnb3JhIGV4cGVyaW1lbnRlIG91dHJvIGNhc28uXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjaGVjayI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDExLWV4MSIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</section>
+<section id="exercício-2-uma-chave-com-três-posições" class="level3" data-number="11.11.2">
+<h3 data-number="11.11.2" class="anchored" data-anchor-id="exercício-2-uma-chave-com-três-posições"><span class="header-section-number">11.11.2</span> Exercício 2 — Uma chave com três posições</h3>
+<p>Para cada código de texto, indique se tem exatamente três algarismos de 0 a 9. Ausências devem resultar em FALSE.</p>
+<div>
+<div id="webr-15" class="exercise-cell">
+
+</div>
+<script type="webr-15-contents">
+eyJjb2RlIjoiY2hhdmVfb2sgPC0gZnVuY3Rpb24oeCkge1xuICBOVUxMXG59XG5jaGF2ZV9vayhjKFwiMDAxXCIsXCIxMlwiLFwiYWJjXCIsTkEpKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDExLWV4MiIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex2">
+<p><strong>Dica 1.</strong> Os símbolos ^ e $ delimitam o início e o fim de um texto em uma expressão regular.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex2">
+<p><strong>Dica 2.</strong> Use grepl com o padrão “<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>{3}$”.</p>
+</div>
+<script type="exercise-check-cap11-ex2-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImNoYXZlX29rXCJcbiAgaWYgKCFleGlzdHMobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpKVxuICAgIHJldHVybihcIkRlZmluYSBhIGZ1bsOnw6NvIGNvbSBvIG5vbWUgcGVkaWRvLlwiKVxuICBmIDwtIGdldChub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSlcbiAgaWYgKCFpcy5mdW5jdGlvbihmKSkgcmV0dXJuKFwiTyBvYmpldG8gY3JpYWRvIHByZWNpc2Egc2VyIHVtYSBmdW7Dp8Ojby5cIilcbiAgaWYgKCFpZGVudGljYWwobmFtZXMoZm9ybWFscyhmKSksIG5hbWVzKGZvcm1hbHMoZnVuY3Rpb24oeCkgTlVMTCkpKSlcbiAgICByZXR1cm4oXCJSZXZpc2Ugb3Mgbm9tZXMgZSBhIG9yZGVtIGRvcyBwYXLDom1ldHJvcy5cIilcbiAgY2hhbWFkYXMgPC0gbGlzdChxdW90ZShmKGMoXCIwMDFcIixcIjEyXCIsXCJhYmNcIixOQSkpKSxcbiAgICBxdW90ZShmKFwiMDAwXCIpKSxcbiAgICBxdW90ZShmKGMoXCIgMDFcIixcIjMuNFwiLFwiMDE0MlwiKSkpKVxuICBhbHZvcyA8LSBsaXN0KGMoVFJVRSxGQUxTRSxGQUxTRSxGQUxTRSksIFRSVUUsIHJlcChGQUxTRSwzKSlcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmICghaXNUUlVFKGFsbC5lcXVhbChyJHYsIGFsdm9zW1tqXV0pKSkgcmV0dXJuKFwiQ29uZmlyYSBvcyBjYXJhY3RlcmVzIGUgbyBjb21wcmltZW50bywgaW5jbHVzaXZlIHF1YW5kbyBmYWx0YSBvIGPDs2RpZ28uXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIkNvbmZpcmEgbyB2YWxvciBkZXZvbHZpZG8uXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLCBtZXNzYWdlPWlmKGlzLm51bGwobXNnKSkgXCJDb3JyZXRvISBBZ29yYSBleHBlcmltZW50ZSBvdXRybyBjYXNvLlwiIGVsc2UgbXNnKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiY2hlY2siOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZXhlcmNpc2UiOiJjYXAxMS1leDIiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2V9fQ==
+</script>
+</section>
+<section id="exercício-3-marcadores-de-ausência" class="level3" data-number="11.11.3">
+<h3 data-number="11.11.3" class="anchored" data-anchor-id="exercício-3-marcadores-de-ausência"><span class="header-section-number">11.11.3</span> Exercício 3 — Marcadores de ausência</h3>
+<p>Marque com TRUE os textos vazios, o traço, N/D e NA. Retire espaços externos antes de testar. Zero permanece informado.</p>
+<div>
+<div id="webr-17" class="exercise-cell">
+
+</div>
+<script type="webr-17-contents">
+eyJjb2RlIjoiYXVzZW50ZSA8LSBmdW5jdGlvbih4KSB7XG4gIE5VTExcbn1cbmF1c2VudGUoYyhcIiAtIFwiLFwiMFwiLFwiTi9EXCIsTkEpKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDExLWV4MyIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex3">
+<p><strong>Dica 1.</strong> Trate NA e os textos convencionados.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex3">
+<p><strong>Dica 2.</strong> Combine is.na com uma consulta por pertinência.</p>
+</div>
+<script type="exercise-check-cap11-ex3-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImF1c2VudGVcIlxuICBpZiAoIWV4aXN0cyhub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSkpXG4gICAgcmV0dXJuKFwiRGVmaW5hIGEgZnVuw6fDo28gY29tIG8gbm9tZSBwZWRpZG8uXCIpXG4gIGYgPC0gZ2V0KG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKVxuICBpZiAoIWlzLmZ1bmN0aW9uKGYpKSByZXR1cm4oXCJPIG9iamV0byBjcmlhZG8gcHJlY2lzYSBzZXIgdW1hIGZ1bsOnw6NvLlwiKVxuICBpZiAoIWlkZW50aWNhbChuYW1lcyhmb3JtYWxzKGYpKSwgbmFtZXMoZm9ybWFscyhmdW5jdGlvbih4KSBOVUxMKSkpKVxuICAgIHJldHVybihcIlJldmlzZSBvcyBub21lcyBlIGEgb3JkZW0gZG9zIHBhcsOibWV0cm9zLlwiKVxuICBjaGFtYWRhcyA8LSBsaXN0KHF1b3RlKGYoYyhcIiAtIFwiLFwiMFwiLFwiTi9EXCIsTkEpKSksXG4gICAgcXVvdGUoZihjKFwiIFwiLFwiMjUsNVwiKSkpLFxuICAgIHF1b3RlKGYoXCJOQVwiKSkpXG4gIGFsdm9zIDwtIGxpc3QoYyhUUlVFLEZBTFNFLFRSVUUsVFJVRSksIGMoVFJVRSxGQUxTRSksIEZBTFNFKVxuICBmb3IgKGogaW4gc2VxX2Fsb25nKGNoYW1hZGFzKSkge1xuICAgIHIgPC0gdHJ5Q2F0Y2gobGlzdChvaz1UUlVFLCB2PWV2YWwoY2hhbWFkYXNbW2pdXSkpLGVycm9yPWZ1bmN0aW9uKGUpIGxpc3Qob2s9RkFMU0UpKVxuICAgIGlmICghciRvaykgcmV0dXJuKFwiVW1hIGVudHJhZGEgcGVybWl0aWRhIGdlcm91IGVycm8uIENvbmZpcmEgb3MgdGlwb3MuXCIpXG4gICAgaWYgKCFpc1RSVUUoYWxsLmVxdWFsKHIkdiwgYWx2b3NbW2pdXSkpKSByZXR1cm4oXCJJbmNsdWEgb3MgbWFyY2Fkb3JlcyBlc2NyaXRvcyBlIHJlbW92YSBlc3Bhw6dvcyBkYXMgZXh0cmVtaWRhZGVzLlwiKVxuICB9XG4gIE5VTExcbn1cbm1zZyA8LSB0cnlDYXRjaChhdmFsaWFyKCksZXJyb3I9ZnVuY3Rpb24oZSkgXCJDb25maXJhIG8gdmFsb3IgZGV2b2x2aWRvLlwiKVxubGlzdChjb3JyZWN0PWlzLm51bGwobXNnKSwgbWVzc2FnZT1pZihpcy5udWxsKG1zZykpIFwiQ29ycmV0byEgQWdvcmEgZXhwZXJpbWVudGUgb3V0cm8gY2Fzby5cIiBlbHNlIG1zZykiLCJhdHRyIjp7ImV2YWwiOnRydWUsImNoZWNrIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImV4ZXJjaXNlIjoiY2FwMTEtZXgzIiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlfX0=
+</script>
+</section>
+<section id="exercício-4-durações-decimais" class="level3" data-number="11.11.4">
+<h3 data-number="11.11.4" class="anchored" data-anchor-id="exercício-4-durações-decimais"><span class="header-section-number">11.11.4</span> Exercício 4 — Durações decimais</h3>
+<p>Converta textos numéricos com vírgula decimal em números, preservando NA. Não há milhares nem outros marcadores.</p>
+<div>
+<div id="webr-19" class="exercise-cell">
+
+</div>
+<script type="webr-19-contents">
+eyJjb2RlIjoiZHVyYWNhbyA8LSBmdW5jdGlvbih4KSB7XG4gIE5VTExcbn1cbmR1cmFjYW8oYyhcIjI1LDVcIixcIjMwXCIpKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDExLWV4NCIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex4">
+<p><strong>Dica 1.</strong> Substitua a vírgula por ponto.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex4">
+<p><strong>Dica 2.</strong> Converta o texto alterado com as.numeric.</p>
+</div>
+<script type="exercise-check-cap11-ex4-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImR1cmFjYW9cIlxuICBpZiAoIWV4aXN0cyhub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSkpXG4gICAgcmV0dXJuKFwiRGVmaW5hIGEgZnVuw6fDo28gY29tIG8gbm9tZSBwZWRpZG8uXCIpXG4gIGYgPC0gZ2V0KG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKVxuICBpZiAoIWlzLmZ1bmN0aW9uKGYpKSByZXR1cm4oXCJPIG9iamV0byBjcmlhZG8gcHJlY2lzYSBzZXIgdW1hIGZ1bsOnw6NvLlwiKVxuICBpZiAoIWlkZW50aWNhbChuYW1lcyhmb3JtYWxzKGYpKSwgbmFtZXMoZm9ybWFscyhmdW5jdGlvbih4KSBOVUxMKSkpKVxuICAgIHJldHVybihcIlJldmlzZSBvcyBub21lcyBlIGEgb3JkZW0gZG9zIHBhcsOibWV0cm9zLlwiKVxuICBjaGFtYWRhcyA8LSBsaXN0KHF1b3RlKGYoYyhcIjI1LDVcIixcIjMwXCIpKSksXG4gICAgcXVvdGUoZihjKE5BLFwiMCwyNVwiKSkpLFxuICAgIHF1b3RlKGYoXCIxMjBcIikpKVxuICBhbHZvcyA8LSBsaXN0KGMoMjUuNSwzMCksIGMoTkEsMC4yNSksIDEyMClcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmICghaXNUUlVFKGFsbC5lcXVhbChyJHYsIGFsdm9zW1tqXV0pKSkgcmV0dXJuKFwiQSBzYcOtZGEgZGV2ZSBzZXIgbnVtw6lyaWNhLCBtZXNtbyBxdWFuZG8gbyB0ZXh0byBwYXJlY2UgdW0gbsO6bWVyby5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiQ29uZmlyYSBvIHZhbG9yIGRldm9sdmlkby5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksIG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkNvcnJldG8hIEFnb3JhIGV4cGVyaW1lbnRlIG91dHJvIGNhc28uXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjaGVjayI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDExLWV4NCIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</section>
+<section id="exercício-5-datas-no-calendário" class="level3" data-number="11.11.5">
+<h3 data-number="11.11.5" class="anchored" data-anchor-id="exercício-5-datas-no-calendário"><span class="header-section-number">11.11.5</span> Exercício 5 — Datas no calendário</h3>
+<p>Converta os textos DD/MM/AAAA para um vetor de classe Date. Aceite NA e produza NA para datas impossíveis.</p>
+<div>
+<div id="webr-21" class="exercise-cell">
+
+</div>
+<script type="webr-21-contents">
+eyJjb2RlIjoiY2FsZW5kYXJpbyA8LSBmdW5jdGlvbih4KSB7XG4gIE5VTExcbn1cbmNhbGVuZGFyaW8oYyhcIjAzLzA0LzIwMjdcIixcIjMxLzAyLzIwMjdcIikpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImV4ZXJjaXNlIjoiY2FwMTEtZXg1IiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlfX0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex5">
+<p><strong>Dica 1.</strong> Use o dia antes do mês.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex5">
+<p><strong>Dica 2.</strong> Em as.Date, indique explicitamente o formato %d/%m/%Y.</p>
+</div>
+<script type="exercise-check-cap11-ex5-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImNhbGVuZGFyaW9cIlxuICBpZiAoIWV4aXN0cyhub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSkpXG4gICAgcmV0dXJuKFwiRGVmaW5hIGEgZnVuw6fDo28gY29tIG8gbm9tZSBwZWRpZG8uXCIpXG4gIGYgPC0gZ2V0KG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKVxuICBpZiAoIWlzLmZ1bmN0aW9uKGYpKSByZXR1cm4oXCJPIG9iamV0byBjcmlhZG8gcHJlY2lzYSBzZXIgdW1hIGZ1bsOnw6NvLlwiKVxuICBpZiAoIWlkZW50aWNhbChuYW1lcyhmb3JtYWxzKGYpKSwgbmFtZXMoZm9ybWFscyhmdW5jdGlvbih4KSBOVUxMKSkpKVxuICAgIHJldHVybihcIlJldmlzZSBvcyBub21lcyBlIGEgb3JkZW0gZG9zIHBhcsOibWV0cm9zLlwiKVxuICBjaGFtYWRhcyA8LSBsaXN0KHF1b3RlKGYoYyhcIjAzLzA0LzIwMjdcIixcIjMxLzAyLzIwMjdcIikpKSxcbiAgICBxdW90ZShmKFwiMjkvMDIvMjAyNFwiKSksXG4gICAgcXVvdGUoZihOQV9jaGFyYWN0ZXJfKSkpXG4gIGFsdm9zIDwtIGxpc3QoYXMuRGF0ZShjKFwiMjAyNy0wNC0wM1wiLE5BKSksIGFzLkRhdGUoXCIyMDI0LTAyLTI5XCIpLCBhcy5EYXRlKE5BX2NoYXJhY3Rlcl8sZm9ybWF0PVwiJVktJW0tJWRcIikpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2hhbWFkYXMpKSB7XG4gICAgciA8LSB0cnlDYXRjaChsaXN0KG9rPVRSVUUsIHY9ZXZhbChjaGFtYWRhc1tbal1dKSksZXJyb3I9ZnVuY3Rpb24oZSkgbGlzdChvaz1GQUxTRSkpXG4gICAgaWYgKCFyJG9rKSByZXR1cm4oXCJVbWEgZW50cmFkYSBwZXJtaXRpZGEgZ2Vyb3UgZXJyby4gQ29uZmlyYSBvcyB0aXBvcy5cIilcbiAgICBpZiAoIWlzVFJVRShhbGwuZXF1YWwociR2LCBhbHZvc1tbal1dKSkpIHJldHVybihcIlJldmlzZSBhIG9yZGVtIGRvIGRpYSBlIGRvIG3DqnMgZSBhIGNsYXNzZSBkbyByZXN1bHRhZG8uXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIkNvbmZpcmEgbyB2YWxvciBkZXZvbHZpZG8uXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLCBtZXNzYWdlPWlmKGlzLm51bGwobXNnKSkgXCJDb3JyZXRvISBBZ29yYSBleHBlcmltZW50ZSBvdXRybyBjYXNvLlwiIGVsc2UgbXNnKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiY2hlY2siOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZXhlcmNpc2UiOiJjYXAxMS1leDUiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2V9fQ==
+</script>
+</section>
+<section id="exercício-6-as-duas-pontas-da-repetição" class="level3" data-number="11.11.6">
+<h3 data-number="11.11.6" class="anchored" data-anchor-id="exercício-6-as-duas-pontas-da-repetição"><span class="header-section-number">11.11.6</span> Exercício 6 — As duas pontas da repetição</h3>
+<p>Devolva TRUE em todas as posições de chaves repetidas. Não há ausências.</p>
+<div>
+<div id="webr-23" class="exercise-cell">
+
+</div>
+<script type="webr-23-contents">
+eyJjb2RlIjoicmVwZXRpZGEgPC0gZnVuY3Rpb24oaWQpIHtcbiAgTlVMTFxufVxucmVwZXRpZGEoYyhcImFcIixcImJcIixcImFcIikpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImV4ZXJjaXNlIjoiY2FwMTEtZXg2IiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlfX0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex6">
+<p><strong>Dica 1.</strong> Percorra o vetor em ambos os sentidos.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex6">
+<p><strong>Dica 2.</strong> Una os indicadores de duplicated com e sem fromLast.</p>
+</div>
+<script type="exercise-check-cap11-ex6-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcInJlcGV0aWRhXCJcbiAgaWYgKCFleGlzdHMobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpKVxuICAgIHJldHVybihcIkRlZmluYSBhIGZ1bsOnw6NvIGNvbSBvIG5vbWUgcGVkaWRvLlwiKVxuICBmIDwtIGdldChub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSlcbiAgaWYgKCFpcy5mdW5jdGlvbihmKSkgcmV0dXJuKFwiTyBvYmpldG8gY3JpYWRvIHByZWNpc2Egc2VyIHVtYSBmdW7Dp8Ojby5cIilcbiAgaWYgKCFpZGVudGljYWwobmFtZXMoZm9ybWFscyhmKSksIG5hbWVzKGZvcm1hbHMoZnVuY3Rpb24oaWQpIE5VTEwpKSkpXG4gICAgcmV0dXJuKFwiUmV2aXNlIG9zIG5vbWVzIGUgYSBvcmRlbSBkb3MgcGFyw6JtZXRyb3MuXCIpXG4gIGNoYW1hZGFzIDwtIGxpc3QocXVvdGUoZihjKFwiYVwiLFwiYlwiLFwiYVwiKSkpLFxuICAgIHF1b3RlKGYoXCJ6XCIpKSxcbiAgICBxdW90ZShmKHJlcChcInFcIiwzKSkpKVxuICBhbHZvcyA8LSBsaXN0KGMoVFJVRSxGQUxTRSxUUlVFKSwgRkFMU0UsIHJlcChUUlVFLDMpKVxuICBmb3IgKGogaW4gc2VxX2Fsb25nKGNoYW1hZGFzKSkge1xuICAgIHIgPC0gdHJ5Q2F0Y2gobGlzdChvaz1UUlVFLCB2PWV2YWwoY2hhbWFkYXNbW2pdXSkpLGVycm9yPWZ1bmN0aW9uKGUpIGxpc3Qob2s9RkFMU0UpKVxuICAgIGlmICghciRvaykgcmV0dXJuKFwiVW1hIGVudHJhZGEgcGVybWl0aWRhIGdlcm91IGVycm8uIENvbmZpcmEgb3MgdGlwb3MuXCIpXG4gICAgaWYgKCFpc1RSVUUoYWxsLmVxdWFsKHIkdiwgYWx2b3NbW2pdXSkpKSByZXR1cm4oXCJNYXJxdWUgdGFtYsOpbSBhIHByaW1laXJhIG9jb3Jyw6puY2lhIGRlIGNhZGEgZ3J1cG8gcmVwZXRpZG8uXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIkNvbmZpcmEgbyB2YWxvciBkZXZvbHZpZG8uXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLCBtZXNzYWdlPWlmKGlzLm51bGwobXNnKSkgXCJDb3JyZXRvISBBZ29yYSBleHBlcmltZW50ZSBvdXRybyBjYXNvLlwiIGVsc2UgbXNnKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiY2hlY2siOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZXhlcmNpc2UiOiJjYXAxMS1leDYiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2V9fQ==
+</script>
+</section>
+<section id="exercício-7-o-intervalo-de-coleta" class="level3" data-number="11.11.7">
+<h3 data-number="11.11.7" class="anchored" data-anchor-id="exercício-7-o-intervalo-de-coleta"><span class="header-section-number">11.11.7</span> Exercício 7 — O intervalo de coleta</h3>
+<p>Receba valores numéricos e marque apenas as durações finitas do intervalo (0, 120]. NA deve produzir FALSE.</p>
+<div>
+<div id="webr-25" class="exercise-cell">
+
+</div>
+<script type="webr-25-contents">
+eyJjb2RlIjoiZmFpeGEgPC0gZnVuY3Rpb24oeCkge1xuICBOVUxMXG59XG5mYWl4YShjKDAsMTIwLDEyMSxOQSkpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImV4ZXJjaXNlIjoiY2FwMTEtZXg3IiwiZWRpdCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImF1dG9ydW4iOmZhbHNlfX0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex7">
+<p><strong>Dica 1.</strong> O extremo superior está incluído.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex7">
+<p><strong>Dica 2.</strong> Combine is.finite e duas comparações.</p>
+</div>
+<script type="exercise-check-cap11-ex7-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImZhaXhhXCJcbiAgaWYgKCFleGlzdHMobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpKVxuICAgIHJldHVybihcIkRlZmluYSBhIGZ1bsOnw6NvIGNvbSBvIG5vbWUgcGVkaWRvLlwiKVxuICBmIDwtIGdldChub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSlcbiAgaWYgKCFpcy5mdW5jdGlvbihmKSkgcmV0dXJuKFwiTyBvYmpldG8gY3JpYWRvIHByZWNpc2Egc2VyIHVtYSBmdW7Dp8Ojby5cIilcbiAgaWYgKCFpZGVudGljYWwobmFtZXMoZm9ybWFscyhmKSksIG5hbWVzKGZvcm1hbHMoZnVuY3Rpb24oeCkgTlVMTCkpKSlcbiAgICByZXR1cm4oXCJSZXZpc2Ugb3Mgbm9tZXMgZSBhIG9yZGVtIGRvcyBwYXLDom1ldHJvcy5cIilcbiAgY2hhbWFkYXMgPC0gbGlzdChxdW90ZShmKGMoMCwxMjAsMTIxLE5BKSkpLFxuICAgIHF1b3RlKGYoYyhJbmYsLTEsMC41KSkpLFxuICAgIHF1b3RlKGYoTmFOKSkpXG4gIGFsdm9zIDwtIGxpc3QoYyhGQUxTRSxUUlVFLEZBTFNFLEZBTFNFKSwgYyhGQUxTRSxGQUxTRSxUUlVFKSwgRkFMU0UpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2hhbWFkYXMpKSB7XG4gICAgciA8LSB0cnlDYXRjaChsaXN0KG9rPVRSVUUsIHY9ZXZhbChjaGFtYWRhc1tbal1dKSksZXJyb3I9ZnVuY3Rpb24oZSkgbGlzdChvaz1GQUxTRSkpXG4gICAgaWYgKCFyJG9rKSByZXR1cm4oXCJVbWEgZW50cmFkYSBwZXJtaXRpZGEgZ2Vyb3UgZXJyby4gQ29uZmlyYSBvcyB0aXBvcy5cIilcbiAgICBpZiAoIWlzVFJVRShhbGwuZXF1YWwociR2LCBhbHZvc1tbal1dKSkpIHJldHVybihcIkNvbmZpcmEgYSBpbmNsdXPDo28gZGUgMTIwIGUgYXMgYXVzw6puY2lhcy5cIilcbiAgfVxuICBOVUxMXG59XG5tc2cgPC0gdHJ5Q2F0Y2goYXZhbGlhcigpLGVycm9yPWZ1bmN0aW9uKGUpIFwiQ29uZmlyYSBvIHZhbG9yIGRldm9sdmlkby5cIilcbmxpc3QoY29ycmVjdD1pcy5udWxsKG1zZyksIG1lc3NhZ2U9aWYoaXMubnVsbChtc2cpKSBcIkNvcnJldG8hIEFnb3JhIGV4cGVyaW1lbnRlIG91dHJvIGNhc28uXCIgZWxzZSBtc2cpIiwiYXR0ciI6eyJldmFsIjp0cnVlLCJjaGVjayI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDExLWV4NyIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</section>
+<section id="exercício-8-conferir-o-lote" class="level3" data-number="11.11.8">
+<h3 data-number="11.11.8" class="anchored" data-anchor-id="exercício-8-conferir-o-lote"><span class="header-section-number">11.11.8</span> Exercício 8 — Conferir o lote</h3>
+<p>Receba os motivos de auditoria como texto sem ausências. Devolva um vetor nomeado com aptas e separadas, nessa ordem. Cada registro conta uma vez.</p>
+<div>
+<div id="webr-27" class="exercise-cell">
+
+</div>
+<script type="webr-27-contents">
+eyJjb2RlIjoiYmFsYW5jbyA8LSBmdW5jdGlvbihtb3Rpdm8pIHtcbiAgTlVMTFxufVxuYmFsYW5jbyhjKFwiYXB0YVwiLFwiY29waWFcIixcImZhaXhhXCIpKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwidGltZWxpbWl0IjoiMzAiLCJleGVyY2lzZSI6ImNhcDExLWV4OCIsImVkaXQiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJhdXRvcnVuIjpmYWxzZX19
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex8">
+<p><strong>Dica 1.</strong> Compare cada motivo com a palavra apta.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap11-ex8">
+<p><strong>Dica 2.</strong> Use sum sobre condições lógicas e dê nomes dentro de c.</p>
+</div>
+<script type="exercise-check-cap11-ex8-contents">
+eyJjb2RlIjoiYXZhbGlhciA8LSBmdW5jdGlvbigpIHtcbiAgbm9tZSA8LSBcImJhbGFuY29cIlxuICBpZiAoIWV4aXN0cyhub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSkpXG4gICAgcmV0dXJuKFwiRGVmaW5hIGEgZnVuw6fDo28gY29tIG8gbm9tZSBwZWRpZG8uXCIpXG4gIGYgPC0gZ2V0KG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKVxuICBpZiAoIWlzLmZ1bmN0aW9uKGYpKSByZXR1cm4oXCJPIG9iamV0byBjcmlhZG8gcHJlY2lzYSBzZXIgdW1hIGZ1bsOnw6NvLlwiKVxuICBpZiAoIWlkZW50aWNhbChuYW1lcyhmb3JtYWxzKGYpKSwgbmFtZXMoZm9ybWFscyhmdW5jdGlvbihtb3Rpdm8pIE5VTEwpKSkpXG4gICAgcmV0dXJuKFwiUmV2aXNlIG9zIG5vbWVzIGUgYSBvcmRlbSBkb3MgcGFyw6JtZXRyb3MuXCIpXG4gIGNoYW1hZGFzIDwtIGxpc3QocXVvdGUoZihjKFwiYXB0YVwiLFwiY29waWFcIixcImZhaXhhXCIpKSksXG4gICAgcXVvdGUoZihcImFwdGFcIikpLFxuICAgIHF1b3RlKGYoYyhcImRhdGFcIixcInR1cm5vXCIpKSkpXG4gIGFsdm9zIDwtIGxpc3QoYyhhcHRhcz0xLHNlcGFyYWRhcz0yKSwgYyhhcHRhcz0xLHNlcGFyYWRhcz0wKSwgYyhhcHRhcz0wLHNlcGFyYWRhcz0yKSlcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmICghaXNUUlVFKGFsbC5lcXVhbChyJHYsIGFsdm9zW1tqXV0pKSkgcmV0dXJuKFwiRGV2b2x2YSBhcyBkdWFzIGNvbnRhZ2VucyBjb20gb3Mgbm9tZXMgc29saWNpdGFkb3MuXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIkNvbmZpcmEgbyB2YWxvciBkZXZvbHZpZG8uXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLCBtZXNzYWdlPWlmKGlzLm51bGwobXNnKSkgXCJDb3JyZXRvISBBZ29yYSBleHBlcmltZW50ZSBvdXRybyBjYXNvLlwiIGVsc2UgbXNnKSIsImF0dHIiOnsiZXZhbCI6dHJ1ZSwiY2hlY2siOnRydWUsInRpbWVsaW1pdCI6IjMwIiwiZXhlcmNpc2UiOiJjYXAxMS1leDgiLCJlZGl0Ijp0cnVlLCJjb21wbGV0aW9uIjpmYWxzZSwiYXV0b3J1biI6ZmFsc2V9fQ==
+</script>
+</section>
+</section>
+<section id="oficina-no-rstudio-entregue-evidências-da-leitura" class="level2" data-number="11.12">
+<h2 data-number="11.12" class="anchored" data-anchor-id="oficina-no-rstudio-entregue-evidências-da-leitura"><span class="header-section-number">11.12</span> Oficina no RStudio — entregue evidências da leitura</h2>
+<p>Use o CSV original como ponto de partida. Digite a função <code>preparar</code> do laboratório 10 em seu script e rode os comandos na ordem em que aparecem no capítulo. Para cada modificação, altere uma cópia em memória e volte aos dados originais antes do item seguinte.</p>
+<section id="inspecionar-antes-de-transformar" class="level3" data-number="11.12.1">
+<h3 data-number="11.12.1" class="anchored" data-anchor-id="inspecionar-antes-de-transformar"><span class="header-section-number">11.12.1</span> Inspecionar antes de transformar</h3>
+<ol type="1">
+<li>Liste os arquivos da pasta e leia o cabeçalho dos dois arquivos de texto. Descreva o separador que encontrou em cada um.</li>
+<li>Leia o CSV sem especificar as classes. Use <code>str</code> para investigar o que ocorreu com <code>ficha</code> e <code>minutos</code>. Explique por que as duas colunas receberam tratamentos diferentes.</li>
+<li>Importe o TXT com <code>read.delim2</code> e proteja os códigos e os marcadores de ausência. Compare com <code>bruto</code>.</li>
+<li>Leia a primeira aba da planilha e a aba <code>Viagens</code>. Escreva uma condição que impeça a análise caso os nomes não coincidam com o dicionário.</li>
+</ol>
+</section>
+<section id="investigar-inconsistências" class="level3" data-number="11.12.2">
+<h3 data-number="11.12.2" class="anchored" data-anchor-id="investigar-inconsistências"><span class="header-section-number">11.12.2</span> Investigar inconsistências</h3>
+<ol start="5" type="1">
+<li>Conte as grafias de turno antes e depois da padronização. Substitua um turno válido por <code>"Noite"</code>. O que a função registra?</li>
+<li>Na posição 1, substitua <code>"25,5"</code> por <code>"vinte"</code>. Depois experimente <code>"-"</code>. Compare os motivos e a mensagem do R.</li>
+<li>Troque a data da ficha 008 por <code>"28/02/2027"</code>. Quantas viagens passam a ser aptas? Calcule a nova média.</li>
+<li>Adicione <code>origem</code> a uma cópia de <code>bruto</code>. Conte as repetições integrais antes e depois. Explique a diferença.</li>
+</ol>
+</section>
+<section id="conferir-a-saída" class="level3" data-number="11.12.3">
+<h3 data-number="11.12.3" class="anchored" data-anchor-id="conferir-a-saída"><span class="header-section-number">11.12.3</span> Conferir a saída</h3>
+<ol start="9" type="1">
+<li>Inverta a ordem de <code>bruto</code> e repita a preparação. Compare o conjunto de fichas aptas e a média. O que muda na coluna <code>origem</code>?</li>
+<li>Substitua o tempo de 55 por 35 na ficha 005. Sem executar, preveja quantas cópias e quantos conflitos haverá. Confira a média.</li>
+<li>Grave a tabela preparada com e sem <code>row.names = FALSE</code> em dois arquivos de teste. Compare as primeiras linhas com <code>readLines</code>. Por que uma coluna adicional pode passar despercebida na reimportação?</li>
+<li>Consulte <code>?read.table</code>, <code>?duplicated</code> e <code>?as.Date</code>. Escolha um argumento que ainda não usou, faça uma previsão e mostre o resultado em um exemplo de no máximo cinco linhas.</li>
+</ol>
+</section>
+</section>
+<section id="desafio-integrador-a-equipe-enviou-uma-retificação" class="level2" data-number="11.13">
+<h2 data-number="11.13" class="anchored" data-anchor-id="desafio-integrador-a-equipe-enviou-uma-retificação"><span class="header-section-number">11.13</span> Desafio integrador — a equipe enviou uma retificação</h2>
+<p>A equipe confirmou que o valor de 55 minutos na posição 7 é uma retransmissão digitada incorretamente. O valor correto para essa posição é 35. Confirmou também que a data na posição 10 é 28 de fevereiro de 2027. Nenhuma outra alteração foi autorizada.</p>
+<p>Prepare um script que possa ser executado por um colega em uma sessão limpa. Mantenha o CSV intacto. Confira a chave e o valor anterior antes de fazer cada troca. Se os registros já não corresponderem ao comunicado, interrompa o procedimento. Essa precaução evita aplicar uma correção na viagem errada se o arquivo for reordenado.</p>
+<ol type="1">
+<li>Guarde uma tabela de alterações com a posição, a ficha, o campo, o valor anterior e o novo valor.</li>
+<li>Gere uma auditoria antes e outra depois das correções. Explique por que uma retificação pode aumentar o número de cópias.</li>
+<li>Produza uma tabela com uma linha por viagem apta e outra com os registros separados e seus motivos. Confira se juntas explicam todas as linhas recebidas.</li>
+<li>Exporte a tabela apta como CSV e RDS. Reabra os dois arquivos e verifique códigos, datas, valores e número de linhas.</li>
+<li>Redija um parecer de até oito linhas. Compare os denominadores e as médias antes e depois. Diga a quais viagens sua conclusão se aplica.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Uma pista para conferir sem consultar o gabarito
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Depois da retificação, confira as quatro linhas que pertencem às fichas 003 e 005. Para cada uma dessas fichas, deve restar exatamente uma linha apta e uma cópia. A retificação não cria uma nova viagem. Ela permite decidir sobre registros que antes estavam pendentes.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="antes-de-encerrar-o-capítulo" class="level2" data-number="11.14">
+<h2 data-number="11.14" class="anchored" data-anchor-id="antes-de-encerrar-o-capítulo"><span class="header-section-number">11.14</span> Antes de encerrar o capítulo</h2>
+<p>Feche o arquivo e responda a um colega.</p>
+<ul>
+<li>Se a tabela tem o número esperado de colunas, que erros ainda podem estar escondidos?</li>
+<li>Qual é a diferença entre reconhecer uma ausência e provocar uma ausência durante a conversão?</li>
+<li>Que informação você precisa para decidir se duas linhas com a mesma chave representam uma duplicidade?</li>
+<li>Como demonstrar que o arquivo exportado contém os mesmos códigos da tabela preparada?</li>
+</ul>
+<p>Volte à primeira pergunta. Com as informações iniciais, não havia base para escolher 35, escolher 55 ou registrar 45. A autorização para corrigir o registro veio da equipe que conhecia a coleta. O programa permitiu aplicar a decisão, registrar sua origem e conferir o efeito sobre a análise.</p>
+<p>No próximo capítulo, investigaremos uma nova pergunta. Quanto tempo duraram, em média, as viagens da manhã e da tarde? Para respondê-la, vamos selecionar registros, criar variáveis e resumir os dados por grupo. Guarde o arquivo RDS preparado na oficina e identifique se ele corresponde ao lote original ou ao retificado.</p>
+</section>
+<section id="para-consultar-e-aprofundar" class="level2" data-number="11.15">
+<h2 data-number="11.15" class="anchored" data-anchor-id="para-consultar-e-aprofundar"><span class="header-section-number">11.15</span> Para consultar e aprofundar</h2>
+<p>No RStudio, procure <code>?read.table</code> para comparar as funções de leitura, <code>?write.table</code> para examinar a gravação e <code>?readRDS</code> para revisar a preservação de objetos. No pacote de planilhas, consulte <code>help("read_excel", package = "readxl")</code>. Para aprofundar importação, textos, datas e organização dos dados, consulte <span class="citation" data-cites="wickham2023">Wickham, Çetinkaya-Rundel, e Grolemund (<a href="referencias.html#ref-wickham2023" role="doc-biblioref">2023</a>)</span>.</p>
+
+
+<script type="webr-data">
+eyJyZW5kZXJfZGYiOiJkZWZhdWx0IiwicGFja2FnZXMiOnsicGtncyI6WyJldmFsdWF0ZSIsImtuaXRyIiwiaHRtbHRvb2xzIl0sInJlcG9zIjpbXX0sIm9wdGlvbnMiOnsiYmFzZVVybCI6Imh0dHBzOi8vd2Vici5yLXdhc20ub3JnL3YwLjYuMC8ifX0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yNyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0yNyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI3ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yNy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzI3ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yNywge30pO1xuX3dlYnJfZmVlZGJhY2tfMjcgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzI3LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjU7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0yNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI1ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjUtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yNS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzI1ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yNSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMjUgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzI1LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjM7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0yMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIzID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yMy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzIzID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yMywge30pO1xuX3dlYnJfZmVlZGJhY2tfMjMgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzIzLmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yMSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0yMSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIxID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yMS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzIxID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yMSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMjEgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzIxLmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xOSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTk7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xOSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE5ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTktY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xOS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE5ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xOSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMTkgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE5LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xNyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xNyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE3ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xNy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE3ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xNywge30pO1xuX3dlYnJfZmVlZGJhY2tfMTcgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE3LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTU7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE1ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTUtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xNS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE1ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xNSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMTUgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE1LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTM7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEzID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xMy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzEzID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xMywge30pO1xuX3dlYnJfZmVlZGJhY2tfMTMgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzEzLmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTI7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xMiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEyID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTItY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTIsIHt9KTtcbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xMSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzExID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTEsIHt9KTtcbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMCIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTA7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xMCIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEwID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTAtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTAsIHt9KTtcbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC05IiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV85O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItOSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzkgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici05LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItOS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV85ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl85LCB7fSk7XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtOCIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfODtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLTgiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl84ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItOC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTgtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfOCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfOCwge30pO1xuIn0seyJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTciLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici03IiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNyA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici03LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzcsIHt9KTtcbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC02IiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV82O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItNiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzYgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici02LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV82ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl82LCB7fSk7XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtNSIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLTUiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl81ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTUtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfNSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNSwge30pO1xuIn0seyJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTQiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici00IiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNCA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici00LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzQgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzQsIHt9KTtcbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zIiwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8zO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItMyIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzMgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0zLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8zID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8zLCB7fSk7XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMiIsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLTIiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8yID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMi1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTItY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMiwge30pO1xuIn0seyJpbmxpbmUiOmZhbHNlLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTEiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImlubGluZSI6ZmFsc2UsImNlbGxOYW1lIjoid2Vici0xIiwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMSA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzEgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzEsIHt9KTtcbiJ9LHsiaW5saW5lIjpmYWxzZSwiY2VsbE5hbWUiOiJ3ZWJyLXByZWx1ZGUiLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ3ZWJST2pzID0ge1xuICBjb25zdCB7IFdlYlIsIENoYW5uZWxUeXBlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lLldlYlI7XG4gIGNvbnN0IHtcbiAgICBXZWJSRXZhbHVhdG9yLFxuICAgIFdlYlJFbnZpcm9ubWVudE1hbmFnZXIsXG4gICAgc2V0dXBSLFxuICAgIGI2NERlY29kZSxcbiAgICBjb2xsYXBzZVBhdGhcbiAgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG5cbiAgY29uc3Qgc3RhdHVzQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLXN0YXR1c1wiKTtcbiAgY29uc3QgaW5kaWNhdG9yQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLWluZGljYXRvclwiKTtcbiAgaW5kaWNhdG9yQ29udGFpbmVyLmNsYXNzTGlzdC5yZW1vdmUoXCJkLW5vbmVcIik7XG5cbiAgbGV0IHN0YXR1c1RleHQgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpXG4gIHN0YXR1c1RleHQuY2xhc3NMaXN0ID0gXCJleGVyY2lzZS1sb2FkaW5nLWRldGFpbHNcIjtcbiAgc3RhdHVzVGV4dCA9IHN0YXR1c0NvbnRhaW5lci5hcHBlbmRDaGlsZChzdGF0dXNUZXh0KTtcbiAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBJbml0aWFsaXNlYDtcblxuICAvLyBIb2lzdCBpbmRpY2F0b3Igb3V0IGZyb20gZmluYWwgc2xpZGUgd2hlbiBydW5uaW5nIHVuZGVyIHJldmVhbFxuICBjb25zdCByZXZlYWxTdGF0dXMgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiLnJldmVhbCAuZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGlmIChyZXZlYWxTdGF0dXMpIHtcbiAgICByZXZlYWxTdGF0dXMucmVtb3ZlKCk7XG4gICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgPiAuc2xpZGVzXCIpLmFwcGVuZENoaWxkKHJldmVhbFN0YXR1cyk7XG4gIH1cblxuICAvLyBNYWtlIGFueSByZXZlYWwgc2xpZGVzIHdpdGggbGl2ZSBjZWxscyBzY3JvbGxhYmxlXG4gIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoXCIucmV2ZWFsIC5leGVyY2lzZS1jZWxsXCIpLmZvckVhY2goKGVsKSA9PiB7XG4gICAgZWwuY2xvc2VzdCgnc2VjdGlvbi5zbGlkZScpLmNsYXNzTGlzdC5hZGQoXCJzY3JvbGxhYmxlXCIpO1xuICB9KVxuXG4gIC8vIHdlYlIgc3VwcGxlbWVudGFsIGRhdGEgYW5kIG9wdGlvbnNcbiAgY29uc3QgZGF0YUNvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici1kYXRhXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgZGF0YSA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGRhdGFDb250ZW50KSk7XG5cbiAgLy8gR3JhYiBsaXN0IG9mIHJlc291cmNlcyB0byBiZSBkb3dubG9hZGVkXG4gIGNvbnN0IGZpbGVzQ29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ2ZnMtZmlsZVxcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGZpbGVzID0gSlNPTi5wYXJzZShiNjREZWNvZGUoZmlsZXNDb250ZW50KSk7XG5cbiAgLy8gSW5pdGlhbGlzZSB3ZWJSIGFuZCBzZXR1cCBmb3IgUiBjb2RlIGV2YWx1YXRpb25cbiAgbGV0IHdlYlJQcm9taXNlID0gKGFzeW5jICh3ZWJSKSA9PiB7XG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyB3ZWJSYDtcbiAgICBhd2FpdCB3ZWJSLmluaXQoKTtcblxuICAgIC8vIEluc3RhbGwgcHJvdmlkZWQgbGlzdCBvZiBwYWNrYWdlc1xuICAgIC8vIEVuc3VyZSB3ZWJSIGRlZmF1bHQgcmVwbyBpcyBpbmNsdWRlZFxuICAgIGRhdGEucGFja2FnZXMucmVwb3MucHVzaChcImh0dHBzOi8vcmVwby5yLXdhc20ub3JnXCIpXG4gICAgYXdhaXQgZGF0YS5wYWNrYWdlcy5wa2dzLm1hcCgocGtnKSA9PiAoKSA9PiB7XG4gICAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHBhY2thZ2U6ICR7cGtnfWA7XG4gICAgICByZXR1cm4gd2ViUi5ldmFsUlZvaWQoYFxuICAgICAgICB3ZWJyOjppbnN0YWxsKHBrZywgcmVwb3MgPSByZXBvcylcbiAgICAgICAgbGlicmFyeShwa2csIGNoYXJhY3Rlci5vbmx5ID0gVFJVRSlcbiAgICAgIGAsIHsgZW52OiB7XG4gICAgICAgIHBrZzogcGtnLFxuICAgICAgICByZXBvczogZGF0YS5wYWNrYWdlcy5yZXBvcyxcbiAgICAgIH19KTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIC8vIERvd25sb2FkIGFuZCBpbnN0YWxsIHJlc291cmNlc1xuICAgIGF3YWl0IGZpbGVzLm1hcCgoZmlsZSkgPT4gYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbmFtZSA9IGZpbGUuc3Vic3RyaW5nKGZpbGUubGFzdEluZGV4T2YoJy8nKSArIDEpO1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyByZXNvdXJjZTogJHtuYW1lfWA7XG4gICAgICBjb25zdCByZXNwb25zZSA9IGF3YWl0IGZldGNoKGZpbGUpO1xuICAgICAgaWYgKCFyZXNwb25zZS5vaykge1xuICAgICAgICB0aHJvdyBuZXcgRXJyb3IoYENhbid0IGRvd25sb2FkIFxcYCR7ZmlsZX1cXGAuIEVycm9yICR7cmVzcG9uc2Uuc3RhdHVzfTogXCIke3Jlc3BvbnNlLnN0YXR1c1RleHR9XCIuYCk7XG4gICAgICB9XG4gICAgICBjb25zdCBkYXRhID0gYXdhaXQgcmVzcG9uc2UuYXJyYXlCdWZmZXIoKTtcblxuICAgICAgLy8gU3RvcmUgVVJMcyBpbiB0aGUgY3dkIHdpdGhvdXQgYW55IHN1YmRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGlmIChmaWxlLmluY2x1ZGVzKFwiOi8vXCIpKSB7XG4gICAgICAgIGZpbGUgPSBuYW1lO1xuICAgICAgfVxuXG4gICAgICAvLyBDb2xsYXBzZSBoaWdoZXIgZGlyZWN0b3J5IHN0cnVjdHVyZVxuICAgICAgZmlsZSA9IGNvbGxhcHNlUGF0aChmaWxlKTtcblxuICAgICAgLy8gQ3JlYXRlIGRpcmVjdG9yeSB0cmVlLCBpZ25vcmluZyBcImRpcmVjdG9yeSBleGlzdHNcIiBWRlMgZXJyb3JzXG4gICAgICBjb25zdCBwYXJ0cyA9IGZpbGUuc3BsaXQoJy8nKS5zbGljZSgwLCAtMSk7XG4gICAgICBsZXQgcGF0aCA9ICcnO1xuICAgICAgd2hpbGUgKHBhcnRzLmxlbmd0aCA+IDApIHtcbiAgICAgICAgcGF0aCArPSBwYXJ0cy5zaGlmdCgpICsgJy8nO1xuICAgICAgICBjb25zdCBhbmFseXNpcyA9IGF3YWl0IHdlYlIuRlMuYW5hbHl6ZVBhdGgocGF0aCk7XG4gICAgICAgIGlmICghYW5hbHlzaXMuZXhpc3RzKSB7XG4gICAgICAgICAgdHJ5IHtcbiAgICAgICAgICAgIGF3YWl0IHdlYlIuRlMubWtkaXIocGF0aCk7XG4gICAgICAgICAgfSBjYXRjaCAoZSkge1xuICAgICAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBGaWxlc3lzdGVtIEVycm9yOiBcIiR7ZS5tZXNzYWdlfVwiLmApO1xuICAgICAgICAgIH1cbiAgICAgICAgfVxuICAgICAgfVxuXG4gICAgICAvLyBXcml0ZSB0aGlzIGZpbGUgdG8gdGhlIFZGU1xuICAgICAgcmV0dXJuIGF3YWl0IHdlYlIuRlMud3JpdGVGaWxlKGZpbGUsIG5ldyBVaW50OEFycmF5KGRhdGEpKTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5zdGFsbGluZyB3ZWJSIHNoaW1zYDtcbiAgICBhd2FpdCB3ZWJSLmV2YWxSVm9pZChgd2Vicjo6c2hpbV9pbnN0YWxsKClgKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgV2ViUiBlbnZpcm9ubWVudCBzZXR1cGA7XG4gICAgYXdhaXQgc2V0dXBSKHdlYlIsIGRhdGEpO1xuXG4gICAgc3RhdHVzVGV4dC5yZW1vdmUoKTtcbiAgICBpZiAoc3RhdHVzQ29udGFpbmVyLmNoaWxkcmVuLmxlbmd0aCA9PSAwKSB7XG4gICAgICBzdGF0dXNDb250YWluZXIucGFyZW50Tm9kZS5yZW1vdmUoKTtcbiAgICB9XG4gICAgcmV0dXJuIHdlYlI7XG4gIH0pKG5ldyBXZWJSKGRhdGEub3B0aW9ucykpO1xuXG4gIC8vIEtlZXAgdHJhY2sgb2YgaW5pdGlhbCBPSlMgYmxvY2sgcmVuZGVyXG4gIGNvbnN0IHJlbmRlcmVkT2pzID0ge307XG5cbiAgY29uc3QgcHJvY2VzcyA9IGFzeW5jIChjb250ZXh0LCBpbnB1dHMpID0+IHtcbiAgICBjb25zdCB3ZWJSID0gYXdhaXQgd2ViUlByb21pc2U7XG4gICAgY29uc3QgZXZhbHVhdG9yID0gbmV3IFdlYlJFdmFsdWF0b3Iod2ViUiwgY29udGV4dClcbiAgICBhd2FpdCBldmFsdWF0b3IucHJvY2VzcyhpbnB1dHMpO1xuICAgIHJldHVybiBldmFsdWF0b3IuY29udGFpbmVyO1xuICB9XG5cbiAgcmV0dXJuIHtcbiAgICBwcm9jZXNzLFxuICAgIHdlYlJQcm9taXNlLFxuICAgIHJlbmRlcmVkT2pzLFxuICB9O1xufVxuIn1dfQ==
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list" style="display: none">
+<div id="ref-wickham2023" class="csl-entry" role="listitem">
+Wickham, Hadley, Mine Çetinkaya-Rundel, e Garrett Grolemund. 2023. <em>R for Data Science</em>. 2º ed. O’Reilly Media. <a href="https://r4ds.hadley.nz/">https://r4ds.hadley.nz/</a>.
+</div>
+</div>
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>0-9<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copiada");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copiada");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./10-simulacao.html" class="pagination-link" aria-label="Introdução à simulação computacional">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introdução à simulação computacional</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./12-manipulacao.html" class="pagination-link" aria-label="Manipulação e transformação de dados">
+        <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Manipulação e transformação de dados</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>IEE045 · Departamento de Estatística · UFAM</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>2027 · Edição em desenvolvimento</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

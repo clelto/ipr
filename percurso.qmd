@@ -35,8 +35,8 @@ O capítulo 16 será complementar à integração computacional e poderá ser de
 
 ## Parte IV — Manipulação de dados
 
-11. Importação, exportação e preparação de dados.
-12. Manipulação e transformação de dados.
+11. [Importação, exportação e preparação de dados](11-importacao.qmd).
+12. [Manipulação e transformação de dados](12-manipulacao.qmd).
 
 ## Parte V — Visualização de dados
 

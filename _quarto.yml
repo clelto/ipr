@@ -3,6 +3,8 @@ project:
   output-dir: docs
   resources:
     - fonts/
+    - dados/cap11/
+    - dados/cap12/
 
 book:
   title: "Introdução à Programação em R"
@@ -31,6 +33,10 @@ book:
         - 08-funcoes.qmd
         - 09-vetorizacao.qmd
         - 10-simulacao.qmd
+    - part: "Parte IV — Manipulação de dados"
+      chapters:
+        - 11-importacao.qmd
+        - 12-manipulacao.qmd
     - referencias.qmd
   sidebar:
     style: docked
