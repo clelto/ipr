@@ -44,9 +44,4 @@ A versão digital oferece laboratórios de código R executável no navegador. E
 - [Capítulo 13 — Visualização de dados com R base](13-graficos-base.qmd). Como escolher, construir e conferir gráficos.
 - [Capítulo 14 — Visualização de dados com ggplot2](14-ggplot2.qmd). Como construir gráficos em camadas e conferir as estatísticas representadas.
 - [Capítulo 15 — Interação com outras linguagens de programação](15-integracao.qmd). Como comparar os resultados de R, SQL, Python e C++.
-
-::: {.callout-note}
-## Edição em desenvolvimento
-
-Esta edição reúne os elementos iniciais, as Partes I, II, III, IV e V completas e a abertura da Parte VI. Os capítulos seguintes serão acrescentados progressivamente. A versão HTML interativa constitui o formato principal; uma futura versão PDF apresentará alternativas estáticas aos laboratórios.
-:::
+- [Capítulo 16 — Programação assistida por inteligência artificial](16-ia.qmd). Como auditar uma sugestão e defender sua própria solução.

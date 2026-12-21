@@ -1,0 +1,821 @@
+# Programação assistida por inteligência artificial {#sec-ia}
+
+## A função que acertou na primeira tentativa
+
+Na véspera da apresentação do projeto, uma dupla precisa responder à seguinte pergunta.
+
+> Entre as viagens com duração registrada, positiva e de até 120 minutos, qual percentual durou pelo menos 40 minutos?
+
+Uma estudante escreve no caderno os seis tempos que já conhecemos. O colega apresenta uma função sugerida por um assistente de inteligência artificial. A conversa a seguir é uma reconstrução didática. Todas as atividades deste capítulo podem ser realizadas sem abrir uma conta ou enviar dados a um serviço externo.
+
+> **Estudante** — Como posso calcular em R o percentual de viagens com pelo menos 40 minutos?
+>
+> **Assistente** — Compare os tempos com 40 e calcule a média dos valores lógicos. Use `na.rm = TRUE` para ignorar os tempos ausentes.
+
+```r
+percentual <- function(x) {
+  100 * mean(x >= 40, na.rm = TRUE)
+}
+```
+
+Antes de executar a função, compare o pedido feito ao assistente com a pergunta do projeto. Sublinhe no caderno as palavras que desapareceram entre uma versão e outra. Depois escreva uma frase que comece por *“De cada cem viagens...”*. Quais viagens entram nessas cem?
+
+### Laboratório 1 — O primeiro acerto
+
+```{.webr}
+x <- c(25.5, 40, 35, 120, 50, 30)
+percentual <- function(x) {
+  100 * mean(x >= 40, na.rm = TRUE)
+}
+x >= 40
+percentual(x)
+```
+
+As fichas 003, 006 e 008 atendem ao critério. Há três sucessos em seis viagens. O resultado de 50% coincide com a conta manual.
+
+A estudante fecha o computador. O colega se lembra de que, no capítulo anterior, o lote também continha uma ficha sem duração, um zero e uma viagem de 121 minutos. A dupla decide fazer mais uma experiência.
+
+### Laboratório 2 — Uma mudança que deveria ser irrelevante
+
+Registre primeiro sua previsão para o percentual do projeto. Em outra linha, registre o que espera que a função devolva. Você pode prever dois números diferentes.
+
+```{.webr}
+x <- c(25.5, 40, 35, 120, 50, 30)
+percentual <- function(x) 100 * mean(x >= 40, na.rm = TRUE)
+c(original = percentual(x),
+  ausente = percentual(c(x, NA)),
+  zero = percentual(c(x, 0)),
+  longo = percentual(c(x, 121)),
+  lote = percentual(c(x, NA, 0, 121)))
+```
+
+A última resposta continua em 50%. Seria tentador concluir que a função passou no teste. Volte às duas linhas imediatamente anteriores. Se nenhuma das três novas fichas deveria participar da conta, por que incluir apenas o zero ou apenas o 121 altera a resposta?
+
+Esse é o problema que você vai investigar. Ao final, deverá conseguir reconstruir a pergunta que um código responde, criar um teste que revele uma falha, justificar uma correção e registrar a assistência recebida.
+
+::: {.callout-tip}
+## Percurso para uma aula
+
+Faça os laboratórios 1 a 4, 7 e 10. Resolva os exercícios 2 e 6 e reserve os minutos finais para a atividade individual de encerramento. Os demais laboratórios, as práticas e o desafio permitem aprofundar o estudo.
+:::
+
+## O que os 50% escondem
+
+Um percentual compara uma parte com um total. A primeira decisão estatística é estabelecer quem pode fazer parte desse total. A segunda é decidir quais integrantes do total satisfazem a condição de interesse. No nosso projeto, uma viagem de 121 minutos sequer participa da primeira contagem.
+
+| Ficha | Minutos | Entra no total do projeto? | Entra nos sucessos? |
+|:--:|--:|:--:|:--:|
+| 001 | 25,5 | Sim | Não |
+| 003 | 40 | Sim | Sim |
+| 005 | 35 | Sim | Não |
+| 006 | 120 | Sim | Sim |
+| 008 | 50 | Sim | Sim |
+| 009 | 30 | Sim | Não |
+| 010 | Ausente | Não | Não |
+| 011 | 0 | Não | Não |
+| 012 | 121 | Não | Não |
+
+### Laboratório 3 — Desmontar a expressão
+
+Escreva os índices que devem sobreviver a cada seleção. Use a tabela para recuperar as fichas correspondentes.
+
+```{.webr}
+x <- c(25.5, 40, 35, 120, 50, 30, NA, 0, 121)
+observado <- !is.na(x)
+valido <- is.finite(x) & x > 0 & x <= 120
+which(observado)
+which(valido)
+rbind(sugestao = c(k = sum(observado & x >= 40), n = sum(observado)),
+      projeto = c(k = sum(valido & x >= 40), n = sum(valido)))
+```
+
+A função sugerida calculou $100 \times 4/8$. O projeto pede $100 \times 3/6$. A diferença não aparece no percentual, mas aparece nas duas contagens. Se o relatório disser que quatro viagens válidas duraram pelo menos 40 minutos, a informação estará errada.
+
+Observe ainda o papel de `na.rm`. Primeiro, `x >= 40` produz valores lógicos. O zero produz `FALSE` e o 121 produz `TRUE`. Quando `mean()` recebe esse vetor, já perdeu a informação sobre as durações originais. Não há como distinguir o `TRUE` produzido por 121 daquele produzido por 40 olhando apenas para o resultado da comparação.
+
+### Simulação — Um erro pode compensar outro?
+
+Comece com as seis viagens. Acrescente uma ficha por vez e tente produzir dois percentuais iguais com contagens diferentes. Retire uma das fichas e explique para que lado a estimativa se move.
+
+```{=html}
+<style>
+.a16{background:#fffefa;color:#1e393d;border:1px solid #a2b8b4;border-radius:10px;padding:1em;margin:1.3em 0;line-height:1.5}
+.a16 label{display:block;margin:.4em 0}.a16 input,.a16 select,.a16 button{font:inherit;max-width:100%;accent-color:#17605e}
+.a16 button,.a16 select{background:#eef5f1;color:#1e393d;padding:.3em .6em;border:1px solid #54827b;border-radius:5px}
+.a16 button{cursor:pointer}.a16 output{display:block;padding:.75em;background:#e8f3ee;border-left:4px solid #17605e;margin-top:.7em}
+.a16 .pista{display:block;height:.55em;background:#dddcd5;border-radius:.3em;overflow:hidden;margin:.3em 0 .75em}
+.a16 i{display:block;height:100%;background:#a65b22}.a16 i.verde{background:#14645f}
+</style>
+<div class="a16" id="lote16">
+<strong>Acrescente às seis viagens</strong>
+<label><input type="checkbox"> 010 · duração ausente</label>
+<label><input type="checkbox"> 011 · zero minuto</label>
+<label><input type="checkbox"> 012 · 121 minutos</label>
+<button type="button">Voltar às seis</button>
+<output aria-live="polite"></output></div>
+<script>
+(()=>{
+const p=document.getElementById('lote16'),c=[...p.querySelectorAll('input')];
+function linha(t,k,n,cor){let v=100*k/n;return t+' · '+k+'/'+n+' = '+v.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%<span class="pista"><i class="'+cor+'" style="width:'+v+'%"></i></span>'}
+function ler(){let k=3+Number(c[2].checked),n=6+Number(c[1].checked)+Number(c[2].checked);
+p.querySelector('output').innerHTML=linha('Sugestão',k,n,'')+linha('Projeto',3,6,'verde')+(2*k===n?(n===6?'Contagens iguais.':'Percentuais iguais, contagens diferentes.'):'Os percentuais divergem.');}
+p.onchange=ler;p.querySelector('button').onclick=()=>{c.forEach(x=>x.checked=false);ler()};ler();
+})();
+</script>
+```
+
+### Laboratório 4 — O menor caso que separa as soluções
+
+Use uma viagem válida de 40 minutos e uma de zero. Faça as duas divisões antes de executar.
+
+```{.webr}
+x <- c(40, 0)
+ok <- is.finite(x) & x > 0 & x <= 120
+c(sugestao = 100 * mean(x >= 40, na.rm = TRUE),
+  projeto = 100 * mean(x[ok] >= 40))
+```
+
+Um único exemplo contrário basta para derrubar a afirmação de que a função sempre cumpre o pedido. Esse exemplo é um **contraexemplo**. Com duas linhas, ainda conseguimos comparar dois percentuais definidos. Com apenas o zero, surge outra questão. O que devolver quando não há viagens válidas?
+
+## Escrever o contrato antes da correção
+
+O pedido que chegou ao assistente omitia dois critérios. Uma resposta pode ser razoável para a pergunta digitada e inadequada para a pergunta da pesquisa. A primeira revisão deve alcançar também o que você escreveu.
+
+Vamos fixar o acordo de trabalho.
+
+- A entrada `x` é um vetor numérico de durações em minutos, possivelmente vazio. Valores ausentes e infinitos ficam de fora.
+- Entram no denominador apenas durações finitas no intervalo $(0,120]$.
+- Entram no numerador as viagens válidas com duração maior ou igual a `corte`. O corte é um único número finito no intervalo $(0,120]$, com valor padrão 40.
+- A saída é um número de 0 a 100, sem arredondamento intermediário. Sem viagens válidas, a saída combinada é `NA_real_`.
+- Na oficina, entradas que violem o tipo ou os limites do corte serão recusadas. Nos exercícios, receba entradas válidas, salvo indicação em contrário.
+
+Por que excluir 121? Porque a pergunta delimitou o grupo de interesse. Não há informação que autorize chamar essa viagem de erro de medição. Em outra pesquisa, as viagens acima de duas horas poderiam ser exatamente o objeto de estudo.
+
+### Laboratório 5 — Zero por cento e percentual indefinido
+
+```{.webr}
+a <- c(10, 20)
+b <- c(NA_real_, 0, 121)
+validos <- function(x) x[is.finite(x) & x > 0 & x <= 120]
+length(validos(a))
+length(validos(b))
+c(a = mean(validos(a) >= 40), b = mean(validos(b) >= 40))
+```
+
+No primeiro grupo há duas observações válidas e nenhum sucesso. No segundo, não há base para a divisão. O R devolve `NaN` ao calcular a média de um vetor numérico ou lógico vazio. Adotaremos `NA_real_` como representação explícita do percentual indisponível no relatório. `is.na()` reconhece ambos. Para distinguir `NaN`, use `is.nan()`.
+
+### Laboratório 6 — Uma função que se pode explicar
+
+```{.webr}
+taxa <- function(x, corte = 40) {
+  ok <- is.finite(x) & x > 0 & x <= 120
+  n <- sum(ok)
+  if (n == 0) return(NA_real_)
+  k <- sum(x[ok] >= corte)
+  100 * k / n
+}
+c(sem_sucesso = taxa(c(10, 20)),
+  sem_base = taxa(c(0, NA, 121)),
+  fronteira = taxa(c(40, 120)),
+  novo_corte = taxa(c(40, 120), 50))
+```
+
+Leia a função sem usar os nomes dos comandos. Uma possibilidade seria dizer *“Marco as viagens que posso considerar. Conto quantas são. Se não houver nenhuma, paro. Entre as restantes, conto as que atingem o corte e expresso essa fração por cem.”*
+
+Troque o nome `ok` por `entra_no_total`. Qual versão seria mais fácil de explicar para alguém que acabou de chegar ao projeto? Nomes ajudam na leitura, mas não substituem a conferência das condições.
+
+### Simulação — A quem pertence a fronteira?
+
+Escolha um tempo e decida em qual das três categorias ele se enquadra antes de revelar a classificação. Depois mantenha o tempo em 40 e mude apenas o corte.
+
+```{=html}
+<div class="a16" id="fronteira16">
+<label>Tempo em minutos <select><option>0</option><option>39.9</option><option selected>40</option><option>120</option><option>121</option><option>NA</option></select></label>
+<label>Corte <select><option>40</option><option>50</option><option>120</option></select></label>
+<button type="button">Revelar classificação</button><output aria-live="polite">Faça sua previsão.</output></div>
+<script>
+(()=>{
+const p=document.getElementById('fronteira16'),[x,c]=p.querySelectorAll('select'),o=p.querySelector('output');
+p.onchange=()=>o.textContent='Faça sua previsão.';
+p.querySelector('button').onclick=()=>{let t=Number(x.value);o.textContent=!(t>0&&t<=120)?'Fora das duas contagens.':t>=+c.value?'Entra no total e nos sucessos.':'Entra somente no total.'};
+})();
+</script>
+```
+
+## Como testar código que outra pessoa escreveu
+
+Uma resposta bem redigida pode incluir exemplos e até testes. Leia-os com a mesma atenção que dedicou à função. Se o resultado esperado for calculado por uma cópia da mesma expressão, o teste poderá repetir o erro.
+
+### Laboratório 7 — Um teste que sempre concorda
+
+```{.webr}
+f <- function(x) 100 * mean(x >= 40, na.rm = TRUE)
+x <- c(40, 0)
+esperado_pelo_codigo <- 100 * mean(x >= 40, na.rm = TRUE)
+esperado_no_papel <- 100
+c(copia = f(x) == esperado_pelo_codigo,
+  papel = f(x) == esperado_no_papel)
+```
+
+O primeiro teste confirma que duas escritas coincidem. O segundo confronta o programa com uma decisão que você tomou sem consultá-lo. Para construir uma pequena bateria de testes, escolha entradas para as quais consiga justificar os resultados sem depender da implementação avaliada.
+
+| Entrada | Esperado com corte 40 | Falha investigada |
+|---|---:|---|
+| `c(40)` | 100 | Uso de `>` em vez de `>=` |
+| `c(120)` | 100 | Exclusão da extremidade superior |
+| `c(40, 0)` | 100 | Zero contado no total |
+| `c(30, 121)` | 0 | Inclusão de viagem longa |
+| `c(NA, 30, 50)` | 50 | Tratamento de ausência |
+| `numeric(0)` | `NA_real_` | Ausência de base de cálculo |
+
+### Laboratório 8 — O resultado que deve permanecer igual
+
+Algumas verificações dispensam conhecer de antemão o valor exato. Inverter as linhas não deve alterar o percentual. Repetir o lote inteiro tampouco. Acrescentar viagens fora do recorte também deveria preservar a resposta.
+
+```{.webr}
+f <- function(x) 100 * mean(x >= 40, na.rm = TRUE)
+x <- c(20, 40, 60)
+igual <- function(a, b) isTRUE(all.equal(a, b))
+c(ordem = igual(f(x), f(rev(x))),
+  repeticao = igual(f(x), f(rep(x, 2))),
+  exclusao = igual(f(x), f(c(x, 0))))
+```
+
+A função inadequada respeita duas propriedades. A terceira revela o defeito. Uma função que devolvesse sempre 50 respeitaria as três. Por isso combinamos testes de propriedades com exemplos de saída conhecida.
+
+### Laboratório 9 — Uma alteração aparentemente inocente
+
+Um colega sugere arredondar os tempos para “limpar” o arquivo. Escolha uma observação capaz de mudar de grupo depois dessa operação.
+
+```{.webr}
+x <- c(39.9, 40, 50)
+cbind(original = x, arredondado = round(x))
+c(antes = 100 * mean(x >= 40),
+  depois = 100 * mean(round(x) >= 40))
+```
+
+Arredondar o percentual para exibição preserva as fichas escolhidas. Arredondar os tempos antes da classificação pode alterar a seleção. Para comparar resultados numéricos calculados em ordens diferentes, `isTRUE(all.equal(a, b))` permite uma pequena tolerância. Para conferir os códigos das fichas, prefira uma comparação exata.
+
+### Simulação — Escolha um teste que revele a falha
+
+Escolha uma implementação defeituosa. Procure primeiro um caso em que ela acerta e depois outro em que falha. Explique a diferença sem se apoiar na cor ou na mensagem do painel.
+
+```{=html}
+<div class="a16" id="teste16">
+<label>Alteração <select><option>Usar &gt; no corte</option><option>Aceitar o zero</option><option>Aceitar tempos acima de 120</option><option>Arredondar antes de comparar</option></select></label>
+<label>Entrada <select><option>30, 50</option><option>40</option><option>40, 0</option><option>30, 121</option><option>39.9, 50</option></select></label>
+<button type="button">Conferir meu teste</button><output aria-live="polite">Escolha uma entrada.</output></div>
+<script>
+(()=>{
+const p=document.getElementById('teste16'),[f,x]=p.querySelectorAll('select'),o=p.querySelector('output');
+p.onchange=()=>o.textContent='Faça uma previsão e confira.';
+p.querySelector('button').onclick=()=>{
+let a=[[30,50],[40],[40,0],[30,121],[39.9,50]][x.selectedIndex];
+function calc(m){let b=a.filter(t=>(m===1||t>0)&&(m===2||t<=120));return 100*b.filter(t=>m===0?t>40:m===3?Math.round(t)>=40:t>=40).length/b.length}
+let v=calc(-1),w=calc(f.selectedIndex);o.textContent='Contrato '+v+'% · alteração '+w+'% · '+(v===w?'Este caso deixa a falha passar.':'Este caso revela a falha.');};
+})();
+</script>
+```
+
+## Pedir assistência sem entregar a investigação
+
+Consultar uma dúvida é parte do trabalho de programação. Antes de abrir uma conversa, verifique qual assistência o professor autorizou naquela atividade. Se a tarefa é individual e sem IA, use apenas os recursos permitidos. Uma declaração posterior de uso não altera as condições da avaliação.
+
+Considere uma dúvida que surgiu no Laboratório 5. Você pode procurar `?mean`, estudar `?is.finite`, consultar o índice de um livro ou preparar um exemplo para discutir com alguém. Quanto mais precisamente localizar a dificuldade, mais fácil será avaliar a resposta.
+
+### Laboratório 10 — Produzir um exemplo mínimo
+
+Seu programa tem muitas linhas e devolve um valor que você não consegue explicar. Retire a importação, os nomes das rotas e o cálculo do percentual. Preserve apenas o fenômeno que quer entender.
+
+```{.webr}
+x <- c(NA_real_, 0)
+y <- x[is.finite(x) & x > 0]
+length(y)
+z <- mean(y >= 40)
+c(ausente = is.na(z), indefinido = is.nan(z))
+```
+
+Agora é possível formular uma consulta breve, caso esteja autorizada.
+
+> Filtrei `c(NA_real_, 0)` para manter apenas números positivos e finitos. O vetor ficou com comprimento zero. Eu esperava que a média da comparação fosse zero, mas recebi `NaN`. Pode me dar uma pista sobre o denominador e indicar qual função devo consultar? Quero escrever a correção sozinho.
+
+O pedido contém uma tentativa, uma expectativa, uma observação e um limite para a ajuda. Se a resposta oferecer uma função inteira, feche a conversa e tente reconstruir a ideia com suas próprias palavras antes de olhar o código.
+
+### Uma conversa para avaliar
+
+> **Estudante** — Se não há valores válidos, posso colocar zero no relatório?
+>
+> **Assistente** — Sim. Substitua os resultados ausentes por zero para facilitar a elaboração do gráfico.
+
+O conselho parece resolver uma dificuldade de apresentação. Desenhe duas barras de altura zero, uma para uma rota com dez viagens válidas abaixo do corte e outra para uma rota sem observação válida. Que diferença o leitor deixaria de perceber?
+
+### Laboratório 11 — Quando a simplificação apaga informação
+
+```{.webr}
+rota <- c("Norte", "Sul")
+n <- c(10, 0)
+k <- c(0, 0)
+p <- rep(NA_real_, length(n))
+tem_base <- n > 0
+p[tem_base] <- 100 * k[tem_base] / n[tem_base]
+data.frame(rota, n, k, percentual = p)
+ifelse(is.na(p), "sem base", paste0(p, "%"))
+```
+
+A coluna numérica pode ser mantida para cálculos. A indicação textual pode acompanhar a tabela ou o gráfico. Uma decisão de apresentação não precisa modificar o dado que a originou.
+
+## Responsabilidade por dados, código e autoria
+
+Imagine que o arquivo da disciplina contenha matrícula, bairro, turno e horários de deslocamento. Para investigar a média de um vetor vazio, de quais dessas informações você precisa? Nenhuma. Os dois valores artificiais do Laboratório 10 bastam.
+
+Mesmo sem os nomes, uma combinação de horários e locais pode permitir reconhecer alguém. Para pedir ajuda, construa um exemplo fictício pequeno. Não envie planilhas restritas, credenciais, dados de participantes ou trechos de documentos sigilosos. Verifique também se capturas de tela revelam caminhos, nomes ou abas abertas.
+
+Antes de executar uma sugestão, identifique as linhas que leem ou gravam arquivos, instalam pacotes, acessam a rede ou alteram o ambiente de trabalho. Se você não compreende uma dessas ações, interrompa a execução e consulte a documentação ou o professor. Calcular uma média com R base dispensa todas essas operações.
+
+### Laboratório 12 — Guardar uma evidência que outra pessoa possa conferir
+
+```{.webr}
+casos <- list(fronteira = 40, zero = c(40, 0),
+              longa = c(30, 121), vazia = numeric(0))
+esperado <- c(fronteira = 100, zero = 100, longa = 0, vazia = NA_real_)
+f <- function(x) {
+  y <- x[is.finite(x) & x > 0 & x <= 120]
+  if (!length(y)) return(NA_real_)
+  100 * mean(y >= 40)
+}
+obtido <- vapply(casos, f, numeric(1))
+data.frame(esperado, obtido)
+identical(esperado, obtido)
+```
+
+`vapply()` aplica a função a cada elemento da lista e exige aqui um resultado numérico de comprimento um. Mude `>=` para `>` e localize as linhas que mudaram. Depois restaure o código. Um teste que nunca foi visto falhar merece ser examinado com cuidado.
+
+### Como registrar a assistência
+
+Em uma atividade que permita consulta, adapte o modelo a seguir ao que realmente ocorreu. Se você trabalhou apenas com o exemplo deste capítulo, identifique a leitura do exemplo. Não invente uma interação com um assistente.
+
+| Item | Exemplo de registro didático |
+|---|---|
+| Origem | Sugestão simulada apresentada na abertura do Capítulo 16 |
+| Tentativa própria | Calculei à mão os totais das nove fichas. |
+| Contribuição aproveitada | Usei a média de uma comparação lógica. |
+| Decisão revista | Filtrei as durações antes de calcular a média. |
+| Evidência | Com 40 e 0, obtive 100% após a correção. |
+| Limitação | Os testes cobrem vetores numéricos e cortes previstos no contrato. |
+
+Em uma consulta real autorizada, acrescente a ferramenta, a data, a pergunta feita e a parte incorporada ao trabalho. Se houver instrução específica da disciplina, siga o formato solicitado.
+
+
+## Exercícios com correção automática
+
+Substitua `NULL` pelo corpo da função. Mantenha o nome e os parâmetros na ordem proposta. Cada editor é independente. Escreva a saída esperada antes de executar. Se precisar de ajuda, use **Show Hint** e depois **Next Hint**. A correção compara exemplos de entrada e saída. Uma resposta aceita ainda precisa ser explicada por você.
+
+### Exercício 1 — Quem participa?
+
+Devolva um valor lógico por duração. Indique se a viagem pertence ao denominador do projeto.
+
+```{.webr}
+#| exercise: cap16-ex1
+valida <- function(x) {
+  NULL
+}
+valida(c(0,40,120,NA))
+```
+
+::: {.hint exercise="cap16-ex1"}
+**Dica 1.** A duração deve ser finita.
+:::
+
+::: {.hint exercise="cap16-ex1"}
+**Dica 2.** Teste separadamente 0 e 120.
+:::
+
+```{.webr}
+#| exercise: cap16-ex1
+#| check: true
+avaliar <- function() {
+  nome <- "valida"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(0,40,120,NA))),
+    quote(f(c(Inf,121,-1,0.5))),
+    quote(f(numeric())))
+  alvos <- list(c(FALSE,TRUE,TRUE,FALSE), c(FALSE,FALSE,FALSE,TRUE), logical())
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Revise o zero e o limite de 120.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 2 — Mostrar o que o percentual esconde
+
+Devolva dois números sem nomes, primeiro os sucessos com corte 40 e depois o total válido.
+
+```{.webr}
+#| exercise: cap16-ex2
+contagens <- function(x) {
+  NULL
+}
+contagens(c(40,0,121,30))
+```
+
+::: {.hint exercise="cap16-ex2"}
+**Dica 1.** Comece pelo conjunto de durações válidas.
+:::
+
+::: {.hint exercise="cap16-ex2"}
+**Dica 2.** Compare as durações filtradas com 40 e conte os valores verdadeiros.
+:::
+
+```{.webr}
+#| exercise: cap16-ex2
+#| check: true
+avaliar <- function() {
+  nome <- "contagens"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(40,0,121,30))),
+    quote(f(c(NA,0))),
+    quote(f(c(39.9,40,120))))
+  alvos <- list(c(1,2), c(0,0), c(2,3))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Conte apenas sucessos e viagens válidas.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 3 — Respeitar a ausência de base
+
+Receba duas contagens escalares válidas com `0 <= k <= n`. Devolva o percentual ou `NA_real_` se o total for zero.
+
+```{.webr}
+#| exercise: cap16-ex3
+calcular <- function(k, n) {
+  NULL
+}
+calcular(1,4)
+```
+
+::: {.hint exercise="cap16-ex3"}
+**Dica 1.** Confira o denominador antes da divisão.
+:::
+
+::: {.hint exercise="cap16-ex3"}
+**Dica 2.** Use um retorno antecipado para o caso vazio.
+:::
+
+```{.webr}
+#| exercise: cap16-ex3
+#| check: true
+avaliar <- function() {
+  nome <- "calcular"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(k, n) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(1,4)),
+    quote(f(0,0)),
+    quote(f(0,5)),
+    quote(f(2,3)))
+  alvos <- list(25, NA_real_, 0, 200/3)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Sem base, devolva NA_real_ em vez de zero.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 4 — Variar o corte
+
+Devolva o percentual segundo o contrato do capítulo para qualquer corte válido.
+
+```{.webr}
+#| exercise: cap16-ex4
+taxa <- function(x, corte) {
+  NULL
+}
+taxa(c(39.9,40,50,NA),40)
+```
+
+::: {.hint exercise="cap16-ex4"}
+**Dica 1.** Não arredonde os tempos.
+:::
+
+::: {.hint exercise="cap16-ex4"}
+**Dica 2.** Após filtrar, verifique o comprimento e use a média de uma comparação.
+:::
+
+```{.webr}
+#| exercise: cap16-ex4
+#| check: true
+avaliar <- function() {
+  nome <- "taxa"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(x, corte) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(39.9,40,50,NA),40)),
+    quote(f(c(0,121),50)),
+    quote(f(c(30,60,120),60)),
+    quote(f(numeric(),1)),
+    quote(f(c(120,50),120)))
+  alvos <- list(200/3, NA_real_, 200/3, NA_real_, 50)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Confira o corte recebido e o caso vazio.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 5 — Localizar discordâncias
+
+Receba dois vetores lógicos sem ausências e de mesmo tamanho. Devolva as posições em que diferem.
+
+```{.webr}
+#| exercise: cap16-ex5
+divergem <- function(a, b) {
+  NULL
+}
+divergem(c(TRUE,FALSE),c(FALSE,TRUE))
+```
+
+::: {.hint exercise="cap16-ex5"}
+**Dica 1.** Não basta contar os desacordos.
+:::
+
+::: {.hint exercise="cap16-ex5"}
+**Dica 2.** Use `which` com uma comparação elemento a elemento.
+:::
+
+```{.webr}
+#| exercise: cap16-ex5
+#| check: true
+avaliar <- function() {
+  nome <- "divergem"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(a, b) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c(TRUE,FALSE),c(FALSE,TRUE))),
+    quote(f(TRUE,TRUE)),
+    quote(f(c(FALSE,TRUE),c(FALSE,FALSE))))
+  alvos <- list(c(1,2), integer(), 2)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Devolva as posições em que os valores diferem.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 6 — Encontrar um contraexemplo
+
+Receba um corte válido. Devolva o vetor de duas durações formado pelo próprio corte seguido de zero. Ele deve diferenciar a sugestão inicial, adaptada ao corte, da regra do projeto. Explique a diferença no caderno.
+
+```{.webr}
+#| exercise: cap16-ex6
+caso <- function(corte) {
+  NULL
+}
+caso(40)
+```
+
+::: {.hint exercise="cap16-ex6"}
+**Dica 1.** O primeiro valor precisa contar como sucesso.
+:::
+
+::: {.hint exercise="cap16-ex6"}
+**Dica 2.** Preserve a ordem solicitada para reproduzir o teste.
+:::
+
+```{.webr}
+#| exercise: cap16-ex6
+#| check: true
+avaliar <- function() {
+  nome <- "caso"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(corte) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(40)),
+    quote(f(60)),
+    quote(f(0.5)))
+  alvos <- list(c(40,0), c(60,0), c(0.5,0))
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Varie o primeiro valor com o corte recebido.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 7 — Preservar as fichas
+
+Devolva os códigos das viagens válidas com pelo menos 40 minutos, na ordem original. Receba vetores de mesmo comprimento.
+
+```{.webr}
+#| exercise: cap16-ex7
+fichas <- function(id, x) {
+  NULL
+}
+fichas(c("008","003","010"),c(50,40,NA))
+```
+
+::: {.hint exercise="cap16-ex7"}
+**Dica 1.** Aplique a condição ao tempo e a seleção ao identificador.
+:::
+
+::: {.hint exercise="cap16-ex7"}
+**Dica 2.** Evite ordenar os códigos.
+:::
+
+```{.webr}
+#| exercise: cap16-ex7
+#| check: true
+avaliar <- function() {
+  nome <- "fichas"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(id, x) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(c("008","003","010"),c(50,40,NA))),
+    quote(f("012",121)),
+    quote(f(c("001","002"),c(39.9,120))))
+  alvos <- list(c("008","003"), character(), "002")
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Preserve a ordem e exclua durações acima de 120.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+### Exercício 8 — Detectar uma igualdade enganosa
+
+Receba duas frações com contagens inteiras pequenas e denominadores positivos. Devolva `TRUE` se os percentuais forem iguais e as contagens forem diferentes.
+
+```{.webr}
+#| exercise: cap16-ex8
+engana <- function(k1, n1, k2, n2) {
+  NULL
+}
+engana(3,6,4,8)
+```
+
+::: {.hint exercise="cap16-ex8"}
+**Dica 1.** Compare as frações por multiplicação cruzada.
+:::
+
+::: {.hint exercise="cap16-ex8"}
+**Dica 2.** Além da igualdade das frações, ao menos uma contagem deve mudar.
+:::
+
+```{.webr}
+#| exercise: cap16-ex8
+#| check: true
+avaliar <- function() {
+  nome <- "engana"
+  if (!exists(nome, envir=.envir_result, inherits=FALSE))
+    return("Defina a função com o nome pedido.")
+  f <- get(nome, envir=.envir_result, inherits=FALSE)
+  if (!is.function(f)) return("O objeto criado precisa ser uma função.")
+  if (!identical(names(formals(f)), names(formals(function(k1, n1, k2, n2) NULL))))
+    return("Revise os nomes e a ordem dos parâmetros.")
+  chamadas <- list(quote(f(3,6,4,8)),
+    quote(f(1,2,1,2)),
+    quote(f(1,2,1,3)),
+    quote(f(0,2,0,5)))
+  alvos <- list(TRUE, FALSE, FALSE, TRUE)
+  for (j in seq_along(chamadas)) {
+    r <- tryCatch(list(ok=TRUE, v=eval(chamadas[[j]])),error=function(e) list(ok=FALSE))
+    if (!r$ok) return("Uma entrada permitida gerou erro. Confira os tipos.")
+    if (if (identical(alvos[[j]], NA_real_)) !identical(r$v, NA_real_) else !isTRUE(all.equal(r$v, alvos[[j]]))) return("Confira se as contagens também mudaram.")
+  }
+  NULL
+}
+msg <- tryCatch(avaliar(),error=function(e) "Confira o valor devolvido.")
+list(correct=is.null(msg), message=if(is.null(msg)) "Correto! Agora experimente outro caso." else msg)
+```
+
+## Oficina no RStudio — Revisão por pares
+
+Use [as nove fichas](dados/cap16/viagens.csv), [o roteiro de auditoria em R](dados/cap16/auditoria.R) e [o registro individual](dados/cap16/registro.md). No projeto do livro, os três arquivos ficam em `dados/cap16/`. Se estiver usando a edição avulsa, reproduza essa estrutura em um projeto vazio. O roteiro usa apenas R base.
+
+Antes de abri-lo, escreva sua própria função. Salve-a com outro nome para não perder sua tentativa. Leia o roteiro e identifique em que parte estão os resultados previstos e quem os definiu. Execute no console, a partir da raiz do projeto.
+
+```r
+source("dados/cap16/auditoria.R")
+auditar(sugestao)
+auditar(minha_taxa)
+```
+
+O roteiro apresenta duas versões e oito casos. `passou` registra a comparação do resultado de uma função com a previsão de cada linha. A versão revisada inclui `stopifnot()` para verificar condições de entrada. Leia `?stopifnot` e provoque uma falha controlada com `minha_taxa(c(40, 50), 0)`. Explique por que um corte inválido merece tratamento diferente de um lote sem viagens válidas.
+
+### Doze práticas para escolher e combinar
+
+1. Reconstrua a pergunta que a função `sugestao` realmente responde. Inclua no enunciado o que acontece com zero e com 121.
+2. Descubra quais fichas entraram a mais no denominador e no numerador do lote completo. Entregue códigos, não apenas contagens.
+3. Reduza o lote a duas observações que revelem a inclusão indevida de 121. Mantenha pelo menos uma viagem válida.
+4. Troque `>=` por `>` na versão revisada. Registre os casos que detectam a alteração e restaure o código.
+5. Troque `<= 120` por `< 120`. Verifique se a bateria detecta o defeito. Acrescente um teste contendo somente 120 e explique por que ele é útil.
+6. Use `?mean` e `?is.nan` para explicar o que acontece com uma média sem observações. Registre o nome da função consultada e um exemplo seu.
+7. Altere o corte para 50. Recalcule manualmente as previsões do lote original e do completo antes de comparar com `minha_taxa`.
+8. Escreva um teste com `Inf` e outro com `-Inf`. Justifique a exclusão dos dois com base no contrato.
+9. Inverta a ordem das linhas e repita todo o lote duas vezes. Compare os percentuais e as contagens absolutas.
+10. Crie uma função que devolva sempre 50. Identifique os casos da oficina que a aceitariam e construa uma nova entrada que a rejeite.
+11. Redija uma pergunta de ajuda sobre uma dificuldade real da sua tentativa. Limite a consulta a uma pista. Mesmo sem autorização para enviá-la, discuta com a dupla se a pergunta é suficientemente precisa.
+12. Troque o registro de auditoria com um colega. Peça que reproduza uma falha usando apenas o que você escreveu. Revise o registro se faltar alguma informação.
+
+## Desafio integrador — Um número para o relatório
+
+A coordenação de um projeto fictício pediu o percentual de viagens de pelo menos 50 minutos. A equipe dispõe de seis registros válidos. Uma sugestão recebida foi calcular o percentual de cada rota e tirar a média dos dois percentuais.
+
+```r
+viagens <- data.frame(
+  ficha = c("001","003","005","006","008","009"),
+  rota = c("Norte","Norte","Sul","Norte","Sul","Norte"),
+  minutos = c(25.5, 40, 35, 120, 50, 30)
+)
+por_rota <- tapply(viagens$minutos >= 50, viagens$rota, mean)
+100 * mean(por_rota)
+```
+
+Antes de executar, desenhe duas caixas. Na primeira, coloque quatro fichas da rota Norte. Na segunda, coloque duas da rota Sul. Circule as que atingem o corte. Se você sorteasse uma ficha entre as seis, qual seria a chance de sortear uma das circuladas? E se sorteasse primeiro uma rota com chances iguais e depois uma ficha dessa rota?
+
+Entregue uma função em R, uma tabela por rota com numerador, denominador e percentual, e um parágrafo que explique qual resultado atende à pergunta da coordenação. Crie um gráfico com os percentuais por rota e indique o tamanho de cada grupo. Teste também uma rota sem viagens válidas. Preserve o nome dela na tabela.
+
+::: {.callout-note collapse="true"}
+## Confira depois de resolver
+
+Norte tem uma viagem em quatro, ou 25%. Sul tem uma em duas, ou 50%. Dar o mesmo peso às rotas produz 37,5%. Sortear uma das seis fichas com chances iguais produz $100 \times 2/6$, aproximadamente 33,33%. Essa segunda quantidade responde à pergunta sobre o conjunto de viagens.
+
+Para reconstruí-la a partir das contagens, some os sucessos e divida pela soma dos totais válidos. Uma rota sem base contribui com zero nas duas somas e mantém percentual próprio indefinido. Se todas as rotas estiverem sem base, o percentual geral também ficará indefinido.
+:::
+
+## Atividade individual — Feche o editor
+
+Uma biblioteca abriu inscrições para uma oficina. Cada registro informa quantos minutos um inscrito permaneceu na atividade. Participam do cálculo apenas permanências positivas de até 90 minutos. A equipe quer saber qual percentual dessas permanências atingiu pelo menos 30 minutos.
+
+```r
+tempo <- c(0, 15, 30, 90, 91, NA)
+100 * mean(tempo >= 30, na.rm = TRUE)
+```
+
+Sem abrir o R ou consultar uma ferramenta de IA, registre as duas contagens da expressão e as duas contagens solicitadas. Escreva uma função que resolva o problema. Construa uma entrada com duas observações que revele a falha e outra em que a função deva devolver um valor ausente.
+
+Agora abra o R e confira. Se sua previsão falhou, preserve o registro original e escreva o que mudou na sua interpretação. Por fim, explique a alguém o que faria se a duração máxima passasse de 90 para 100 minutos.
+
+## Ao terminar o livro
+
+Volte à primeira tentativa de programação que guardou nesta disciplina. Escolha uma linha que, naquela ocasião, você só conseguia reproduzir olhando para um exemplo. Cubra a linha e tente reconstruí-la. Depois mude uma condição do problema e escreva um teste para a nova versão.
+
+Talvez você ainda precise consultar o nome de um argumento. A ajuda do R continuará disponível, assim como livros, colegas, fóruns e, nas atividades autorizadas, assistentes de inteligência artificial. O que você pode fazer agora é chegar a essa consulta com uma pergunta precisa e voltar dela com um modo de conferir a resposta.
+
+Na abertura deste capítulo, duas contas deram 50%. Se alguém lhe perguntasse qual delas deveria aparecer no relatório, você já teria uma pergunta a fazer antes de abrir o computador.
+
+**Quais viagens estamos contando?**

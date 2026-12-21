@@ -7,6 +7,7 @@ project:
     - dados/cap12/
     - dados/cap13/
     - dados/cap15/
+    - dados/cap16/
     - figuras/cap13/
     - figuras/cap14/
 
@@ -48,6 +49,7 @@ book:
     - part: "Parte VI — Integração e autonomia computacional"
       chapters:
         - 15-integracao.qmd
+        - 16-ia.qmd
     - referencias.qmd
   sidebar:
     style: docked

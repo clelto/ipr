@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.43">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Introdução à Programação em R – 16&nbsp; Programação assistida por inteligência artificial</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./referencias.html" rel="next">
+<link href="./15-integracao.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./15-integracao.html">Parte VI — Integração e autonomia computacional</a></li><li class="breadcrumb-item"><a href="./16-ia.html"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Programação assistida por inteligência artificial</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introdução à Programação em R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Apresentação</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./prefacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./disciplina.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sobre a disciplina</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./como-estudar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Como estudar por este livro</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./autonomia-ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aprender a programar na era da inteligência artificial</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./percurso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Percurso de aprendizagem</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte I — Introdução ao ambiente R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-ambiente-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Conhecendo a linguagem R e o RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-primeiros-passos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Primeiros passos em R</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte II — Fundamentos da linguagem R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-vetores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Tipos de dados e vetores</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-matrizes-arrays.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Matrizes e arrays</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-estruturas-dados.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Listas, fatores e data frames</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte III — Lógica e programação em R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-condicionais.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Pensamento computacional, algoritmos e estruturas condicionais</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-repeticoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Estruturas de repetição</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-funcoes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Desenvolvimento de funções</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-vetorizacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Programação vetorizada e programação funcional</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-simulacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introdução à simulação computacional</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte IV — Manipulação de dados</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-importacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Importação, exportação e preparação de dados</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-manipulacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Manipulação e transformação de dados</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte V — Visualização de dados</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-graficos-base.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Visualização de dados com R base</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-ggplot2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Visualização de dados com ggplot2</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Parte VI — Integração e autonomia computacional</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-integracao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Interação com outras linguagens de programação</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-ia.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Programação assistida por inteligência artificial</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referências</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Índice</h2>
+   
+  <ul>
+  <li><a href="#a-função-que-acertou-na-primeira-tentativa" id="toc-a-função-que-acertou-na-primeira-tentativa" class="nav-link active" data-scroll-target="#a-função-que-acertou-na-primeira-tentativa"><span class="header-section-number">16.1</span> A função que acertou na primeira tentativa</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-1-o-primeiro-acerto" id="toc-laboratório-1-o-primeiro-acerto" class="nav-link" data-scroll-target="#laboratório-1-o-primeiro-acerto"><span class="header-section-number">16.1.1</span> Laboratório 1 — O primeiro acerto</a></li>
+  <li><a href="#laboratório-2-uma-mudança-que-deveria-ser-irrelevante" id="toc-laboratório-2-uma-mudança-que-deveria-ser-irrelevante" class="nav-link" data-scroll-target="#laboratório-2-uma-mudança-que-deveria-ser-irrelevante"><span class="header-section-number">16.1.2</span> Laboratório 2 — Uma mudança que deveria ser irrelevante</a></li>
+  </ul></li>
+  <li><a href="#o-que-os-50-escondem" id="toc-o-que-os-50-escondem" class="nav-link" data-scroll-target="#o-que-os-50-escondem"><span class="header-section-number">16.2</span> O que os 50% escondem</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-3-desmontar-a-expressão" id="toc-laboratório-3-desmontar-a-expressão" class="nav-link" data-scroll-target="#laboratório-3-desmontar-a-expressão"><span class="header-section-number">16.2.1</span> Laboratório 3 — Desmontar a expressão</a></li>
+  <li><a href="#simulação-um-erro-pode-compensar-outro" id="toc-simulação-um-erro-pode-compensar-outro" class="nav-link" data-scroll-target="#simulação-um-erro-pode-compensar-outro"><span class="header-section-number">16.2.2</span> Simulação — Um erro pode compensar outro?</a></li>
+  <li><a href="#laboratório-4-o-menor-caso-que-separa-as-soluções" id="toc-laboratório-4-o-menor-caso-que-separa-as-soluções" class="nav-link" data-scroll-target="#laboratório-4-o-menor-caso-que-separa-as-soluções"><span class="header-section-number">16.2.3</span> Laboratório 4 — O menor caso que separa as soluções</a></li>
+  </ul></li>
+  <li><a href="#escrever-o-contrato-antes-da-correção" id="toc-escrever-o-contrato-antes-da-correção" class="nav-link" data-scroll-target="#escrever-o-contrato-antes-da-correção"><span class="header-section-number">16.3</span> Escrever o contrato antes da correção</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-5-zero-por-cento-e-percentual-indefinido" id="toc-laboratório-5-zero-por-cento-e-percentual-indefinido" class="nav-link" data-scroll-target="#laboratório-5-zero-por-cento-e-percentual-indefinido"><span class="header-section-number">16.3.1</span> Laboratório 5 — Zero por cento e percentual indefinido</a></li>
+  <li><a href="#laboratório-6-uma-função-que-se-pode-explicar" id="toc-laboratório-6-uma-função-que-se-pode-explicar" class="nav-link" data-scroll-target="#laboratório-6-uma-função-que-se-pode-explicar"><span class="header-section-number">16.3.2</span> Laboratório 6 — Uma função que se pode explicar</a></li>
+  <li><a href="#simulação-a-quem-pertence-a-fronteira" id="toc-simulação-a-quem-pertence-a-fronteira" class="nav-link" data-scroll-target="#simulação-a-quem-pertence-a-fronteira"><span class="header-section-number">16.3.3</span> Simulação — A quem pertence a fronteira?</a></li>
+  </ul></li>
+  <li><a href="#como-testar-código-que-outra-pessoa-escreveu" id="toc-como-testar-código-que-outra-pessoa-escreveu" class="nav-link" data-scroll-target="#como-testar-código-que-outra-pessoa-escreveu"><span class="header-section-number">16.4</span> Como testar código que outra pessoa escreveu</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-7-um-teste-que-sempre-concorda" id="toc-laboratório-7-um-teste-que-sempre-concorda" class="nav-link" data-scroll-target="#laboratório-7-um-teste-que-sempre-concorda"><span class="header-section-number">16.4.1</span> Laboratório 7 — Um teste que sempre concorda</a></li>
+  <li><a href="#laboratório-8-o-resultado-que-deve-permanecer-igual" id="toc-laboratório-8-o-resultado-que-deve-permanecer-igual" class="nav-link" data-scroll-target="#laboratório-8-o-resultado-que-deve-permanecer-igual"><span class="header-section-number">16.4.2</span> Laboratório 8 — O resultado que deve permanecer igual</a></li>
+  <li><a href="#laboratório-9-uma-alteração-aparentemente-inocente" id="toc-laboratório-9-uma-alteração-aparentemente-inocente" class="nav-link" data-scroll-target="#laboratório-9-uma-alteração-aparentemente-inocente"><span class="header-section-number">16.4.3</span> Laboratório 9 — Uma alteração aparentemente inocente</a></li>
+  <li><a href="#simulação-escolha-um-teste-que-revele-a-falha" id="toc-simulação-escolha-um-teste-que-revele-a-falha" class="nav-link" data-scroll-target="#simulação-escolha-um-teste-que-revele-a-falha"><span class="header-section-number">16.4.4</span> Simulação — Escolha um teste que revele a falha</a></li>
+  </ul></li>
+  <li><a href="#pedir-assistência-sem-entregar-a-investigação" id="toc-pedir-assistência-sem-entregar-a-investigação" class="nav-link" data-scroll-target="#pedir-assistência-sem-entregar-a-investigação"><span class="header-section-number">16.5</span> Pedir assistência sem entregar a investigação</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-10-produzir-um-exemplo-mínimo" id="toc-laboratório-10-produzir-um-exemplo-mínimo" class="nav-link" data-scroll-target="#laboratório-10-produzir-um-exemplo-mínimo"><span class="header-section-number">16.5.1</span> Laboratório 10 — Produzir um exemplo mínimo</a></li>
+  <li><a href="#uma-conversa-para-avaliar" id="toc-uma-conversa-para-avaliar" class="nav-link" data-scroll-target="#uma-conversa-para-avaliar"><span class="header-section-number">16.5.2</span> Uma conversa para avaliar</a></li>
+  <li><a href="#laboratório-11-quando-a-simplificação-apaga-informação" id="toc-laboratório-11-quando-a-simplificação-apaga-informação" class="nav-link" data-scroll-target="#laboratório-11-quando-a-simplificação-apaga-informação"><span class="header-section-number">16.5.3</span> Laboratório 11 — Quando a simplificação apaga informação</a></li>
+  </ul></li>
+  <li><a href="#responsabilidade-por-dados-código-e-autoria" id="toc-responsabilidade-por-dados-código-e-autoria" class="nav-link" data-scroll-target="#responsabilidade-por-dados-código-e-autoria"><span class="header-section-number">16.6</span> Responsabilidade por dados, código e autoria</a>
+  <ul class="collapse">
+  <li><a href="#laboratório-12-guardar-uma-evidência-que-outra-pessoa-possa-conferir" id="toc-laboratório-12-guardar-uma-evidência-que-outra-pessoa-possa-conferir" class="nav-link" data-scroll-target="#laboratório-12-guardar-uma-evidência-que-outra-pessoa-possa-conferir"><span class="header-section-number">16.6.1</span> Laboratório 12 — Guardar uma evidência que outra pessoa possa conferir</a></li>
+  <li><a href="#como-registrar-a-assistência" id="toc-como-registrar-a-assistência" class="nav-link" data-scroll-target="#como-registrar-a-assistência"><span class="header-section-number">16.6.2</span> Como registrar a assistência</a></li>
+  </ul></li>
+  <li><a href="#exercícios-com-correção-automática" id="toc-exercícios-com-correção-automática" class="nav-link" data-scroll-target="#exercícios-com-correção-automática"><span class="header-section-number">16.7</span> Exercícios com correção automática</a>
+  <ul class="collapse">
+  <li><a href="#exercício-1-quem-participa" id="toc-exercício-1-quem-participa" class="nav-link" data-scroll-target="#exercício-1-quem-participa"><span class="header-section-number">16.7.1</span> Exercício 1 — Quem participa?</a></li>
+  <li><a href="#exercício-2-mostrar-o-que-o-percentual-esconde" id="toc-exercício-2-mostrar-o-que-o-percentual-esconde" class="nav-link" data-scroll-target="#exercício-2-mostrar-o-que-o-percentual-esconde"><span class="header-section-number">16.7.2</span> Exercício 2 — Mostrar o que o percentual esconde</a></li>
+  <li><a href="#exercício-3-respeitar-a-ausência-de-base" id="toc-exercício-3-respeitar-a-ausência-de-base" class="nav-link" data-scroll-target="#exercício-3-respeitar-a-ausência-de-base"><span class="header-section-number">16.7.3</span> Exercício 3 — Respeitar a ausência de base</a></li>
+  <li><a href="#exercício-4-variar-o-corte" id="toc-exercício-4-variar-o-corte" class="nav-link" data-scroll-target="#exercício-4-variar-o-corte"><span class="header-section-number">16.7.4</span> Exercício 4 — Variar o corte</a></li>
+  <li><a href="#exercício-5-localizar-discordâncias" id="toc-exercício-5-localizar-discordâncias" class="nav-link" data-scroll-target="#exercício-5-localizar-discordâncias"><span class="header-section-number">16.7.5</span> Exercício 5 — Localizar discordâncias</a></li>
+  <li><a href="#exercício-6-encontrar-um-contraexemplo" id="toc-exercício-6-encontrar-um-contraexemplo" class="nav-link" data-scroll-target="#exercício-6-encontrar-um-contraexemplo"><span class="header-section-number">16.7.6</span> Exercício 6 — Encontrar um contraexemplo</a></li>
+  <li><a href="#exercício-7-preservar-as-fichas" id="toc-exercício-7-preservar-as-fichas" class="nav-link" data-scroll-target="#exercício-7-preservar-as-fichas"><span class="header-section-number">16.7.7</span> Exercício 7 — Preservar as fichas</a></li>
+  <li><a href="#exercício-8-detectar-uma-igualdade-enganosa" id="toc-exercício-8-detectar-uma-igualdade-enganosa" class="nav-link" data-scroll-target="#exercício-8-detectar-uma-igualdade-enganosa"><span class="header-section-number">16.7.8</span> Exercício 8 — Detectar uma igualdade enganosa</a></li>
+  </ul></li>
+  <li><a href="#oficina-no-rstudio-revisão-por-pares" id="toc-oficina-no-rstudio-revisão-por-pares" class="nav-link" data-scroll-target="#oficina-no-rstudio-revisão-por-pares"><span class="header-section-number">16.8</span> Oficina no RStudio — Revisão por pares</a>
+  <ul class="collapse">
+  <li><a href="#doze-práticas-para-escolher-e-combinar" id="toc-doze-práticas-para-escolher-e-combinar" class="nav-link" data-scroll-target="#doze-práticas-para-escolher-e-combinar"><span class="header-section-number">16.8.1</span> Doze práticas para escolher e combinar</a></li>
+  </ul></li>
+  <li><a href="#desafio-integrador-um-número-para-o-relatório" id="toc-desafio-integrador-um-número-para-o-relatório" class="nav-link" data-scroll-target="#desafio-integrador-um-número-para-o-relatório"><span class="header-section-number">16.9</span> Desafio integrador — Um número para o relatório</a></li>
+  <li><a href="#atividade-individual-feche-o-editor" id="toc-atividade-individual-feche-o-editor" class="nav-link" data-scroll-target="#atividade-individual-feche-o-editor"><span class="header-section-number">16.10</span> Atividade individual — Feche o editor</a></li>
+  <li><a href="#ao-terminar-o-livro" id="toc-ao-terminar-o-livro" class="nav-link" data-scroll-target="#ao-terminar-o-livro"><span class="header-section-number">16.11</span> Ao terminar o livro</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./15-integracao.html">Parte VI — Integração e autonomia computacional</a></li><li class="breadcrumb-item"><a href="./16-ia.html"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Programação assistida por inteligência artificial</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ia" class="quarto-section-identifier"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Programação assistida por inteligência artificial</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="a-função-que-acertou-na-primeira-tentativa" class="level2" data-number="16.1">
+<h2 data-number="16.1" class="anchored" data-anchor-id="a-função-que-acertou-na-primeira-tentativa"><span class="header-section-number">16.1</span> A função que acertou na primeira tentativa</h2>
+<p>Na véspera da apresentação do projeto, uma dupla precisa responder à seguinte pergunta.</p>
+<blockquote class="blockquote">
+<p>Entre as viagens com duração registrada, positiva e de até 120 minutos, qual percentual durou pelo menos 40 minutos?</p>
+</blockquote>
+<p>Uma estudante escreve no caderno os seis tempos que já conhecemos. O colega apresenta uma função sugerida por um assistente de inteligência artificial. A conversa a seguir é uma reconstrução didática. Todas as atividades deste capítulo podem ser realizadas sem abrir uma conta ou enviar dados a um serviço externo.</p>
+<blockquote class="blockquote">
+<p><strong>Estudante</strong> — Como posso calcular em R o percentual de viagens com pelo menos 40 minutos?</p>
+<p><strong>Assistente</strong> — Compare os tempos com 40 e calcule a média dos valores lógicos. Use <code>na.rm = TRUE</code> para ignorar os tempos ausentes.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>percentual <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(x <span class="sc">&gt;=</span> <span class="dv">40</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Antes de executar a função, compare o pedido feito ao assistente com a pergunta do projeto. Sublinhe no caderno as palavras que desapareceram entre uma versão e outra. Depois escreva uma frase que comece por <em>“De cada cem viagens…”</em>. Quais viagens entram nessas cem?</p>
+<section id="laboratório-1-o-primeiro-acerto" class="level3" data-number="16.1.1">
+<h3 data-number="16.1.1" class="anchored" data-anchor-id="laboratório-1-o-primeiro-acerto"><span class="header-section-number">16.1.1</span> Laboratório 1 — O primeiro acerto</h3>
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6InggPC0gYygyNS41LCA0MCwgMzUsIDEyMCwgNTAsIDMwKVxucGVyY2VudHVhbCA8LSBmdW5jdGlvbih4KSB7XG4gIDEwMCAqIG1lYW4oeCA+PSA0MCwgbmEucm0gPSBUUlVFKVxufVxueCA+PSA0MFxucGVyY2VudHVhbCh4KSJ9
+</script>
+</div>
+<p>As fichas 003, 006 e 008 atendem ao critério. Há três sucessos em seis viagens. O resultado de 50% coincide com a conta manual.</p>
+<p>A estudante fecha o computador. O colega se lembra de que, no capítulo anterior, o lote também continha uma ficha sem duração, um zero e uma viagem de 121 minutos. A dupla decide fazer mais uma experiência.</p>
+</section>
+<section id="laboratório-2-uma-mudança-que-deveria-ser-irrelevante" class="level3" data-number="16.1.2">
+<h3 data-number="16.1.2" class="anchored" data-anchor-id="laboratório-2-uma-mudança-que-deveria-ser-irrelevante"><span class="header-section-number">16.1.2</span> Laboratório 2 — Uma mudança que deveria ser irrelevante</h3>
+<p>Registre primeiro sua previsão para o percentual do projeto. Em outra linha, registre o que espera que a função devolva. Você pode prever dois números diferentes.</p>
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6InggPC0gYygyNS41LCA0MCwgMzUsIDEyMCwgNTAsIDMwKVxucGVyY2VudHVhbCA8LSBmdW5jdGlvbih4KSAxMDAgKiBtZWFuKHggPj0gNDAsIG5hLnJtID0gVFJVRSlcbmMob3JpZ2luYWwgPSBwZXJjZW50dWFsKHgpLFxuICBhdXNlbnRlID0gcGVyY2VudHVhbChjKHgsIE5BKSksXG4gIHplcm8gPSBwZXJjZW50dWFsKGMoeCwgMCkpLFxuICBsb25nbyA9IHBlcmNlbnR1YWwoYyh4LCAxMjEpKSxcbiAgbG90ZSA9IHBlcmNlbnR1YWwoYyh4LCBOQSwgMCwgMTIxKSkpIn0=
+</script>
+</div>
+<p>A última resposta continua em 50%. Seria tentador concluir que a função passou no teste. Volte às duas linhas imediatamente anteriores. Se nenhuma das três novas fichas deveria participar da conta, por que incluir apenas o zero ou apenas o 121 altera a resposta?</p>
+<p>Esse é o problema que você vai investigar. Ao final, deverá conseguir reconstruir a pergunta que um código responde, criar um teste que revele uma falha, justificar uma correção e registrar a assistência recebida.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Percurso para uma aula
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Faça os laboratórios 1 a 4, 7 e 10. Resolva os exercícios 2 e 6 e reserve os minutos finais para a atividade individual de encerramento. Os demais laboratórios, as práticas e o desafio permitem aprofundar o estudo.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="o-que-os-50-escondem" class="level2" data-number="16.2">
+<h2 data-number="16.2" class="anchored" data-anchor-id="o-que-os-50-escondem"><span class="header-section-number">16.2</span> O que os 50% escondem</h2>
+<p>Um percentual compara uma parte com um total. A primeira decisão estatística é estabelecer quem pode fazer parte desse total. A segunda é decidir quais integrantes do total satisfazem a condição de interesse. No nosso projeto, uma viagem de 121 minutos sequer participa da primeira contagem.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Ficha</th>
+<th style="text-align: right;">Minutos</th>
+<th style="text-align: center;">Entra no total do projeto?</th>
+<th style="text-align: center;">Entra nos sucessos?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">001</td>
+<td style="text-align: right;">25,5</td>
+<td style="text-align: center;">Sim</td>
+<td style="text-align: center;">Não</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">003</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: center;">Sim</td>
+<td style="text-align: center;">Sim</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">005</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: center;">Sim</td>
+<td style="text-align: center;">Não</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">006</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: center;">Sim</td>
+<td style="text-align: center;">Sim</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">008</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: center;">Sim</td>
+<td style="text-align: center;">Sim</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">009</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: center;">Sim</td>
+<td style="text-align: center;">Não</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">010</td>
+<td style="text-align: right;">Ausente</td>
+<td style="text-align: center;">Não</td>
+<td style="text-align: center;">Não</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">011</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">Não</td>
+<td style="text-align: center;">Não</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">012</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: center;">Não</td>
+<td style="text-align: center;">Não</td>
+</tr>
+</tbody>
+</table>
+<section id="laboratório-3-desmontar-a-expressão" class="level3" data-number="16.2.1">
+<h3 data-number="16.2.1" class="anchored" data-anchor-id="laboratório-3-desmontar-a-expressão"><span class="header-section-number">16.2.1</span> Laboratório 3 — Desmontar a expressão</h3>
+<p>Escreva os índices que devem sobreviver a cada seleção. Use a tabela para recuperar as fichas correspondentes.</p>
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6InggPC0gYygyNS41LCA0MCwgMzUsIDEyMCwgNTAsIDMwLCBOQSwgMCwgMTIxKVxub2JzZXJ2YWRvIDwtICFpcy5uYSh4KVxudmFsaWRvIDwtIGlzLmZpbml0ZSh4KSAmIHggPiAwICYgeCA8PSAxMjBcbndoaWNoKG9ic2VydmFkbylcbndoaWNoKHZhbGlkbylcbnJiaW5kKHN1Z2VzdGFvID0gYyhrID0gc3VtKG9ic2VydmFkbyAmIHggPj0gNDApLCBuID0gc3VtKG9ic2VydmFkbykpLFxuICAgICAgcHJvamV0byA9IGMoayA9IHN1bSh2YWxpZG8gJiB4ID49IDQwKSwgbiA9IHN1bSh2YWxpZG8pKSkifQ==
+</script>
+</div>
+<p>A função sugerida calculou <span class="math inline">\(100 \times 4/8\)</span>. O projeto pede <span class="math inline">\(100 \times 3/6\)</span>. A diferença não aparece no percentual, mas aparece nas duas contagens. Se o relatório disser que quatro viagens válidas duraram pelo menos 40 minutos, a informação estará errada.</p>
+<p>Observe ainda o papel de <code>na.rm</code>. Primeiro, <code>x &gt;= 40</code> produz valores lógicos. O zero produz <code>FALSE</code> e o 121 produz <code>TRUE</code>. Quando <code>mean()</code> recebe esse vetor, já perdeu a informação sobre as durações originais. Não há como distinguir o <code>TRUE</code> produzido por 121 daquele produzido por 40 olhando apenas para o resultado da comparação.</p>
+</section>
+<section id="simulação-um-erro-pode-compensar-outro" class="level3" data-number="16.2.2">
+<h3 data-number="16.2.2" class="anchored" data-anchor-id="simulação-um-erro-pode-compensar-outro"><span class="header-section-number">16.2.2</span> Simulação — Um erro pode compensar outro?</h3>
+<p>Comece com as seis viagens. Acrescente uma ficha por vez e tente produzir dois percentuais iguais com contagens diferentes. Retire uma das fichas e explique para que lado a estimativa se move.</p>
+<style>
+.a16{background:#fffefa;color:#1e393d;border:1px solid #a2b8b4;border-radius:10px;padding:1em;margin:1.3em 0;line-height:1.5}
+.a16 label{display:block;margin:.4em 0}.a16 input,.a16 select,.a16 button{font:inherit;max-width:100%;accent-color:#17605e}
+.a16 button,.a16 select{background:#eef5f1;color:#1e393d;padding:.3em .6em;border:1px solid #54827b;border-radius:5px}
+.a16 button{cursor:pointer}.a16 output{display:block;padding:.75em;background:#e8f3ee;border-left:4px solid #17605e;margin-top:.7em}
+.a16 .pista{display:block;height:.55em;background:#dddcd5;border-radius:.3em;overflow:hidden;margin:.3em 0 .75em}
+.a16 i{display:block;height:100%;background:#a65b22}.a16 i.verde{background:#14645f}
+</style>
+<div class="a16" id="lote16">
+<strong>Acrescente às seis viagens</strong>
+<label><input type="checkbox"> 010 · duração ausente</label>
+<label><input type="checkbox"> 011 · zero minuto</label>
+<label><input type="checkbox"> 012 · 121 minutos</label>
+<button type="button">Voltar às seis</button>
+<output aria-live="polite"></output></div>
+<script>
+(()=>{
+const p=document.getElementById('lote16'),c=[...p.querySelectorAll('input')];
+function linha(t,k,n,cor){let v=100*k/n;return t+' · '+k+'/'+n+' = '+v.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%<span class="pista"><i class="'+cor+'" style="width:'+v+'%"></i></span>'}
+function ler(){let k=3+Number(c[2].checked),n=6+Number(c[1].checked)+Number(c[2].checked);
+p.querySelector('output').innerHTML=linha('Sugestão',k,n,'')+linha('Projeto',3,6,'verde')+(2*k===n?(n===6?'Contagens iguais.':'Percentuais iguais, contagens diferentes.'):'Os percentuais divergem.');}
+p.onchange=ler;p.querySelector('button').onclick=()=>{c.forEach(x=>x.checked=false);ler()};ler();
+})();
+</script>
+</section>
+<section id="laboratório-4-o-menor-caso-que-separa-as-soluções" class="level3" data-number="16.2.3">
+<h3 data-number="16.2.3" class="anchored" data-anchor-id="laboratório-4-o-menor-caso-que-separa-as-soluções"><span class="header-section-number">16.2.3</span> Laboratório 4 — O menor caso que separa as soluções</h3>
+<p>Use uma viagem válida de 40 minutos e uma de zero. Faça as duas divisões antes de executar.</p>
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6InggPC0gYyg0MCwgMClcbm9rIDwtIGlzLmZpbml0ZSh4KSAmIHggPiAwICYgeCA8PSAxMjBcbmMoc3VnZXN0YW8gPSAxMDAgKiBtZWFuKHggPj0gNDAsIG5hLnJtID0gVFJVRSksXG4gIHByb2pldG8gPSAxMDAgKiBtZWFuKHhbb2tdID49IDQwKSkifQ==
+</script>
+</div>
+<p>Um único exemplo contrário basta para derrubar a afirmação de que a função sempre cumpre o pedido. Esse exemplo é um <strong>contraexemplo</strong>. Com duas linhas, ainda conseguimos comparar dois percentuais definidos. Com apenas o zero, surge outra questão. O que devolver quando não há viagens válidas?</p>
+</section>
+</section>
+<section id="escrever-o-contrato-antes-da-correção" class="level2" data-number="16.3">
+<h2 data-number="16.3" class="anchored" data-anchor-id="escrever-o-contrato-antes-da-correção"><span class="header-section-number">16.3</span> Escrever o contrato antes da correção</h2>
+<p>O pedido que chegou ao assistente omitia dois critérios. Uma resposta pode ser razoável para a pergunta digitada e inadequada para a pergunta da pesquisa. A primeira revisão deve alcançar também o que você escreveu.</p>
+<p>Vamos fixar o acordo de trabalho.</p>
+<ul>
+<li>A entrada <code>x</code> é um vetor numérico de durações em minutos, possivelmente vazio. Valores ausentes e infinitos ficam de fora.</li>
+<li>Entram no denominador apenas durações finitas no intervalo <span class="math inline">\((0,120]\)</span>.</li>
+<li>Entram no numerador as viagens válidas com duração maior ou igual a <code>corte</code>. O corte é um único número finito no intervalo <span class="math inline">\((0,120]\)</span>, com valor padrão 40.</li>
+<li>A saída é um número de 0 a 100, sem arredondamento intermediário. Sem viagens válidas, a saída combinada é <code>NA_real_</code>.</li>
+<li>Na oficina, entradas que violem o tipo ou os limites do corte serão recusadas. Nos exercícios, receba entradas válidas, salvo indicação em contrário.</li>
+</ul>
+<p>Por que excluir 121? Porque a pergunta delimitou o grupo de interesse. Não há informação que autorize chamar essa viagem de erro de medição. Em outra pesquisa, as viagens acima de duas horas poderiam ser exatamente o objeto de estudo.</p>
+<section id="laboratório-5-zero-por-cento-e-percentual-indefinido" class="level3" data-number="16.3.1">
+<h3 data-number="16.3.1" class="anchored" data-anchor-id="laboratório-5-zero-por-cento-e-percentual-indefinido"><span class="header-section-number">16.3.1</span> Laboratório 5 — Zero por cento e percentual indefinido</h3>
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImEgPC0gYygxMCwgMjApXG5iIDwtIGMoTkFfcmVhbF8sIDAsIDEyMSlcbnZhbGlkb3MgPC0gZnVuY3Rpb24oeCkgeFtpcy5maW5pdGUoeCkgJiB4ID4gMCAmIHggPD0gMTIwXVxubGVuZ3RoKHZhbGlkb3MoYSkpXG5sZW5ndGgodmFsaWRvcyhiKSlcbmMoYSA9IG1lYW4odmFsaWRvcyhhKSA+PSA0MCksIGIgPSBtZWFuKHZhbGlkb3MoYikgPj0gNDApKSJ9
+</script>
+</div>
+<p>No primeiro grupo há duas observações válidas e nenhum sucesso. No segundo, não há base para a divisão. O R devolve <code>NaN</code> ao calcular a média de um vetor numérico ou lógico vazio. Adotaremos <code>NA_real_</code> como representação explícita do percentual indisponível no relatório. <code>is.na()</code> reconhece ambos. Para distinguir <code>NaN</code>, use <code>is.nan()</code>.</p>
+</section>
+<section id="laboratório-6-uma-função-que-se-pode-explicar" class="level3" data-number="16.3.2">
+<h3 data-number="16.3.2" class="anchored" data-anchor-id="laboratório-6-uma-função-que-se-pode-explicar"><span class="header-section-number">16.3.2</span> Laboratório 6 — Uma função que se pode explicar</h3>
+<div>
+<div id="webr-6" class="exercise-cell">
+
+</div>
+<script type="webr-6-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6InRheGEgPC0gZnVuY3Rpb24oeCwgY29ydGUgPSA0MCkge1xuICBvayA8LSBpcy5maW5pdGUoeCkgJiB4ID4gMCAmIHggPD0gMTIwXG4gIG4gPC0gc3VtKG9rKVxuICBpZiAobiA9PSAwKSByZXR1cm4oTkFfcmVhbF8pXG4gIGsgPC0gc3VtKHhbb2tdID49IGNvcnRlKVxuICAxMDAgKiBrIC8gblxufVxuYyhzZW1fc3VjZXNzbyA9IHRheGEoYygxMCwgMjApKSxcbiAgc2VtX2Jhc2UgPSB0YXhhKGMoMCwgTkEsIDEyMSkpLFxuICBmcm9udGVpcmEgPSB0YXhhKGMoNDAsIDEyMCkpLFxuICBub3ZvX2NvcnRlID0gdGF4YShjKDQwLCAxMjApLCA1MCkpIn0=
+</script>
+</div>
+<p>Leia a função sem usar os nomes dos comandos. Uma possibilidade seria dizer <em>“Marco as viagens que posso considerar. Conto quantas são. Se não houver nenhuma, paro. Entre as restantes, conto as que atingem o corte e expresso essa fração por cem.”</em></p>
+<p>Troque o nome <code>ok</code> por <code>entra_no_total</code>. Qual versão seria mais fácil de explicar para alguém que acabou de chegar ao projeto? Nomes ajudam na leitura, mas não substituem a conferência das condições.</p>
+</section>
+<section id="simulação-a-quem-pertence-a-fronteira" class="level3" data-number="16.3.3">
+<h3 data-number="16.3.3" class="anchored" data-anchor-id="simulação-a-quem-pertence-a-fronteira"><span class="header-section-number">16.3.3</span> Simulação — A quem pertence a fronteira?</h3>
+<p>Escolha um tempo e decida em qual das três categorias ele se enquadra antes de revelar a classificação. Depois mantenha o tempo em 40 e mude apenas o corte.</p>
+<div class="a16" id="fronteira16">
+<label>Tempo em minutos <select><option>0</option><option>39.9</option><option selected="">40</option><option>120</option><option>121</option><option>NA</option></select></label>
+<label>Corte <select><option>40</option><option>50</option><option>120</option></select></label>
+<button type="button">Revelar classificação</button><output aria-live="polite">Faça sua previsão.</output></div>
+<script>
+(()=>{
+const p=document.getElementById('fronteira16'),[x,c]=p.querySelectorAll('select'),o=p.querySelector('output');
+p.onchange=()=>o.textContent='Faça sua previsão.';
+p.querySelector('button').onclick=()=>{let t=Number(x.value);o.textContent=!(t>0&&t<=120)?'Fora das duas contagens.':t>=+c.value?'Entra no total e nos sucessos.':'Entra somente no total.'};
+})();
+</script>
+</section>
+</section>
+<section id="como-testar-código-que-outra-pessoa-escreveu" class="level2" data-number="16.4">
+<h2 data-number="16.4" class="anchored" data-anchor-id="como-testar-código-que-outra-pessoa-escreveu"><span class="header-section-number">16.4</span> Como testar código que outra pessoa escreveu</h2>
+<p>Uma resposta bem redigida pode incluir exemplos e até testes. Leia-os com a mesma atenção que dedicou à função. Se o resultado esperado for calculado por uma cópia da mesma expressão, o teste poderá repetir o erro.</p>
+<section id="laboratório-7-um-teste-que-sempre-concorda" class="level3" data-number="16.4.1">
+<h3 data-number="16.4.1" class="anchored" data-anchor-id="laboratório-7-um-teste-que-sempre-concorda"><span class="header-section-number">16.4.1</span> Laboratório 7 — Um teste que sempre concorda</h3>
+<div>
+<div id="webr-7" class="exercise-cell">
+
+</div>
+<script type="webr-7-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImYgPC0gZnVuY3Rpb24oeCkgMTAwICogbWVhbih4ID49IDQwLCBuYS5ybSA9IFRSVUUpXG54IDwtIGMoNDAsIDApXG5lc3BlcmFkb19wZWxvX2NvZGlnbyA8LSAxMDAgKiBtZWFuKHggPj0gNDAsIG5hLnJtID0gVFJVRSlcbmVzcGVyYWRvX25vX3BhcGVsIDwtIDEwMFxuYyhjb3BpYSA9IGYoeCkgPT0gZXNwZXJhZG9fcGVsb19jb2RpZ28sXG4gIHBhcGVsID0gZih4KSA9PSBlc3BlcmFkb19ub19wYXBlbCkifQ==
+</script>
+</div>
+<p>O primeiro teste confirma que duas escritas coincidem. O segundo confronta o programa com uma decisão que você tomou sem consultá-lo. Para construir uma pequena bateria de testes, escolha entradas para as quais consiga justificar os resultados sem depender da implementação avaliada.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Entrada</th>
+<th style="text-align: right;">Esperado com corte 40</th>
+<th>Falha investigada</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>c(40)</code></td>
+<td style="text-align: right;">100</td>
+<td>Uso de <code>&gt;</code> em vez de <code>&gt;=</code></td>
+</tr>
+<tr class="even">
+<td><code>c(120)</code></td>
+<td style="text-align: right;">100</td>
+<td>Exclusão da extremidade superior</td>
+</tr>
+<tr class="odd">
+<td><code>c(40, 0)</code></td>
+<td style="text-align: right;">100</td>
+<td>Zero contado no total</td>
+</tr>
+<tr class="even">
+<td><code>c(30, 121)</code></td>
+<td style="text-align: right;">0</td>
+<td>Inclusão de viagem longa</td>
+</tr>
+<tr class="odd">
+<td><code>c(NA, 30, 50)</code></td>
+<td style="text-align: right;">50</td>
+<td>Tratamento de ausência</td>
+</tr>
+<tr class="even">
+<td><code>numeric(0)</code></td>
+<td style="text-align: right;"><code>NA_real_</code></td>
+<td>Ausência de base de cálculo</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="laboratório-8-o-resultado-que-deve-permanecer-igual" class="level3" data-number="16.4.2">
+<h3 data-number="16.4.2" class="anchored" data-anchor-id="laboratório-8-o-resultado-que-deve-permanecer-igual"><span class="header-section-number">16.4.2</span> Laboratório 8 — O resultado que deve permanecer igual</h3>
+<p>Algumas verificações dispensam conhecer de antemão o valor exato. Inverter as linhas não deve alterar o percentual. Repetir o lote inteiro tampouco. Acrescentar viagens fora do recorte também deveria preservar a resposta.</p>
+<div>
+<div id="webr-8" class="exercise-cell">
+
+</div>
+<script type="webr-8-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImYgPC0gZnVuY3Rpb24oeCkgMTAwICogbWVhbih4ID49IDQwLCBuYS5ybSA9IFRSVUUpXG54IDwtIGMoMjAsIDQwLCA2MClcbmlndWFsIDwtIGZ1bmN0aW9uKGEsIGIpIGlzVFJVRShhbGwuZXF1YWwoYSwgYikpXG5jKG9yZGVtID0gaWd1YWwoZih4KSwgZihyZXYoeCkpKSxcbiAgcmVwZXRpY2FvID0gaWd1YWwoZih4KSwgZihyZXAoeCwgMikpKSxcbiAgZXhjbHVzYW8gPSBpZ3VhbChmKHgpLCBmKGMoeCwgMCkpKSkifQ==
+</script>
+</div>
+<p>A função inadequada respeita duas propriedades. A terceira revela o defeito. Uma função que devolvesse sempre 50 respeitaria as três. Por isso combinamos testes de propriedades com exemplos de saída conhecida.</p>
+</section>
+<section id="laboratório-9-uma-alteração-aparentemente-inocente" class="level3" data-number="16.4.3">
+<h3 data-number="16.4.3" class="anchored" data-anchor-id="laboratório-9-uma-alteração-aparentemente-inocente"><span class="header-section-number">16.4.3</span> Laboratório 9 — Uma alteração aparentemente inocente</h3>
+<p>Um colega sugere arredondar os tempos para “limpar” o arquivo. Escolha uma observação capaz de mudar de grupo depois dessa operação.</p>
+<div>
+<div id="webr-9" class="exercise-cell">
+
+</div>
+<script type="webr-9-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6InggPC0gYygzOS45LCA0MCwgNTApXG5jYmluZChvcmlnaW5hbCA9IHgsIGFycmVkb25kYWRvID0gcm91bmQoeCkpXG5jKGFudGVzID0gMTAwICogbWVhbih4ID49IDQwKSxcbiAgZGVwb2lzID0gMTAwICogbWVhbihyb3VuZCh4KSA+PSA0MCkpIn0=
+</script>
+</div>
+<p>Arredondar o percentual para exibição preserva as fichas escolhidas. Arredondar os tempos antes da classificação pode alterar a seleção. Para comparar resultados numéricos calculados em ordens diferentes, <code>isTRUE(all.equal(a, b))</code> permite uma pequena tolerância. Para conferir os códigos das fichas, prefira uma comparação exata.</p>
+</section>
+<section id="simulação-escolha-um-teste-que-revele-a-falha" class="level3" data-number="16.4.4">
+<h3 data-number="16.4.4" class="anchored" data-anchor-id="simulação-escolha-um-teste-que-revele-a-falha"><span class="header-section-number">16.4.4</span> Simulação — Escolha um teste que revele a falha</h3>
+<p>Escolha uma implementação defeituosa. Procure primeiro um caso em que ela acerta e depois outro em que falha. Explique a diferença sem se apoiar na cor ou na mensagem do painel.</p>
+<div class="a16" id="teste16">
+<label>Alteração <select><option>Usar &gt; no corte</option><option>Aceitar o zero</option><option>Aceitar tempos acima de 120</option><option>Arredondar antes de comparar</option></select></label>
+<label>Entrada <select><option>30, 50</option><option>40</option><option>40, 0</option><option>30, 121</option><option>39.9, 50</option></select></label>
+<button type="button">Conferir meu teste</button><output aria-live="polite">Escolha uma entrada.</output></div>
+<script>
+(()=>{
+const p=document.getElementById('teste16'),[f,x]=p.querySelectorAll('select'),o=p.querySelector('output');
+p.onchange=()=>o.textContent='Faça uma previsão e confira.';
+p.querySelector('button').onclick=()=>{
+let a=[[30,50],[40],[40,0],[30,121],[39.9,50]][x.selectedIndex];
+function calc(m){let b=a.filter(t=>(m===1||t>0)&&(m===2||t<=120));return 100*b.filter(t=>m===0?t>40:m===3?Math.round(t)>=40:t>=40).length/b.length}
+let v=calc(-1),w=calc(f.selectedIndex);o.textContent='Contrato '+v+'% · alteração '+w+'% · '+(v===w?'Este caso deixa a falha passar.':'Este caso revela a falha.');};
+})();
+</script>
+</section>
+</section>
+<section id="pedir-assistência-sem-entregar-a-investigação" class="level2" data-number="16.5">
+<h2 data-number="16.5" class="anchored" data-anchor-id="pedir-assistência-sem-entregar-a-investigação"><span class="header-section-number">16.5</span> Pedir assistência sem entregar a investigação</h2>
+<p>Consultar uma dúvida é parte do trabalho de programação. Antes de abrir uma conversa, verifique qual assistência o professor autorizou naquela atividade. Se a tarefa é individual e sem IA, use apenas os recursos permitidos. Uma declaração posterior de uso não altera as condições da avaliação.</p>
+<p>Considere uma dúvida que surgiu no Laboratório 5. Você pode procurar <code>?mean</code>, estudar <code>?is.finite</code>, consultar o índice de um livro ou preparar um exemplo para discutir com alguém. Quanto mais precisamente localizar a dificuldade, mais fácil será avaliar a resposta.</p>
+<section id="laboratório-10-produzir-um-exemplo-mínimo" class="level3" data-number="16.5.1">
+<h3 data-number="16.5.1" class="anchored" data-anchor-id="laboratório-10-produzir-um-exemplo-mínimo"><span class="header-section-number">16.5.1</span> Laboratório 10 — Produzir um exemplo mínimo</h3>
+<p>Seu programa tem muitas linhas e devolve um valor que você não consegue explicar. Retire a importação, os nomes das rotas e o cálculo do percentual. Preserve apenas o fenômeno que quer entender.</p>
+<div>
+<div id="webr-10" class="exercise-cell">
+
+</div>
+<script type="webr-10-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6InggPC0gYyhOQV9yZWFsXywgMClcbnkgPC0geFtpcy5maW5pdGUoeCkgJiB4ID4gMF1cbmxlbmd0aCh5KVxueiA8LSBtZWFuKHkgPj0gNDApXG5jKGF1c2VudGUgPSBpcy5uYSh6KSwgaW5kZWZpbmlkbyA9IGlzLm5hbih6KSkifQ==
+</script>
+</div>
+<p>Agora é possível formular uma consulta breve, caso esteja autorizada.</p>
+<blockquote class="blockquote">
+<p>Filtrei <code>c(NA_real_, 0)</code> para manter apenas números positivos e finitos. O vetor ficou com comprimento zero. Eu esperava que a média da comparação fosse zero, mas recebi <code>NaN</code>. Pode me dar uma pista sobre o denominador e indicar qual função devo consultar? Quero escrever a correção sozinho.</p>
+</blockquote>
+<p>O pedido contém uma tentativa, uma expectativa, uma observação e um limite para a ajuda. Se a resposta oferecer uma função inteira, feche a conversa e tente reconstruir a ideia com suas próprias palavras antes de olhar o código.</p>
+</section>
+<section id="uma-conversa-para-avaliar" class="level3" data-number="16.5.2">
+<h3 data-number="16.5.2" class="anchored" data-anchor-id="uma-conversa-para-avaliar"><span class="header-section-number">16.5.2</span> Uma conversa para avaliar</h3>
+<blockquote class="blockquote">
+<p><strong>Estudante</strong> — Se não há valores válidos, posso colocar zero no relatório?</p>
+<p><strong>Assistente</strong> — Sim. Substitua os resultados ausentes por zero para facilitar a elaboração do gráfico.</p>
+</blockquote>
+<p>O conselho parece resolver uma dificuldade de apresentação. Desenhe duas barras de altura zero, uma para uma rota com dez viagens válidas abaixo do corte e outra para uma rota sem observação válida. Que diferença o leitor deixaria de perceber?</p>
+</section>
+<section id="laboratório-11-quando-a-simplificação-apaga-informação" class="level3" data-number="16.5.3">
+<h3 data-number="16.5.3" class="anchored" data-anchor-id="laboratório-11-quando-a-simplificação-apaga-informação"><span class="header-section-number">16.5.3</span> Laboratório 11 — Quando a simplificação apaga informação</h3>
+<div>
+<div id="webr-11" class="exercise-cell">
+
+</div>
+<script type="webr-11-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6InJvdGEgPC0gYyhcIk5vcnRlXCIsIFwiU3VsXCIpXG5uIDwtIGMoMTAsIDApXG5rIDwtIGMoMCwgMClcbnAgPC0gcmVwKE5BX3JlYWxfLCBsZW5ndGgobikpXG50ZW1fYmFzZSA8LSBuID4gMFxucFt0ZW1fYmFzZV0gPC0gMTAwICoga1t0ZW1fYmFzZV0gLyBuW3RlbV9iYXNlXVxuZGF0YS5mcmFtZShyb3RhLCBuLCBrLCBwZXJjZW50dWFsID0gcClcbmlmZWxzZShpcy5uYShwKSwgXCJzZW0gYmFzZVwiLCBwYXN0ZTAocCwgXCIlXCIpKSJ9
+</script>
+</div>
+<p>A coluna numérica pode ser mantida para cálculos. A indicação textual pode acompanhar a tabela ou o gráfico. Uma decisão de apresentação não precisa modificar o dado que a originou.</p>
+</section>
+</section>
+<section id="responsabilidade-por-dados-código-e-autoria" class="level2" data-number="16.6">
+<h2 data-number="16.6" class="anchored" data-anchor-id="responsabilidade-por-dados-código-e-autoria"><span class="header-section-number">16.6</span> Responsabilidade por dados, código e autoria</h2>
+<p>Imagine que o arquivo da disciplina contenha matrícula, bairro, turno e horários de deslocamento. Para investigar a média de um vetor vazio, de quais dessas informações você precisa? Nenhuma. Os dois valores artificiais do Laboratório 10 bastam.</p>
+<p>Mesmo sem os nomes, uma combinação de horários e locais pode permitir reconhecer alguém. Para pedir ajuda, construa um exemplo fictício pequeno. Não envie planilhas restritas, credenciais, dados de participantes ou trechos de documentos sigilosos. Verifique também se capturas de tela revelam caminhos, nomes ou abas abertas.</p>
+<p>Antes de executar uma sugestão, identifique as linhas que leem ou gravam arquivos, instalam pacotes, acessam a rede ou alteram o ambiente de trabalho. Se você não compreende uma dessas ações, interrompa a execução e consulte a documentação ou o professor. Calcular uma média com R base dispensa todas essas operações.</p>
+<section id="laboratório-12-guardar-uma-evidência-que-outra-pessoa-possa-conferir" class="level3" data-number="16.6.1">
+<h3 data-number="16.6.1" class="anchored" data-anchor-id="laboratório-12-guardar-uma-evidência-que-outra-pessoa-possa-conferir"><span class="header-section-number">16.6.1</span> Laboratório 12 — Guardar uma evidência que outra pessoa possa conferir</h3>
+<div>
+<div id="webr-12" class="exercise-cell">
+
+</div>
+<script type="webr-12-contents">
+eyJhdHRyIjp7ImV2YWwiOnRydWUsImNvbXBsZXRpb24iOmZhbHNlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImNhc29zIDwtIGxpc3QoZnJvbnRlaXJhID0gNDAsIHplcm8gPSBjKDQwLCAwKSxcbiAgICAgICAgICAgICAgbG9uZ2EgPSBjKDMwLCAxMjEpLCB2YXppYSA9IG51bWVyaWMoMCkpXG5lc3BlcmFkbyA8LSBjKGZyb250ZWlyYSA9IDEwMCwgemVybyA9IDEwMCwgbG9uZ2EgPSAwLCB2YXppYSA9IE5BX3JlYWxfKVxuZiA8LSBmdW5jdGlvbih4KSB7XG4gIHkgPC0geFtpcy5maW5pdGUoeCkgJiB4ID4gMCAmIHggPD0gMTIwXVxuICBpZiAoIWxlbmd0aCh5KSkgcmV0dXJuKE5BX3JlYWxfKVxuICAxMDAgKiBtZWFuKHkgPj0gNDApXG59XG5vYnRpZG8gPC0gdmFwcGx5KGNhc29zLCBmLCBudW1lcmljKDEpKVxuZGF0YS5mcmFtZShlc3BlcmFkbywgb2J0aWRvKVxuaWRlbnRpY2FsKGVzcGVyYWRvLCBvYnRpZG8pIn0=
+</script>
+</div>
+<p><code>vapply()</code> aplica a função a cada elemento da lista e exige aqui um resultado numérico de comprimento um. Mude <code>&gt;=</code> para <code>&gt;</code> e localize as linhas que mudaram. Depois restaure o código. Um teste que nunca foi visto falhar merece ser examinado com cuidado.</p>
+</section>
+<section id="como-registrar-a-assistência" class="level3" data-number="16.6.2">
+<h3 data-number="16.6.2" class="anchored" data-anchor-id="como-registrar-a-assistência"><span class="header-section-number">16.6.2</span> Como registrar a assistência</h3>
+<p>Em uma atividade que permita consulta, adapte o modelo a seguir ao que realmente ocorreu. Se você trabalhou apenas com o exemplo deste capítulo, identifique a leitura do exemplo. Não invente uma interação com um assistente.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Exemplo de registro didático</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Origem</td>
+<td>Sugestão simulada apresentada na abertura do Capítulo 16</td>
+</tr>
+<tr class="even">
+<td>Tentativa própria</td>
+<td>Calculei à mão os totais das nove fichas.</td>
+</tr>
+<tr class="odd">
+<td>Contribuição aproveitada</td>
+<td>Usei a média de uma comparação lógica.</td>
+</tr>
+<tr class="even">
+<td>Decisão revista</td>
+<td>Filtrei as durações antes de calcular a média.</td>
+</tr>
+<tr class="odd">
+<td>Evidência</td>
+<td>Com 40 e 0, obtive 100% após a correção.</td>
+</tr>
+<tr class="even">
+<td>Limitação</td>
+<td>Os testes cobrem vetores numéricos e cortes previstos no contrato.</td>
+</tr>
+</tbody>
+</table>
+<p>Em uma consulta real autorizada, acrescente a ferramenta, a data, a pergunta feita e a parte incorporada ao trabalho. Se houver instrução específica da disciplina, siga o formato solicitado.</p>
+</section>
+</section>
+<section id="exercícios-com-correção-automática" class="level2" data-number="16.7">
+<h2 data-number="16.7" class="anchored" data-anchor-id="exercícios-com-correção-automática"><span class="header-section-number">16.7</span> Exercícios com correção automática</h2>
+<p>Substitua <code>NULL</code> pelo corpo da função. Mantenha o nome e os parâmetros na ordem proposta. Cada editor é independente. Escreva a saída esperada antes de executar. Se precisar de ajuda, use <strong>Show Hint</strong> e depois <strong>Next Hint</strong>. A correção compara exemplos de entrada e saída. Uma resposta aceita ainda precisa ser explicada por você.</p>
+<section id="exercício-1-quem-participa" class="level3" data-number="16.7.1">
+<h3 data-number="16.7.1" class="anchored" data-anchor-id="exercício-1-quem-participa"><span class="header-section-number">16.7.1</span> Exercício 1 — Quem participa?</h3>
+<p>Devolva um valor lógico por duração. Indique se a viagem pertence ao denominador do projeto.</p>
+<div>
+<div id="webr-13" class="exercise-cell">
+
+</div>
+<script type="webr-13-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXgxIiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2V9LCJjb2RlIjoidmFsaWRhIDwtIGZ1bmN0aW9uKHgpIHtcbiAgTlVMTFxufVxudmFsaWRhKGMoMCw0MCwxMjAsTkEpKSJ9
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex1">
+<p><strong>Dica 1.</strong> A duração deve ser finita.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex1">
+<p><strong>Dica 2.</strong> Teste separadamente 0 e 120.</p>
+</div>
+<script type="exercise-check-cap16-ex1-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXgxIiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImNoZWNrIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImF2YWxpYXIgPC0gZnVuY3Rpb24oKSB7XG4gIG5vbWUgPC0gXCJ2YWxpZGFcIlxuICBpZiAoIWV4aXN0cyhub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSkpXG4gICAgcmV0dXJuKFwiRGVmaW5hIGEgZnVuw6fDo28gY29tIG8gbm9tZSBwZWRpZG8uXCIpXG4gIGYgPC0gZ2V0KG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKVxuICBpZiAoIWlzLmZ1bmN0aW9uKGYpKSByZXR1cm4oXCJPIG9iamV0byBjcmlhZG8gcHJlY2lzYSBzZXIgdW1hIGZ1bsOnw6NvLlwiKVxuICBpZiAoIWlkZW50aWNhbChuYW1lcyhmb3JtYWxzKGYpKSwgbmFtZXMoZm9ybWFscyhmdW5jdGlvbih4KSBOVUxMKSkpKVxuICAgIHJldHVybihcIlJldmlzZSBvcyBub21lcyBlIGEgb3JkZW0gZG9zIHBhcsOibWV0cm9zLlwiKVxuICBjaGFtYWRhcyA8LSBsaXN0KHF1b3RlKGYoYygwLDQwLDEyMCxOQSkpKSxcbiAgICBxdW90ZShmKGMoSW5mLDEyMSwtMSwwLjUpKSksXG4gICAgcXVvdGUoZihudW1lcmljKCkpKSlcbiAgYWx2b3MgPC0gbGlzdChjKEZBTFNFLFRSVUUsVFJVRSxGQUxTRSksIGMoRkFMU0UsRkFMU0UsRkFMU0UsVFJVRSksIGxvZ2ljYWwoKSlcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmIChpZiAoaWRlbnRpY2FsKGFsdm9zW1tqXV0sIE5BX3JlYWxfKSkgIWlkZW50aWNhbChyJHYsIE5BX3JlYWxfKSBlbHNlICFpc1RSVUUoYWxsLmVxdWFsKHIkdiwgYWx2b3NbW2pdXSkpKSByZXR1cm4oXCJSZXZpc2UgbyB6ZXJvIGUgbyBsaW1pdGUgZGUgMTIwLlwiKVxuICB9XG4gIE5VTExcbn1cbm1zZyA8LSB0cnlDYXRjaChhdmFsaWFyKCksZXJyb3I9ZnVuY3Rpb24oZSkgXCJDb25maXJhIG8gdmFsb3IgZGV2b2x2aWRvLlwiKVxubGlzdChjb3JyZWN0PWlzLm51bGwobXNnKSwgbWVzc2FnZT1pZihpcy5udWxsKG1zZykpIFwiQ29ycmV0byEgQWdvcmEgZXhwZXJpbWVudGUgb3V0cm8gY2Fzby5cIiBlbHNlIG1zZykifQ==
+</script>
+</section>
+<section id="exercício-2-mostrar-o-que-o-percentual-esconde" class="level3" data-number="16.7.2">
+<h3 data-number="16.7.2" class="anchored" data-anchor-id="exercício-2-mostrar-o-que-o-percentual-esconde"><span class="header-section-number">16.7.2</span> Exercício 2 — Mostrar o que o percentual esconde</h3>
+<p>Devolva dois números sem nomes, primeiro os sucessos com corte 40 e depois o total válido.</p>
+<div>
+<div id="webr-15" class="exercise-cell">
+
+</div>
+<script type="webr-15-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXgyIiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2V9LCJjb2RlIjoiY29udGFnZW5zIDwtIGZ1bmN0aW9uKHgpIHtcbiAgTlVMTFxufVxuY29udGFnZW5zKGMoNDAsMCwxMjEsMzApKSJ9
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex2">
+<p><strong>Dica 1.</strong> Comece pelo conjunto de durações válidas.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex2">
+<p><strong>Dica 2.</strong> Compare as durações filtradas com 40 e conte os valores verdadeiros.</p>
+</div>
+<script type="exercise-check-cap16-ex2-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXgyIiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImNoZWNrIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImF2YWxpYXIgPC0gZnVuY3Rpb24oKSB7XG4gIG5vbWUgPC0gXCJjb250YWdlbnNcIlxuICBpZiAoIWV4aXN0cyhub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSkpXG4gICAgcmV0dXJuKFwiRGVmaW5hIGEgZnVuw6fDo28gY29tIG8gbm9tZSBwZWRpZG8uXCIpXG4gIGYgPC0gZ2V0KG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKVxuICBpZiAoIWlzLmZ1bmN0aW9uKGYpKSByZXR1cm4oXCJPIG9iamV0byBjcmlhZG8gcHJlY2lzYSBzZXIgdW1hIGZ1bsOnw6NvLlwiKVxuICBpZiAoIWlkZW50aWNhbChuYW1lcyhmb3JtYWxzKGYpKSwgbmFtZXMoZm9ybWFscyhmdW5jdGlvbih4KSBOVUxMKSkpKVxuICAgIHJldHVybihcIlJldmlzZSBvcyBub21lcyBlIGEgb3JkZW0gZG9zIHBhcsOibWV0cm9zLlwiKVxuICBjaGFtYWRhcyA8LSBsaXN0KHF1b3RlKGYoYyg0MCwwLDEyMSwzMCkpKSxcbiAgICBxdW90ZShmKGMoTkEsMCkpKSxcbiAgICBxdW90ZShmKGMoMzkuOSw0MCwxMjApKSkpXG4gIGFsdm9zIDwtIGxpc3QoYygxLDIpLCBjKDAsMCksIGMoMiwzKSlcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmIChpZiAoaWRlbnRpY2FsKGFsdm9zW1tqXV0sIE5BX3JlYWxfKSkgIWlkZW50aWNhbChyJHYsIE5BX3JlYWxfKSBlbHNlICFpc1RSVUUoYWxsLmVxdWFsKHIkdiwgYWx2b3NbW2pdXSkpKSByZXR1cm4oXCJDb250ZSBhcGVuYXMgc3VjZXNzb3MgZSB2aWFnZW5zIHbDoWxpZGFzLlwiKVxuICB9XG4gIE5VTExcbn1cbm1zZyA8LSB0cnlDYXRjaChhdmFsaWFyKCksZXJyb3I9ZnVuY3Rpb24oZSkgXCJDb25maXJhIG8gdmFsb3IgZGV2b2x2aWRvLlwiKVxubGlzdChjb3JyZWN0PWlzLm51bGwobXNnKSwgbWVzc2FnZT1pZihpcy5udWxsKG1zZykpIFwiQ29ycmV0byEgQWdvcmEgZXhwZXJpbWVudGUgb3V0cm8gY2Fzby5cIiBlbHNlIG1zZykifQ==
+</script>
+</section>
+<section id="exercício-3-respeitar-a-ausência-de-base" class="level3" data-number="16.7.3">
+<h3 data-number="16.7.3" class="anchored" data-anchor-id="exercício-3-respeitar-a-ausência-de-base"><span class="header-section-number">16.7.3</span> Exercício 3 — Respeitar a ausência de base</h3>
+<p>Receba duas contagens escalares válidas com <code>0 &lt;= k &lt;= n</code>. Devolva o percentual ou <code>NA_real_</code> se o total for zero.</p>
+<div>
+<div id="webr-17" class="exercise-cell">
+
+</div>
+<script type="webr-17-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXgzIiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2V9LCJjb2RlIjoiY2FsY3VsYXIgPC0gZnVuY3Rpb24oaywgbikge1xuICBOVUxMXG59XG5jYWxjdWxhcigxLDQpIn0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex3">
+<p><strong>Dica 1.</strong> Confira o denominador antes da divisão.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex3">
+<p><strong>Dica 2.</strong> Use um retorno antecipado para o caso vazio.</p>
+</div>
+<script type="exercise-check-cap16-ex3-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXgzIiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImNoZWNrIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImF2YWxpYXIgPC0gZnVuY3Rpb24oKSB7XG4gIG5vbWUgPC0gXCJjYWxjdWxhclwiXG4gIGlmICghZXhpc3RzKG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKSlcbiAgICByZXR1cm4oXCJEZWZpbmEgYSBmdW7Dp8OjbyBjb20gbyBub21lIHBlZGlkby5cIilcbiAgZiA8LSBnZXQobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpXG4gIGlmICghaXMuZnVuY3Rpb24oZikpIHJldHVybihcIk8gb2JqZXRvIGNyaWFkbyBwcmVjaXNhIHNlciB1bWEgZnVuw6fDo28uXCIpXG4gIGlmICghaWRlbnRpY2FsKG5hbWVzKGZvcm1hbHMoZikpLCBuYW1lcyhmb3JtYWxzKGZ1bmN0aW9uKGssIG4pIE5VTEwpKSkpXG4gICAgcmV0dXJuKFwiUmV2aXNlIG9zIG5vbWVzIGUgYSBvcmRlbSBkb3MgcGFyw6JtZXRyb3MuXCIpXG4gIGNoYW1hZGFzIDwtIGxpc3QocXVvdGUoZigxLDQpKSxcbiAgICBxdW90ZShmKDAsMCkpLFxuICAgIHF1b3RlKGYoMCw1KSksXG4gICAgcXVvdGUoZigyLDMpKSlcbiAgYWx2b3MgPC0gbGlzdCgyNSwgTkFfcmVhbF8sIDAsIDIwMC8zKVxuICBmb3IgKGogaW4gc2VxX2Fsb25nKGNoYW1hZGFzKSkge1xuICAgIHIgPC0gdHJ5Q2F0Y2gobGlzdChvaz1UUlVFLCB2PWV2YWwoY2hhbWFkYXNbW2pdXSkpLGVycm9yPWZ1bmN0aW9uKGUpIGxpc3Qob2s9RkFMU0UpKVxuICAgIGlmICghciRvaykgcmV0dXJuKFwiVW1hIGVudHJhZGEgcGVybWl0aWRhIGdlcm91IGVycm8uIENvbmZpcmEgb3MgdGlwb3MuXCIpXG4gICAgaWYgKGlmIChpZGVudGljYWwoYWx2b3NbW2pdXSwgTkFfcmVhbF8pKSAhaWRlbnRpY2FsKHIkdiwgTkFfcmVhbF8pIGVsc2UgIWlzVFJVRShhbGwuZXF1YWwociR2LCBhbHZvc1tbal1dKSkpIHJldHVybihcIlNlbSBiYXNlLCBkZXZvbHZhIE5BX3JlYWxfIGVtIHZleiBkZSB6ZXJvLlwiKVxuICB9XG4gIE5VTExcbn1cbm1zZyA8LSB0cnlDYXRjaChhdmFsaWFyKCksZXJyb3I9ZnVuY3Rpb24oZSkgXCJDb25maXJhIG8gdmFsb3IgZGV2b2x2aWRvLlwiKVxubGlzdChjb3JyZWN0PWlzLm51bGwobXNnKSwgbWVzc2FnZT1pZihpcy5udWxsKG1zZykpIFwiQ29ycmV0byEgQWdvcmEgZXhwZXJpbWVudGUgb3V0cm8gY2Fzby5cIiBlbHNlIG1zZykifQ==
+</script>
+</section>
+<section id="exercício-4-variar-o-corte" class="level3" data-number="16.7.4">
+<h3 data-number="16.7.4" class="anchored" data-anchor-id="exercício-4-variar-o-corte"><span class="header-section-number">16.7.4</span> Exercício 4 — Variar o corte</h3>
+<p>Devolva o percentual segundo o contrato do capítulo para qualquer corte válido.</p>
+<div>
+<div id="webr-19" class="exercise-cell">
+
+</div>
+<script type="webr-19-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXg0IiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2V9LCJjb2RlIjoidGF4YSA8LSBmdW5jdGlvbih4LCBjb3J0ZSkge1xuICBOVUxMXG59XG50YXhhKGMoMzkuOSw0MCw1MCxOQSksNDApIn0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex4">
+<p><strong>Dica 1.</strong> Não arredonde os tempos.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex4">
+<p><strong>Dica 2.</strong> Após filtrar, verifique o comprimento e use a média de uma comparação.</p>
+</div>
+<script type="exercise-check-cap16-ex4-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXg0IiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImNoZWNrIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImF2YWxpYXIgPC0gZnVuY3Rpb24oKSB7XG4gIG5vbWUgPC0gXCJ0YXhhXCJcbiAgaWYgKCFleGlzdHMobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpKVxuICAgIHJldHVybihcIkRlZmluYSBhIGZ1bsOnw6NvIGNvbSBvIG5vbWUgcGVkaWRvLlwiKVxuICBmIDwtIGdldChub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSlcbiAgaWYgKCFpcy5mdW5jdGlvbihmKSkgcmV0dXJuKFwiTyBvYmpldG8gY3JpYWRvIHByZWNpc2Egc2VyIHVtYSBmdW7Dp8Ojby5cIilcbiAgaWYgKCFpZGVudGljYWwobmFtZXMoZm9ybWFscyhmKSksIG5hbWVzKGZvcm1hbHMoZnVuY3Rpb24oeCwgY29ydGUpIE5VTEwpKSkpXG4gICAgcmV0dXJuKFwiUmV2aXNlIG9zIG5vbWVzIGUgYSBvcmRlbSBkb3MgcGFyw6JtZXRyb3MuXCIpXG4gIGNoYW1hZGFzIDwtIGxpc3QocXVvdGUoZihjKDM5LjksNDAsNTAsTkEpLDQwKSksXG4gICAgcXVvdGUoZihjKDAsMTIxKSw1MCkpLFxuICAgIHF1b3RlKGYoYygzMCw2MCwxMjApLDYwKSksXG4gICAgcXVvdGUoZihudW1lcmljKCksMSkpLFxuICAgIHF1b3RlKGYoYygxMjAsNTApLDEyMCkpKVxuICBhbHZvcyA8LSBsaXN0KDIwMC8zLCBOQV9yZWFsXywgMjAwLzMsIE5BX3JlYWxfLCA1MClcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmIChpZiAoaWRlbnRpY2FsKGFsdm9zW1tqXV0sIE5BX3JlYWxfKSkgIWlkZW50aWNhbChyJHYsIE5BX3JlYWxfKSBlbHNlICFpc1RSVUUoYWxsLmVxdWFsKHIkdiwgYWx2b3NbW2pdXSkpKSByZXR1cm4oXCJDb25maXJhIG8gY29ydGUgcmVjZWJpZG8gZSBvIGNhc28gdmF6aW8uXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIkNvbmZpcmEgbyB2YWxvciBkZXZvbHZpZG8uXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLCBtZXNzYWdlPWlmKGlzLm51bGwobXNnKSkgXCJDb3JyZXRvISBBZ29yYSBleHBlcmltZW50ZSBvdXRybyBjYXNvLlwiIGVsc2UgbXNnKSJ9
+</script>
+</section>
+<section id="exercício-5-localizar-discordâncias" class="level3" data-number="16.7.5">
+<h3 data-number="16.7.5" class="anchored" data-anchor-id="exercício-5-localizar-discordâncias"><span class="header-section-number">16.7.5</span> Exercício 5 — Localizar discordâncias</h3>
+<p>Receba dois vetores lógicos sem ausências e de mesmo tamanho. Devolva as posições em que diferem.</p>
+<div>
+<div id="webr-21" class="exercise-cell">
+
+</div>
+<script type="webr-21-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXg1IiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2V9LCJjb2RlIjoiZGl2ZXJnZW0gPC0gZnVuY3Rpb24oYSwgYikge1xuICBOVUxMXG59XG5kaXZlcmdlbShjKFRSVUUsRkFMU0UpLGMoRkFMU0UsVFJVRSkpIn0=
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex5">
+<p><strong>Dica 1.</strong> Não basta contar os desacordos.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex5">
+<p><strong>Dica 2.</strong> Use <code>which</code> com uma comparação elemento a elemento.</p>
+</div>
+<script type="exercise-check-cap16-ex5-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXg1IiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImNoZWNrIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImF2YWxpYXIgPC0gZnVuY3Rpb24oKSB7XG4gIG5vbWUgPC0gXCJkaXZlcmdlbVwiXG4gIGlmICghZXhpc3RzKG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKSlcbiAgICByZXR1cm4oXCJEZWZpbmEgYSBmdW7Dp8OjbyBjb20gbyBub21lIHBlZGlkby5cIilcbiAgZiA8LSBnZXQobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpXG4gIGlmICghaXMuZnVuY3Rpb24oZikpIHJldHVybihcIk8gb2JqZXRvIGNyaWFkbyBwcmVjaXNhIHNlciB1bWEgZnVuw6fDo28uXCIpXG4gIGlmICghaWRlbnRpY2FsKG5hbWVzKGZvcm1hbHMoZikpLCBuYW1lcyhmb3JtYWxzKGZ1bmN0aW9uKGEsIGIpIE5VTEwpKSkpXG4gICAgcmV0dXJuKFwiUmV2aXNlIG9zIG5vbWVzIGUgYSBvcmRlbSBkb3MgcGFyw6JtZXRyb3MuXCIpXG4gIGNoYW1hZGFzIDwtIGxpc3QocXVvdGUoZihjKFRSVUUsRkFMU0UpLGMoRkFMU0UsVFJVRSkpKSxcbiAgICBxdW90ZShmKFRSVUUsVFJVRSkpLFxuICAgIHF1b3RlKGYoYyhGQUxTRSxUUlVFKSxjKEZBTFNFLEZBTFNFKSkpKVxuICBhbHZvcyA8LSBsaXN0KGMoMSwyKSwgaW50ZWdlcigpLCAyKVxuICBmb3IgKGogaW4gc2VxX2Fsb25nKGNoYW1hZGFzKSkge1xuICAgIHIgPC0gdHJ5Q2F0Y2gobGlzdChvaz1UUlVFLCB2PWV2YWwoY2hhbWFkYXNbW2pdXSkpLGVycm9yPWZ1bmN0aW9uKGUpIGxpc3Qob2s9RkFMU0UpKVxuICAgIGlmICghciRvaykgcmV0dXJuKFwiVW1hIGVudHJhZGEgcGVybWl0aWRhIGdlcm91IGVycm8uIENvbmZpcmEgb3MgdGlwb3MuXCIpXG4gICAgaWYgKGlmIChpZGVudGljYWwoYWx2b3NbW2pdXSwgTkFfcmVhbF8pKSAhaWRlbnRpY2FsKHIkdiwgTkFfcmVhbF8pIGVsc2UgIWlzVFJVRShhbGwuZXF1YWwociR2LCBhbHZvc1tbal1dKSkpIHJldHVybihcIkRldm9sdmEgYXMgcG9zacOnw7VlcyBlbSBxdWUgb3MgdmFsb3JlcyBkaWZlcmVtLlwiKVxuICB9XG4gIE5VTExcbn1cbm1zZyA8LSB0cnlDYXRjaChhdmFsaWFyKCksZXJyb3I9ZnVuY3Rpb24oZSkgXCJDb25maXJhIG8gdmFsb3IgZGV2b2x2aWRvLlwiKVxubGlzdChjb3JyZWN0PWlzLm51bGwobXNnKSwgbWVzc2FnZT1pZihpcy5udWxsKG1zZykpIFwiQ29ycmV0byEgQWdvcmEgZXhwZXJpbWVudGUgb3V0cm8gY2Fzby5cIiBlbHNlIG1zZykifQ==
+</script>
+</section>
+<section id="exercício-6-encontrar-um-contraexemplo" class="level3" data-number="16.7.6">
+<h3 data-number="16.7.6" class="anchored" data-anchor-id="exercício-6-encontrar-um-contraexemplo"><span class="header-section-number">16.7.6</span> Exercício 6 — Encontrar um contraexemplo</h3>
+<p>Receba um corte válido. Devolva o vetor de duas durações formado pelo próprio corte seguido de zero. Ele deve diferenciar a sugestão inicial, adaptada ao corte, da regra do projeto. Explique a diferença no caderno.</p>
+<div>
+<div id="webr-23" class="exercise-cell">
+
+</div>
+<script type="webr-23-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXg2IiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2V9LCJjb2RlIjoiY2FzbyA8LSBmdW5jdGlvbihjb3J0ZSkge1xuICBOVUxMXG59XG5jYXNvKDQwKSJ9
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex6">
+<p><strong>Dica 1.</strong> O primeiro valor precisa contar como sucesso.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex6">
+<p><strong>Dica 2.</strong> Preserve a ordem solicitada para reproduzir o teste.</p>
+</div>
+<script type="exercise-check-cap16-ex6-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXg2IiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImNoZWNrIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImF2YWxpYXIgPC0gZnVuY3Rpb24oKSB7XG4gIG5vbWUgPC0gXCJjYXNvXCJcbiAgaWYgKCFleGlzdHMobm9tZSwgZW52aXI9LmVudmlyX3Jlc3VsdCwgaW5oZXJpdHM9RkFMU0UpKVxuICAgIHJldHVybihcIkRlZmluYSBhIGZ1bsOnw6NvIGNvbSBvIG5vbWUgcGVkaWRvLlwiKVxuICBmIDwtIGdldChub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSlcbiAgaWYgKCFpcy5mdW5jdGlvbihmKSkgcmV0dXJuKFwiTyBvYmpldG8gY3JpYWRvIHByZWNpc2Egc2VyIHVtYSBmdW7Dp8Ojby5cIilcbiAgaWYgKCFpZGVudGljYWwobmFtZXMoZm9ybWFscyhmKSksIG5hbWVzKGZvcm1hbHMoZnVuY3Rpb24oY29ydGUpIE5VTEwpKSkpXG4gICAgcmV0dXJuKFwiUmV2aXNlIG9zIG5vbWVzIGUgYSBvcmRlbSBkb3MgcGFyw6JtZXRyb3MuXCIpXG4gIGNoYW1hZGFzIDwtIGxpc3QocXVvdGUoZig0MCkpLFxuICAgIHF1b3RlKGYoNjApKSxcbiAgICBxdW90ZShmKDAuNSkpKVxuICBhbHZvcyA8LSBsaXN0KGMoNDAsMCksIGMoNjAsMCksIGMoMC41LDApKVxuICBmb3IgKGogaW4gc2VxX2Fsb25nKGNoYW1hZGFzKSkge1xuICAgIHIgPC0gdHJ5Q2F0Y2gobGlzdChvaz1UUlVFLCB2PWV2YWwoY2hhbWFkYXNbW2pdXSkpLGVycm9yPWZ1bmN0aW9uKGUpIGxpc3Qob2s9RkFMU0UpKVxuICAgIGlmICghciRvaykgcmV0dXJuKFwiVW1hIGVudHJhZGEgcGVybWl0aWRhIGdlcm91IGVycm8uIENvbmZpcmEgb3MgdGlwb3MuXCIpXG4gICAgaWYgKGlmIChpZGVudGljYWwoYWx2b3NbW2pdXSwgTkFfcmVhbF8pKSAhaWRlbnRpY2FsKHIkdiwgTkFfcmVhbF8pIGVsc2UgIWlzVFJVRShhbGwuZXF1YWwociR2LCBhbHZvc1tbal1dKSkpIHJldHVybihcIlZhcmllIG8gcHJpbWVpcm8gdmFsb3IgY29tIG8gY29ydGUgcmVjZWJpZG8uXCIpXG4gIH1cbiAgTlVMTFxufVxubXNnIDwtIHRyeUNhdGNoKGF2YWxpYXIoKSxlcnJvcj1mdW5jdGlvbihlKSBcIkNvbmZpcmEgbyB2YWxvciBkZXZvbHZpZG8uXCIpXG5saXN0KGNvcnJlY3Q9aXMubnVsbChtc2cpLCBtZXNzYWdlPWlmKGlzLm51bGwobXNnKSkgXCJDb3JyZXRvISBBZ29yYSBleHBlcmltZW50ZSBvdXRybyBjYXNvLlwiIGVsc2UgbXNnKSJ9
+</script>
+</section>
+<section id="exercício-7-preservar-as-fichas" class="level3" data-number="16.7.7">
+<h3 data-number="16.7.7" class="anchored" data-anchor-id="exercício-7-preservar-as-fichas"><span class="header-section-number">16.7.7</span> Exercício 7 — Preservar as fichas</h3>
+<p>Devolva os códigos das viagens válidas com pelo menos 40 minutos, na ordem original. Receba vetores de mesmo comprimento.</p>
+<div>
+<div id="webr-25" class="exercise-cell">
+
+</div>
+<script type="webr-25-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXg3IiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2V9LCJjb2RlIjoiZmljaGFzIDwtIGZ1bmN0aW9uKGlkLCB4KSB7XG4gIE5VTExcbn1cbmZpY2hhcyhjKFwiMDA4XCIsXCIwMDNcIixcIjAxMFwiKSxjKDUwLDQwLE5BKSkifQ==
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex7">
+<p><strong>Dica 1.</strong> Aplique a condição ao tempo e a seleção ao identificador.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex7">
+<p><strong>Dica 2.</strong> Evite ordenar os códigos.</p>
+</div>
+<script type="exercise-check-cap16-ex7-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXg3IiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImNoZWNrIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImF2YWxpYXIgPC0gZnVuY3Rpb24oKSB7XG4gIG5vbWUgPC0gXCJmaWNoYXNcIlxuICBpZiAoIWV4aXN0cyhub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSkpXG4gICAgcmV0dXJuKFwiRGVmaW5hIGEgZnVuw6fDo28gY29tIG8gbm9tZSBwZWRpZG8uXCIpXG4gIGYgPC0gZ2V0KG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKVxuICBpZiAoIWlzLmZ1bmN0aW9uKGYpKSByZXR1cm4oXCJPIG9iamV0byBjcmlhZG8gcHJlY2lzYSBzZXIgdW1hIGZ1bsOnw6NvLlwiKVxuICBpZiAoIWlkZW50aWNhbChuYW1lcyhmb3JtYWxzKGYpKSwgbmFtZXMoZm9ybWFscyhmdW5jdGlvbihpZCwgeCkgTlVMTCkpKSlcbiAgICByZXR1cm4oXCJSZXZpc2Ugb3Mgbm9tZXMgZSBhIG9yZGVtIGRvcyBwYXLDom1ldHJvcy5cIilcbiAgY2hhbWFkYXMgPC0gbGlzdChxdW90ZShmKGMoXCIwMDhcIixcIjAwM1wiLFwiMDEwXCIpLGMoNTAsNDAsTkEpKSksXG4gICAgcXVvdGUoZihcIjAxMlwiLDEyMSkpLFxuICAgIHF1b3RlKGYoYyhcIjAwMVwiLFwiMDAyXCIpLGMoMzkuOSwxMjApKSkpXG4gIGFsdm9zIDwtIGxpc3QoYyhcIjAwOFwiLFwiMDAzXCIpLCBjaGFyYWN0ZXIoKSwgXCIwMDJcIilcbiAgZm9yIChqIGluIHNlcV9hbG9uZyhjaGFtYWRhcykpIHtcbiAgICByIDwtIHRyeUNhdGNoKGxpc3Qob2s9VFJVRSwgdj1ldmFsKGNoYW1hZGFzW1tqXV0pKSxlcnJvcj1mdW5jdGlvbihlKSBsaXN0KG9rPUZBTFNFKSlcbiAgICBpZiAoIXIkb2spIHJldHVybihcIlVtYSBlbnRyYWRhIHBlcm1pdGlkYSBnZXJvdSBlcnJvLiBDb25maXJhIG9zIHRpcG9zLlwiKVxuICAgIGlmIChpZiAoaWRlbnRpY2FsKGFsdm9zW1tqXV0sIE5BX3JlYWxfKSkgIWlkZW50aWNhbChyJHYsIE5BX3JlYWxfKSBlbHNlICFpc1RSVUUoYWxsLmVxdWFsKHIkdiwgYWx2b3NbW2pdXSkpKSByZXR1cm4oXCJQcmVzZXJ2ZSBhIG9yZGVtIGUgZXhjbHVhIGR1cmHDp8O1ZXMgYWNpbWEgZGUgMTIwLlwiKVxuICB9XG4gIE5VTExcbn1cbm1zZyA8LSB0cnlDYXRjaChhdmFsaWFyKCksZXJyb3I9ZnVuY3Rpb24oZSkgXCJDb25maXJhIG8gdmFsb3IgZGV2b2x2aWRvLlwiKVxubGlzdChjb3JyZWN0PWlzLm51bGwobXNnKSwgbWVzc2FnZT1pZihpcy5udWxsKG1zZykpIFwiQ29ycmV0byEgQWdvcmEgZXhwZXJpbWVudGUgb3V0cm8gY2Fzby5cIiBlbHNlIG1zZykifQ==
+</script>
+</section>
+<section id="exercício-8-detectar-uma-igualdade-enganosa" class="level3" data-number="16.7.8">
+<h3 data-number="16.7.8" class="anchored" data-anchor-id="exercício-8-detectar-uma-igualdade-enganosa"><span class="header-section-number">16.7.8</span> Exercício 8 — Detectar uma igualdade enganosa</h3>
+<p>Receba duas frações com contagens inteiras pequenas e denominadores positivos. Devolva <code>TRUE</code> se os percentuais forem iguais e as contagens forem diferentes.</p>
+<div>
+<div id="webr-27" class="exercise-cell">
+
+</div>
+<script type="webr-27-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXg4IiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsInRpbWVsaW1pdCI6IjMwIiwiZWRpdCI6dHJ1ZSwiYXV0b3J1biI6ZmFsc2V9LCJjb2RlIjoiZW5nYW5hIDwtIGZ1bmN0aW9uKGsxLCBuMSwgazIsIG4yKSB7XG4gIE5VTExcbn1cbmVuZ2FuYSgzLDYsNCw4KSJ9
+</script>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex8">
+<p><strong>Dica 1.</strong> Compare as frações por multiplicação cruzada.</p>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="cap16-ex8">
+<p><strong>Dica 2.</strong> Além da igualdade das frações, ao menos uma contagem deve mudar.</p>
+</div>
+<script type="exercise-check-cap16-ex8-contents">
+eyJhdHRyIjp7ImV4ZXJjaXNlIjoiY2FwMTYtZXg4IiwiZXZhbCI6dHJ1ZSwiY29tcGxldGlvbiI6ZmFsc2UsImNoZWNrIjp0cnVlLCJ0aW1lbGltaXQiOiIzMCIsImVkaXQiOnRydWUsImF1dG9ydW4iOmZhbHNlfSwiY29kZSI6ImF2YWxpYXIgPC0gZnVuY3Rpb24oKSB7XG4gIG5vbWUgPC0gXCJlbmdhbmFcIlxuICBpZiAoIWV4aXN0cyhub21lLCBlbnZpcj0uZW52aXJfcmVzdWx0LCBpbmhlcml0cz1GQUxTRSkpXG4gICAgcmV0dXJuKFwiRGVmaW5hIGEgZnVuw6fDo28gY29tIG8gbm9tZSBwZWRpZG8uXCIpXG4gIGYgPC0gZ2V0KG5vbWUsIGVudmlyPS5lbnZpcl9yZXN1bHQsIGluaGVyaXRzPUZBTFNFKVxuICBpZiAoIWlzLmZ1bmN0aW9uKGYpKSByZXR1cm4oXCJPIG9iamV0byBjcmlhZG8gcHJlY2lzYSBzZXIgdW1hIGZ1bsOnw6NvLlwiKVxuICBpZiAoIWlkZW50aWNhbChuYW1lcyhmb3JtYWxzKGYpKSwgbmFtZXMoZm9ybWFscyhmdW5jdGlvbihrMSwgbjEsIGsyLCBuMikgTlVMTCkpKSlcbiAgICByZXR1cm4oXCJSZXZpc2Ugb3Mgbm9tZXMgZSBhIG9yZGVtIGRvcyBwYXLDom1ldHJvcy5cIilcbiAgY2hhbWFkYXMgPC0gbGlzdChxdW90ZShmKDMsNiw0LDgpKSxcbiAgICBxdW90ZShmKDEsMiwxLDIpKSxcbiAgICBxdW90ZShmKDEsMiwxLDMpKSxcbiAgICBxdW90ZShmKDAsMiwwLDUpKSlcbiAgYWx2b3MgPC0gbGlzdChUUlVFLCBGQUxTRSwgRkFMU0UsIFRSVUUpXG4gIGZvciAoaiBpbiBzZXFfYWxvbmcoY2hhbWFkYXMpKSB7XG4gICAgciA8LSB0cnlDYXRjaChsaXN0KG9rPVRSVUUsIHY9ZXZhbChjaGFtYWRhc1tbal1dKSksZXJyb3I9ZnVuY3Rpb24oZSkgbGlzdChvaz1GQUxTRSkpXG4gICAgaWYgKCFyJG9rKSByZXR1cm4oXCJVbWEgZW50cmFkYSBwZXJtaXRpZGEgZ2Vyb3UgZXJyby4gQ29uZmlyYSBvcyB0aXBvcy5cIilcbiAgICBpZiAoaWYgKGlkZW50aWNhbChhbHZvc1tbal1dLCBOQV9yZWFsXykpICFpZGVudGljYWwociR2LCBOQV9yZWFsXykgZWxzZSAhaXNUUlVFKGFsbC5lcXVhbChyJHYsIGFsdm9zW1tqXV0pKSkgcmV0dXJuKFwiQ29uZmlyYSBzZSBhcyBjb250YWdlbnMgdGFtYsOpbSBtdWRhcmFtLlwiKVxuICB9XG4gIE5VTExcbn1cbm1zZyA8LSB0cnlDYXRjaChhdmFsaWFyKCksZXJyb3I9ZnVuY3Rpb24oZSkgXCJDb25maXJhIG8gdmFsb3IgZGV2b2x2aWRvLlwiKVxubGlzdChjb3JyZWN0PWlzLm51bGwobXNnKSwgbWVzc2FnZT1pZihpcy5udWxsKG1zZykpIFwiQ29ycmV0byEgQWdvcmEgZXhwZXJpbWVudGUgb3V0cm8gY2Fzby5cIiBlbHNlIG1zZykifQ==
+</script>
+</section>
+</section>
+<section id="oficina-no-rstudio-revisão-por-pares" class="level2" data-number="16.8">
+<h2 data-number="16.8" class="anchored" data-anchor-id="oficina-no-rstudio-revisão-por-pares"><span class="header-section-number">16.8</span> Oficina no RStudio — Revisão por pares</h2>
+<p>Use <a href="dados/cap16/viagens.csv">as nove fichas</a>, <a href="dados/cap16/auditoria.R">o roteiro de auditoria em R</a> e <a href="dados/cap16/registro.md">o registro individual</a>. No projeto do livro, os três arquivos ficam em <code>dados/cap16/</code>. Se estiver usando a edição avulsa, reproduza essa estrutura em um projeto vazio. O roteiro usa apenas R base.</p>
+<p>Antes de abri-lo, escreva sua própria função. Salve-a com outro nome para não perder sua tentativa. Leia o roteiro e identifique em que parte estão os resultados previstos e quem os definiu. Execute no console, a partir da raiz do projeto.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"dados/cap16/auditoria.R"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">auditar</span>(sugestao)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">auditar</span>(minha_taxa)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>O roteiro apresenta duas versões e oito casos. <code>passou</code> registra a comparação do resultado de uma função com a previsão de cada linha. A versão revisada inclui <code>stopifnot()</code> para verificar condições de entrada. Leia <code>?stopifnot</code> e provoque uma falha controlada com <code>minha_taxa(c(40, 50), 0)</code>. Explique por que um corte inválido merece tratamento diferente de um lote sem viagens válidas.</p>
+<section id="doze-práticas-para-escolher-e-combinar" class="level3" data-number="16.8.1">
+<h3 data-number="16.8.1" class="anchored" data-anchor-id="doze-práticas-para-escolher-e-combinar"><span class="header-section-number">16.8.1</span> Doze práticas para escolher e combinar</h3>
+<ol type="1">
+<li>Reconstrua a pergunta que a função <code>sugestao</code> realmente responde. Inclua no enunciado o que acontece com zero e com 121.</li>
+<li>Descubra quais fichas entraram a mais no denominador e no numerador do lote completo. Entregue códigos, não apenas contagens.</li>
+<li>Reduza o lote a duas observações que revelem a inclusão indevida de 121. Mantenha pelo menos uma viagem válida.</li>
+<li>Troque <code>&gt;=</code> por <code>&gt;</code> na versão revisada. Registre os casos que detectam a alteração e restaure o código.</li>
+<li>Troque <code>&lt;= 120</code> por <code>&lt; 120</code>. Verifique se a bateria detecta o defeito. Acrescente um teste contendo somente 120 e explique por que ele é útil.</li>
+<li>Use <code>?mean</code> e <code>?is.nan</code> para explicar o que acontece com uma média sem observações. Registre o nome da função consultada e um exemplo seu.</li>
+<li>Altere o corte para 50. Recalcule manualmente as previsões do lote original e do completo antes de comparar com <code>minha_taxa</code>.</li>
+<li>Escreva um teste com <code>Inf</code> e outro com <code>-Inf</code>. Justifique a exclusão dos dois com base no contrato.</li>
+<li>Inverta a ordem das linhas e repita todo o lote duas vezes. Compare os percentuais e as contagens absolutas.</li>
+<li>Crie uma função que devolva sempre 50. Identifique os casos da oficina que a aceitariam e construa uma nova entrada que a rejeite.</li>
+<li>Redija uma pergunta de ajuda sobre uma dificuldade real da sua tentativa. Limite a consulta a uma pista. Mesmo sem autorização para enviá-la, discuta com a dupla se a pergunta é suficientemente precisa.</li>
+<li>Troque o registro de auditoria com um colega. Peça que reproduza uma falha usando apenas o que você escreveu. Revise o registro se faltar alguma informação.</li>
+</ol>
+</section>
+</section>
+<section id="desafio-integrador-um-número-para-o-relatório" class="level2" data-number="16.9">
+<h2 data-number="16.9" class="anchored" data-anchor-id="desafio-integrador-um-número-para-o-relatório"><span class="header-section-number">16.9</span> Desafio integrador — Um número para o relatório</h2>
+<p>A coordenação de um projeto fictício pediu o percentual de viagens de pelo menos 50 minutos. A equipe dispõe de seis registros válidos. Uma sugestão recebida foi calcular o percentual de cada rota e tirar a média dos dois percentuais.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>viagens <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">ficha =</span> <span class="fu">c</span>(<span class="st">"001"</span>,<span class="st">"003"</span>,<span class="st">"005"</span>,<span class="st">"006"</span>,<span class="st">"008"</span>,<span class="st">"009"</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">rota =</span> <span class="fu">c</span>(<span class="st">"Norte"</span>,<span class="st">"Norte"</span>,<span class="st">"Sul"</span>,<span class="st">"Norte"</span>,<span class="st">"Sul"</span>,<span class="st">"Norte"</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">minutos =</span> <span class="fu">c</span>(<span class="fl">25.5</span>, <span class="dv">40</span>, <span class="dv">35</span>, <span class="dv">120</span>, <span class="dv">50</span>, <span class="dv">30</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>por_rota <span class="ot">&lt;-</span> <span class="fu">tapply</span>(viagens<span class="sc">$</span>minutos <span class="sc">&gt;=</span> <span class="dv">50</span>, viagens<span class="sc">$</span>rota, mean)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(por_rota)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Antes de executar, desenhe duas caixas. Na primeira, coloque quatro fichas da rota Norte. Na segunda, coloque duas da rota Sul. Circule as que atingem o corte. Se você sorteasse uma ficha entre as seis, qual seria a chance de sortear uma das circuladas? E se sorteasse primeiro uma rota com chances iguais e depois uma ficha dessa rota?</p>
+<p>Entregue uma função em R, uma tabela por rota com numerador, denominador e percentual, e um parágrafo que explique qual resultado atende à pergunta da coordenação. Crie um gráfico com os percentuais por rota e indique o tamanho de cada grupo. Teste também uma rota sem viagens válidas. Preserve o nome dela na tabela.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Confira depois de resolver
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Norte tem uma viagem em quatro, ou 25%. Sul tem uma em duas, ou 50%. Dar o mesmo peso às rotas produz 37,5%. Sortear uma das seis fichas com chances iguais produz <span class="math inline">\(100 \times 2/6\)</span>, aproximadamente 33,33%. Essa segunda quantidade responde à pergunta sobre o conjunto de viagens.</p>
+<p>Para reconstruí-la a partir das contagens, some os sucessos e divida pela soma dos totais válidos. Uma rota sem base contribui com zero nas duas somas e mantém percentual próprio indefinido. Se todas as rotas estiverem sem base, o percentual geral também ficará indefinido.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="atividade-individual-feche-o-editor" class="level2" data-number="16.10">
+<h2 data-number="16.10" class="anchored" data-anchor-id="atividade-individual-feche-o-editor"><span class="header-section-number">16.10</span> Atividade individual — Feche o editor</h2>
+<p>Uma biblioteca abriu inscrições para uma oficina. Cada registro informa quantos minutos um inscrito permaneceu na atividade. Participam do cálculo apenas permanências positivas de até 90 minutos. A equipe quer saber qual percentual dessas permanências atingiu pelo menos 30 minutos.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tempo <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">15</span>, <span class="dv">30</span>, <span class="dv">90</span>, <span class="dv">91</span>, <span class="cn">NA</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(tempo <span class="sc">&gt;=</span> <span class="dv">30</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Sem abrir o R ou consultar uma ferramenta de IA, registre as duas contagens da expressão e as duas contagens solicitadas. Escreva uma função que resolva o problema. Construa uma entrada com duas observações que revele a falha e outra em que a função deva devolver um valor ausente.</p>
+<p>Agora abra o R e confira. Se sua previsão falhou, preserve o registro original e escreva o que mudou na sua interpretação. Por fim, explique a alguém o que faria se a duração máxima passasse de 90 para 100 minutos.</p>
+</section>
+<section id="ao-terminar-o-livro" class="level2" data-number="16.11">
+<h2 data-number="16.11" class="anchored" data-anchor-id="ao-terminar-o-livro"><span class="header-section-number">16.11</span> Ao terminar o livro</h2>
+<p>Volte à primeira tentativa de programação que guardou nesta disciplina. Escolha uma linha que, naquela ocasião, você só conseguia reproduzir olhando para um exemplo. Cubra a linha e tente reconstruí-la. Depois mude uma condição do problema e escreva um teste para a nova versão.</p>
+<p>Talvez você ainda precise consultar o nome de um argumento. A ajuda do R continuará disponível, assim como livros, colegas, fóruns e, nas atividades autorizadas, assistentes de inteligência artificial. O que você pode fazer agora é chegar a essa consulta com uma pergunta precisa e voltar dela com um modo de conferir a resposta.</p>
+<p>Na abertura deste capítulo, duas contas deram 50%. Se alguém lhe perguntasse qual delas deveria aparecer no relatório, você já teria uma pergunta a fazer antes de abrir o computador.</p>
+<p><strong>Quais viagens estamos contando?</strong></p>
+
+
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInBhY2thZ2VzIjp7InJlcG9zIjpbXSwicGtncyI6WyJldmFsdWF0ZSIsImtuaXRyIiwiaHRtbHRvb2xzIl19LCJyZW5kZXJfZGYiOiJkZWZhdWx0In0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yNztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMjciLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI3ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yNy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzI3ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yNywge30pO1xuX3dlYnJfZmVlZGJhY2tfMjcgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzI3LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImNlbGxOYW1lIjoid2Vici0yNyIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMjUiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI1ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjUtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yNS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzI1ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yNSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMjUgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzI1LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImNlbGxOYW1lIjoid2Vici0yNSIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yMztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMjMiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIzID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yMy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzIzID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yMywge30pO1xuX3dlYnJfZmVlZGJhY2tfMjMgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzIzLmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImNlbGxOYW1lIjoid2Vici0yMyIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yMTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMjEiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIxID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0yMS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzIxID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yMSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMjEgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzIxLmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImNlbGxOYW1lIjoid2Vici0yMSIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xOTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTkiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE5ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTktY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xOS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE5ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xOSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMTkgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE5LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImNlbGxOYW1lIjoid2Vici0xOSIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xNztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTciLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE3ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xNy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE3ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xNywge30pO1xuX3dlYnJfZmVlZGJhY2tfMTcgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE3LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImNlbGxOYW1lIjoid2Vici0xNyIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTUiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE1ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTUtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xNS1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzE1ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xNSwge30pO1xuX3dlYnJfZmVlZGJhY2tfMTUgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzE1LmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImNlbGxOYW1lIjoid2Vici0xNSIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xMztcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTMiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEzID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV4ZXJjaXNlIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oXG4gICAge1xuICAgICAgaWQ6IFwid2Vici0xMy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzEzID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xMywge30pO1xuX3dlYnJfZmVlZGJhY2tfMTMgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzEzLmV2YWx1YXRvcik7XG4gIGNvbnN0IGZlZWRiYWNrID0gYXdhaXQgZ3JhZGVyLmdyYWRlRXhlcmNpc2UoKTtcbiAgaWYgKCFmZWVkYmFjaykgcmV0dXJuIGVtcHR5RmVlZGJhY2s7XG4gIHJldHVybiBmZWVkYmFjaztcbn1cbiIsImNlbGxOYW1lIjoid2Vici0xMyIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTIiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEyID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTItY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTIsIHt9KTtcbiIsImNlbGxOYW1lIjoid2Vici0xMiIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xMTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTEiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzExID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTEsIHt9KTtcbiIsImNlbGxOYW1lIjoid2Vici0xMSIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8xMDtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMTAiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEwID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTAtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTAsIHt9KTtcbiIsImNlbGxOYW1lIjoid2Vici0xMCIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV85O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC05IiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl85ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItOS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTktY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfOSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfOSwge30pO1xuIiwiY2VsbE5hbWUiOiJ3ZWJyLTkiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfODtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtOCIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfOCA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTgtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici04LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzggPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzgsIHt9KTtcbiIsImNlbGxOYW1lIjoid2Vici04IiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTciLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzcgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici03LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV83ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl83LCB7fSk7XG4iLCJjZWxsTmFtZSI6IndlYnItNyIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV82O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC02IiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl82ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNi1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTYtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfNiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNiwge30pO1xuIiwiY2VsbE5hbWUiOiJ3ZWJyLTYiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtNSIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNSA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTUtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici01LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzUgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzUsIHt9KTtcbiIsImNlbGxOYW1lIjoid2Vici01IiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTQiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzQgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici00LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV80ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl80LCB7fSk7XG4iLCJjZWxsTmFtZSI6IndlYnItNCIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8zO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIiwiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zIiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8zID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMy1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTMtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMyA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMywge30pO1xuIiwiY2VsbE5hbWUiOiJ3ZWJyLTMiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiIsImNlbGxOYW1lIjoid2Vici13aWRnZXQtMiIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMiA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTItY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0yLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzIgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzIsIHt9KTtcbiIsImNlbGxOYW1lIjoid2Vici0yIiwiaW5saW5lIjpmYWxzZX0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4iLCJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTEiLCJpbmxpbmUiOmZhbHNlfSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8xLCB7fSk7XG4iLCJjZWxsTmFtZSI6IndlYnItMSIsImlubGluZSI6ZmFsc2V9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoid2ViUk9qcyA9IHtcbiAgY29uc3QgeyBXZWJSLCBDaGFubmVsVHlwZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZS5XZWJSO1xuICBjb25zdCB7XG4gICAgV2ViUkV2YWx1YXRvcixcbiAgICBXZWJSRW52aXJvbm1lbnRNYW5hZ2VyLFxuICAgIHNldHVwUixcbiAgICBiNjREZWNvZGUsXG4gICAgY29sbGFwc2VQYXRoXG4gIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuXG4gIGNvbnN0IHN0YXR1c0NvbnRhaW5lciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwiZXhlcmNpc2UtbG9hZGluZy1zdGF0dXNcIik7XG4gIGNvbnN0IGluZGljYXRvckNvbnRhaW5lciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwiZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGluZGljYXRvckNvbnRhaW5lci5jbGFzc0xpc3QucmVtb3ZlKFwiZC1ub25lXCIpO1xuXG4gIGxldCBzdGF0dXNUZXh0ID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcImRpdlwiKVxuICBzdGF0dXNUZXh0LmNsYXNzTGlzdCA9IFwiZXhlcmNpc2UtbG9hZGluZy1kZXRhaWxzXCI7XG4gIHN0YXR1c1RleHQgPSBzdGF0dXNDb250YWluZXIuYXBwZW5kQ2hpbGQoc3RhdHVzVGV4dCk7XG4gIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5pdGlhbGlzZWA7XG5cbiAgLy8gSG9pc3QgaW5kaWNhdG9yIG91dCBmcm9tIGZpbmFsIHNsaWRlIHdoZW4gcnVubmluZyB1bmRlciByZXZlYWxcbiAgY29uc3QgcmV2ZWFsU3RhdHVzID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgLmV4ZXJjaXNlLWxvYWRpbmctaW5kaWNhdG9yXCIpO1xuICBpZiAocmV2ZWFsU3RhdHVzKSB7XG4gICAgcmV2ZWFsU3RhdHVzLnJlbW92ZSgpO1xuICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoXCIucmV2ZWFsID4gLnNsaWRlc1wiKS5hcHBlbmRDaGlsZChyZXZlYWxTdGF0dXMpO1xuICB9XG5cbiAgLy8gTWFrZSBhbnkgcmV2ZWFsIHNsaWRlcyB3aXRoIGxpdmUgY2VsbHMgc2Nyb2xsYWJsZVxuICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKFwiLnJldmVhbCAuZXhlcmNpc2UtY2VsbFwiKS5mb3JFYWNoKChlbCkgPT4ge1xuICAgIGVsLmNsb3Nlc3QoJ3NlY3Rpb24uc2xpZGUnKS5jbGFzc0xpc3QuYWRkKFwic2Nyb2xsYWJsZVwiKTtcbiAgfSlcblxuICAvLyB3ZWJSIHN1cHBsZW1lbnRhbCBkYXRhIGFuZCBvcHRpb25zXG4gIGNvbnN0IGRhdGFDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItZGF0YVxcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGRhdGEgPSBKU09OLnBhcnNlKGI2NERlY29kZShkYXRhQ29udGVudCkpO1xuXG4gIC8vIEdyYWIgbGlzdCBvZiByZXNvdXJjZXMgdG8gYmUgZG93bmxvYWRlZFxuICBjb25zdCBmaWxlc0NvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwidmZzLWZpbGVcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBmaWxlcyA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGZpbGVzQ29udGVudCkpO1xuXG4gIC8vIEluaXRpYWxpc2Ugd2ViUiBhbmQgc2V0dXAgZm9yIFIgY29kZSBldmFsdWF0aW9uXG4gIGxldCB3ZWJSUHJvbWlzZSA9IChhc3luYyAod2ViUikgPT4ge1xuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgd2ViUmA7XG4gICAgYXdhaXQgd2ViUi5pbml0KCk7XG5cbiAgICAvLyBJbnN0YWxsIHByb3ZpZGVkIGxpc3Qgb2YgcGFja2FnZXNcbiAgICAvLyBFbnN1cmUgd2ViUiBkZWZhdWx0IHJlcG8gaXMgaW5jbHVkZWRcbiAgICBkYXRhLnBhY2thZ2VzLnJlcG9zLnB1c2goXCJodHRwczovL3JlcG8uci13YXNtLm9yZ1wiKVxuICAgIGF3YWl0IGRhdGEucGFja2FnZXMucGtncy5tYXAoKHBrZykgPT4gKCkgPT4ge1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyBwYWNrYWdlOiAke3BrZ31gO1xuICAgICAgcmV0dXJuIHdlYlIuZXZhbFJWb2lkKGBcbiAgICAgICAgd2Vicjo6aW5zdGFsbChwa2csIHJlcG9zID0gcmVwb3MpXG4gICAgICAgIGxpYnJhcnkocGtnLCBjaGFyYWN0ZXIub25seSA9IFRSVUUpXG4gICAgICBgLCB7IGVudjoge1xuICAgICAgICBwa2c6IHBrZyxcbiAgICAgICAgcmVwb3M6IGRhdGEucGFja2FnZXMucmVwb3MsXG4gICAgICB9fSk7XG4gICAgfSkucmVkdWNlKChjdXIsIG5leHQpID0+IGN1ci50aGVuKG5leHQpLCBQcm9taXNlLnJlc29sdmUoKSk7XG5cbiAgICAvLyBEb3dubG9hZCBhbmQgaW5zdGFsbCByZXNvdXJjZXNcbiAgICBhd2FpdCBmaWxlcy5tYXAoKGZpbGUpID0+IGFzeW5jICgpID0+IHtcbiAgICAgIGNvbnN0IG5hbWUgPSBmaWxlLnN1YnN0cmluZyhmaWxlLmxhc3RJbmRleE9mKCcvJykgKyAxKTtcbiAgICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgcmVzb3VyY2U6ICR7bmFtZX1gO1xuICAgICAgY29uc3QgcmVzcG9uc2UgPSBhd2FpdCBmZXRjaChmaWxlKTtcbiAgICAgIGlmICghcmVzcG9uc2Uub2spIHtcbiAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBDYW4ndCBkb3dubG9hZCBcXGAke2ZpbGV9XFxgLiBFcnJvciAke3Jlc3BvbnNlLnN0YXR1c306IFwiJHtyZXNwb25zZS5zdGF0dXNUZXh0fVwiLmApO1xuICAgICAgfVxuICAgICAgY29uc3QgZGF0YSA9IGF3YWl0IHJlc3BvbnNlLmFycmF5QnVmZmVyKCk7XG5cbiAgICAgIC8vIFN0b3JlIFVSTHMgaW4gdGhlIGN3ZCB3aXRob3V0IGFueSBzdWJkaXJlY3Rvcnkgc3RydWN0dXJlXG4gICAgICBpZiAoZmlsZS5pbmNsdWRlcyhcIjovL1wiKSkge1xuICAgICAgICBmaWxlID0gbmFtZTtcbiAgICAgIH1cblxuICAgICAgLy8gQ29sbGFwc2UgaGlnaGVyIGRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGZpbGUgPSBjb2xsYXBzZVBhdGgoZmlsZSk7XG5cbiAgICAgIC8vIENyZWF0ZSBkaXJlY3RvcnkgdHJlZSwgaWdub3JpbmcgXCJkaXJlY3RvcnkgZXhpc3RzXCIgVkZTIGVycm9yc1xuICAgICAgY29uc3QgcGFydHMgPSBmaWxlLnNwbGl0KCcvJykuc2xpY2UoMCwgLTEpO1xuICAgICAgbGV0IHBhdGggPSAnJztcbiAgICAgIHdoaWxlIChwYXJ0cy5sZW5ndGggPiAwKSB7XG4gICAgICAgIHBhdGggKz0gcGFydHMuc2hpZnQoKSArICcvJztcbiAgICAgICAgY29uc3QgYW5hbHlzaXMgPSBhd2FpdCB3ZWJSLkZTLmFuYWx5emVQYXRoKHBhdGgpO1xuICAgICAgICBpZiAoIWFuYWx5c2lzLmV4aXN0cykge1xuICAgICAgICAgIHRyeSB7XG4gICAgICAgICAgICBhd2FpdCB3ZWJSLkZTLm1rZGlyKHBhdGgpO1xuICAgICAgICAgIH0gY2F0Y2ggKGUpIHtcbiAgICAgICAgICAgIHRocm93IG5ldyBFcnJvcihgRmlsZXN5c3RlbSBFcnJvcjogXCIke2UubWVzc2FnZX1cIi5gKTtcbiAgICAgICAgICB9XG4gICAgICAgIH1cbiAgICAgIH1cblxuICAgICAgLy8gV3JpdGUgdGhpcyBmaWxlIHRvIHRoZSBWRlNcbiAgICAgIHJldHVybiBhd2FpdCB3ZWJSLkZTLndyaXRlRmlsZShmaWxlLCBuZXcgVWludDhBcnJheShkYXRhKSk7XG4gICAgfSkucmVkdWNlKChjdXIsIG5leHQpID0+IGN1ci50aGVuKG5leHQpLCBQcm9taXNlLnJlc29sdmUoKSk7XG5cbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYEluc3RhbGxpbmcgd2ViUiBzaGltc2A7XG4gICAgYXdhaXQgd2ViUi5ldmFsUlZvaWQoYHdlYnI6OnNoaW1faW5zdGFsbCgpYCk7XG5cbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYFdlYlIgZW52aXJvbm1lbnQgc2V0dXBgO1xuICAgIGF3YWl0IHNldHVwUih3ZWJSLCBkYXRhKTtcblxuICAgIHN0YXR1c1RleHQucmVtb3ZlKCk7XG4gICAgaWYgKHN0YXR1c0NvbnRhaW5lci5jaGlsZHJlbi5sZW5ndGggPT0gMCkge1xuICAgICAgc3RhdHVzQ29udGFpbmVyLnBhcmVudE5vZGUucmVtb3ZlKCk7XG4gICAgfVxuICAgIHJldHVybiB3ZWJSO1xuICB9KShuZXcgV2ViUihkYXRhLm9wdGlvbnMpKTtcblxuICAvLyBLZWVwIHRyYWNrIG9mIGluaXRpYWwgT0pTIGJsb2NrIHJlbmRlclxuICBjb25zdCByZW5kZXJlZE9qcyA9IHt9O1xuXG4gIGNvbnN0IHByb2Nlc3MgPSBhc3luYyAoY29udGV4dCwgaW5wdXRzKSA9PiB7XG4gICAgY29uc3Qgd2ViUiA9IGF3YWl0IHdlYlJQcm9taXNlO1xuICAgIGNvbnN0IGV2YWx1YXRvciA9IG5ldyBXZWJSRXZhbHVhdG9yKHdlYlIsIGNvbnRleHQpXG4gICAgYXdhaXQgZXZhbHVhdG9yLnByb2Nlc3MoaW5wdXRzKTtcbiAgICByZXR1cm4gZXZhbHVhdG9yLmNvbnRhaW5lcjtcbiAgfVxuXG4gIHJldHVybiB7XG4gICAgcHJvY2VzcyxcbiAgICB3ZWJSUHJvbWlzZSxcbiAgICByZW5kZXJlZE9qcyxcbiAgfTtcbn1cbiIsImNlbGxOYW1lIjoid2Vici1wcmVsdWRlIiwiaW5saW5lIjpmYWxzZX1dfQ==
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copiada");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copiada");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./15-integracao.html" class="pagination-link" aria-label="Interação com outras linguagens de programação">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Interação com outras linguagens de programação</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./referencias.html" class="pagination-link" aria-label="Referências">
+        <span class="nav-page-text">Referências</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>IEE045 · Departamento de Estatística · UFAM</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>2027 · Edição em desenvolvimento</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
