@@ -6,6 +6,7 @@ project:
     - dados/cap11/
     - dados/cap12/
     - dados/cap13/
+    - dados/cap15/
     - figuras/cap13/
     - figuras/cap14/
 
@@ -44,6 +45,9 @@ book:
       chapters:
         - 13-graficos-base.qmd
         - 14-ggplot2.qmd
+    - part: "Parte VI — Integração e autonomia computacional"
+      chapters:
+        - 15-integracao.qmd
     - referencias.qmd
   sidebar:
     style: docked
